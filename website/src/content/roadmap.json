@@ -57,7 +57,7 @@
   { "appArea": "Performance", "difficulty": "High", "featureName": "stays fast even with a huge library", "priority": "Low", "status": "To-Do" },
   { "appArea": "Infra", "difficulty": "Low", "featureName": "smoother releases behind the scenes", "priority": "Medium", "status": "To-Do" },
   { "appArea": "Infra", "difficulty": "High", "featureName": "no more scary Windows warning when you install", "priority": "High", "status": "To-Do" },
-  { "appArea": "Performance", "difficulty": "Low", "featureName": "the library loads quicker as it grows", "priority": "Low", "status": "To-Do" },
+  { "appArea": "Performance", "difficulty": "Low", "featureName": "the library loads quicker as it grows", "priority": "Low", "status": "To-Do", "roadmapStatus": "unreleased" },
   { "appArea": "Player", "difficulty": "High", "featureName": "a movies and TV mode with posters and episode tracking", "priority": "Medium", "status": "To-Do" },
   { "appArea": "Download Screen", "difficulty": "High", "featureName": "schedule downloads to run overnight", "priority": "High", "status": "To-Do" },
   { "appArea": "Video Library", "difficulty": "Medium", "featureName": "drag files in to add them to your library", "priority": "Medium", "status": "To-Do" },
@@ -66,5 +66,7 @@
   { "appArea": "Explorer", "difficulty": "Medium", "featureName": "follow channels and hear about new uploads", "priority": "High", "status": "Finished" },
   { "appArea": "Infra", "difficulty": "High", "featureName": "a proper Linux installer", "priority": "Low", "status": "To-Do" },
   { "appArea": "Infra", "difficulty": "High", "featureName": "RuForge on Mac", "priority": "Low", "status": "To-Do" },
-  { "appArea": "Explorer", "difficulty": "Medium", "featureName": "download buttons under the YouTube page, like Music has", "priority": "Medium", "status": "To-Do" }
+  { "appArea": "Explorer", "difficulty": "Medium", "featureName": "download buttons under the YouTube page, like Music has", "priority": "Medium", "status": "To-Do" },
+  { "appArea": "Player", "difficulty": "Medium", "featureName": "volume leveling, so every file plays at a steady volume", "priority": "High", "status": "To-Do", "roadmapStatus": "unreleased" },
+  { "appArea": "Player", "difficulty": "Medium", "featureName": "an equalizer with a draggable curve and presets like Bass Booster, Jazz and Vocal Booster", "priority": "Medium", "status": "To-Do", "roadmapStatus": "planned" }
 ]
