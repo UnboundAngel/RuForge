@@ -48,7 +48,7 @@
   { "appArea": "Music Library", "difficulty": "Medium", "featureName": "spaces out big batches so YouTube doesn't block you", "priority": "Medium", "status": "Finished" },
   { "appArea": "Video Library", "difficulty": "Medium", "featureName": "right-click a playlist to play, shuffle, or delete it", "priority": "Low", "status": "Finished" },
   { "appArea": "Download Screen", "difficulty": "Medium", "featureName": "exact file sizes before you download", "priority": "High", "status": "To-Do" },
-  { "appArea": "Infra", "difficulty": "High", "featureName": "install and update with WinGet", "priority": "High", "status": "To-Do", "roadmapStatus": "progress" },
+  { "appArea": "Infra", "difficulty": "High", "featureName": "install and update with WinGet", "priority": "High", "status": "Finished" },
   { "appArea": "Download Screen", "difficulty": "High", "featureName": "downloads that never lose your files or leave junk running", "priority": "High", "status": "To-Do" },
   { "appArea": "Infra", "difficulty": "Medium", "featureName": "your playlists and stats carry over safely on every update", "priority": "High", "status": "To-Do" },
   { "appArea": "Infra", "difficulty": "Medium", "featureName": "tips that point out new features", "priority": "High", "status": "Finished" },
@@ -57,7 +57,7 @@
   { "appArea": "Performance", "difficulty": "High", "featureName": "stays fast even with a huge library", "priority": "Low", "status": "To-Do" },
   { "appArea": "Infra", "difficulty": "Low", "featureName": "smoother releases behind the scenes", "priority": "Medium", "status": "To-Do" },
   { "appArea": "Infra", "difficulty": "High", "featureName": "no more scary Windows warning when you install", "priority": "High", "status": "To-Do" },
-  { "appArea": "Performance", "difficulty": "Low", "featureName": "the library loads quicker as it grows", "priority": "Low", "status": "To-Do", "roadmapStatus": "unreleased" },
+  { "appArea": "Performance", "difficulty": "Low", "featureName": "the library loads quicker as it grows", "priority": "Low", "status": "Finished" },
   { "appArea": "Player", "difficulty": "High", "featureName": "a movies and TV mode with posters and episode tracking", "priority": "Medium", "status": "To-Do" },
   { "appArea": "Download Screen", "difficulty": "High", "featureName": "schedule downloads to run overnight", "priority": "High", "status": "To-Do" },
   { "appArea": "Video Library", "difficulty": "Medium", "featureName": "drag files in to add them to your library", "priority": "Medium", "status": "To-Do" },
@@ -67,7 +67,7 @@
   { "appArea": "Infra", "difficulty": "High", "featureName": "a proper Linux installer", "priority": "Low", "status": "To-Do" },
   { "appArea": "Infra", "difficulty": "High", "featureName": "RuForge on Mac", "priority": "Low", "status": "To-Do" },
   { "appArea": "Explorer", "difficulty": "Medium", "featureName": "download buttons under the YouTube page, like Music has", "priority": "Medium", "status": "To-Do" },
-  { "appArea": "Player", "difficulty": "Medium", "featureName": "volume leveling, so every file plays at a steady volume", "priority": "High", "status": "To-Do", "roadmapStatus": "unreleased" },
+  { "appArea": "Player", "difficulty": "Medium", "featureName": "volume leveling, so every file plays at a steady volume", "priority": "High", "status": "Finished" },
   { "appArea": "Player", "difficulty": "Medium", "featureName": "an equalizer with a draggable curve and presets like Bass Booster, Jazz and Vocal Booster", "priority": "Medium", "status": "To-Do", "roadmapStatus": "planned" },
   { "appArea": "Notifications", "difficulty": "Medium", "featureName": "real art for every achievement you unlock in the bell", "priority": "Medium", "status": "To-Do", "roadmapStatus": "planned" }
 ]

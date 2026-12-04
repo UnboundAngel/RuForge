@@ -2,13 +2,13 @@
 
 > Live cursor. Mint reads this FIRST, then `AGENTS.md`. Update LAST after user-visible app behavior that will ship. If this file and the code disagree, the code wins: fix this file forward. Never git-restore a dirty tree to match it.
 
-Shipping version: 0.10.1 (unreleased)
+Shipping version: 0.11.1 (unreleased)
 
-Last shipped to users: 0.10.0
+Last shipped to users: 0.11.0
 
-Last updated: 2026-11-30 (Unreleased log)
+Last updated: 2026-12-03 (Unreleased log)
 
-Status: 0.10.0 live on GitHub and updater.json (release https://github.com/UnboundAngel/RuForge/releases/tag/v0.10.0, tag on public snapshot `303703c`). 0.9.0 was never shipped on its own; its notes are folded into 0.10.0. Version files read 0.10.0. Installers carry no tools: yt-dlp and ffmpeg download on first launch. Public installers are built with `npm run build:signed -- -WithGames`, so Games ships free in the binary while its source stays private. From 0.6.0 on, the app checks `ruforge.app/updater.json` (Cloudflare Pages 302 to the GitHub raw file) with GitHub as the fallback; daily launch counts are in Cloudflare zone analytics filtered by path `/updater.json`. Companion still developer-gated on localhost. Local Vite binds 1430 (HMR 1431) so it does not collide with Finch on 1420. Website Astro is pinned to 4321.
+Status: 0.11.0 live on GitHub and updater.json (release https://github.com/UnboundAngel/RuForge/releases/tag/v0.11.0, tag on public snapshot `60c0085`). Shipped log entries tagged `"v":"0.10.1"` went out as 0.11.0. Version files read 0.11.0. WinGet `UnboundAngel.RuForge` is live (`winget install UnboundAngel.RuForge`). Installers carry no tools: yt-dlp and ffmpeg download on first launch. Public installers are built with `npm run build:signed -- -WithGames`, so Games ships free in the binary while its source stays private. From 0.6.0 on, the app checks `ruforge.app/updater.json` (Cloudflare Pages 302 to the GitHub raw file) with GitHub as the fallback; daily launch counts are in Cloudflare zone analytics filtered by path `/updater.json`. Companion still developer-gated on localhost. Local Vite binds 1430 (HMR 1431) so it does not collide with Finch on 1420. Website Astro is pinned to 4321.
 
 Closed release notes for 0.7.0 and earlier: `docs/agents/release/versions/`. Do not paste them back into this file.
 
@@ -29,7 +29,7 @@ Rules: root `AGENTS.md` → **How to log Unreleased**.
 
 ## Now
 
-0.10.0 shipped: Games mode (guides, videos, in-game overlay, ghosting mini player), playlist overhaul, Dynamic Island over other apps setting, From the dev announcements and polls, tools downloaded on first launch (smaller installer), queue survives restarts. Drained into `docs/agents/release/versions/version-0.10.0.json`; no roadmap entries flipped. Black capsule Dynamic Island redesign is done locally and held for 0.10.1.
+0.11.0 shipped: Volume leveling (Smooth or Per file, background leveling of old files), Music drag and drop (File Explorer drops, albums and artists onto playlists, queue and player bar drops, reorder and merge playlists, covers), faster library, slimmer island, add-to-last-playlist key. Drained into `docs/agents/release/versions/version-0.11.0.json`; roadmap flipped "the library loads quicker as it grows", "volume leveling" and "install and update with WinGet" to Finished. The creator page duplicate right-click menu fix landed after the 0.11.0 build and ships in 0.11.1.
 Rust tests the app crate cannot run (`cargo test` crashes with STATUS_ENTRYPOINT_NOT_FOUND) live in `src-tauri/test-harness/`; see its README.
 Unlanded July companion work (log.rs, trace_log.rs, routes.rs) was a local stash; backed up to sync branch `backup/companion-stash-2026-07-03`, not merged.
 Linux: local `tauri dev` only (asset scopes + `src/platformPaths.ts`). Not a shipped target. Windows dev: `npm run dev:app` (Vite on 1430). Website: `npm run dev` in `website/` (Astro on 4321).
@@ -40,14 +40,14 @@ None.
 
 ## Next 3 (priority order)
 
-1. Dynamic Island black capsule redesign (0.10.1).
-2. Download history log in the title bar bell (roadmap "a history of everything you've downloaded"). Playlist import Phase 2 CLI entry (`feat/playlist-import-cli`) still open.
+1. Download history log in the title bar bell (roadmap "a history of everything you've downloaded").
+2. Playlist import Phase 2 CLI entry (`feat/playlist-import-cli`).
 3. Window drag bug (Ruforge-priv#10), then clear the 0.7.0 build warnings (unused `NamedCount` re-export, `third_party_browser_args` in `hardware_acceleration.rs`).
 
 ## Notes (not P0)
 
 - Now that 0.7.0+ shipped: update the winget manifest `AppsAndFeaturesEntries` `Publisher` to `UnboundAngel` (installer `bundle.publisher` now sets it).
-- WinGet: `UnboundAngel.RuForge` 0.6.1 is in moderator review at https://github.com/microsoft/winget-pkgs/pull/446178 (CLA signed, validation passed, opened 2026-10-03). Last checked: 2026-10-08 (open, waiting on a moderator; no activity since 2026-10-03). Check at most once every 3 days with `gh pr view 446178 -R microsoft/winget-pkgs --json state,labels,comments`, then update the date. A moderator comment needs Angel to reply. Once it merges, flip the roadmap item "install and update with WinGet" to Finished, update the README install section, and drop this note. Manifest lives on fork branch `UnboundAngel/winget-pkgs:UnboundAngel.RuForge-0.6.1`.
+- WinGet: `UnboundAngel.RuForge` merged in microsoft/winget-pkgs (PR 446178, 2026-11-27). `winget show` reported 0.10.0 on 2026-12-03, so each release needs a manifest version bump PR (or `wingetcreate update`) for the new installer.
 
 - Codex stays out of app implementation by default. Use it for CI, GitHub, Cursor prompts, and review summaries. Codex chats: `docs/agents/codex/AGENTS.md`.
 - SponsorBlock is integrated; master toggle on by default.

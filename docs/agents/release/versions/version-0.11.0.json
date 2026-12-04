@@ -1,0 +1,99 @@
+{
+  "nodes": [
+    {
+      "id": "t-leveling",
+      "type": "task",
+      "label": "Volume leveling",
+      "agent": "claude",
+      "details": [
+        "Local videos and music play at the same volume, Smooth (default) or Per file in Settings > Playback.",
+        "New downloads are leveled on their own.",
+        "Files you already had get leveled in the background with a time estimate you can stop any time."
+      ],
+      "files": []
+    },
+    {
+      "id": "t-music",
+      "type": "task",
+      "label": "Music drag and drop",
+      "agent": "claude",
+      "details": [
+        "Drop songs or folders from File Explorer onto a playlist, Create, the queue or the player bar; a folder becomes a playlist linked in place.",
+        "Drag an album, artist or playlist onto a playlist or Liked Songs, then add every song or pick some.",
+        "Drag several selected songs at once, drop them on the queue or player bar, Alt-drag to move songs between playlists.",
+        "Reorder playlists in Your Library, or hold one over another to merge, with Undo.",
+        "Making a playlist that looks like an existing one offers a merge.",
+        "Drop an image on a playlist header to set its cover; Liked Songs gets its own cover and banner.",
+        "Ctrl+Shift+A adds the playing song to the last playlist you used."
+      ],
+      "files": []
+    },
+    {
+      "id": "t-library",
+      "type": "task",
+      "label": "Faster library",
+      "agent": "claude",
+      "details": [
+        "The library opens faster with better caching.",
+        "On a first scan, half-watched, most played and newest files show up first."
+      ],
+      "files": []
+    },
+    {
+      "id": "t-island",
+      "type": "task",
+      "label": "Island",
+      "agent": "claude",
+      "details": [
+        "Slightly slimmer."
+      ],
+      "files": []
+    },
+    {
+      "id": "f-music",
+      "type": "fix",
+      "label": "Music",
+      "agent": "claude",
+      "details": [
+        "Your Library shows your playlists only; downloaded albums stay out of it."
+      ],
+      "files": []
+    },
+    {
+      "id": "f-downloads",
+      "type": "fix",
+      "label": "Downloads",
+      "agent": "claude",
+      "details": [
+        "A video playlist download no longer turns into a Music playlist."
+      ],
+      "files": []
+    },
+    {
+      "id": "f-tooltips",
+      "type": "fix",
+      "label": "Tooltips",
+      "agent": "claude",
+      "details": [
+        "Tooltips no longer stick to the first card when you scroll while RuForge is in the background."
+      ],
+      "files": []
+    }
+  ],
+  "edges": [
+    { "source": "claude", "target": "t-leveling" },
+    { "source": "t-leveling", "target": "ruforge" },
+    { "source": "claude", "target": "t-music" },
+    { "source": "t-music", "target": "ruforge" },
+    { "source": "claude", "target": "t-library" },
+    { "source": "t-library", "target": "ruforge" },
+    { "source": "claude", "target": "t-island" },
+    { "source": "t-island", "target": "ruforge" },
+    { "source": "claude", "target": "f-music" },
+    { "source": "f-music", "target": "ruforge" },
+    { "source": "claude", "target": "f-downloads" },
+    { "source": "f-downloads", "target": "ruforge" },
+    { "source": "claude", "target": "f-tooltips" },
+    { "source": "f-tooltips", "target": "ruforge" }
+  ]
+}

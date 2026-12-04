@@ -17,7 +17,7 @@ RuForge is a free, open-source Windows app that saves YouTube videos and music t
 ## Install
 
 - **Installer:** [ruforge.app/download](https://ruforge.app/download) or [GitHub Releases](https://github.com/UnboundAngel/RuForge/releases). Installs for your Windows account only, no admin rights needed.
-- **WinGet:** submitted, waiting for review ([microsoft/winget-pkgs#446178](https://github.com/microsoft/winget-pkgs/pull/446178)). Once approved: `winget install UnboundAngel.RuForge`
+- **WinGet:** `winget install UnboundAngel.RuForge`
 - **From source:** see [Building from source](#building-from-source).
 
 The installer is not code-signed yet, so Windows SmartScreen may show a warning the first time you run it.
