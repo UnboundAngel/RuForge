@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, Download, Loader2, Pause, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -7,7 +7,7 @@ import { useOutsideDownloadPercent } from "@/components/music/useMusicOutsideRec
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { openUrlInExplorer } from "@/watchlist/watchlistActions";
 import { downloadFeedVideo } from "./downloadFeedVideo";
-import { FeedVideoMenu, feedMenuKey } from "./FeedVideoMenu";
+import { FeedVideoMenu } from "./FeedVideoMenu";
 import type { MenuAt } from "@/components/music/musicMenuUi";
 import { MetaParts, VideoByline } from "./VideoByline";
 import {
@@ -239,7 +239,8 @@ export const FeedVideoCard = memo(function FeedVideoCard({
   const progress = useFeedPreview((s) => (s.id === video.videoId ? s.progress : 0));
   const muted = useFeedPreview((s) => s.muted);
   const meta = [formatViewCount(video.viewCount), video.timestamp ? formatAge(video.timestamp) : null].filter(Boolean);
-  const menuKey = feedMenuKey(video);
+  // Per card, not per video: the same video can sit on two shelves (Latest and Popular).
+  const menuKey = `feed:${useId()}`;
   const menuOpen = useRuforgeStore((s) => s.activeMenu?.path === menuKey && !s.activeMenu?.floating);
   const setGalleryActiveMenu = useRuforgeStore((s) => s.setGalleryActiveMenu);
   const download = useOutsideDownloadPercent(video.url);

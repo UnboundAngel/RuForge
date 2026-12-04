@@ -40,6 +40,7 @@ import { HoverMarqueeText } from "./HoverMarqueeText";
 import { EdgeSquishScroll } from "@/components/ui/EdgeSquishScroll";
 import { buildCombinedQueuePaths } from "./musicQueueReorder";
 import { MusicArtistAboutSheet } from "./MusicArtistAboutSheet";
+import { MusicMissingCover } from "./MusicMissingCover";
 import { PlayPauseMorphIcon } from "@/components/ui/PlayPauseMorphIcon";
 
 const HEADER_EASE = [0.4, 0, 0.2, 1] as const;
@@ -379,12 +380,7 @@ export function MusicNowPlayingPanel({
               draggable={false}
             />
           ) : (
-            <div
-              className="absolute inset-0 flex items-center justify-center"
-              style={{ background: "var(--music-surface-raised)", color: "var(--music-text-muted)" }}
-            >
-              <Icon icon="solar:music-note-bold" width={48} height={48} aria-hidden />
-            </div>
+            <MusicMissingCover className="absolute inset-0 h-full w-full" />
           )}
         </div>
 
@@ -459,14 +455,7 @@ export function MusicNowPlayingPanel({
                 src={artistCoverCandidates}
                 local
                 className="absolute inset-0 block h-full w-full scale-[1.22] object-cover object-center"
-                fallback={(
-                  <div
-                    className="absolute inset-0 flex items-center justify-center"
-                    style={{ color: "var(--music-text-muted)" }}
-                  >
-                    <Icon icon="solar:music-note-bold" width={40} height={40} aria-hidden />
-                  </div>
-                )}
+                fallback={<MusicMissingCover className="absolute inset-0 h-full w-full" />}
               />
               <div
                 className="pointer-events-none absolute inset-0"
@@ -635,14 +624,7 @@ function RelatedSongTile({
             src={coverPathChain(file)}
             local
             className="absolute inset-0 block h-full w-full object-cover object-center"
-            fallback={(
-              <div
-                className="absolute inset-0 flex items-center justify-center"
-                style={{ background: "var(--music-surface-raised)", color: "var(--music-text-muted)" }}
-              >
-                <Icon icon="solar:music-note-bold" width={28} height={28} aria-hidden />
-              </div>
-            )}
+            fallback={<MusicMissingCover className="absolute inset-0 h-full w-full" />}
           />
         </div>
       </div>

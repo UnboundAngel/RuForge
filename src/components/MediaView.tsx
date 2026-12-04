@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useMemo, useCallback, type CSSProperties } from "react";
 import { motion } from "motion/react";
-import { Loader2 } from "lucide-react";
 import { MediaFile, GalleryEntry, PlaylistCollection } from "../types";
 import { getPlaybackThumbnailBar, getWatchProgress, isVideoWatched } from "../playbackStorage";
 import { useRuforgeStore } from "../store/ruforgeStore";
@@ -30,6 +29,7 @@ import { motionDuration, pageTransition } from "@/lib/overlayMotion";
 import { useLibraryPageMotion } from "./library/useLibraryPageMotion";
 import { FadePresence, PageSwap } from "./motion/PageSwap";
 import { LibraryHome } from "./library/LibraryHome";
+import { LibraryLoadingView } from "./library/LibraryLoadingView";
 import { GRID_GAP_PX, useGridColumns } from "./library/useGridColumns";
 import { useWatchlistShelf } from "./watchlist/useWatchlistShelf";
 import { fileVideoId } from "./music/musicOutsideRecommend";
@@ -480,9 +480,7 @@ export const MediaView = ({
         ) : (
         <>
         {galleryLoading && !galleryDesktopReady ? (
-          <div className="flex justify-center py-40">
-            <Loader2 className="animate-spin text-[color:var(--accent)] opacity-20" size={60} />
-          </div>
+          <LibraryLoadingView searchQuery={searchQuery} hideAudio={hideAudioFromMainLibrary} renderGrid={renderVideoGrid} />
         ) : showEmptyState ? (
           <div className="text-center space-y-2 py-36">
             <p className="text-stone-400 font-medium text-sm">{emptyCopy}</p>

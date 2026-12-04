@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { localImageSrc } from "@/lib/localImageSrc";
 import { ChevronLeft, Play, Youtube, Link } from "lucide-react";
+import { BackButton } from "../ui/BackButton";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { isAudioOnlyPath, bestCoverPath } from "@/mediaKind";
 import { flattenGalleryScanToMediaFiles } from "@/galleryScan";
@@ -234,14 +235,7 @@ export function MusicTrackView({
         
         {/* Left: Hero Art (Sticky on Desktop) */}
         <div className="w-full lg:w-1/2 lg:h-full shrink-0 flex flex-col items-center justify-center p-8 lg:p-16 relative">
-          <button
-            type="button"
-            onClick={onBack}
-            className="absolute top-6 left-6 lg:top-10 lg:left-10 flex items-center gap-2 text-white/70 hover:text-white transition-colors z-20"
-          >
-            <ChevronLeft size={18} strokeWidth={2.5} />
-            <span className="text-sm font-bold tracking-wide">Back</span>
-          </button>
+          <BackButton onClick={onBack} className="absolute left-6 top-6 z-20 lg:left-10 lg:top-10" />
 
           <div className="relative w-full max-w-xs sm:max-w-sm lg:max-w-md xl:max-w-lg aspect-square rounded-[32px] overflow-hidden group mt-16 lg:mt-0 border border-white/5">
             {coverSrc ? (

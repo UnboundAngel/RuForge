@@ -29,6 +29,7 @@ export function PlayerBarVolumeBubble({
 
   return (
     <div
+      data-tip-anchor="volume"
       className={`group/vol inline-flex h-9 shrink-0 items-center overflow-hidden rounded-full pl-[3px] pr-[3px] group-hover/vol:pr-0 ${playerBarChromeClass}`}
     >
       <button

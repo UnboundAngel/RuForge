@@ -1,5 +1,5 @@
 ---
-description: How to pick the next RuForge version number (MAJOR.MINOR.PATCH). Fires at release step 1, on any version bump, or when someone asks whether a change is a patch, minor, or major release.
+description: How to pick the next RuForge version number (MAJOR.MINOR.PATCH). Fires at release step 2, on any version bump, or when someone asks whether a change is a patch, minor, or major release.
 alwaysApply: false
 ---
 
@@ -66,7 +66,7 @@ Do not ship pre-release versions (`0.6.0-beta.1`) through `updater.json`. SemVer
 ## Where the number goes
 
 - `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` `[package] version` (+ `Cargo.lock`), all equal.
-- `STATE.md` `Shipping version` defaults to the next patch after a release. It is a placeholder until release step 1 picks the real bump.
+- `STATE.md` `Shipping version` defaults to the next patch after a release. It is a placeholder until release step 2 picks the real bump.
 - State the chosen version and the trigger that decided it in the release report.
 
 ## Examples

@@ -1,11 +1,9 @@
 import { Icon } from "@iconify/react";
-import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 
 import type { DynamicIslandContent } from "./DynamicIsland";
 import { loopModeAriaLabel } from "@/playbackLoopStorage";
-import { HoverMarqueeText } from "@/components/music/HoverMarqueeText";
 import { IslandAudioOutputControl } from "./IslandAudioOutputControl";
 import { IslandVolumeControl } from "./IslandVolumeControl";
 import { IslandWaveformHoverSlot } from "./IslandWaveformHoverSlot";
@@ -17,6 +15,7 @@ import {
 import { LoopModeSwapIcon } from "@/components/ui/LoopModeSwapIcon";
 import { PlayPauseMorphIcon } from "@/components/ui/PlayPauseMorphIcon";
 import { islandBtnClass } from "./islandButtonClass";
+import { IslandTitleCopy } from "./IslandTitleCopy";
 
 /** Half-width of rewind | play | forward cluster for wing sizing. */
 const TRANSPORT_HALF_PX = 50;
@@ -34,68 +33,6 @@ function formatClock(seconds: number): string {
 function formatRemaining(seconds: number): string {
   const s = Math.max(0, seconds);
   return s >= 3600 ? formatClock(s) : `-${formatClock(s)}`;
-}
-
-function IslandTitleCopy({ text, trackKey }: { text: string; trackKey: string }) {
-  const [copied, setCopied] = useState(false);
-  const hideRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(
-    () => () => {
-      if (hideRef.current) clearTimeout(hideRef.current);
-    },
-    [],
-  );
-
-  const handleCopy = useCallback(
-    async (e: MouseEvent<HTMLButtonElement>) => {
-      e.stopPropagation();
-      try {
-        await writeText(text);
-      } catch {
-        try {
-          await navigator.clipboard.writeText(text);
-        } catch {
-          return;
-        }
-      }
-      setCopied(true);
-      if (hideRef.current) clearTimeout(hideRef.current);
-      hideRef.current = setTimeout(() => setCopied(false), 1600);
-    },
-    [text],
-  );
-
-  return (
-    <div className="relative min-w-0 flex-1">
-      <button
-        type="button"
-        className="block w-full min-w-0 cursor-pointer text-left transition-[color] duration-150 hover:text-white/90"
-        aria-label={`Copy title: ${text}`}
-        onClick={handleCopy}
-      >
-        <HoverMarqueeText
-          text={text}
-          className="text-[16px] font-medium leading-tight text-white"
-          layoutKey={trackKey}
-        />
-      </button>
-      <AnimatePresence>
-        {copied ? (
-          <motion.span
-            key="copied"
-            initial={{ opacity: 0, y: 3 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -2 }}
-            transition={{ duration: 0.15 }}
-            className="pointer-events-none absolute left-0 top-full z-20 mt-0.5 text-[11px] tracking-wide text-zinc-400"
-          >
-            Copied
-          </motion.span>
-        ) : null}
-      </AnimatePresence>
-    </div>
-  );
 }
 
 function IslandIconButton({
@@ -136,7 +73,7 @@ function CoverArtButton({
   return (
     <button
       type="button"
-      className="group relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl shadow-lg"
+      className="group relative h-[52px] w-[52px] shrink-0 overflow-hidden rounded-xl"
       aria-label="Open player"
       onClick={(e) => {
         e.stopPropagation();
@@ -383,10 +320,10 @@ export function IslandExpandedContent({
       initial={{ opacity: 0, scale: 0.9 }}
       animate={{ opacity: 1, scale: 1, transition: { duration: 0.3, delay: 0.1 } }}
       exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.15 } }}
-      className="pointer-events-auto absolute inset-0 flex flex-col justify-between p-4"
+      className="pointer-events-auto absolute inset-0 flex flex-col justify-center gap-3 p-4"
       onClick={(e) => e.stopPropagation()}
     >
-      <div className="relative h-16 w-full overflow-hidden">
+      <div className="relative h-[52px] w-full shrink-0 overflow-hidden">
         <AnimatePresence initial={false} custom={skipDir} mode="popLayout">
           <motion.div
             key={content.trackKey || "empty"}
@@ -400,7 +337,7 @@ export function IslandExpandedContent({
           >
             <CoverArtButton src={content.coverSrc} onOpenPlayer={onOpenPlayer} />
             <div className="flex min-w-0 flex-1 flex-col justify-center">
-              <IslandTitleCopy text={content.title} trackKey={content.trackKey} />
+              <IslandTitleCopy title={content.title} artist={content.subtitle} trackKey={content.trackKey} />
               {content.subtitle ? (
                 <span className="truncate pt-0.5 text-[14px] text-zinc-400">{content.subtitle}</span>
               ) : null}
@@ -422,7 +359,7 @@ export function IslandExpandedContent({
       </div>
 
       {content.showExpandedControls ? (
-        <div className="mt-auto space-y-2 px-0.5">
+        <div className="flex flex-col gap-3 px-0.5">
           <IslandScrubber
             content={content}
             onSeek={onSeek}

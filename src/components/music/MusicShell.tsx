@@ -14,7 +14,7 @@ import { MusicArtistView } from "./MusicArtistView";
 import { MusicAlbumView } from "./MusicAlbumView";
 import { MusicLikedView } from "./MusicLikedView";
 import { MusicPlaylistView } from "./MusicPlaylistView";
-import { MusicNavPlaylists } from "./MusicNavPlaylists";
+import { LibrarySidebar } from "./library-sidebar/LibrarySidebar";
 import { MusicTopBar } from "./MusicTopBar";
 import { musicQueueSource, type MusicQueueSource } from "./musicQueueSource";
 import { MusicTrackView } from "./MusicTrackView";
@@ -116,6 +116,7 @@ import {
 } from "@/lib/youtubeAuthSurface";
 import { profileNeedsIdentityProbe } from "@/lib/youtubeProfileSession";
 import { matchHotkeyEvent } from "@/hooks/useHotkeys";
+import { useMusicAddToLastHotkey } from "./useMusicAddToLastHotkey";
 import {
   ensureRadialNavOverlay,
   setRadialNavSurfaceActive,
@@ -138,13 +139,7 @@ function logMusicExploreNavigation(
 }
 
 const sidebarEase = [0.4, 0, 0.2, 1] as const;
-const MUSIC_SHELL_HOTKEYS = [
-  "music.toggleNav",
-  "music.newPlaylist",
-  "music.goHome",
-  "music.goExplore",
-  "music.goLibrary",
-] as const;
+const MUSIC_SHELL_HOTKEYS = ["music.toggleNav", "music.newPlaylist", "music.goHome", "music.goExplore", "music.goLibrary"] as const;
 
 const SIDEBAR_FULL = "var(--music-sidebar-width)";
 const SIDEBAR_COLLAPSED = "var(--music-library-collapsed-width)";
@@ -1256,6 +1251,7 @@ export function MusicShell({
 
   const leftSlotWidth = navCollapsed ? SIDEBAR_COLLAPSED : SIDEBAR_FULL;
   const panelRadius = "var(--music-panel-radius)";
+  useMusicAddToLastHotkey();
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -1353,7 +1349,7 @@ export function MusicShell({
                 }
                 panelSlot={
                   <>
-                    {(!showExplorePanel || navCollapsed) && <MusicNavPlaylists collapsed={navCollapsed} />}
+                    {(!showExplorePanel || navCollapsed) && <LibrarySidebar collapsed={navCollapsed} />}
                     {keepExplorePanelMounted ? (
                       <div className={cn("flex flex-1 min-h-0 flex-col", (!showExplorePanel || navCollapsed) && "hidden")}>
                         <MusicExploreDownloadPanel

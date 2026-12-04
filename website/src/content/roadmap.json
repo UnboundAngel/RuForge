@@ -68,5 +68,6 @@
   { "appArea": "Infra", "difficulty": "High", "featureName": "RuForge on Mac", "priority": "Low", "status": "To-Do" },
   { "appArea": "Explorer", "difficulty": "Medium", "featureName": "download buttons under the YouTube page, like Music has", "priority": "Medium", "status": "To-Do" },
   { "appArea": "Player", "difficulty": "Medium", "featureName": "volume leveling, so every file plays at a steady volume", "priority": "High", "status": "To-Do", "roadmapStatus": "unreleased" },
-  { "appArea": "Player", "difficulty": "Medium", "featureName": "an equalizer with a draggable curve and presets like Bass Booster, Jazz and Vocal Booster", "priority": "Medium", "status": "To-Do", "roadmapStatus": "planned" }
+  { "appArea": "Player", "difficulty": "Medium", "featureName": "an equalizer with a draggable curve and presets like Bass Booster, Jazz and Vocal Booster", "priority": "Medium", "status": "To-Do", "roadmapStatus": "planned" },
+  { "appArea": "Notifications", "difficulty": "Medium", "featureName": "real art for every achievement you unlock in the bell", "priority": "Medium", "status": "To-Do", "roadmapStatus": "planned" }
 ]

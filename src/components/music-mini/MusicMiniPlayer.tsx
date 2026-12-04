@@ -24,10 +24,12 @@ import { MusicMiniProgressBar } from "./MusicMiniProgressBar";
 import { MusicMiniTransport } from "./MusicMiniTransport";
 import { useMusicMiniWindowChrome } from "./useMusicMiniWindowChrome";
 import { coverSrcFor, useMusicMiniPlayback } from "./useMusicMiniPlayback";
+import { useVolumeLeveler } from "@/playback/loudness/volumeLeveler";
 
 export default function MusicMiniPlayer() {
   const chrome = useMusicMiniWindowChrome();
   const playback = useMusicMiniPlayback();
+  useVolumeLeveler(playback.audioRef);
   const playbackRef = useRef(playback);
   playbackRef.current = playback;
   const [isExpanded, setIsExpanded] = useState(false);

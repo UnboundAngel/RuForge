@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft } from "lucide-react";
+import { BackButton } from "../ui/BackButton";
 import type { MediaFile } from "@/types";
+import { cn } from "@/lib/utils";
 import { MusicPlaylistCover } from "./MusicPlaylistCover";
+import { useMusicCoverDrop } from "./useMusicCoverDrop";
+import { musicCollectionDragProps, type MusicCollection } from "./add-songs/musicCollectionDrag";
 
 type Props = {
   title: string;
+  /** Line above the title; downloaded albums read "Album". */
+  kindLabel?: string;
   /** Shown under the title in muted text, like Spotify; clicking it opens Edit details. */
   description?: string;
   onEditDescription?: () => void;
@@ -19,6 +24,10 @@ type Props = {
   onBack?: () => void;
   /** Action bar; sits on the same tinted backdrop so the color fades out beneath it. */
   children?: React.ReactNode;
+  /** Lets the cover be dragged onto Your Library. */
+  drag?: MusicCollection | null;
+  /** Song art dropped on the cover becomes the playlist's cover. */
+  onSetCover?: (path: string) => void;
 };
 
 /** Spotify-style total: "2 hr 45 min" for long lists, "23 min 12 sec" for short ones. */
@@ -34,6 +43,7 @@ export function formatPlaylistLength(seconds: number): string {
 
 export function MusicPlaylistHeader({
   title,
+  kindLabel = "Playlist",
   description,
   onEditDescription,
   tracks,
@@ -44,7 +54,10 @@ export function MusicPlaylistHeader({
   onRename,
   onBack,
   children,
+  drag,
+  onSetCover,
 }: Props) {
+  const coverDrop = useMusicCoverDrop(onSetCover);
   const [editing, setEditing] = useState(startEditing);
   const [draft, setDraft] = useState(title);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -76,25 +89,27 @@ export function MusicPlaylistHeader({
       </div>
 
       {onBack ? (
-        <button
-          type="button"
-          onClick={onBack}
-          className="absolute top-3 left-4 z-20 flex items-center gap-1 text-sm text-white/70 hover:text-white transition-colors"
-        >
-          <ChevronLeft size={16} /> Back
-        </button>
+        <BackButton onClick={onBack} className="absolute top-3 left-4 z-20" />
       ) : null}
 
       <div className={`relative z-10 flex items-end gap-6 px-6 pb-6 ${onBack ? "pt-14" : "pt-6"}`}>
-        <MusicPlaylistCover
-          files={tracks}
-          coverFile={coverFile}
-          src={coverSrc}
-          className="w-48 h-48 shrink-0 shadow-[0_8px_40px_rgba(0,0,0,0.5)]"
-          iconSize={64}
-        />
+        <div
+          ref={coverDrop.target}
+          {...coverDrop.attrs}
+          className={cn("shrink-0 transition-[transform,filter] duration-200", coverDrop.over && "scale-[1.03] brightness-110")}
+          {...musicCollectionDragProps(drag ?? null)}
+        >
+          <MusicPlaylistCover
+            files={tracks}
+            coverFile={coverFile}
+            src={coverSrc}
+            className="w-48 h-48 shadow-[0_8px_40px_rgba(0,0,0,0.5)]"
+            iconSize={64}
+          />
+        </div>
+        {coverDrop.flyEl}
         <div className="min-w-0 flex-1 pb-1">
-          <p className="text-sm font-medium text-white">Playlist</p>
+          <p className="text-sm font-medium text-white">{kindLabel}</p>
           {editing ? (
             <input
               ref={inputRef}

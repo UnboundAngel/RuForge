@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { AlertTriangle, CircleCheck, CircleX, Loader2, X } from "lucide-react";
 import { useRuforgeStore, type RuforgeNotification } from "@/store/ruforgeStore";
+import { TipBox } from "@/components/tips/TipBox";
 
 const ICONS: Record<
   NonNullable<RuforgeNotification["type"]>,
@@ -16,11 +17,13 @@ const ICONS: Record<
  * The one toast host for every mode: bottom-center pills, colors from `.rf-toast` per mode.
  * Above the downloader and Settings overlays (z-300), under fullscreen and confirm dialogs.
  */
-export function AppToastHost({ clearPlayerDock }: { clearPlayerDock: boolean }) {
+export function AppToastHost({ clearPlayerDock, tips = false }: { clearPlayerDock: boolean; tips?: boolean }) {
   const notifications = useRuforgeStore((s) => s.notifications);
   const dismiss = useRuforgeStore((s) => s.dismissNotification);
 
   return (
+    <>
+    {tips ? <TipBox clearPlayerDock={clearPlayerDock} /> : null}
     <div
       className={`pointer-events-none fixed inset-x-0 z-[350] flex flex-col items-center gap-2 px-4 ${
         clearPlayerDock ? "bottom-28" : "bottom-12"
@@ -72,5 +75,6 @@ export function AppToastHost({ clearPlayerDock }: { clearPlayerDock: boolean }) 
         })}
       </AnimatePresence>
     </div>
+    </>
   );
 }

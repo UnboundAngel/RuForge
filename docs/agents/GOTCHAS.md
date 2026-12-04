@@ -8,7 +8,7 @@ Cross-cutting landmines with no single feature directory. Root [`AGENTS.md`](../
 
 ## Title bar drag regions
 
-Title bar drag regions ignore z-order. New title bar buttons need the drag strip offset moved or clicks get eaten.
+Tauri starts a window drag only when the element under the cursor carries `data-tauri-drag-region` (or an ancestor carries `="deep"`); buttons, links and `role="button"` block it. So drag strips must reach every gap, and clickable chrome must sit above them. The main strip runs under `WindowControls`, which is itself a deep region, so new title bar buttons need no offset change.
 
 ## Background Rust work
 

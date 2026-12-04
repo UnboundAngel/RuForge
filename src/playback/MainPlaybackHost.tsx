@@ -10,9 +10,12 @@ import { isAudioOnlyPath } from "@/mediaKind";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 
 import { shouldHostOwnBridge } from "./bridgeArbitration";
+import { useLevelingBacklogPrompt } from "./loudness/useLevelingBacklogPrompt";
+import { startMainVolumeLeveler } from "./loudness/volumeLeveler";
 import { MainAudioPlaybackContext, MainAudioTimeContext } from "./mainAudioPlaybackContext";
 
 ensureAudioOutputSinkBinding();
+startMainVolumeLeveler();
 
 export function MainPlaybackHost({ children }: { children: React.ReactNode }) {
   const audioARef = useRef<HTMLAudioElement | null>(null);
@@ -30,6 +33,7 @@ export function MainPlaybackHost({ children }: { children: React.ReactNode }) {
   pausedRef.current = playback.paused;
 
   const bridgeActive = shouldHostOwnBridge(playingFile, activityOwner);
+  useLevelingBacklogPrompt();
 
   useLayoutEffect(() => {
     if (!audioARef.current || !audioBRef.current) return;

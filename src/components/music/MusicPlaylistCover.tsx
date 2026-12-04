@@ -2,7 +2,7 @@ import { ListMusic } from "lucide-react";
 import { useImageFallback } from "@/components/ui/FallbackImg";
 import type { MediaFile } from "@/types";
 import { cn } from "@/lib/utils";
-import { LikedSongsCover } from "./LikedSongsCover";
+import { TrackMosaicCover } from "./LikedSongsCover";
 
 type Props = {
   files: MediaFile[];
@@ -32,5 +32,5 @@ export function MusicPlaylistCover({ files, coverFile, src, className, iconSize 
     );
   }
 
-  return <LikedSongsCover files={coverFile ? [coverFile] : files} className={className} radius={radius} emptyIcon={icon} thumb={thumb} />;
+  return <TrackMosaicCover files={coverFile ? [coverFile] : files} className={className} radius={radius} emptyIcon={icon} thumb={thumb} />;
 }

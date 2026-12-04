@@ -1,7 +1,9 @@
 import { bestCoverPath } from "@/mediaKind";
 import type { MediaFile } from "@/types";
 import type { VirtualPlaylistRecord } from "@/virtualPlaylists";
+import { isDownloadedAlbum } from "@/lib/downloadedAlbums";
 import { artistKeyFromFile, primaryArtist, rawArtistFromFile } from "./musicArtist";
+import { buildTrackPathMap, playlistCoverFile, resolveMusicPlaylistTracks } from "./musicPlaylists";
 
 export type LibrarySort = "recents" | "alphabetical" | "custom";
 export type LibraryFilter = "playlists" | "artists" | null;
@@ -38,16 +40,69 @@ function matches(name: string, query: string): boolean {
   return !q || name.toLowerCase().includes(q);
 }
 
-/** Playlists for the sidebar: filtered by "Search in Your Library", then sorted. Custom keeps store order. */
+/**
+ * Custom order: playlists the user never placed (new ones) on top, newest first, then the
+ * placed ones by position. Matches the old newest-first order until the first drag.
+ */
+export function compareCustomOrder(a: VirtualPlaylistRecord, b: VirtualPlaylistRecord): number {
+  const ao = a.libraryOrder;
+  const bo = b.libraryOrder;
+  if (ao === undefined || bo === undefined) {
+    if (ao === bo) return b.updatedAt - a.updatedAt;
+    return ao === undefined ? -1 : 1;
+  }
+  return ao - bo;
+}
+
+/** `ids` with `dragId` moved next to `targetId`. */
+export function placeId(ids: string[], dragId: string, targetId: string, where: "before" | "after"): string[] {
+  if (dragId === targetId) return ids;
+  const rest = ids.filter((id) => id !== dragId);
+  const at = rest.indexOf(targetId);
+  if (at < 0) return ids;
+  rest.splice(where === "before" ? at : at + 1, 0, dragId);
+  return rest;
+}
+
+export type SidebarPlaylist = {
+  record: VirtualPlaylistRecord;
+  title: string;
+  /** Resolved audio tracks in record order. */
+  tracks: MediaFile[];
+  coverFile: MediaFile | null;
+};
+
+/**
+ * Playlists for the sidebar: resolved against the library once, filtered by "Search in Your
+ * Library", then sorted (Custom: see compareCustomOrder). Downloaded albums and folders with no
+ * playable audio are hidden; user-made playlists always show, even when empty.
+ */
 export function sidebarPlaylists(
   records: VirtualPlaylistRecord[],
+  libraryTracks: MediaFile[],
   sort: LibrarySort,
   query: string,
-): VirtualPlaylistRecord[] {
-  const shown = records.filter((r) => matches(r.title, query));
-  if (sort === "recents") return [...shown].sort((a, b) => b.updatedAt - a.updatedAt);
-  if (sort === "alphabetical") return [...shown].sort((a, b) => collator.compare(a.title, b.title));
-  return shown;
+): SidebarPlaylist[] {
+  const byKey = buildTrackPathMap(libraryTracks);
+  // An empty library is a scan still loading or a drive offline, not proof the folders are gone.
+  const libraryLoaded = libraryTracks.length > 0;
+  const rows: SidebarPlaylist[] = [];
+  for (const record of records) {
+    const { tracks } = resolveMusicPlaylistTracks(record, byKey);
+    if (libraryLoaded && tracks.length === 0 && record.sourceFolder) continue;
+    if (isDownloadedAlbum(record, tracks)) continue;
+    const title = record.title;
+    if (!matches(title, query)) continue;
+    rows.push({
+      record,
+      title,
+      tracks,
+      coverFile: playlistCoverFile(record, tracks, byKey),
+    });
+  }
+  if (sort === "recents") return rows.sort((a, b) => b.record.updatedAt - a.record.updatedAt);
+  if (sort === "alphabetical") return rows.sort((a, b) => collator.compare(a.title, b.title));
+  return rows.sort((a, b) => compareCustomOrder(a.record, b.record));
 }
 
 export type SidebarArtist = {

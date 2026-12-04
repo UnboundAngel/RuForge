@@ -11,6 +11,7 @@ import type { MusicView } from "@/store/types";
 import { MusicSearchSuggestions, type MusicSearchSuggestion } from "./MusicSearchSuggestions";
 import { forgetMusicSearch, rememberMusicSearch, useMusicSearchHistory } from "./musicSearchHistory";
 import { useMusicLibraryTracks, useMusicPlaylistRecords } from "./useMusicPlaylists";
+import { MUSIC_RED_HOVER } from "./musicNavStyles";
 import { searchMusicLibrary } from "./musicLibrarySearch";
 import type { PlayHistoryEntry } from "./musicPlayHistory";
 import type { MediaFile } from "@/types";
@@ -28,8 +29,6 @@ const MAX_RECENT_PLAYS = 8;
 const MAX_SUGGESTIONS = 14;
 
 const MUSIC_SEARCH_HOTKEY = ["music.search"] as const;
-
-const RED_HOVER = "hover:bg-[color-mix(in_srgb,var(--music-accent)_22%,#1f1f1f)]";
 
 type Props = {
   activeView: MusicView;
@@ -168,7 +167,7 @@ export function MusicTopBar({
             "rf-music-tooltip-anchor rf-music-press h-[var(--rf-titlebar-ctl-h)] w-[var(--rf-titlebar-ctl-h)] shrink-0 flex items-center justify-center rounded-full bg-white/[0.08] transition-colors duration-200",
             homeActive
               ? "text-[color:var(--music-accent)]"
-              : cn("text-white/60 hover:text-white", RED_HOVER),
+              : cn("text-white/60 hover:text-white", MUSIC_RED_HOVER),
           )}
           aria-label={homeTooltip}
           aria-current={homeActive ? "page" : undefined}

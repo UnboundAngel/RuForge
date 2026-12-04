@@ -1,0 +1,14 @@
+/* Achievements sneak peek stage: the art's own face gradient and rays, scaled up so the pieces sit on their world. */
+.rf-wn-stage {
+  background: radial-gradient(95% 70% at 50% 74%, #4a1fa0 0%, #24104f 52%, #12072c 100%);
+}
+
+.rf-wn-stage-rays {
+  background: repeating-conic-gradient(from 0deg at 50% 76%, rgb(255 255 255 / 0.075) 0deg 4deg, transparent 4deg 13deg);
+  mask-image: radial-gradient(80% 60% at 50% 76%, #000 0%, transparent 100%);
+}
+
+/* Depth for the art only, in the stage's own night hue so it never reads as a grey halo. */
+.rf-wn-stage-piece {
+  filter: drop-shadow(0 8px 12px rgb(10 3 28 / 0.55));
+}

@@ -40,7 +40,7 @@ Matching: any casing, typos, and Angel's German swaps (`ich`=`I`, `bin`=`am`, `u
 
 ### Screenshots of the app
 
-Screenshot the real running app, never a stubbed harness. Start `npm run dev:app:debug` (same as `dev:app` plus WebView2 CDP on `RUFORGE_CDP_PORT`, default 9222; Angel's instance may already have it), then `node scripts/dev/shot.mjs <name> [--selector css] [--eval js]... [--hover css] [--click css] [--key k] [--wait ms] [--wait-for css] [--settle ms] [--page substr] [--port n]`. Steps run in order; `--eval` prints its return value (never throw to read data), and selectors match the first visible element. It writes `.screenshots/<name>.png`. `--eval/--hover/--click/--key/--wait/--wait-for` are ordered steps and repeat (`--key` is a Playwright key like `Escape` or `Control+K`); `--settle` is the final pause before the shot (default 300). Lucide icons are targetable as `svg.lucide-<name>` (e.g. `--click "svg.lucide-message-square"`). Leave the app as you found it: close panels you opened, never toggle fullscreen or change settings. `--list` shows the webviews (main, Explorer, island); `--state` prints location. It only disconnects, the app keeps running. Take screenshots only to check your own work. If the app is unreachable, start `npm run dev:app:debug` yourself in a terminal tab and wait for the CDP port; do not ask Angel.
+Screenshot the real running app, never a stubbed harness. Start `npm run dev:app:debug` (same as `dev:app` plus WebView2 CDP on `RUFORGE_CDP_PORT`, default 9222; Angel's instance may already have it), then `node scripts/dev/shot.mjs <name> [--selector css] [--eval js]... [--hover css] [--click css] [--key k] [--wait ms] [--wait-for css] [--settle ms] [--scale n] [--page substr] [--port n]`. Steps run in order; `--eval` prints its return value (never throw to read data), and selectors match the first visible element. It writes `.screenshots/<name>.png`. `--eval/--hover/--click/--key/--wait/--wait-for` are ordered steps and repeat (`--key` is a Playwright key like `Escape` or `Control+K`); `--settle` is the final pause before the shot (default 300). Shots save at half resolution (`--scale`, default 0.5); pass `--scale 1` only when fine detail matters. Lucide icons are targetable as `svg.lucide-<name>` (e.g. `--click "svg.lucide-message-square"`). Leave the app as you found it: close panels you opened, never toggle fullscreen or change settings. `--list` shows the webviews (main, Explorer, island); `--state` prints location. It only disconnects, the app keeps running. Take screenshots only to check your own work. If the app is unreachable, start `npm run dev:app:debug` yourself in a terminal tab and wait for the CDP port; do not ask Angel.
 
 ### Recording demo clips
 
@@ -52,7 +52,7 @@ Angel's own captures: Settings > Debugging > Recording mode (session only, reset
 
 Publish only with `RUFORGE_PUBLISH=1 node scripts/publish-snapshot.mjs "<message>"` (release skill or Angel asks). Website-only between releases: add `--only website` (dry-run first) so unreleased app code stays private. Private-only paths: `scripts/private-only-paths.txt`.
 
-Edit in place. No ad-hoc scripts to search/replace source; `scripts/` is maintainer tooling only. Never `git checkout` / `git restore` / `git reset` user work. Repair forward.
+Edit in place with the Edit/Write tools. No ad-hoc scripts, heredocs or `sed` to write or replace source: Git Bash on Windows silently drops backslashes (regexes like `/[\\/]/` break and still type-check); `scripts/` is maintainer tooling only. Never `git checkout` / `git restore` / `git reset` user work. Repair forward.
 
 ## Releases
 
@@ -75,7 +75,7 @@ When unsure, skip. Refresh `STATE.md` `## Now` only if priorities moved.
 
 No emdashes. Anywhere: code comments, commits, release notes, `updater.json`, STATE, chat. Hyphens in compound words are fine.
 
-No AI tells. No "delve", "it is worth noting", "in conclusion", hedging preambles, "I hope this helps". Terse, factual, direct, chat included. Hardest on text that ships to users.
+No AI tells. No "delve", "it is worth noting", "in conclusion", hedging preambles, "I hope this helps". Terse, factual, direct, chat included. Hardest on text that ships to users. Copy that talks to users (dialogs, prompts, notices) follows Angel's voice: [`docs/agents/angel-voice.md`](docs/agents/angel-voice.md).
 
 Screenshots in chat, every time, both steps:
 
@@ -125,6 +125,16 @@ File size is capped per kind of file, in lines (Rust stops counting at its `#[cf
 - Plan anything with several parts as a folder module from the start (`commands/<feature>/mod.rs` plus one file per part, `components/<feature>/`), not one file that gets split later.
 - Files already over their limit are listed in `scripts/file-size-baseline*.json`. They may shrink, never grow. Put new code in a new file next to them, and split them when a task touches them and the split is cheap.
 - The pre-push hook checks every file a push touches, and `commit and push` lowers baselines automatically. Never raise a limit or a baseline to get a push through; split the file, or ask Angel.
+
+### Write it audit-clean
+
+Write to these the first time. Before calling work finished, read your own `git diff` against them once; you will have skipped some, so that pass is not optional.
+
+- **Reuse before writing.** Grep for an existing helper before adding one. Paths compare through `mediaPathKey` / `mediaPathsMatch` (`src/lib/mediaPathMatch.ts`), never `===` or a local copy.
+- **Hot paths do no scans.** Code that runs per pointer move, per drop-zone label or accept, or per render must not loop over the library or a playlist for each item. Index once into a `Map`/`Set`, caching in a `WeakMap` keyed by the immutable array or record. Handlers that fire every frame read live values from a ref instead of re-subscribing.
+- **Edge inputs on list edits.** Ask what happens if the same path arrives twice, if it is already present (including under a new path after a relink or move), and if the input is empty. Dedupe; merge, never duplicate.
+- **Least privilege at the Rust boundary.** Anything a command reads from the host (drops, pickers) stays on the host behind an id; JS never passes the raw paths back. Validate in Rust, not JS. Anything that persists (scan roots, config) refuses broad targets: drive roots, the profile, temp, system folders. Filesystem walks skip symlinks and junctions plus hidden and system entries, and cap entries visited, not just results. Origin checks match the exact app origin. Do a red-team pass in proportion: when a change adds a command, an IPC message or a persisted path, check what a remote page, another app webview or a hostile file could make it do.
+- **Comments:** the test in AGENT-REFERENCE section 1 applies to every line you add, docstrings included.
 
 ## Scheduled features
 

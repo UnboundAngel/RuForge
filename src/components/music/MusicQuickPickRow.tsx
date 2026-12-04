@@ -7,6 +7,7 @@ import { useRuforgeStore } from "@/store/ruforgeStore";
 import { useOptionalMainAudioPlayback } from "@/playback/mainAudioPlaybackContext";
 import { PlayPauseMorphIcon } from "@/components/ui/PlayPauseMorphIcon";
 import { HoverMarqueeText } from "./HoverMarqueeText";
+import { musicTrackDragProps } from "./musicDragImage";
 
 type Props = {
   file: MediaFile;
@@ -59,6 +60,7 @@ export function MusicQuickPickRow({
 
   return (
     <div
+      {...musicTrackDragProps(file)}
       className={rowClass}
       style={rowStyle}
       onClick={onClick}

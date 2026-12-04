@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef, memo } from "react";
 import { motion } from "motion/react";
-import { MoreVertical, Loader2, Trash2, Image as ImageIcon, Video, Volume2, VolumeX, Play, Music, FileText, FolderOutput, FolderOpen, Clock, UserCheck, UserPlus, CircleUserRound, ListStart, ListEnd } from "lucide-react";
+import { MoreVertical, Loader2, Trash2, Image as ImageIcon, Video, Volume2, VolumeX, Play, Music, FileText, FolderOutput, FolderOpen, Clock, UserCheck, UserPlus, CircleUserRound, ListStart, ListEnd, AlignLeft, ListTree, type LucideIcon } from "lucide-react";
 import { addToQueue, playNext } from "@/lib/videoQueue";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { localImageSrc } from "@/lib/localImageSrc";
-import { copyTranscriptForFile, type TranscriptVariant } from "@/copyTranscript";
+import { TRANSCRIPT_BY_CHAPTER_LABEL, copyTranscriptForFile, hasTranscriptChapters, type TranscriptVariant } from "@/copyTranscript";
 import { isAudioOnlyPath } from "@/mediaKind";
 import type { MediaFile } from "@/types";
 import { formatStorageSize } from "@/formatStorageSize";
@@ -40,11 +40,12 @@ function mediaDisplayTitle(file: MediaFile): string {
 }
 
 const PREVIEW_HOVER_DELAY_MS = 420;
+const TRANSCRIPT_FLYOUT_WIDTH = 168;
 
-const TRANSCRIPT_FORMATS: ReadonlyArray<readonly [TranscriptVariant, string]> = [
-  ["plain", "Plain text"],
-  ["timestamped", "With timestamps"],
-  ["markdown", "Markdown"],
+const TRANSCRIPT_FORMATS: ReadonlyArray<readonly [TranscriptVariant, string, LucideIcon]> = [
+  ["plain", "Plain text", AlignLeft],
+  ["timestamped", "With timestamps", Clock],
+  ["markdown", TRANSCRIPT_BY_CHAPTER_LABEL, ListTree],
 ];
 
 export const VideoCard = memo(function VideoCard({
@@ -423,14 +424,15 @@ export const VideoCard = memo(function VideoCard({
               label="Copy transcript"
               ariaLabel="Copy transcript"
               icon={<FileText size={icon} strokeWidth={2.25} />}
+              flyoutWidth={TRANSCRIPT_FLYOUT_WIDTH}
               renderFlyout={() => (
                 <MusicMenuSection label="Format" tone={MUSIC_MENU_TONES.file}>
-                  {TRANSCRIPT_FORMATS.map(([variant, label]) => (
+                  {TRANSCRIPT_FORMATS.filter(([v]) => v !== "markdown" || hasTranscriptChapters(file)).map(([variant, label, FormatIcon]) => (
                     <MusicMenuRow
                       key={variant}
                       tone={MUSIC_MENU_TONES.file}
                       label={label}
-                      icon={<FileText size={icon} strokeWidth={2.25} />}
+                      icon={<FormatIcon size={icon} strokeWidth={2.25} />}
                       onClick={act(() => void copyTranscriptForFile(file, variant))}
                     />
                   ))}

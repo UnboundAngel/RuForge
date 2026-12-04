@@ -5,6 +5,27 @@ export function uiVolumeToGain(ui: number): number {
   return u * u;
 }
 
+/** Last slider-derived gain per element, so the volume leveler can re-apply without knowing the slider. */
+const baseGains = new WeakMap<HTMLMediaElement, number>();
+/** Volume leveling multiplier per element (1 when absent). */
+const levelGains = new WeakMap<HTMLMediaElement, number>();
+
+/** Element volume for slider value `ui` with leveling applied. Element volume cannot exceed 1. */
+export function mediaOutputGain(el: HTMLMediaElement, ui: number): number {
+  const base = uiVolumeToGain(ui);
+  baseGains.set(el, base);
+  return Math.min(1, base * (levelGains.get(el) ?? 1));
+}
+
+export function setMediaLevelGain(el: HTMLMediaElement, level: number): void {
+  if (level === 1) levelGains.delete(el);
+  else levelGains.set(el, level);
+  const base = baseGains.get(el);
+  if (base == null) return;
+  const next = Math.min(1, base * level);
+  if (Math.abs(el.volume - next) > 1e-4) el.volume = next;
+}
+
 /** Elements under a temporary mute hold, mapped to the mute state players asked for meanwhile. */
 const muteHolds = new WeakMap<HTMLMediaElement, boolean>();
 
@@ -28,7 +49,7 @@ export function applyMediaOutputState(
   volume: number,
   muted: boolean,
 ): void {
-  el.volume = uiVolumeToGain(volume);
+  el.volume = mediaOutputGain(el, volume);
   if (muteHolds.has(el)) {
     muteHolds.set(el, muted);
     el.muted = true;

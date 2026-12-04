@@ -29,6 +29,8 @@ import { useMusicPreviewBridge } from "./MusicPreviewButton";
 import { MusicPlaylistHeader, formatPlaylistLength } from "./MusicPlaylistHeader";
 import { IMPORT_ROW_GRID, ImportLibraryGroup, ImportRowView } from "./MusicPlaylistImportRow";
 import { useMusicLibraryTracks } from "./useMusicPlaylists";
+import { askMergeIntoSimilar, findSimilarMusicPlaylist } from "./similarPlaylist";
+import { loadVirtualPlaylistRecords } from "@/virtualPlaylists";
 
 const FIELD =
   "w-full rounded-xl border border-transparent bg-white/[0.06] px-3.5 text-sm text-white placeholder:text-white/40 outline-none transition-colors hover:bg-white/[0.08] focus:border-white/[0.16] focus:bg-white/[0.1] caret-[#ff0033]";
@@ -435,7 +437,14 @@ function ReviewFooter() {
   const owned = picked.filter((r) => importRowOwnedFile(r, byId)).length;
   const downloads = picked.length - owned;
 
-  const save = () => {
+  const save = async () => {
+    const { name, targetId } = useImportSession.getState();
+    // A same-named playlist is already joined without asking; this catches the near misses.
+    if (!targetId && !importMergeTarget(name)) {
+      const seeds = picked.flatMap((r) => importRowOwnedFile(r, byId) ?? []);
+      const hit = findSimilarMusicPlaylist(loadVirtualPlaylistRecords(), name, seeds.map((f) => f.path));
+      if (hit && (await askMergeIntoSimilar(hit, seeds))) useImportSession.setState({ targetId: hit.record.id });
+    }
     const res = savePlaylistImport();
     if (!res) return;
     noteOnboardingEvent("import-saved");
@@ -464,7 +473,7 @@ function ReviewFooter() {
       <MusicModalBtn onClick={resetPlaylistImport} className="h-9 px-4 text-[13px]">
         Start over
       </MusicModalBtn>
-      <MusicModalBtn variant="primary" onClick={save} disabled={!picked.length} className="h-9 px-5 text-[13px]">
+      <MusicModalBtn variant="primary" onClick={() => void save()} disabled={!picked.length} className="h-9 px-5 text-[13px]">
         Save {picked.length || ""} {picked.length === 1 ? "song" : "songs"}
       </MusicModalBtn>
     </>

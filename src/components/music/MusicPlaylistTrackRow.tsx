@@ -12,8 +12,15 @@ import { MusicTrackIndexPlay } from "./MusicTrackIndexPlay";
 import { primaryArtist } from "./musicArtist";
 import { musicTrackIdentityKey } from "./musicShelfDedup";
 import { isLikedKey } from "./musicLikedTracks";
-import { setMusicTrackDragData } from "./musicPlaylists";
-import { setMusicTrackDragImage } from "./musicDragImage";
+import {
+  beginMusicPointerDrag,
+  MUSIC_DROP_ATTR,
+  useMusicDropZone,
+  type MusicDragMods,
+  type MusicDragPayload,
+  type MusicDragStart,
+} from "./add-songs/musicPointerDrag";
+import type { RowSelectMods } from "./usePlaylistRowDrag";
 import {
   formatDateAdded,
   trackAlbum,
@@ -130,19 +137,19 @@ type Props = {
   showPause: boolean;
   selected: boolean;
   menuOpen: boolean;
-  reorderable: boolean;
-  /** This row is the one being dragged. */
+  /** This row is among the ones being dragged. */
   dragging: boolean;
   dropIndicator: "above" | "below" | null;
-  onSelect: (path: string) => void;
+  /** True when the click only changed the selection (Ctrl or Shift held). */
+  onSelect: (path: string, mods: RowSelectMods) => boolean;
   onPlay: (file: MediaFile) => void;
   /** Index button: pauses or resumes the playing row, starts any other. */
   onPlayToggle: (file: MediaFile) => void;
   onContextMenu: (e: React.MouseEvent, file: MediaFile) => void;
-  onReorderStart: (path: string) => void;
-  onReorderOver: (e: React.DragEvent, path: string) => void;
-  onReorderDrop: (path: string) => void;
-  onReorderEnd: () => void;
+  onDragStart: (file: MediaFile) => MusicDragStart | null;
+  onRowOver: (path: string, over: boolean) => void;
+  onRowDrop: (path: string, payload: Extract<MusicDragPayload, { kind: "paths" }>, mods: MusicDragMods) => void;
+  rowLabel: (payload: MusicDragPayload, mods: MusicDragMods) => string | undefined;
 };
 
 export const MusicPlaylistTrackRow = memo(function MusicPlaylistTrackRow({
@@ -154,17 +161,16 @@ export const MusicPlaylistTrackRow = memo(function MusicPlaylistTrackRow({
   showPause,
   selected,
   menuOpen,
-  reorderable,
   dragging,
   dropIndicator,
   onSelect,
   onPlay,
   onPlayToggle,
   onContextMenu,
-  onReorderStart,
-  onReorderOver,
-  onReorderDrop,
-  onReorderEnd,
+  onDragStart,
+  onRowOver,
+  onRowDrop,
+  rowLabel,
 }: Props) {
   const cover = bestCoverPath(file);
   const title = trackTitle(file);
@@ -174,30 +180,32 @@ export const MusicPlaylistTrackRow = memo(function MusicPlaylistTrackRow({
   const liked = useRuforgeStore((s) => isLikedKey(s.musicLikedKeys, identityKey));
   const compact = view === "compact";
   const lit = selected || menuOpen;
+  const dropId = useMusicDropZone({
+    accepts: (p) => p.kind === "paths" && p.paths.length > 0,
+    drop: (p, mods) => {
+      if (p.kind === "paths") onRowDrop(file.path, p, mods);
+    },
+    setOver: (over) => onRowOver(file.path, over),
+    label: rowLabel,
+  });
 
   return (
     <div
-      draggable
-      onDragStart={(e) => {
-        setMusicTrackDragData(e, [file.path]);
-        setMusicTrackDragImage(e, file);
-        if (reorderable) onReorderStart(file.path);
+      {...{ [MUSIC_DROP_ATTR]: dropId }}
+      onPointerDown={(e) => {
+        // Ctrl and Shift clicks pick rows; they must not start a drag.
+        if (!e.ctrlKey && !e.metaKey && !e.shiftKey) beginMusicPointerDrag(e, () => onDragStart(file));
       }}
-      onDragOver={(e) => onReorderOver(e, file.path)}
-      onDrop={(e) => {
-        e.preventDefault();
-        onReorderDrop(file.path);
-      }}
-      onDragEnd={onReorderEnd}
-      onClick={() => {
-        onSelect(file.path);
+      onDragStart={(e) => e.preventDefault()}
+      onClick={(e) => {
+        if (onSelect(file.path, { toggle: e.ctrlKey || e.metaKey, range: e.shiftKey })) return;
         // The current song resumes if paused but never restarts or pauses from a row click.
         if (!isPlaying) onPlay(file);
         else if (!showPause) onPlayToggle(file);
       }}
       onContextMenu={(e) => {
         e.preventDefault();
-        onSelect(file.path);
+        onSelect(file.path, { toggle: false, range: false });
         onContextMenu(e, file);
       }}
       aria-selected={selected}

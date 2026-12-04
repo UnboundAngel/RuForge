@@ -20,6 +20,7 @@ import { LikedSongsCover } from "./LikedSongsCover";
 import { HoverMarqueeText } from "./HoverMarqueeText";
 import { buildSmartShuffleOrder } from "./musicSmartShuffle";
 import { MusicTrackIndexPlay } from "./MusicTrackIndexPlay";
+import { MusicMissingCover } from "./MusicMissingCover";
 import { musicTrackDragProps } from "./musicDragImage";
 import { MusicLibraryPlaylistsGrid } from "./MusicLibraryPlaylistsGrid";
 
@@ -64,14 +65,7 @@ function SongRow({ file, index, isPlaying, onClick, onContextMenu, menuOpen }: S
       {coverSrc ? (
         <img src={coverSrc} alt="" className="w-11 h-11 rounded shrink-0 object-cover" style={{ borderRadius: "var(--music-card-radius)" }} />
       ) : (
-        <div
-          className="w-11 h-11 rounded shrink-0 flex items-center justify-center"
-          style={{ borderRadius: "var(--music-card-radius)", background: "var(--music-surface-raised)", color: "var(--music-text-muted)" }}
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
-          </svg>
-        </div>
+        <MusicMissingCover className="w-11 h-11 shrink-0 rounded-[var(--music-card-radius)]" />
       )}
       <div className="flex-1 min-w-0">
         <div
@@ -146,14 +140,7 @@ function AlbumRow({ album, artist, covers, trackCount, onClick, onContextMenu }:
             className="w-full h-full object-cover transition-transform duration-300 group-hover/album:scale-[1.03]"
           />
         ) : (
-          <div
-            className="w-full h-full flex items-center justify-center"
-            style={{ color: "var(--music-text-muted)" }}
-          >
-            <svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
-            </svg>
-          </div>
+          <MusicMissingCover className="w-full h-full" />
         )}
         <div className="absolute inset-0 bg-black/45 flex items-center justify-center opacity-0 group-hover/album:opacity-100 transition-opacity duration-200">
           <div
@@ -206,7 +193,7 @@ function ArtistRow({ artist, trackCount, cover, onClick, onContextMenu }: Artist
         {coverSrc ? (
           <img src={coverSrc} alt="" className="w-full h-full object-cover" />
         ) : (
-          artist.charAt(0).toUpperCase()
+          <MusicMissingCover className="w-full h-full" />
         )}
       </div>
       <div className="flex-1 min-w-0">
@@ -341,7 +328,7 @@ export function MusicLibraryView({ onPlayFile, onOpenArtist, onOpenAlbum }: Prop
             ) : (
               <>
                 <div className="flex items-end gap-5 px-6 pb-4 pt-2">
-                  <LikedSongsCover files={likedTracks} className="w-28 h-28 shrink-0" thumb />
+                  <LikedSongsCover className="w-28 h-28 shrink-0" />
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-semibold uppercase tracking-widest mb-1" style={{ color: "var(--music-text-muted)" }}>
                       Playlist

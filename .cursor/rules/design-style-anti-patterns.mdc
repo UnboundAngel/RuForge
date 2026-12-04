@@ -76,7 +76,7 @@ Cards filled with low-alpha tints (`rgb(... / 0.06)`) over a tinted panel read f
 
 ## 17. Flat context menus
 A right-click or "..." menu as one long list of same-weight rows (the old Library card menu: ten rows, the item title as the header, Delete one row under Open folder). Forces reading every label.
-- **Instead:** the Music menu (`musicMenuUi.tsx`). Section cards grouped by intent, 9px uppercase label per group, primary group first with an accent wash, destructive last with `variant="danger"`. No hairlines between groups.
+- **Instead:** the menu kit (`musicMenuUi.tsx`). One flat panel of 28px rows, actions grouped by intent with only a hairline between groups (no group labels), primary group first, destructive last with `variant="danger"`. No tinted or boxed sections.
 
 ## 18. Morph menus
 A chip that grows into a menu (the removed `MorphMenu` / `MorphLabelMenu`). The motion is fine; the menu itself is not the house style, even for a short pick-one list.

@@ -72,6 +72,10 @@ export function toggleTrackLike(file: MediaFile): boolean {
   return true;
 }
 
+export function getLikedRecords(): LikedTrackRecord[] {
+  return load();
+}
+
 /** Liked library files, newest like first. Drops records with no matching file. */
 export function resolveLikedFiles(files: MediaFile[]): MediaFile[] {
   const records = load().sort((a, b) => b.likedAt - a.likedAt);

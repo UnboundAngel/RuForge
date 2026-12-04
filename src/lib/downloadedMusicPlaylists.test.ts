@@ -51,6 +51,19 @@ describe("syncDownloadedMusicPlaylists", () => {
     expect(syncDownloadedMusicPlaylists([], mix.slice(0, 1)).changed).toBe(false);
   });
 
+  it("skips folders of videos, even with stray audio streams", () => {
+    const base = "D:\M\Playlists\Clips\\";
+    const library = [
+      track(base + "01\a.f140.m4a", "X", "Clips", 1),
+      track(base + "02\b.f140.m4a", "X", "Clips", 2),
+      track(base + "01\a.mp4", "X", "Clips", 1),
+      track(base + "02\b.mp4", "X", "Clips", 2),
+    ];
+    expect(syncDownloadedMusicPlaylists([], library).changed).toBe(false);
+    const stray = [track(base + "01\a.m4a", "X", "Clips", 1), track(base + "02\b.m4a", "X", "Clips", 2)];
+    expect(syncDownloadedMusicPlaylists([], [...stray, ...library.slice(2)]).changed).toBe(false);
+  });
+
   it("a deleted downloaded playlist stays deleted", () => {
     const created = syncDownloadedMusicPlaylists([], mix).records;
     const afterDelete = removeRecordForDelete(created, created[0]!.id);

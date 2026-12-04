@@ -53,6 +53,8 @@ import {
   SettingsSection,
 } from './settings/settingsChrome';
 import { PlaylistWatchSettingItem } from './settings/PlaylistWatchSettingItem';
+import { MusicSettingItems } from './settings/MusicSettingItems';
+import { VolumeLevelingSettingItem } from './settings/VolumeLevelingSettingItem';
 import { IslandNotificationsSettingItem } from './settings/IslandNotificationsSettingItem';
 import { ShortcutsTab } from './settings/ShortcutsTab';
 import {
@@ -1394,23 +1396,7 @@ export const SettingsView: React.FC<{
                     />
                   }
                 />
-                <SettingItem
-                  title="Suggest songs from YouTube Music"
-                  icon={<BrandIcon name="youtubemusic" />}
-                  description="Playlist recommendations also show songs you haven't downloaded. A song from the playlist is sent to YouTube Music to find similar ones."
-                  active={settings.suggestYoutubeMusicSongs !== false}
-                  control={
-                    <Switch
-                      checked={settings.suggestYoutubeMusicSongs !== false}
-                      onChange={() =>
-                        updateSetting(
-                          "suggestYoutubeMusicSongs",
-                          settings.suggestYoutubeMusicSongs === false,
-                        )
-                      }
-                    />
-                  }
-                />
+                <MusicSettingItems />
                 <SettingItem
                   title="YouTube feed in Video Library"
                   icon={<BrandIcon name="youtube" />}
@@ -1623,16 +1609,7 @@ export const SettingsView: React.FC<{
                     />
                   }
                 />
-                <SettingItem
-                  title="ReplayGain / loudness normalization"
-                  description="Skipped in WebView2: chaining MediaElement + Web Audio for stable LUFS normalization is brittle across formats/OS mixers: revisit with native output or ffmpeg filters."
-                  active={false}
-                  control={
-                    <span className="text-[9px] font-black uppercase tracking-widest text-stone-600 px-3">
-                      Not shipped
-                    </span>
-                  }
-                />
+                <VolumeLevelingSettingItem />
               </SettingsSection>
               <SettingsSection
                 title="Ghost mode"

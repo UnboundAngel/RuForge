@@ -39,6 +39,8 @@ export const GLOSSARY_TERMS: Record<string, string> = {
   'auto-advance':
     'When a video ends, the next file in the same folder starts.',
   'scrub preview': 'The small picture that shows up when you hover the seek bar.',
+  'volume leveling':
+    'Plays every video and song at the same volume. Smooth or Per file, in Settings > Playback.',
   'internal vault':
     'RuForge\'s own download folder, C:\\RuForge\\Media by default. It\'s always in your library.',
   'download path': 'A custom folder you pick for new downloads instead of the internal vault.',

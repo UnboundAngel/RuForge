@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { localThumbSrc } from "@/lib/localImageSrc";
 import { AnimatePresence, motion } from "framer-motion";
-import { EyeOff, Music, User } from "lucide-react";
+import { EyeOff, User } from "lucide-react";
+import { MusicMissingCover } from "./MusicMissingCover";
 import { FallbackImg } from "@/components/ui/FallbackImg";
 import {
   type HiddenArtist,
@@ -153,11 +154,7 @@ function SongCover({ song }: { song: HiddenSong }) {
       src={song.coverPath ? localThumbSrc(song.coverPath) : song.thumbnail}
       referrerPolicy="no-referrer"
       className="w-9 h-9 rounded object-cover"
-      fallback={(
-        <div className="w-9 h-9 rounded bg-white/[0.07] flex items-center justify-center text-white/40">
-          <Music size={16} />
-        </div>
-      )}
+      fallback={<MusicMissingCover className="w-9 h-9 rounded" />}
     />
   );
 }

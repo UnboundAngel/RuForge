@@ -1,20 +1,26 @@
 import { Play } from "lucide-react";
 import { useImageFallback } from "@/components/ui/FallbackImg";
+import type { MediaFile } from "@/types";
+import { musicCollectionDragProps } from "./add-songs/musicCollectionDrag";
+import { MusicMissingCover } from "./MusicMissingCover";
 
 type Props = {
   title: string;
   subtitle: string;
   /** Local cover paths, best first (`coverPathChain`). */
   covers: string[];
+  /** The album's tracks; makes the card draggable onto Your Library. */
+  tracks?: MediaFile[];
   onClick: () => void;
   onContextMenu?: (e: React.MouseEvent) => void;
 };
 
-export function MusicAlbumCard({ title, subtitle, covers, onClick, onContextMenu }: Props) {
+export function MusicAlbumCard({ title, subtitle, covers, tracks, onClick, onContextMenu }: Props) {
   const { src: coverSrc, onError: handleCoverError } = useImageFallback(covers, { local: true });
   return (
     <button
       type="button"
+      {...musicCollectionDragProps(tracks ? { kind: "album", title, tracks, covers } : null)}
       onClick={onClick}
       onContextMenu={(e) => {
         e.preventDefault();
@@ -42,11 +48,7 @@ export function MusicAlbumCard({ title, subtitle, covers, onClick, onContextMenu
           {coverSrc ? (
             <img src={coverSrc} alt="" className="w-full h-full object-cover" onError={handleCoverError} />
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-[var(--music-text-muted)]">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" style={{ opacity: 0.35 }}>
-                <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
-              </svg>
-            </div>
+            <MusicMissingCover className="w-full h-full" />
           )}
           <div className="absolute inset-0 bg-black/45 flex items-center justify-center opacity-0 group-hover/card:opacity-100 transition-opacity duration-300 z-20">
             <div

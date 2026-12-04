@@ -25,3 +25,4 @@ docs/agents/release/shipped-games.jsonl
 docs/ruforge/plans/game-detection.plan.md
 docs/ruforge/plans/gamer-update.plan.md
 docs/ruforge/plans/stats-and-recap.md
+docs/ruforge/design/achievements/

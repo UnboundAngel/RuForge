@@ -93,7 +93,7 @@ import { shouldPlayerOwnBridge } from "../playback/bridgeArbitration";
 import { registerPlaybackMediaElement } from "@/lib/playbackMediaElement";
 import { peekAnalyserGraph } from "@/audioAnalyserGraph";
 import { useOptionalMainAudioCurrentTime, useOptionalMainAudioPlayback } from "@/playback/mainAudioPlaybackContext";
-import { copyTranscriptForFile, type TranscriptVariant } from "../copyTranscript";
+import { TRANSCRIPT_BY_CHAPTER_LABEL, copyTranscriptForFile, hasTranscriptChapters, type TranscriptVariant } from "../copyTranscript";
 import type { SponsorBlockSkipCategory } from "../sponsorBlock";
 import {
   COMMENTS_PANEL_WIDTH,
@@ -2345,7 +2345,7 @@ const PlayerViewWithFile = forwardRef<PlayerViewHandle, PlayerViewProps & { file
                                     className="relative px-2 pb-2 space-y-0.5 overflow-hidden"
                                   >
                                     <div className="absolute top-[10px] bottom-[10px] left-5 w-px bg-white/10 pointer-events-none" />
-                                    {([["plain", "Plain text"], ["timestamped", "With timestamps"], ["markdown", "Markdown (with chapters)"]] as const).map(([variant, label]) => (
+                                    {([["plain", "Plain text"], ["timestamped", "With timestamps"], ["markdown", TRANSCRIPT_BY_CHAPTER_LABEL]] as const).filter(([v]) => v !== "markdown" || hasTranscriptChapters(file)).map(([variant, label]) => (
                                       <button
                                         key={variant}
                                         type="button"

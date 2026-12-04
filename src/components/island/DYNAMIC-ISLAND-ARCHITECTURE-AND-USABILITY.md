@@ -9,7 +9,7 @@ This document describes how the RuForge activity island expands, animates, and w
 | `ActivityIsland.tsx` | Integration layer: session state, user expand/collapse, portal mount, handlers, content mapping |
 | `DynamicIsland.tsx` | Visual shell: single morphing container + inner content swap |
 | `ActivityIslandWaveform.tsx` | Five-bar accent waveform (compact + expanded header) |
-| `IslandAudioOutputControl.tsx` | Headphones button with an in-place Music menu kit panel (`MusicMenuPanel`, library theme); device list from main content |
+| `IslandAudioOutputControl.tsx` | Headphones button with an in-place Music menu kit panel (`MusicMenuPanel`, library theme) that drops from the island's top edge; device list from main content |
 | `islandIcons.tsx` | SVG icons for expanded controls |
 | `src/lib/activityIslandResolve.ts` | Pure rules: when island shows, when expand is allowed, navigate-to-owner |
 | `src/hooks/useCurrentActivity.ts` | Session snapshot: file, paused, time, cover |

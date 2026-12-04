@@ -6,6 +6,7 @@ import type { MediaFile } from "@/types";
 import { MusicPlaylistCover } from "./MusicPlaylistCover";
 import { playlistCoverFile, resolveMusicPlaylistTracks } from "./musicPlaylists";
 import { useMusicLibraryTracks, useMusicPlaylistRecords } from "./useMusicPlaylists";
+import { musicCollectionDragProps } from "./add-songs/musicCollectionDrag";
 
 export function MusicLibraryPlaylistsGrid() {
   const createMusicPlaylist = useRuforgeStore((s) => s.createMusicPlaylist);
@@ -52,11 +53,12 @@ function PlaylistTile({
     () => resolveMusicPlaylistTracks(record, libraryTracks).tracks,
     [record, libraryTracks],
   );
-  const coverFile = playlistCoverFile(record, tracks);
+  const coverFile = playlistCoverFile(record, tracks, libraryTracks);
 
   return (
     <button
       type="button"
+      {...musicCollectionDragProps({ kind: "playlist", title: record.title, tracks, recordId: record.id })}
       onClick={onOpen}
       className="flex flex-col gap-2 p-2 rounded-xl text-left hover:bg-[var(--music-surface-raised)] transition-colors"
     >

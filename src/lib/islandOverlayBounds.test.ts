@@ -8,8 +8,9 @@ describe("islandOverlayBounds", () => {
     expect(islandOverlayBounds("download")).toEqual({ width: 366, height: 46 });
   });
 
-  it("keeps expanded slack for overflowing menus", () => {
-    expect(islandOverlayBounds("expanded")).toEqual({ width: 366, height: 220 });
+  it("gives the expanded player the full height for its overflowing output menu", () => {
+    expect(islandOverlayBounds("expanded")).toEqual({ width: 366, height: 280 });
+    expect(islandOverlayBounds("download-expanded")).toEqual({ width: 366, height: 220 });
   });
 
   it("never changes width, so the centered pill cannot slide during a resize", () => {

@@ -32,7 +32,7 @@ struct WireResults {
 }
 
 /// 32 lowercase hex chars, which is what the endpoint accepts. Created once, kept in app data.
-fn voter_id(app: &AppHandle) -> Result<String, String> {
+pub(super) fn voter_id(app: &AppHandle) -> Result<String, String> {
     let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
     let path = dir.join(ID_FILE);
     if let Ok(existing) = std::fs::read_to_string(&path) {
@@ -54,7 +54,7 @@ fn poll_options(poll_id: &str) -> Option<Vec<String>> {
     Some(item.options.as_ref()?.iter().map(|o| o.id.clone()).collect())
 }
 
-fn client() -> Result<reqwest::Client, String> {
+pub(super) fn client() -> Result<reqwest::Client, String> {
     reqwest::Client::builder().timeout(Duration::from_secs(10)).build().map_err(|e| e.to_string())
 }
 

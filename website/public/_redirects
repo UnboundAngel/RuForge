@@ -1,5 +1,7 @@
 # Cloudflare Pages matches sources exactly, so every rule needs its trailing-slash twin.
 /updater.json https://raw.githubusercontent.com/UnboundAngel/RuForge/main/updater.json 302
+/discord  https://discord.gg/DNmvj9TU8 302
+/discord/ https://discord.gg/DNmvj9TU8 302
 /features/library     /features/media-library    301
 /features/library/    /features/media-library    301
 /features/miniplayer  /features/mini-player      301

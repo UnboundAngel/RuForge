@@ -1,0 +1,401 @@
+---
+import { Image } from 'astro:assets';
+import paper from '../assets/footer-doodles-aged-paper.webp';
+
+interface Props {
+  mobile?: boolean;
+}
+
+const { mobile = false } = Astro.props;
+const home = mobile ? '/m/' : '/';
+const download = mobile ? '/m/download' : '/download';
+const id = mobile ? 'm-nf' : 'nf';
+---
+
+<section class:list={['nf', mobile && 'nf--mobile']}>
+  <div class="nf-paper">
+    <Image
+      src={paper}
+      alt=""
+      widths={[640, 1024, 1440]}
+      sizes="(max-width: 767px) 100vw, 60rem"
+      class="nf-paper-photo"
+      draggable="false"
+    />
+    <div class="nf-paper-scrim" aria-hidden="true"></div>
+
+    <svg class="nf-scene" viewBox="0 30 320 200" aria-hidden="true">
+      <defs>
+        <clipPath id={`${id}-eye-l`}><circle cx="138" cy="124" r="15.5" /></clipPath>
+        <clipPath id={`${id}-eye-r`}><circle cx="182" cy="124" r="15.5" /></clipPath>
+      </defs>
+
+      <path class="nf-moon" d="M 268 44 A 20 20 0 1 0 288 76 A 15 15 0 1 1 268 44 Z" />
+
+      <g class="nf-zs">
+        <text class="nf-z" x="214" y="74">z</text>
+        <text class="nf-z nf-z--small" x="230" y="56">z</text>
+      </g>
+
+      <path class="nf-branch" d="M 18 214 C 90 206 200 216 302 206" />
+      <path class="nf-twig" d="M 248 210 C 260 197 270 193 282 191" />
+      <path class="nf-leaf" d="M 0 0 C 8 -9 22 -9 28 0 C 22 9 8 9 0 0 Z" transform="translate(280 191) rotate(-18)" />
+      <path class="nf-leaf" d="M 0 0 C 8 -9 22 -9 28 0 C 22 9 8 9 0 0 Z" transform="translate(60 211) rotate(152)" />
+
+      <g class="nf-owl">
+        <path
+          class="nf-body"
+          d="M 160 92 C 140 92 124 86 112 72 C 106 90 104 104 106 116 C 100 132 98 150 102 168 C 108 194 132 208 160 208 C 188 208 212 194 218 168 C 222 150 220 132 214 116 C 216 104 214 90 208 72 C 196 86 180 92 160 92 Z"
+        />
+        <ellipse class="nf-belly" cx="160" cy="178" rx="34" ry="27" />
+        <path
+          class="nf-scallops"
+          d="M 143 168 Q 148 173 153 168 M 155 168 Q 160 173 165 168 M 167 168 Q 172 173 177 168 M 149 180 Q 154 185 159 180 M 161 180 Q 166 185 171 180 M 155 192 Q 160 197 165 192"
+        />
+        <path class="nf-wing" d="M 108 130 C 92 150 94 182 116 198 C 112 176 114 152 108 130 Z" />
+        <path class="nf-wing" d="M 212 130 C 228 150 226 182 204 198 C 208 176 206 152 212 130 Z" />
+
+        <circle class="nf-mask" cx="138" cy="122" r="25" />
+        <circle class="nf-mask" cx="182" cy="122" r="25" />
+
+        <g clip-path={`url(#${id}-eye-l)`}>
+          <circle class="nf-eye" cx="138" cy="124" r="15" />
+          <circle class="nf-glint" cx="143" cy="118" r="4" />
+          <circle class="nf-glint" cx="133" cy="129" r="1.8" />
+          <g class="nf-lid">
+            <path class="nf-lid-fill" d="M 121 90 H 155 V 120 Q 138 126 121 120 Z" />
+            <path class="nf-lid-edge" d="M 121 120 Q 138 126 155 120" />
+          </g>
+        </g>
+        <g clip-path={`url(#${id}-eye-r)`}>
+          <circle class="nf-eye" cx="182" cy="124" r="15" />
+          <circle class="nf-glint" cx="187" cy="118" r="4" />
+          <circle class="nf-glint" cx="177" cy="129" r="1.8" />
+          <g class="nf-lid">
+            <path class="nf-lid-fill" d="M 165 90 H 199 V 120 Q 182 126 165 120 Z" />
+            <path class="nf-lid-edge" d="M 165 120 Q 182 126 199 120" />
+          </g>
+        </g>
+        <path class="nf-lash" d="M 127 127 Q 138 135 149 127 M 171 127 Q 182 135 193 127" />
+
+        <path class="nf-beak" d="M 154 141 L 166 141 L 160 154 Z" />
+      </g>
+
+      <path class="nf-toes" d="M 140 204 L 139 213 M 145 204 L 145 214 M 150 204 L 151 213 M 170 204 L 169 213 M 175 204 L 175 214 M 180 204 L 181 213" />
+    </svg>
+
+    <div class="nf-copy">
+      <h1 class="nf-title">We couldn't find that page</h1>
+      <div class="nf-actions">
+        <a href={home} class:list={['rf-btn nf-btn', mobile && 'rf-m-btn']}>Back to home</a>
+        <a href={download} class:list={['rf-btn-ghost nf-btn', mobile && 'rf-m-btn']}>Download RuForge</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .nf {
+    max-width: 62rem;
+    margin: 0 auto;
+    padding: 6.5rem 2rem 7rem;
+  }
+
+  .nf-paper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    min-height: 36rem;
+    padding: 3.5rem 2rem 4rem;
+    overflow: hidden;
+    border-radius: 28px;
+  }
+
+  .nf-paper-photo,
+  .nf-paper-photo :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .nf-paper-scrim {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 42%, rgb(29 22 19 / 0.25), rgb(29 22 19 / 0.74) 80%);
+  }
+
+  .nf-scene {
+    --owl-body: #a7825f;
+    --owl-wing: #7d5c42;
+    --owl-cream: #edd79c;
+    --owl-lid: #d6bb83;
+    --owl-ink: #3a2a20;
+    --owl-orange: #e3a04c;
+
+    position: relative;
+    z-index: 1;
+    width: 26rem;
+    max-width: 100%;
+    height: auto;
+    overflow: visible;
+    animation: nf-rise 0.5s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .nf-scene g {
+    transform-box: fill-box;
+  }
+
+  .nf-moon {
+    fill: var(--owl-cream);
+    opacity: 0.85;
+  }
+
+  .nf-branch,
+  .nf-twig {
+    fill: none;
+    stroke: #6b4a33;
+    stroke-linecap: round;
+  }
+
+  .nf-branch {
+    stroke-width: 13;
+  }
+
+  .nf-twig {
+    stroke-width: 6;
+  }
+
+  .nf-leaf {
+    fill: #8fae6a;
+  }
+
+  .nf-owl {
+    transform-origin: 50% 100%;
+    animation: nf-nod 8s ease-in-out infinite;
+  }
+
+  .nf-body {
+    fill: var(--owl-body);
+  }
+
+  .nf-wing {
+    fill: var(--owl-wing);
+  }
+
+  .nf-belly,
+  .nf-mask {
+    fill: var(--owl-cream);
+  }
+
+  .nf-scallops {
+    fill: none;
+    stroke: var(--owl-body);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .nf-eye {
+    fill: var(--owl-ink);
+  }
+
+  .nf-glint {
+    fill: #fff8e6;
+  }
+
+  .nf-lid {
+    animation: nf-lid 8s ease-in-out infinite;
+  }
+
+  .nf-lid-fill {
+    fill: var(--owl-lid);
+  }
+
+  .nf-lid-edge,
+  .nf-lash {
+    fill: none;
+    stroke: var(--owl-ink);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+
+  .nf-lash {
+    opacity: 0;
+    animation: nf-lash 8s ease-in-out infinite;
+  }
+
+  .nf-beak {
+    fill: var(--owl-orange);
+    stroke: var(--owl-orange);
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+
+  .nf-toes {
+    fill: none;
+    stroke: var(--owl-orange);
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+
+  .nf-z {
+    fill: var(--owl-cream);
+    font-family: var(--font-hand);
+    font-size: 24px;
+    opacity: 0;
+    animation: nf-z 8s ease-out infinite;
+  }
+
+  .nf-z--small {
+    font-size: 17px;
+    animation-delay: 0.5s;
+  }
+
+  .nf-copy {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    text-align: center;
+  }
+
+  .nf-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4.5vw, 3.25rem);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    color: var(--color-rf-text);
+  }
+
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.625rem;
+  }
+
+  .nf-btn {
+    padding-inline: 1.5rem;
+  }
+
+  @keyframes nf-rise {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
+
+  /* Half-lidded, drifts shut, sleeps, snaps wide awake, then starts drooping again. */
+  @keyframes nf-lid {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    28% {
+      transform: translateY(7px);
+    }
+    38%,
+    70% {
+      transform: translateY(24px);
+    }
+    73% {
+      transform: translateY(-14px);
+    }
+    84% {
+      transform: translateY(-10px);
+    }
+  }
+
+  @keyframes nf-lash {
+    0%,
+    36%,
+    71%,
+    100% {
+      opacity: 0;
+    }
+    39%,
+    69% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes nf-nod {
+    0%,
+    30%,
+    100% {
+      transform: rotate(0deg) translateY(0);
+    }
+    42%,
+    68% {
+      transform: rotate(-6deg) translateY(2px);
+    }
+    72% {
+      transform: rotate(1.5deg) translateY(-2px);
+    }
+    78% {
+      transform: rotate(0deg) translateY(0);
+    }
+  }
+
+  @keyframes nf-z {
+    0%,
+    44% {
+      opacity: 0;
+      transform: translate(0, 4px);
+    }
+    52% {
+      opacity: 0.9;
+    }
+    68% {
+      opacity: 0;
+      transform: translate(6px, -12px);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(6px, -12px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nf-scene,
+    .nf-scene * {
+      animation: none !important;
+    }
+  }
+
+  .nf--mobile {
+    padding: 0;
+  }
+
+  .nf--mobile .nf-paper {
+    min-height: 34rem;
+    padding: 2.5rem 1.25rem 2rem;
+    border-radius: 24px;
+  }
+
+  .nf--mobile .nf-scene {
+    width: 17rem;
+  }
+
+  .nf--mobile .nf-title {
+    font-size: 2rem;
+  }
+
+  .nf--mobile .nf-actions {
+    flex-direction: column;
+    align-self: stretch;
+  }
+
+  .nf--mobile .nf-btn {
+    width: 100%;
+    padding-block: 0.75rem;
+  }
+</style>

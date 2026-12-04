@@ -12,6 +12,7 @@ import { type ShelfItem, shelfKey } from "./musicShelfFollowUps";
 import { MusicRecommendationMenu, type RecommendationMenuState } from "./MusicRecommendationMenu";
 import { MusicPreviewButton, MusicPreviewProgress, useSongPreview } from "./MusicPreviewButton";
 import { downloadOutsideTrackIntoPlaylist, useOutsideDownloadPercent } from "./useMusicOutsideRecommendations";
+import { musicTrackDragProps } from "./musicDragImage";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const CARD_W = 168;
@@ -224,7 +225,7 @@ function FinderCard({
       className="shrink-0 overflow-hidden"
       style={{ paddingRight: CARD_GAP }}
     >
-      <div className={cardSurface(active)} onContextMenu={onContextMenu}>
+      <div className={cardSurface(active)} onContextMenu={onContextMenu} {...musicTrackDragProps(file)}>
         <div data-squish-cover className="rounded-md shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-transform duration-150 ease-out">
         <div className="rf-art-clip relative aspect-square w-full bg-white/[0.07] [--rf-art-r:6px]">
           {cover ? (

@@ -2,7 +2,7 @@
 import MobileShell from '../../layouts/MobileShell.astro';
 import MobileHeader from '../../components/mobile/MobileHeader';
 import MobileFooter from '../../components/mobile/MobileFooter.astro';
-import NotFoundStamp from '../../components/NotFoundStamp.astro';
+import NotFoundScene from '../../components/NotFoundScene.astro';
 import { getImage } from 'astro:assets';
 import ruforgeLogo from '../../assets/ruforge-logo.png';
 
@@ -13,7 +13,7 @@ const logoImage = await getImage({ src: ruforgeLogo, width: 64 });
   <MobileHeader client:load logoSrc={logoImage.src} />
 
   <main class="flex min-h-svh flex-col justify-center px-5 pt-20 pb-16">
-    <NotFoundStamp mobile />
+    <NotFoundScene mobile />
   </main>
 
   <MobileFooter />

@@ -1,0 +1,20 @@
+{
+  "notes": "- **Volume leveling**: Songs and videos no longer play at their raw audio levels, so you can finally stop adjusting your volume every song.\n- **Music**: Drag pretty much anything onto your playlists, the queue or the player bar, even whole folders straight from File Explorer.\n- **Library**: Opens significantly faster with better caching.\n- **Island**: Slightly slimmer, so it's out of the way.",
+  "additions": [
+    "Volume leveling: local videos and music play at the same volume; Smooth, the default, also evens out loud and quiet parts inside a file, and Per file only matches files to each other",
+    "Volume leveling: new downloads are leveled on their own, and files you already had get leveled in the background with a time estimate you can stop any time",
+    "Music: drop songs or folders from File Explorer onto a playlist, Create, the queue or the player bar; a folder becomes a playlist linked in place, nothing gets copied",
+    "Music: drag an album, artist or playlist onto a playlist or Liked Songs, then add every song or pick some",
+    "Music: drag several selected songs at once, drop them on the queue or player bar to play next or play now, and Alt-drag to move songs between playlists",
+    "Music: drag playlists in Your Library to reorder them, or hold one over another to merge the two, with Undo",
+    "Music: making a playlist that looks like one you already have asks if you want to merge into that one instead",
+    "Music: drop an image on a playlist header to set its cover, and Liked Songs gets its own cover and banner",
+    "Music: a key that adds the playing song to the last playlist you used",
+    "Library: on a first scan your half-watched, most played and newest files show up first"
+  ],
+  "fixes": [
+    "Music: Your Library shows your playlists only, downloaded albums stay out of it",
+    "Downloads: a video playlist download no longer turns into a Music playlist",
+    "Tooltips no longer stick to the first card when you scroll while RuForge is in the background"
+  ]
+}

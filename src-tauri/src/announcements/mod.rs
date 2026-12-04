@@ -5,6 +5,7 @@
 
 mod fetch;
 mod pubkey;
+pub mod react;
 mod verify;
 pub mod vote;
 

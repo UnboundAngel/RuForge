@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useRef, useState } from "react";
-import { ChevronLeft, Eye, EyeOff, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { Eye, EyeOff, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { BackButton } from "../ui/BackButton";
 import type { PlaylistCollection } from "@/types";
 import { playlistDisplayTitle } from "@/lib/playlistDisplayTitle";
 import {
@@ -119,13 +120,7 @@ export const DetailHeader = forwardRef<HTMLDivElement, Props>(function DetailHea
       <CoverPlate ref={coverRef} cover={cover ?? undefined} dragging={rowDragging} armed={coverArmed} dragTitle={dragTitle} upNext={upNext} onPlay={onPlayCover} />
 
       <div className="pointer-events-none relative z-10 flex min-h-[340px] flex-col justify-between px-4 pb-12 pt-4 min-[900px]:min-h-[360px] min-[900px]:px-8 min-[900px]:pt-5 min-[1400px]:min-h-[400px]">
-        <button
-          onClick={onBack}
-          className="pointer-events-auto group -ml-1 flex items-center gap-1 self-start rounded-full py-1 pl-1 pr-3 text-stone-300 transition-colors hover:text-white"
-        >
-          <ChevronLeft size={18} className="transition-transform group-hover:-translate-x-0.5" />
-          <span className="text-[13px] font-semibold">Library</span>
-        </button>
+        <BackButton onClick={onBack} label="Library" className="pointer-events-auto -ml-1 self-start py-1 pl-1 pr-3" />
 
         <div className="pointer-events-auto min-w-0 max-w-full min-[900px]:max-w-[58%]">
           <div className="flex items-start">

@@ -11,6 +11,13 @@ import {
 
 export type TranscriptVariant = "plain" | "timestamped" | "markdown";
 
+export const TRANSCRIPT_BY_CHAPTER_LABEL = "By chapter";
+
+/** Markdown only differs from the timestamped copy when chapters give it headings to group under. */
+export function hasTranscriptChapters(file: MediaFile): boolean {
+  return (file.chapters?.length ?? 0) >= 2;
+}
+
 export async function copyTranscriptForFile(
   file: MediaFile,
   variant: TranscriptVariant,

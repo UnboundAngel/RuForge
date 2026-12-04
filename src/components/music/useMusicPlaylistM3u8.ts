@@ -11,6 +11,8 @@ import {
   serializeM3u8,
 } from "./musicPlaylistM3u8";
 import { useMusicLibraryTracks } from "./useMusicPlaylists";
+import { offerMergeIntoSimilar } from "./similarPlaylist";
+import { filesForPaths } from "./add-songs/musicAddTarget";
 
 const M3U_FILTERS = [{ name: "Playlist", extensions: ["m3u8", "m3u"] }];
 
@@ -54,6 +56,11 @@ export function useImportPlaylistM3u8() {
     }
     const { paths, unmatched } = matchM3u8Entries(parsed.entries, library);
     const title = parsed.name ?? playlistNameFromPath(path);
+    const merged = await offerMergeIntoSimilar(title, filesForPaths(paths, library));
+    if (merged) {
+      openMusicPlaylist(merged);
+      return;
+    }
     openMusicPlaylist(createMusicPlaylist(paths, title));
     useRuforgeStore.getState().notify(importSummary(title, paths.length, unmatched), unmatched > 0 ? "warning" : "info");
   }, [createMusicPlaylist, openMusicPlaylist, library]);

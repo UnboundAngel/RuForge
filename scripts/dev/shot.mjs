@@ -1,6 +1,6 @@
 // Screenshots and light driving of the real running dev app over WebView2 CDP.
 // Start the app with `npm run dev:app:debug`. Usage: see root AGENTS.md "Screenshots of the app".
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
@@ -8,7 +8,7 @@ import { chromium } from 'playwright-core';
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 // Steps run in the order given; everything else in VALUE is a single option.
 const STEP = new Set(['--eval', '--hover', '--click', '--key', '--wait', '--wait-for']);
-const VALUE = new Set([...STEP, '--selector', '--settle', '--page', '--port']);
+const VALUE = new Set([...STEP, '--selector', '--settle', '--page', '--port', '--scale']);
 
 function parseArgs(argv) {
   const opts = { name: null, steps: [], flags: new Set() };
@@ -34,6 +34,9 @@ function fail(msg) {
 const opts = parseArgs(process.argv.slice(2));
 const port = opts.port ?? process.env.RUFORGE_CDP_PORT ?? '9222';
 const settle = Number(opts.settle ?? 300);
+// Half size by default keeps shots cheap to read; --scale 1 for full resolution.
+const scale = Number(opts.scale ?? 0.5);
+if (!(scale > 0 && scale <= 1)) fail('--scale must be in (0, 1]');
 
 let browser;
 try {
@@ -79,11 +82,17 @@ try {
     const out = join(repoRoot, '.screenshots', `${opts.name}.png`);
     mkdirSync(dirname(out), { recursive: true });
     // The app keeps zero-size duplicates (e.g. a hidden brand h1), so target the first visible match.
-    if (opts.selector) await page.locator(opts.selector).filter({ visible: true }).first().screenshot({ path: out, timeout: 5000 });
-    else await page.screenshot({ path: out });
+    const box = opts.selector
+      ? await page.locator(opts.selector).filter({ visible: true }).first().boundingBox({ timeout: 5000 })
+      : await page.evaluate(() => ({ x: 0, y: 0, width: innerWidth, height: innerHeight }));
+    if (!box) fail(`no visible element for ${opts.selector}`);
+    // Playwright has no output scale, so capture through CDP, which downsamples in the renderer.
+    const cdp = await page.context().newCDPSession(page);
+    const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', clip: { ...box, scale } });
+    writeFileSync(out, Buffer.from(data, 'base64'));
     console.log(relative(repoRoot, out).replaceAll('\\', '/'));
   } else if (!opts.flags.has('--state') && !opts.steps.length) {
-    fail('usage: node scripts/dev/shot.mjs <name> [--selector css] [--eval js]... [--hover css] [--click css] [--key k] [--wait ms] [--wait-for css] [--settle ms] [--page substr] [--port n] | --list | --state');
+    fail('usage: node scripts/dev/shot.mjs <name> [--selector css] [--eval js]... [--hover css] [--click css] [--key k] [--wait ms] [--wait-for css] [--settle ms] [--scale 0.5] [--page substr] [--port n] | --list | --state');
   }
 } catch (e) {
   fail(`shot failed: ${e.message.split('\n')[0]}`);

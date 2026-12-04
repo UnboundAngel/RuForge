@@ -8,6 +8,8 @@ import { bestCoverPath } from "@/mediaKind";
 import type { PlayHistoryEntry } from "./musicPlayHistory";
 import { musicTrackIdentityKey } from "./musicShelfDedup";
 import { MusicRowContextMenu, type MusicRowContextMenuState } from "./MusicRowContextMenu";
+import { MusicMissingCover } from "./MusicMissingCover";
+import { musicTrackDragProps } from "./musicDragImage";
 
 function primaryArtist(raw: string) {
   return raw.split(/,|&|feat\.|ft\.|x /i)[0]?.trim() ?? raw;
@@ -158,6 +160,7 @@ function HistoryRow({
   return (
     <div
       className="group relative flex items-center gap-3 px-3 py-2 cursor-pointer rf-music-right-row select-none"
+      {...musicTrackDragProps(file)}
       data-active={active ? "true" : "false"}
       onClick={onPlay}
       onContextMenu={(e) => {
@@ -169,7 +172,7 @@ function HistoryRow({
         {coverSrc ? (
           <img src={coverSrc} className="w-full h-full object-cover" />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-stone-600 text-lg">♪</div>
+          <MusicMissingCover className="w-full h-full" />
         )}
         {active && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/40">

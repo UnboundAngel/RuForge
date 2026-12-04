@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { localImageSrc, localThumbSrc } from "@/lib/localImageSrc";
-import { ChevronLeft, Disc3, Music2, Play } from "lucide-react";
+import { Disc3, Music2, Play } from "lucide-react";
+import { BackButton } from "../ui/BackButton";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { useOptionalMainAudioPlayback } from "@/playback/mainAudioPlaybackContext";
 import { isAudioOnlyPath, bestCoverPath } from "@/mediaKind";
@@ -9,7 +10,7 @@ import type { MediaFile } from "@/types";
 import { cn } from "@/lib/utils";
 import { fileMatchesArtistKey, primaryArtist } from "./musicArtist";
 import { musicTrackIdentityKey } from "./musicShelfDedup";
-import { LikedSongsCover } from "./LikedSongsCover";
+import { TrackMosaicCover } from "./LikedSongsCover";
 import {
   SEVEN_DAYS_MS,
   formatListenDuration,
@@ -23,11 +24,9 @@ import {
   type ListenStat,
   type TopArtistStat,
 } from "./musicListenStats";
-import {
-  refreshListenSnapshot,
-  useListenSnapshotReady,
-  useListenSnapshotRevision,
-} from "@/lib/musicListenSnapshot";
+import { refreshListenSnapshot, useListenSnapshotReady, useListenSnapshotRevision } from "@/lib/musicListenSnapshot";
+import { musicTrackDragProps } from "./musicDragImage";
+import { musicCollectionDragProps } from "./add-songs/musicCollectionDrag";
 import { musicQueueSource } from "./musicQueueSource";
 import { MusicRowContextMenu, type MusicRowContextMenuState } from "./MusicRowContextMenu";
 import { MusicTrackIndexPlay } from "./MusicTrackIndexPlay";
@@ -125,7 +124,7 @@ function TopTrackCard({ rank, row, lookup, hero, onPlay, onOpen, onContextMenu, 
 
   return (
     <button
-      type="button"
+      type="button" {...musicTrackDragProps(file)}
       onClick={handleClick}
       onContextMenu={(e) => {
         if (!file || !onContextMenu) return;
@@ -212,7 +211,7 @@ function CompactTrackRow({ rank, row, lookup, onPlay, onOpen, onContextMenu, men
 
   return (
     <button
-      type="button"
+      type="button" {...musicTrackDragProps(file)}
       onClick={handleClick}
       onContextMenu={(e) => {
         if (!file || !onContextMenu) return;
@@ -273,7 +272,7 @@ function ArtistTile({ rank, row, lookup, onOpen, onContextMenu, menuOpen }: Arti
 
   return (
     <button
-      type="button"
+      type="button" {...musicCollectionDragProps({ kind: "artist", title: row.display, tracks })}
       onClick={() => onOpen?.(row.artistKey)}
       onContextMenu={(e) => {
         e.preventDefault();
@@ -289,7 +288,7 @@ function ArtistTile({ rank, row, lookup, onOpen, onContextMenu, menuOpen }: Arti
     >
       <div data-squish-cover className="relative w-[5rem] h-[5rem] sm:w-[5.25rem] sm:h-[5.25rem] rounded-full overflow-hidden transition-transform duration-200 group-hover/artist:scale-105">
         {tracks.length > 0 ? (
-          <LikedSongsCover files={tracks} className="w-full h-full" />
+          <TrackMosaicCover files={tracks} className="w-full h-full" />
         ) : (
           <div
             className="flex h-full w-full items-center justify-center"
@@ -456,14 +455,11 @@ export function MusicStatsView({ onBack }: Props) {
     return (
       <div className="flex flex-col h-full" aria-busy aria-label="Loading listening stats">
         {onBack && (
-          <button
-            type="button"
+          <BackButton
             onClick={handleBack}
-            className="flex items-center gap-1.5 px-6 py-3 shrink-0 text-sm transition-opacity opacity-60 hover:opacity-100"
-            style={{ color: "var(--music-text-secondary)" }}
-          >
-            <ChevronLeft size={16} /> Back
-          </button>
+            tone="inherit"
+            className="shrink-0 px-6 py-3 text-[color:var(--music-text-secondary)]"
+          />
         )}
         <div className="flex flex-1 flex-col gap-6 px-8 sm:px-10 pt-10 pb-14 max-w-4xl w-full mx-auto">
           <div className="flex flex-col gap-3">
@@ -489,14 +485,11 @@ export function MusicStatsView({ onBack }: Props) {
     return (
       <div className="flex flex-col h-full">
         {onBack && (
-          <button
-            type="button"
+          <BackButton
             onClick={handleBack}
-            className="flex items-center gap-1.5 px-6 py-3 shrink-0 text-sm transition-opacity opacity-60 hover:opacity-100"
-            style={{ color: "var(--music-text-secondary)" }}
-          >
-            <ChevronLeft size={16} /> Back
-          </button>
+            tone="inherit"
+            className="shrink-0 px-6 py-3 text-[color:var(--music-text-secondary)]"
+          />
         )}
         <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center">
           <p className="text-sm" style={{ color: "var(--music-text-muted)" }}>
@@ -539,14 +532,11 @@ export function MusicStatsView({ onBack }: Props) {
           style={{ background: "linear-gradient(to bottom, transparent 15%, rgba(14,10,10,0.82) 72%, var(--music-bg) 100%)" }}
         />
         {onBack && (
-          <button
-            type="button"
+          <BackButton
             onClick={handleBack}
-            className="absolute top-3 left-3 z-20 flex items-center gap-1 text-sm transition-opacity opacity-70 hover:opacity-100"
-            style={{ color: "var(--music-text-primary)" }}
-          >
-            <ChevronLeft size={16} /> Back
-          </button>
+            tone="inherit"
+            className="absolute top-3 left-3 z-20 text-[color:var(--music-text-primary)]"
+          />
         )}
         <div className={`relative z-10 flex flex-col justify-end pt-16 pb-6 min-h-[200px] ${CONTENT_WIDTH} ${CONTENT_PAD}`}>
           <h1

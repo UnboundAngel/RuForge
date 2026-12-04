@@ -73,6 +73,7 @@ import {
 } from "./MusicExploreDownloadCollapsed";
 import { cn } from "@/lib/utils";
 import { useScrollEdgeState } from "@/hooks/useScrollEdgeState";
+import { MusicMissingCover } from "./MusicMissingCover";
 
 type Phase =
   | { kind: "idle" }
@@ -276,13 +277,7 @@ function PlaylistCard({
         referrerPolicy="no-referrer"
         className="w-9 h-9 rounded object-cover shrink-0"
         style={{ borderRadius: "var(--music-card-radius)" }}
-        fallback={(
-          <div className="w-9 h-9 rounded shrink-0 flex items-center justify-center" style={{ borderRadius: "var(--music-card-radius)", background: "var(--music-surface)", color: "var(--music-text-muted)" }}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
-            </svg>
-          </div>
-        )}
+        fallback={<MusicMissingCover className="w-9 h-9 shrink-0 rounded-[var(--music-card-radius)]" />}
       />
       <div className="flex-1 min-w-0">
         <div className="text-[11px] font-medium truncate" style={{ color: "var(--music-text-primary)" }}>{pl.title}</div>

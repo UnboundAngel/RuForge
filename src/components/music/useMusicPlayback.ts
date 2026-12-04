@@ -8,7 +8,7 @@ import {
   releaseAnalyserGraph,
 } from "@/audioAnalyserGraph";
 import { applyAudioOutputSink } from "@/audioOutputDevices";
-import { applyMediaOutputState, uiVolumeToGain } from "@/applyMediaOutputState";
+import { applyMediaOutputState, mediaOutputGain } from "@/applyMediaOutputState";
 import {
   chapterAtTime,
   nextChapterIndex,
@@ -264,7 +264,7 @@ export function useMusicPlayback(
         volumeRampRafRef.current = null;
         return;
       }
-      const target = uiVolumeToGain(volumeRef.current * primaryGainRef.current);
+      const target = mediaOutputGain(cur, volumeRef.current * primaryGainRef.current);
       const diff = target - cur.volume;
       if (Math.abs(diff) < 0.004) {
         cur.volume = target;

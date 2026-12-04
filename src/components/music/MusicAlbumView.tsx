@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ChevronLeft } from "lucide-react";
+import { BackButton } from "../ui/BackButton";
 import { useImageFallback } from "@/components/ui/FallbackImg";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { useOptionalMainAudioPlayback } from "@/playback/mainAudioPlaybackContext";
@@ -17,6 +17,8 @@ import { MusicSourcePlayControls } from "./MusicSourcePlayControls";
 import { MusicLikeButton } from "./MusicLikeButton";
 import { MusicTrackIndexPlay } from "./MusicTrackIndexPlay";
 import { musicTrackDragProps } from "./musicDragImage";
+import { musicCollectionDragProps } from "./add-songs/musicCollectionDrag";
+import { MusicMissingCover } from "./MusicMissingCover";
 
 type TrackRowProps = {
   file: MediaFile;
@@ -158,16 +160,14 @@ export function MusicAlbumView({ artistKey, albumKey, onPlayFile, onOpenArtist, 
           className="absolute inset-0 pointer-events-none"
           style={{ background: "linear-gradient(to bottom, transparent 30%, var(--music-surface) 100%)" }}
         />
-        <button
-          type="button"
+        <BackButton
           onClick={onBack}
-          className="absolute top-3 left-3 z-20 flex items-center gap-1.5 text-sm opacity-70 hover:opacity-100 transition-opacity"
-          style={{ color: "var(--music-text-primary)" }}
-        >
-          <ChevronLeft size={16} /> Back
-        </button>
+          tone="inherit"
+          className="absolute top-3 left-3 z-20 text-[color:var(--music-text-primary)]"
+        />
 
         <div className="relative z-10 flex items-end gap-5 px-5 pb-5 pt-12 pointer-events-none [&_button]:pointer-events-auto">
+          <div className="shrink-0" {...musicCollectionDragProps({ kind: "album", title: displayAlbum, tracks })}>
           {coverSrc ? (
             <img
               src={coverSrc}
@@ -180,15 +180,9 @@ export function MusicAlbumView({ artistKey, albumKey, onPlayFile, onOpenArtist, 
               }}
             />
           ) : (
-            <div
-              className="w-32 h-32 rounded-lg shrink-0 flex items-center justify-center"
-              style={{ borderRadius: "var(--music-card-radius)", background: "var(--music-surface-raised)", color: "var(--music-text-muted)" }}
-            >
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
-              </svg>
-            </div>
+            <MusicMissingCover className="w-32 h-32 shrink-0 rounded-[var(--music-card-radius)]" />
           )}
+          </div>
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-widest mb-1" style={{ color: "var(--music-text-muted)" }}>Album</p>
             <h1 className="text-xl font-bold truncate" style={{ color: "var(--music-text-primary)" }}>{displayAlbum}</h1>

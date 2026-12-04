@@ -1,4 +1,4 @@
-import { isAudioOnlyPath } from "../mediaKind";
+import { isAudioOnlyPath, isVideoPath } from "../mediaKind";
 import type { GalleryEntry, MediaFile } from "../types";
 import { stampSavedVideoIdentities } from "./playlistSession/videoIdentities";
 import {
@@ -22,7 +22,7 @@ export function playlistDisplayTitle(folderKey: string, samplePath: string): str
   return title || folderKey;
 }
 
-export function sortTracksForPlaylist(tracks: MediaFile[]): MediaFile[] {
+function sortTracksForPlaylist(tracks: MediaFile[]): MediaFile[] {
   return [...tracks].sort((a, b) => {
     const ia = a.playlistIndex ?? 9999;
     const ib = b.playlistIndex ?? 9999;
@@ -47,9 +47,25 @@ export function groupAudioByPlaylistFolder(tracks: MediaFile[]): Map<string, Med
 
 const pathKey = (path: string) => path.replace(/\//g, "\\").toLowerCase();
 
+/** yt-dlp leaves `name.f140.m4a` streams next to a video until it merges them. */
+const UNMERGED_STREAM_RE = /\.f\d+\.[a-z0-9]+$/i;
+
+/** Playlist folders where video files are at least as common as audio: video downloads, not albums. */
+function videoPlaylistFolders(library: MediaFile[], audio: Map<string, MediaFile[]>): Set<string> {
+  const videos = new Map<string, number>();
+  for (const f of library) {
+    const key = isVideoPath(f.path) ? playlistFolderKey(f.path) : null;
+    if (key) videos.set(key, (videos.get(key) ?? 0) + 1);
+  }
+  const out = new Set<string>();
+  for (const [key, count] of videos) if (count >= (audio.get(key)?.length ?? 0)) out.add(key);
+  return out;
+}
+
 /**
  * Each downloaded YouTube playlist of songs gets a Music playlist, created once and topped up as
- * new tracks land. Never removes items: an offline drive or partial scan must not empty it.
+ * new tracks land. `library` is every scanned media file, not just audio, so a folder of videos
+ * is recognised and skipped. Never removes items: an offline drive or partial scan must not empty it.
  * A deleted one stays a tombstone (`dismissed`) so the next scan does not bring it back.
  */
 export function syncDownloadedMusicPlaylists(
@@ -57,8 +73,11 @@ export function syncDownloadedMusicPlaylists(
   library: MediaFile[],
   now = Date.now(),
 ): { records: VirtualPlaylistRecord[]; changed: boolean } {
-  const groups = groupAudioByPlaylistFolder(library);
+  const groups = groupAudioByPlaylistFolder(
+    library.filter((f) => isAudioOnlyPath(f.path) && !UNMERGED_STREAM_RE.test(f.path)),
+  );
   if (groups.size === 0) return { records, changed: false };
+  const videoFolders = videoPlaylistFolders(library, groups);
   const byFolder = new Map<string, VirtualPlaylistRecord>();
   for (const r of records) if (r.kind === "music" && r.sourceFolder) byFolder.set(r.sourceFolder, r);
 
@@ -66,7 +85,7 @@ export function syncDownloadedMusicPlaylists(
   const added: VirtualPlaylistRecord[] = [];
   const updated = new Map<string, VirtualPlaylistRecord>();
   for (const [folder, tracks] of groups) {
-    if (tracks.length < 2) continue;
+    if (tracks.length < 2 || videoFolders.has(folder)) continue;
     const existing = byFolder.get(folder);
     if (!existing) {
       const record = createVirtualPlaylistRecord(
@@ -100,11 +119,25 @@ export function stampAndSyncSavedPlaylists(
   stale: VirtualPlaylistRecord[],
 ): VirtualPlaylistRecord[] {
   const records = stampSavedVideoIdentities(disk, stale);
-  const library = [...collectMediaIndex(disk).values()].filter((f) => isAudioOnlyPath(f.path));
+  const library = [...collectMediaIndex(disk).values()];
   const result = syncDownloadedMusicPlaylists(records, library);
-  if (!result.changed) return records;
-  saveVirtualPlaylistRecords(result.records);
-  return loadVirtualPlaylistRecords();
+  if (result.changed) saveVirtualPlaylistRecords(result.records);
+  scheduleAlbumStamps();
+  return result.changed ? loadVirtualPlaylistRecords() : records;
+}
+
+/** Sidecars are read off disk, so album stamps land after the scan and refresh the lists. */
+function scheduleAlbumStamps(): void {
+  // Dynamic: downloadedAlbums reads album tags through a module that imports this one.
+  void import("./downloadedAlbums")
+    .then((m) => m.stampDownloadedAlbums(loadVirtualPlaylistRecords()))
+    .then(async (next) => {
+      if (!next) return;
+      saveVirtualPlaylistRecords(next);
+      const { useRuforgeStore } = await import("../store/ruforgeStore");
+      useRuforgeStore.getState().refreshVirtualPlaylists();
+    })
+    .catch((e) => console.warn("album stamp failed", e));
 }
 
 /** Delete: a downloaded playlist leaves a tombstone, any other record is removed. */

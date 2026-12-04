@@ -19,9 +19,13 @@ pub mod commands;
 pub mod config;
 pub mod library_state;
 pub mod path_access;
+pub mod priority;
 pub mod remux;
 pub mod resolver;
 pub mod scanner;
+pub mod sidecar_index;
+pub mod sidecar_parse;
+pub mod snapshot_cache;
 pub mod types;
 
 pub use library_state::LibraryState;

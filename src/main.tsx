@@ -1,4 +1,5 @@
 import "./frameGuard";
+import { installMotionFrameGuard } from "./lib/motionFrameGuard";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -30,6 +31,7 @@ import { syncRuforgeAccentCss } from "./accentCss";
 import { loadMergedSettings } from "./store/types";
 import "./index.css";
 
+installMotionFrameGuard();
 window.addEventListener("beforeunload", clearRuforgeNotificationDismissTimers);
 
 // No native webview menu; surfaces that want one render a house menu. Text fields keep

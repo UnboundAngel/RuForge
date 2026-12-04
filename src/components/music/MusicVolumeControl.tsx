@@ -161,7 +161,7 @@ export function MusicVolumeControl({
         if (!isDraggingRef.current) scheduleHideHint();
       }}
     >
-      <div className="relative w-8 shrink-0">
+      <div className="relative w-8 shrink-0" data-tip-anchor="volume">
         <AnimatePresence>
           {showHint && (
             <motion.div

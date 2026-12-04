@@ -1,6 +1,8 @@
-/** Windows-safe path compare for gallery rows vs Rust/ffmpeg paths. */
+/** Windows-safe key for path lookups: one form for gallery rows and Rust/ffmpeg paths. */
+export const mediaPathKey = (path: string) => path.replace(/\//g, "\\").toLowerCase();
+
 export function mediaPathsMatch(a: string, b: string): boolean {
-  return a.replace(/\//g, "\\").toLowerCase() === b.replace(/\//g, "\\").toLowerCase();
+  return mediaPathKey(a) === mediaPathKey(b);
 }
 
 export function isPathInExtractingSet(

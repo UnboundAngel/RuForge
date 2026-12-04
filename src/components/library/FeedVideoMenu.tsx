@@ -17,8 +17,6 @@ import { downloadFeedVideo } from "./downloadFeedVideo";
 import { openCreatorPage } from "./creatorPageStore";
 import type { FeedVideo } from "./youtubeFeed";
 
-export const feedMenuKey = (video: FeedVideo) => `feed:${video.videoId}`;
-
 async function copyLink(url: string): Promise<void> {
   const notify = useRuforgeStore.getState().notify;
   try {

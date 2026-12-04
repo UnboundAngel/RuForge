@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { localImageSrc, localThumbSrc } from "@/lib/localImageSrc";
-import { ChevronLeft, Disc3, Heart, Music2, Play } from "lucide-react";
+import { Disc3, Heart, Music2, Play } from "lucide-react";
+import { BackButton } from "../ui/BackButton";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { isAudioOnlyPath, bestCoverPath } from "@/mediaKind";
 import { flattenGalleryScanToMediaFiles } from "@/galleryScan";
@@ -14,7 +15,7 @@ import {
 } from "@/lib/youtubeProfileSession";
 import { fileMatchesArtistKey, primaryArtist } from "./musicArtist";
 import { musicTrackIdentityKey } from "./musicShelfDedup";
-import { LikedSongsCover } from "./LikedSongsCover";
+import { LikedSongsCover, TrackMosaicCover } from "./LikedSongsCover";
 import { resolveLikedFiles } from "./musicLikedTracks";
 import { getRecentHistory, type PlayHistoryEntry } from "./musicPlayHistory";
 import {
@@ -28,11 +29,9 @@ import {
   type ListenStat,
   type TopArtistStat,
 } from "./musicListenStats";
-import {
-  refreshListenSnapshot,
-  useListenSnapshotReady,
-  useListenSnapshotRevision,
-} from "@/lib/musicListenSnapshot";
+import { refreshListenSnapshot, useListenSnapshotReady, useListenSnapshotRevision } from "@/lib/musicListenSnapshot";
+import { musicTrackDragProps } from "./musicDragImage";
+import { musicCollectionDragProps } from "./add-songs/musicCollectionDrag";
 import { musicQueueSource } from "./musicQueueSource";
 import { MusicRowContextMenu, type MusicRowContextMenuState } from "./MusicRowContextMenu";
 import { EdgeSquishScroll } from "@/components/ui/EdgeSquishScroll";
@@ -195,7 +194,7 @@ function SpotlightTrack({ row, lookup, onPlay, onContextMenu, menuOpen }: Spotli
 
   return (
     <button
-      type="button"
+      type="button" {...musicTrackDragProps(file)}
       disabled={!file}
       onClick={() => file && onPlay(file)}
       onContextMenu={(e) => {
@@ -259,7 +258,7 @@ function SpotlightArtist({ row, lookup, onOpen, onContextMenu, menuOpen }: Spotl
 
   return (
     <button
-      type="button"
+      type="button" {...musicCollectionDragProps({ kind: "artist", title: row.display, tracks })}
       onClick={() => onOpen(row.artistKey)}
       onContextMenu={(e) => {
         e.preventDefault();
@@ -276,7 +275,7 @@ function SpotlightArtist({ row, lookup, onOpen, onContextMenu, menuOpen }: Spotl
           className="relative w-[5.25rem] h-[5.25rem] sm:w-[5.75rem] sm:h-[5.75rem] rounded-full overflow-hidden transition-transform duration-150 ease-out will-change-transform"
         >
           {tracks.length > 0 ? (
-            <LikedSongsCover files={tracks} className="w-full h-full" />
+            <TrackMosaicCover files={tracks} className="w-full h-full" />
           ) : (
             <div
               className="flex h-full w-full items-center justify-center"
@@ -317,7 +316,7 @@ function RecentChip({ entry, lookup, onPlay, onContextMenu, menuOpen }: RecentCh
 
   return (
     <button
-      type="button"
+      type="button" {...musicTrackDragProps(file)}
       disabled={!file}
       onClick={() => file && onPlay(file)}
       onContextMenu={(e) => {
@@ -501,14 +500,11 @@ export function MusicProfileView({ onBack }: Props) {
           style={{ background: "linear-gradient(to bottom, transparent 10%, rgba(14,10,10,0.88) 70%, var(--music-bg) 100%)" }}
         />
         {onBack && (
-          <button
-            type="button"
+          <BackButton
             onClick={onBack}
-            className="absolute top-3 left-3 z-20 flex items-center gap-1 text-sm transition-opacity opacity-70 hover:opacity-100"
-            style={{ color: "var(--music-text-primary)" }}
-          >
-            <ChevronLeft size={16} /> Back
-          </button>
+            tone="inherit"
+            className="absolute top-3 left-3 z-20 text-[color:var(--music-text-primary)]"
+          />
         )}
         <div className="relative z-10 flex flex-col items-center px-6 pt-14 pb-6 text-center">
           <div
@@ -643,7 +639,7 @@ export function MusicProfileView({ onBack }: Props) {
               style={{ background: "color-mix(in srgb, var(--music-surface) 88%, transparent)" }}
             >
               <div className="w-[4.5rem] h-[4.5rem] shrink-0 overflow-hidden rounded-[16px]">
-                <LikedSongsCover files={snapshot.likedFiles} className="w-full h-full" thumb />
+                <LikedSongsCover className="w-full h-full" />
               </div>
               <div className="min-w-0">
                 <p className="text-sm font-semibold flex items-center gap-1.5" style={{ color: "var(--music-text-primary)" }}>

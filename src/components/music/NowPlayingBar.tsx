@@ -19,6 +19,7 @@ import {
 } from "./musicCrossfadeStorage";
 import { MusicVolumeControl } from "./MusicVolumeControl";
 import { MusicLikeButton } from "./MusicLikeButton";
+import { usePlayNowDrop } from "./usePlayNowDrop";
 import { LoopModeSwapIcon } from "@/components/ui/LoopModeSwapIcon";
 import { PlayPauseMorphIcon } from "@/components/ui/PlayPauseMorphIcon";
 import { Slider } from "@/components/ui/Slider";
@@ -295,16 +296,13 @@ export function NowPlayingBar({
       ? ((scrubPctRef.current ?? scrubPct) / 100) * displayDuration
       : currentTime;
 
+  const playNowDrop = usePlayNowDrop();
   if (!playingFile) return null;
 
   return (
     <div
-      ref={barRef} data-native-wheel
-      className="shrink-0"
-      style={{
-        height: "var(--music-nowplaying-height)",
-        background: "var(--music-shell-chrome)",
-      }}
+      ref={barRef} data-native-wheel {...playNowDrop.attrs} className={cn("shrink-0 transition-[filter] duration-150", playNowDrop.over && "brightness-150")}
+      style={{ height: "var(--music-nowplaying-height)", background: "var(--music-shell-chrome)" }}
     >
       <div className="grid h-full grid-cols-[minmax(0,1fr)_minmax(0,1.8fr)_minmax(248px,1.15fr)] items-center gap-x-3 px-4">
         <div className="flex min-w-0 max-w-full w-fit items-center gap-2.5 overflow-hidden">

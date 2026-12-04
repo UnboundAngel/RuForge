@@ -15,6 +15,7 @@ import type { SponsorBlockSegment } from "@/sponsorBlock";
 import type { Chapter } from "@/types";
 import type { PlayHistoryEntry } from "./musicPlayHistory";
 import { MusicQueueTab } from "./MusicQueueTab";
+import { MusicQueueDrop } from "./MusicQueueDrop";
 import { MusicHistoryTab } from "./MusicHistoryTab";
 import { MusicSegmentsTab } from "./MusicSegmentsTab";
 import { MusicNowPlayingPanel } from "./MusicNowPlayingPanel";
@@ -425,12 +426,9 @@ export function MusicRightPanel({
                   />
                 </TabPanel>
                 <TabPanel active={activeTab === "history"}>
-                  <MusicHistoryTab
-                    playingFile={playingFile}
-                    entries={historyEntries}
-                    onPlay={onPlayHistory ?? onPlay}
-                  />
+                  <MusicHistoryTab playingFile={playingFile} entries={historyEntries} onPlay={onPlayHistory ?? onPlay} />
                 </TabPanel>
+                <MusicQueueDrop />
                 {showSegmentsTab && (
                   <TabPanel active={activeTab === "segments"}>
                     <MusicSegmentsTab

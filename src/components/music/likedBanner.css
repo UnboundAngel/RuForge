@@ -1,0 +1,76 @@
+.rf-liked-banner {
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.rf-liked-banner__wash {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 12% 0%, rgba(255, 0, 51, 0.55) 0%, rgba(255, 0, 51, 0) 60%),
+    radial-gradient(70% 70% at 92% 10%, rgba(255, 159, 180, 0.22) 0%, rgba(255, 159, 180, 0) 65%),
+    linear-gradient(180deg, #5c0019 0%, #33060f 58%, var(--music-surface) 100%);
+}
+
+/* The hearts dissolve with the wash instead of ending on the plain surface below it. */
+.rf-liked-banner__decor {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 35%, transparent 88%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 35%, transparent 88%);
+}
+
+.rf-liked-banner__heart {
+  position: absolute;
+  right: -48px;
+  top: -70px;
+  width: 360px;
+  height: 360px;
+  transform: rotate(14deg);
+  opacity: 0.1;
+}
+
+.rf-liked-banner__heart--small {
+  right: 300px;
+  top: 34px;
+  width: 92px;
+  height: 92px;
+  transform: rotate(-12deg);
+  opacity: 0.06;
+}
+
+.rf-liked-banner__cover {
+  width: 12rem;
+  height: 12rem;
+  flex-shrink: 0;
+  box-shadow: 0 10px 40px rgba(40, 0, 10, 0.6);
+}
+
+.rf-liked-banner__title {
+  font-size: 3.75rem;
+  line-height: 1.05;
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  color: #fff;
+}
+
+@media (max-width: 720px) {
+  .rf-liked-banner__cover {
+    width: 8rem;
+    height: 8rem;
+  }
+
+  .rf-liked-banner__title {
+    font-size: 2.5rem;
+  }
+
+  .rf-liked-banner__heart--small {
+    display: none;
+  }
+}

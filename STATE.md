@@ -6,7 +6,7 @@ Shipping version: 0.10.1 (unreleased)
 
 Last shipped to users: 0.10.0
 
-Last updated: 2026-11-14 (0.10.0 release)
+Last updated: 2026-11-30 (Unreleased log)
 
 Status: 0.10.0 live on GitHub and updater.json (release https://github.com/UnboundAngel/RuForge/releases/tag/v0.10.0, tag on public snapshot `303703c`). 0.9.0 was never shipped on its own; its notes are folded into 0.10.0. Version files read 0.10.0. Installers carry no tools: yt-dlp and ffmpeg download on first launch. Public installers are built with `npm run build:signed -- -WithGames`, so Games ships free in the binary while its source stays private. From 0.6.0 on, the app checks `ruforge.app/updater.json` (Cloudflare Pages 302 to the GitHub raw file) with GitHub as the fallback; daily launch counts are in Cloudflare zone analytics filtered by path `/updater.json`. Companion still developer-gated on localhost. Local Vite binds 1430 (HMR 1431) so it does not collide with Finch on 1420. Website Astro is pinned to 4321.
 

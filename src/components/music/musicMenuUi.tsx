@@ -4,7 +4,6 @@ import {
   useRef,
   useState,
   type ReactNode,
-  type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
@@ -13,8 +12,6 @@ import { cn } from "@/lib/utils";
 import { HoverMarqueeText } from "./HoverMarqueeText";
 
 export type MusicMenuTone = {
-  panel: string;
-  label: string;
   icon: string;
 };
 
@@ -35,19 +32,13 @@ export const MUSIC_MENU_WIDTH = 208;
 export const MUSIC_MENU_ICON_SIZE = 13;
 const MUSIC_MENU_EDGE_PAD = 10;
 
-/** Red and black: sections share one near-black panel with a red label; Playback keeps a faint red wash as the primary group. */
+/** Plain menu: gray icons; the accent marks only the active row. */
 const NEUTRAL_TONE: MusicMenuTone = {
-  panel: "rgb(255 255 255 / 0.035)",
-  label: `color-mix(in srgb, ${MENU_ACCENT} 70%, white)`,
   icon: "var(--rf-menu-icon,#b3b3b3)",
 };
 
 export const MUSIC_MENU_TONES = {
-  playback: {
-    panel: `color-mix(in srgb, ${MENU_ACCENT} 10%, transparent)`,
-    label: `color-mix(in srgb, ${MENU_ACCENT} 70%, white)`,
-    icon: MENU_ACCENT,
-  },
+  playback: NEUTRAL_TONE,
   transport: NEUTRAL_TONE,
   player: NEUTRAL_TONE,
   navigate: NEUTRAL_TONE,
@@ -88,43 +79,11 @@ export function placeMusicFloatingMenu(
   return { left, top };
 }
 
-export function dismissMusicMenuPointer(e: React.MouseEvent | MouseEvent) {
-  e.preventDefault();
-  e.stopPropagation();
-}
-
-export function useMusicMenuEscape(open: boolean, onClose: () => void) {
-  useEffect(() => {
-    if (!open) return;
-    const handle = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", handle);
-    return () => document.removeEventListener("keydown", handle);
-  }, [open, onClose]);
-}
-
-export function useMusicMenuOutsideDismiss(
-  open: boolean,
-  containerRef: RefObject<HTMLElement | null>,
-  onClose: () => void,
-  opts?: { capture?: boolean; preventDefault?: boolean },
-) {
-  useEffect(() => {
-    if (!open) return;
-    const handle = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        if (opts?.preventDefault !== false) dismissMusicMenuPointer(e);
-        onClose();
-      }
-    };
-    document.addEventListener("mousedown", handle, { capture: opts?.capture ?? true });
-    return () => document.removeEventListener("mousedown", handle, { capture: opts?.capture ?? true });
-  }, [open, onClose, containerRef, opts?.capture, opts?.preventDefault]);
-}
+import { dismissMusicMenuPointer, useMusicMenuEscape } from "./musicMenuDismiss";
+export { dismissMusicMenuPointer, useMusicMenuEscape, useMusicMenuOutsideDismiss } from "./musicMenuDismiss";
 
 const PANEL_BASE =
-  "border rounded-[16px] shadow-2xl overflow-y-auto overflow-x-hidden rf-scrollbar p-1.5 flex flex-col gap-1";
+  "border rounded-[12px] shadow-2xl overflow-y-auto overflow-x-hidden rf-scrollbar p-1 flex flex-col";
 
 /**
  * Floating menus portal to body, outside `[data-music-mode]`, so `music` redeclares its palette.
@@ -133,7 +92,7 @@ const PANEL_BASE =
 const PANEL_THEME: Record<MenuTheme, string> = {
   music: "[--music-accent:#ff0033] bg-[#0f0f0f] border-white/[0.1]",
   library:
-    "[--rf-menu-accent:var(--accent)] [--rf-menu-danger:#f87171] [--rf-menu-icon:#a8a29e] bg-[color:var(--rf-popover-bg)] border-white/[0.06]",
+    "[--rf-menu-accent:var(--accent)] [--rf-menu-danger:#f87171] [--rf-menu-icon:#a3a3a3] bg-[color:var(--rf-popover-bg)] border-white/[0.06]",
 };
 
 function panelClass(theme: MenuTheme) {
@@ -153,27 +112,22 @@ export function MusicMenuPanel({
   );
 }
 
+/** `label` names the group for screen readers; the hairline between groups is the only visual grouping. */
 export function MusicMenuSection({
   label,
-  tone,
   children,
 }: {
   label: string;
-  tone: MusicMenuTone;
+  tone?: MusicMenuTone;
   children: ReactNode;
 }) {
   return (
     <section
-      className="rounded-[11px] px-1 py-1"
-      style={{ background: tone.panel }}
+      role="group"
+      aria-label={label}
+      className="flex flex-col [section+&]:mt-1 [section+&]:border-t [section+&]:border-white/[0.06] [section+&]:pt-1"
     >
-      <div
-        className="px-1.5 pb-0.5 text-[9px] font-semibold uppercase tracking-[0.14em]"
-        style={{ color: tone.label }}
-      >
-        {label}
-      </div>
-      <div className="flex flex-col">{children}</div>
+      {children}
     </section>
   );
 }
@@ -208,7 +162,7 @@ export function MusicMenuRow({
   if (disabled || !onClick) {
     return (
       <div
-        className="flex items-center gap-2 w-full px-1.5 h-8 rounded-lg text-[12px] text-white/28 cursor-default"
+        className="flex items-center gap-2 w-full px-2 h-7 rounded-md text-[12px] text-white/28 cursor-default"
         aria-disabled="true"
       >
         <span className="shrink-0" style={{ color: iconColor, opacity: 0.45 }}>
@@ -224,7 +178,7 @@ export function MusicMenuRow({
     <button
       type="button"
       className={cn(
-        "flex items-center gap-2 w-full px-1.5 h-8 rounded-lg text-[12px] text-[#cfcfcf]",
+        "flex items-center gap-2 w-full px-2 h-7 rounded-md text-[12px] text-[#cfcfcf]",
         "border-0 outline-none text-left cursor-pointer transition-colors duration-100",
         ROW_HOVER[variant],
         (active || expanded) && "text-white",
@@ -381,12 +335,14 @@ function MusicMenuFlyout({
   anchor,
   ariaLabel,
   measureKey,
+  width = MUSIC_MENU_WIDTH,
   onMouseEnter,
   children,
 }: {
   anchor: HTMLElement;
   ariaLabel: string;
   measureKey?: string | number;
+  width?: number;
   onMouseEnter?: () => void;
   children: ReactNode;
 }) {
@@ -407,7 +363,7 @@ function MusicMenuFlyout({
     if (left + width > window.innerWidth - MUSIC_MENU_EDGE_PAD) left = panel.left - width - FLYOUT_GAP;
     left = Math.max(MUSIC_MENU_EDGE_PAD, left);
     // Offset by the panel's own padding so the flyout's first row lines up with this one.
-    let top = row.top - 6;
+    let top = row.top - 5;
     top = Math.min(top, window.innerHeight - height - MUSIC_MENU_EDGE_PAD);
     top = Math.max(MUSIC_MENU_EDGE_PAD, top);
     setPos({ left, top });
@@ -424,7 +380,7 @@ function MusicMenuFlyout({
         left: pos?.left ?? 0,
         top: pos?.top ?? 0,
         zIndex: 10000,
-        width: MUSIC_MENU_WIDTH,
+        width,
         maxHeight: `calc(100vh - ${MUSIC_MENU_EDGE_PAD * 2}px)`,
       }}
       className={panelClass(theme)}
@@ -452,6 +408,7 @@ export function MusicMenuFlyoutRow({
   tone,
   ariaLabel,
   disabled = false,
+  flyoutWidth,
   renderFlyout,
 }: {
   icon: ReactNode;
@@ -459,6 +416,8 @@ export function MusicMenuFlyoutRow({
   tone: MusicMenuTone;
   ariaLabel: string;
   disabled?: boolean;
+  /** Narrower submenus for short pick lists; defaults to the menu width. */
+  flyoutWidth?: number;
   /** `openedByClick` lets the flyout focus its first control only when the user clicked in. */
   renderFlyout: (openedByClick: boolean) => ReactNode;
 }) {
@@ -512,7 +471,7 @@ export function MusicMenuFlyoutRow({
         trailing={<ChevronRight size={12} className="shrink-0 text-white/35" aria-hidden />}
       />
       {anchor && !disabled && (
-        <MusicMenuFlyout anchor={anchor} ariaLabel={ariaLabel} onMouseEnter={cancel}>
+        <MusicMenuFlyout anchor={anchor} ariaLabel={ariaLabel} width={flyoutWidth} onMouseEnter={cancel}>
           {renderFlyout(openedByClick)}
         </MusicMenuFlyout>
       )}

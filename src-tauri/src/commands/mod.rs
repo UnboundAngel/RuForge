@@ -13,6 +13,7 @@ pub mod export;
 pub mod export_copy;
 pub mod explorer_embed;
 pub mod ffprobe;
+pub mod loudness;
 pub mod gallery;
 pub mod library_tags;
 pub mod settings_file;

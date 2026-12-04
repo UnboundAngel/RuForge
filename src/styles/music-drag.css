@@ -1,0 +1,85 @@
+/* Song drag preview: follows the cursor on the menus' raised surface. */
+.rf-music-drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10000;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 300px;
+  padding: 6px 16px 6px 6px;
+  border-radius: 12px;
+  background: #282828;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.6), 0 2px 8px rgb(0 0 0 / 0.4);
+  color: #fff;
+  line-height: 1.25;
+  will-change: transform;
+}
+.rf-music-drag-ghost > * {
+  animation: rf-music-drag-ghost-in 120ms ease-out;
+}
+/* A music drag in progress: grab cursor everywhere, no text selection under the sweep. */
+html.rf-music-pointer-dragging,
+html.rf-music-pointer-dragging * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+@keyframes rf-music-drag-ghost-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+.rf-music-drag-ghost-cover {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  object-fit: cover;
+  background: #3a3a3a;
+}
+.rf-music-drag-ghost-covers {
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+}
+.rf-music-drag-ghost-covers:has(.rf-music-drag-ghost-stacked) {
+  margin: 8px 10px 0 0;
+}
+.rf-music-drag-ghost-covers > * {
+  grid-area: 1 / 1;
+}
+/* Several songs: earlier covers peek out up and to the right, dimmer the further back. */
+.rf-music-drag-ghost-stacked {
+  translate: calc(var(--depth) * 5px) calc(var(--depth) * -5px);
+  scale: calc(1 - var(--depth) * 0.06);
+  filter: brightness(calc(1 - var(--depth) * 0.22));
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.5);
+}
+.rf-music-drag-ghost-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rf-music-drag-ghost-title,
+.rf-music-drag-ghost-artist {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rf-music-drag-ghost-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+.rf-music-drag-ghost-artist {
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.6);
+}
+.rf-music-drag-ghost-artist.rf-music-drag-ghost-hint {
+  color: var(--music-accent, #ff0033);
+  font-weight: 600;
+}

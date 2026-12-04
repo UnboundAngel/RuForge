@@ -21,25 +21,78 @@ function track(name: string, extra: Partial<MediaFile> = {}): MediaFile {
   };
 }
 
-function playlist(id: string, title: string, updatedAt: number): VirtualPlaylistRecord {
-  return { id, title, kind: "music", updatedAt, items: [] };
+function playlist(id: string, title: string, updatedAt: number, extra: Partial<VirtualPlaylistRecord> = {}): VirtualPlaylistRecord {
+  return {
+    id,
+    title,
+    kind: "music",
+    updatedAt,
+    items: [{ path: `C:\\m\\${title}.mp3`, addedAt: 1 }],
+    ...extra,
+  };
 }
 
 const gym = playlist("1", "gym", 20);
 const chill = playlist("2", "Chill", 30);
 const adrenaline = playlist("3", "adrenaline", 10);
 const records = [gym, chill, adrenaline];
+const library = [track("gym"), track("Chill"), track("adrenaline")];
+const titles = (rows: { title: string }[]) => rows.map((r) => r.title);
 
 describe("sidebarPlaylists", () => {
-  it("sorts by recents, alphabetical, or keeps custom store order", () => {
-    expect(sidebarPlaylists(records, "recents", "")).toEqual([chill, gym, adrenaline]);
-    expect(sidebarPlaylists(records, "alphabetical", "")).toEqual([adrenaline, chill, gym]);
-    expect(sidebarPlaylists(records, "custom", "")).toEqual(records);
+  it("sorts by recents or alphabetical; custom puts unplaced playlists newest first, then by position", () => {
+    expect(titles(sidebarPlaylists(records, library, "recents", ""))).toEqual(["Chill", "gym", "adrenaline"]);
+    expect(titles(sidebarPlaylists(records, library, "alphabetical", ""))).toEqual(["adrenaline", "Chill", "gym"]);
+    expect(titles(sidebarPlaylists(records, library, "custom", ""))).toEqual(["Chill", "gym", "adrenaline"]);
+    const placed = [{ ...gym, libraryOrder: 1 }, chill, { ...adrenaline, libraryOrder: 0 }];
+    expect(titles(sidebarPlaylists(placed, library, "custom", ""))).toEqual(["Chill", "adrenaline", "gym"]);
   });
 
   it("filters by title, case-insensitively", () => {
-    expect(sidebarPlaylists(records, "custom", "  CH ")).toEqual([chill]);
-    expect(sidebarPlaylists(records, "custom", "zzz")).toEqual([]);
+    expect(titles(sidebarPlaylists(records, library, "custom", "  CH "))).toEqual(["Chill"]);
+    expect(sidebarPlaylists(records, library, "custom", "zzz")).toEqual([]);
+  });
+
+  it("resolves tracks and the cover once per row", () => {
+    const withCover = playlist("4", "Cover", 1, { thumbnailPath: "C:\\m\\Cover.mp3" });
+    const [row] = sidebarPlaylists([withCover], [track("Cover")], "custom", "");
+    expect(row!.tracks.map((t) => t.name)).toEqual(["Cover"]);
+    expect(row!.coverFile?.name).toBe("Cover");
+    expect(sidebarPlaylists([chill], library, "custom", "")[0]!.coverFile).toBeNull();
+  });
+
+  it("leaves downloaded albums out", () => {
+    const album = playlist("5", "Album - Alone Again", 1, { sourceFolder: "album - alone again_" });
+    const lib = [track("Album - Alone Again"), track("Chill")];
+    expect(titles(sidebarPlaylists([album, chill], lib, "custom", ""))).toEqual(["Chill"]);
+  });
+
+  it("trusts the sidecar stamp, else falls back to album tags matching the folder", () => {
+    const stamped = playlist("8", "Meteora", 1, { sourceFolder: "meteora", album: true });
+    const notAlbum = playlist("9", "Album - Mix", 1, { sourceFolder: "album - mix", album: false });
+    const tagged = playlist("10", "Hybrid Theory", 1, {
+      sourceFolder: "hybrid theory",
+      items: ["a", "b"].map((n) => ({ path: `C:\\m\\${n}.mp3`, addedAt: 1 })),
+    });
+    const lib = [
+      track("Meteora"),
+      track("Album - Mix"),
+      track("a", { album: "Hybrid Theory (Bonus Edition)" }),
+      track("b", { album: "Hybrid Theory" }),
+    ];
+    expect(titles(sidebarPlaylists([stamped, notAlbum, tagged], lib, "custom", ""))).toEqual(["Album - Mix"]);
+  });
+
+  it("hides downloaded folders with no playable tracks but keeps empty user playlists", () => {
+    const folder = playlist("6", "Gone", 1, { sourceFolder: "gone" });
+    const empty = playlist("7", "Fresh", 1, { items: [] });
+    const other = track("Unrelated");
+    expect(titles(sidebarPlaylists([folder, empty], [other], "custom", ""))).toEqual(["Fresh"]);
+  });
+
+  it("keeps downloaded folders while the library is still empty", () => {
+    const folder = playlist("6", "Gone", 1, { sourceFolder: "gone" });
+    expect(titles(sidebarPlaylists([folder], [], "custom", ""))).toEqual(["Gone"]);
   });
 });
 

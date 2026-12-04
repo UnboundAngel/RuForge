@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { localImageSrc, localThumbSrc } from "@/lib/localImageSrc";
 import { Music } from "lucide-react";
+import { Switch } from "./ui/Switch";
 import { OVERLAY_Z_CLASS } from "../lib/overlayZIndex";
 import {
   MusicModalBtn,
@@ -31,10 +32,14 @@ export type ConfirmDialogOptions = {
   tone?: "danger" | "accent";
   /** Music mode: black and white panel, pill buttons, square cover row. */
   theme?: "app" | "music";
+  /** Adds a switch with this label; read it through `askConfirmOptOut`. */
+  optOutLabel?: string;
+  /** Substrings of `message` to bold, e.g. the names of the things involved. */
+  emphasis?: string[];
 };
 
 type PendingConfirm = ConfirmDialogOptions & {
-  resolve: (approved: boolean) => void;
+  resolve: (approved: boolean, optedOut: boolean) => void;
 };
 
 let setPendingHost: ((pending: PendingConfirm) => void) | null = null;
@@ -50,18 +55,33 @@ export function askConfirm(options: ConfirmDialogOptions): Promise<boolean> {
   });
 }
 
+/** `askConfirm` plus the state of its "don't ask again" box, which only counts on confirm. */
+export function askConfirmOptOut(
+  options: ConfirmDialogOptions & { optOutLabel: string },
+): Promise<{ approved: boolean; optedOut: boolean }> {
+  const host = setPendingHost;
+  if (!host) return Promise.resolve({ approved: false, optedOut: false });
+  return new Promise((resolve) => {
+    host({ ...options, resolve: (approved, optedOut) => resolve({ approved, optedOut: approved && optedOut }) });
+  });
+}
+
 /** Mount once near the app root (e.g. `App.tsx`). Portaled to `document.body`. */
 export function ConfirmDialogHost() {
   const [pending, setPending] = useState<PendingConfirm | null>(null);
   const [open, setOpen] = useState(false);
+  const [optedOut, setOptedOut] = useState(false);
+  const optedOutRef = useRef(false);
+  optedOutRef.current = optedOut;
   const closingRef = useRef(false);
   const settledRef = useRef(false);
 
   const takeIncoming = useCallback((next: PendingConfirm) => {
     setPending((cur) => {
-      if (cur && !settledRef.current) cur.resolve(false);
+      if (cur && !settledRef.current) cur.resolve(false, false);
       return next;
     });
+    setOptedOut(false);
     settledRef.current = false;
     closingRef.current = false;
     setOpen(true);
@@ -80,7 +100,7 @@ export function ConfirmDialogHost() {
     settledRef.current = true;
     closingRef.current = true;
     setPending((current) => {
-      if (current) current.resolve(approved);
+      if (current) current.resolve(approved, optedOutRef.current);
       return current;
     });
     setOpen(false);
@@ -102,11 +122,13 @@ export function ConfirmDialogHost() {
       }}
       titleId="rf-confirm-title"
       title={pending?.title ?? ""}
-      description={pending?.message}
+      description={pending ? <Emphasized text={pending.message} words={pending.emphasis} music={music} /> : null}
       eyebrow={null}
       zIndexClass={OVERLAY_Z_CLASS.confirm}
       maxWidthClass="max-w-md"
       theme={music ? "music" : "app"}
+      bodyClassName={music ? "py-3" : undefined}
+      footerClassName={music ? "pt-1" : undefined}
       footer={
         pending && music ? (
           <>
@@ -127,6 +149,9 @@ export function ConfirmDialogHost() {
     >
       {pending?.item ? (
         music ? <MusicConfirmItem item={pending.item} /> : <AppConfirmItem item={pending.item} />
+      ) : null}
+      {pending?.optOutLabel ? (
+        <OptOutRow label={pending.optOutLabel} checked={optedOut} onChange={setOptedOut} music={music} />
       ) : null}
     </SettingsModalShell>,
     document.body,
@@ -157,10 +182,30 @@ function AppConfirmItem({ item }: { item: ConfirmDialogItem }) {
   );
 }
 
-function MusicConfirmItem({ item }: { item: ConfirmDialogItem }) {
+function Emphasized({ text, words, music }: { text: string; words?: string[]; music: boolean }) {
+  const list = words?.filter(Boolean) ?? [];
+  if (list.length === 0) return <>{text}</>;
+  const escaped = list.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).sort((a, b) => b.length - a.length);
+  const strong = music ? "font-semibold text-white" : "font-semibold text-stone-200";
+  return (
+    <>
+      {text.split(new RegExp(`(${escaped.join("|")})`)).map((part, i) =>
+        list.includes(part) ? (
+          <strong key={i} className={strong}>
+            {part}
+          </strong>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
+
+export function MusicConfirmItem({ item }: { item: ConfirmDialogItem }) {
   return (
     <div className="flex items-center gap-3 rounded-xl bg-white/[0.06] p-2">
-      <div className="h-14 w-14 shrink-0 overflow-hidden rounded-md bg-white/[0.08]">
+      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-md bg-white/[0.08]">
         {item.preview ? (
           <img src={localThumbSrc(item.preview)} alt="" className="h-full w-full object-cover" />
         ) : (
@@ -172,5 +217,16 @@ function MusicConfirmItem({ item }: { item: ConfirmDialogItem }) {
         {item.detail ? <p className="mt-0.5 text-xs text-white/60">{item.detail}</p> : null}
       </div>
     </div>
+  );
+}
+
+function OptOutRow({ label, checked, onChange, music }: { label: string; checked: boolean; onChange: (v: boolean) => void; music: boolean }) {
+  return (
+    <label
+      className={`mt-3 flex cursor-pointer items-center justify-between gap-3 px-1 text-[13px] ${music ? "text-white/70" : "text-stone-400"}`}
+    >
+      {label}
+      <Switch size="sm" label={label} checked={checked} onChange={onChange} />
+    </label>
   );
 }

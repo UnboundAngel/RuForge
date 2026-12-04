@@ -214,6 +214,33 @@ Code: `src/components/ui/TooltipLayer.tsx` (`AppTooltipLayer`, `MusicTooltipLaye
 
 ---
 
+## Tips (locked)
+
+Where: anything RuForge offers or tells the user unprompted that needs an answer (one-time offers, "did you know" nudges). Every mode. One tip on screen at a time; later ones queue.
+
+Do:
+
+- Call `showTip({ id, message, emphasis?, action, dismissLabel?, anchor?, onClose? })` from `src/components/tips/tipStore.ts`. Never build a second tip surface.
+- Copy in Angel's voice (`docs/agents/angel-voice.md`): first person, what the user weighs first (time) leads, each thing said once, one sentence or two. Bold one fact with `emphasis`.
+- Point it at the control it is about: `data-tip-anchor="<name>"` on that control, `anchor: "<name>"` on the tip. The card sits above it with an arrow, clamped 12px inside the window, re-measured every frame. With no visible anchor it sits bottom-right above the player dock, no arrow.
+- Replies inside the card, bottom-right: plain muted text dismiss ("Later", default "Not now") and one filled pill action. Answering once is final: put that in `onClose`, it runs for both.
+
+Don't:
+
+- Modals, centered cards, titles that restate the message, a close X next to a dismiss button.
+- Avatars, chat tails, accent or tinted borders (tried; too loud), a second action button.
+- Anything floating outside the card.
+
+Tokens / classes:
+
+- `.rf-tip-card`: opaque `--rf-field-raised` (Music `#282828`), 1px white 8% border, `rounded-xl`, 288px wide, `px-4 pb-3 pt-3.5`, shadow `0 12px 32px rgba(0,0,0,0.55)`. The arrow is a 12px rotated square sharing the class.
+- Text 13px relaxed stone-200; replies 12.5px / 600. `.rf-tip-reply-primary`: accent with `--rf-on-accent` (Music white on black).
+- Enters and leaves with `overlayPanelTransition`, scaling from the arrow.
+
+Code: `src/components/tips/` (`TipBox.tsx`, `tipStore.ts`, `useTipAnchor.ts`, `tipBox.css`). Mounted through `AppToastHost tips` in `src/App.tsx`. Example: `src/playback/loudness/useLevelingBacklogPrompt.ts`; preview in Debugging > Screen previews.
+
+---
+
 ## Errors (draft)
 
 Where:

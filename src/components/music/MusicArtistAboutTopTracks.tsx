@@ -4,6 +4,8 @@ import type { MediaFile } from "@/types";
 import { coverPathChain } from "@/albumCoverPath";
 import { FallbackImg } from "@/components/ui/FallbackImg";
 import { cn } from "@/lib/utils";
+import { musicTrackDragProps } from "./musicDragImage";
+import { MusicMissingCover } from "./MusicMissingCover";
 
 export type AboutTopTrack = { key: string; title: string; playCount: number; file: MediaFile | null };
 
@@ -48,6 +50,7 @@ function TopTrackRow({
         type="button"
         disabled={!playable}
         onClick={() => track.file && onPlay?.(track.file)}
+        {...musicTrackDragProps(track.file)}
         data-tooltip={playable ? `Play ${track.title}` : undefined}
         className="rf-music-tooltip-anchor group/top flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors enabled:hover:bg-white/[0.06] disabled:cursor-default"
       >
@@ -88,11 +91,7 @@ function TopTrackCover({ file, playable }: { file: MediaFile | null; playable: b
         local
         thumb
         className="h-full w-full object-cover"
-        fallback={(
-          <span className="flex h-full w-full items-center justify-center text-white/30">
-            <Icon icon="solar:music-note-bold" width={16} height={16} aria-hidden />
-          </span>
-        )}
+        fallback={<MusicMissingCover className="h-full w-full" />}
       />
       {playable && (
         <span className="absolute inset-0 flex items-center justify-center bg-black/55 text-white opacity-0 transition-opacity duration-150 group-hover/top:opacity-100">

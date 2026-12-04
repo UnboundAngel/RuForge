@@ -117,6 +117,8 @@ export function clampMaxConcurrentDownloads(n: unknown): number {
 }
 
 export type AppDensity = "cozy" | "compact";
+/** Playback volume leveling: off, one gain per file, or per file plus evening out loud and quiet passages. */
+export type VolumeLevelingMode = "off" | "file" | "dynamic";
 
 export function normalizeAppDensity(raw: unknown): AppDensity {
   return raw === "compact" ? "compact" : "cozy";
@@ -152,6 +154,9 @@ export interface RuforgeSettings {
   cookieFile: string;
   audioAutoAdvanceFolder: boolean;
   audioPrefetchNext: boolean;
+  volumeLeveling: VolumeLevelingMode;
+  /** The one-time offer to level the existing library in the background was answered. */
+  volumeLevelingBacklogAsked: boolean;
   subtitlePreferredLang: string | null;
   /** When false, yt-dlp skips subtitle sidecars. */
   downloadSubtitles: boolean;
@@ -226,6 +231,8 @@ export interface RuforgeSettings {
   ghostPauseAtChapterEnd: boolean;
   /** Built-ins first (cannot be deleted), then games the user added. */
   games: GameRecord[];
+  /** Music sidebar: merge a dropped playlist without the "Merge playlists?" dialog. */
+  musicMergeNoConfirm?: boolean;
 }
 
 export const MINI_GHOST_OPACITY_MIN = 0.4;
@@ -253,6 +260,8 @@ export const DEFAULT_SETTINGS: RuforgeSettings = {
   cookieFile: "",
   audioAutoAdvanceFolder: true,
   audioPrefetchNext: true,
+  volumeLeveling: "dynamic",
+  volumeLevelingBacklogAsked: false,
   subtitlePreferredLang: null,
   downloadSubtitles: true,
   downloadSubtitleLangs: "en.*",

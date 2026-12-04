@@ -4,6 +4,7 @@ import { UpdateAvailableButton } from "@/components/UpdateAvailableButton";
 import { useHotkeyTooltip } from "@/hooks/useHotkeys";
 import { cn } from "@/lib/utils";
 import { MusicNavCreateButton } from "./MusicNavCreateButton";
+import { MUSIC_RED_HOVER } from "./musicNavStyles";
 
 import type { MusicView } from "@/store/types";
 
@@ -40,8 +41,6 @@ type Props = {
 const ICON_BTN =
   "rf-music-tooltip-anchor rf-music-press shrink-0 flex items-center justify-center rounded-full text-white/60 hover:text-white";
 
-const RED_HOVER = "hover:bg-[color-mix(in_srgb,var(--music-accent)_22%,#1f1f1f)]";
-
 /** Library icon that turns into the panel open/close icon on hover, like Spotify's. */
 function PanelToggleIcon({ open, size }: { open: boolean; size: number }) {
   const Panel = open ? PanelLeftOpen : PanelLeftClose;
@@ -76,13 +75,13 @@ export function MusicNav({ activeView, onSelect, collapsed, onToggleCollapse, pa
           <button
             type="button"
             onClick={onToggleCollapse}
-            className={cn(ICON_BTN, "group/toggle w-10 h-10", RED_HOVER)}
+            className={cn(ICON_BTN, "group/toggle w-10 h-10", MUSIC_RED_HOVER)}
             aria-label={openTooltip}
             data-tooltip={openTooltip}
           >
             <PanelToggleIcon open size={24} />
           </button>
-          <MusicNavCreateButton className={cn(ICON_BTN, "w-10 h-10 bg-white/[0.07]", RED_HOVER)} iconSize={20} />
+          <MusicNavCreateButton className={cn(ICON_BTN, "w-10 h-10 bg-white/[0.07]", MUSIC_RED_HOVER)} iconSize={20} />
         </div>
         <div className="flex-1 min-h-0 flex flex-col">{panelSlot}</div>
         <div className="shrink-0 pb-2 px-1.5 flex flex-col items-center gap-1">
@@ -106,14 +105,14 @@ export function MusicNav({ activeView, onSelect, collapsed, onToggleCollapse, pa
           <PanelToggleIcon open={false} size={22} />
           <span className="truncate">Your Library</span>
         </button>
-        <MusicNavCreateButton className={cn(ICON_BTN, "w-8 h-8 bg-white/[0.07]", RED_HOVER)} iconSize={18} />
+        <MusicNavCreateButton className={cn(ICON_BTN, "w-8 h-8 bg-white/[0.07]", MUSIC_RED_HOVER)} iconSize={18} />
         <button
           type="button"
           onClick={() => onSelect("library")}
           className={cn(
             ICON_BTN,
             "w-8 h-8",
-            RED_HOVER,
+            MUSIC_RED_HOVER,
             libraryActive && "text-[color:var(--music-accent)] hover:text-[color:var(--music-accent)]",
           )}
           aria-label={fullLibraryTooltip}

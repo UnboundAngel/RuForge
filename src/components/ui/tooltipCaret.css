@@ -1,0 +1,43 @@
+/* Half diamond: a rotated square half hidden under the tip, in the tip's own color. */
+.rf-music-tooltip--caret-down::after,
+.rf-music-tooltip--caret-up::after,
+.rf-music-tooltip--caret-left::after,
+.rf-music-tooltip--caret-right::after {
+  content: "";
+  position: absolute;
+  width: 0.625rem;
+  height: 0.625rem;
+  background: inherit;
+}
+
+.rf-music-tooltip--caret-down::after,
+.rf-music-tooltip--caret-up::after {
+  left: var(--rf-tip-caret-at, 50%);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.rf-music-tooltip--caret-left::after,
+.rf-music-tooltip--caret-right::after {
+  top: var(--rf-tip-caret-at, 50%);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.rf-music-tooltip--caret-down::after {
+  bottom: -0.3125rem;
+  border-bottom-right-radius: 2px;
+}
+
+.rf-music-tooltip--caret-up::after {
+  top: -0.3125rem;
+  border-top-left-radius: 2px;
+}
+
+.rf-music-tooltip--caret-right::after {
+  right: -0.3125rem;
+  border-top-right-radius: 2px;
+}
+
+.rf-music-tooltip--caret-left::after {
+  left: -0.3125rem;
+  border-bottom-left-radius: 2px;
+}

@@ -67,12 +67,12 @@ const ISLAND_DIMENSIONS: Record<
   { width: number; height: number; borderRadius: number }
 > = {
   idle: { width: 120, height: 36, borderRadius: 18 },
-  compact: { width: 220, height: 36, borderRadius: 18 },
+  compact: { width: 176, height: 36, borderRadius: 18 },
   capture: { width: 160, height: 36, borderRadius: 18 },
   notice: { width: 220, height: 36, borderRadius: 18 },
   download: { width: DOWNLOAD_ISLAND_WIDTH, height: 36, borderRadius: 18 },
   "download-expanded": islandDownloadExpandedDims(1),
-  expanded: { width: 350, height: 184, borderRadius: 40 },
+  expanded: { width: 350, height: 162, borderRadius: 30 },
   watchlist: { width: 240, height: 36, borderRadius: 18 },
   "watchlist-expanded": islandWatchlistExpandedDims(1),
   notifications: { width: 400, height: 220, borderRadius: 24 },
@@ -227,7 +227,7 @@ function CompactCoverArt({
   skipDir: IslandSkipDir;
 }) {
   return (
-    <div className="relative h-6 w-6 shrink-0 overflow-hidden rounded-full">
+    <div className="relative h-[22px] w-[22px] shrink-0 overflow-hidden rounded-[6px]">
       <AnimatePresence initial={false} custom={skipDir} mode="popLayout">
         <motion.div
           key={trackKey || "empty"}
@@ -237,7 +237,7 @@ function CompactCoverArt({
           animate="center"
           exit="exit"
           transition={ISLAND_SKIP_TRANSITION}
-          className="absolute inset-0 overflow-hidden rounded-full"
+          className="absolute inset-0 overflow-hidden rounded-[6px]"
         >
           {src ? (
             <img src={src} alt="" className="h-full w-full object-cover" />
@@ -261,7 +261,7 @@ function CompactContent({
 }) {
   return (
     <ContentShell swap>
-      <div className="pointer-events-none flex h-full items-center justify-between px-2">
+      <div className="pointer-events-none flex h-full items-center justify-between px-2.5">
         <CompactCoverArt
           src={content.coverSrc}
           trackKey={content.trackKey}
@@ -272,7 +272,6 @@ function CompactContent({
           coverSrc={content.coverSrc}
           accentColor={content.accentColor}
           muted={content.isStub}
-          className="mr-2"
         />
       </div>
     </ContentShell>

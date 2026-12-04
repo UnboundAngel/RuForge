@@ -31,6 +31,7 @@ mod scheduled_gate;
 mod tray;
 mod utils;
 mod webview_permissions;
+mod file_drop;
 mod webview_trust;
 mod tools;
 mod ytdlp_binary;
@@ -154,7 +155,8 @@ use crate::download_job_manager::DownloadJobManager;
 use crate::focus_protocol::TRAY_SHOW_MAIN_EVENT;
 use crate::hardware_acceleration::apply_hardware_acceleration_prefs_to_context;
 use crate::library::commands::{
-    get_library_snapshot, library_get_config, library_reindex, library_set_config,
+    get_library_priority, get_library_snapshot, library_get_config, library_priority_add,
+    library_reindex, library_set_config,
 };
 use crate::library::LibraryState;
 use crate::tray::{setup_tray, tray_front_debug};
@@ -212,6 +214,7 @@ macro_rules! invoke_handler_with {
             crate::commands::private_mailbox::private_mailbox_get,
             crate::commands::private_mailbox::private_mailbox_push,
             crate::commands::private_mailbox::private_mailbox_take,
+            crate::file_drop::commands::expand_drop,
             start_download_job,
             pause_download_job,
             stop_all_active_download_jobs,
@@ -224,6 +227,8 @@ macro_rules! invoke_handler_with {
             scan_dir_for_neighbors,
             regroup_playlist_downloads,
             get_library_snapshot,
+            get_library_priority,
+            library_priority_add,
             library_get_config,
             library_set_config,
             library_reindex,
@@ -275,6 +280,11 @@ macro_rules! invoke_handler_with {
             get_hardware_acceleration_browser_args,
             open_windows_sound_settings,
             probe_local_media_ffprobe,
+            crate::commands::loudness::get_loudness_profile,
+            crate::commands::loudness::queue::loudness_library_status,
+            crate::commands::loudness::queue::loudness_measure_library,
+            crate::commands::loudness::queue::loudness_stop,
+            crate::commands::loudness::queue::loudness_set_auto,
             open_external_url,
             open_in_file_manager,
             get_subtitle_tracks,
@@ -353,6 +363,8 @@ macro_rules! invoke_handler_with {
             crate::announcements::announcements_ingest_debug,
             crate::announcements::vote::announcements_poll_tally,
             crate::announcements::vote::announcements_poll_vote,
+            crate::announcements::react::peek_reactions,
+            crate::announcements::react::peek_react,
             crate::companion::commands::companion_start,
             crate::companion::commands::companion_stop,
             crate::companion::commands::companion_status,
@@ -415,6 +427,7 @@ pub fn run() {
         .manage(crate::companion::CompanionState::new())
         .manage(crate::discord_rpc::DiscordRpcState::new())
         .manage(crate::commands::private_mailbox::PrivateMailbox::default())
+        .manage(crate::file_drop::FileDropState::default())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_shell::init())
@@ -426,6 +439,7 @@ pub fn run() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(webview_permissions::init())
+        .plugin(file_drop::init())
         .plugin(radial_nav_bridge::init())
         .plugin(nav_guard::init())
         .register_asynchronous_uri_scheme_protocol("asset", asset_protocol::handle)
@@ -455,7 +469,12 @@ pub fn run() {
             // `get_library_snapshot` / companion start call.
             let library_config = crate::library::config::load_or_init(&handle)
                 .map_err(|e| format!("failed to load library config: {e}"))?;
-            app.manage(LibraryState::new(library_config));
+            let library_state = LibraryState::new(library_config);
+            if let Ok(cache_dir) = handle.path().app_cache_dir() {
+                library_state.preload_caches(&cache_dir);
+            }
+            app.manage(library_state);
+            app.state::<LibraryState>().spawn_priority_phase(&handle);
 
             let job_manager_for_engine = app.state::<DownloadJobManager>().inner().clone();
             let active_probe = std::sync::Arc::new(move || {
@@ -633,7 +652,8 @@ async fn spawn_activity_library_backfill(app: tauri::AppHandle) {
     let Some(state) = app.try_state::<LibraryState>() else {
         return;
     };
-    if let Err(e) = state.ensure_desktop_snapshot(&app, false).await {
+    // Cached rows can be stale; the activity log must be backfilled from a real walk.
+    if let Err(e) = state.wait_desktop_fresh(&app).await {
         crate::rf_log!(
             "core.startup",
             log::Level::Warn,

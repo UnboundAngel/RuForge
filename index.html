@@ -43,18 +43,23 @@
           var raw = localStorage.getItem("ruforge-nav-mode");
           var music = raw === "music";
           if (document.documentElement.dataset.bootSkip !== "1") {
-            var href = music ? "/boot/music-background.webp" : "/boot/normal-background.webp";
-            var link = document.createElement("link");
-            link.rel = "preload";
-            link.as = "image";
-            link.href = href;
-            document.head.appendChild(link);
+            ["/boot/owl.webp", "/boot/cat.webp"].forEach(function (href) {
+              var link = document.createElement("link");
+              link.rel = "preload";
+              link.as = "image";
+              link.href = href;
+              document.head.appendChild(link);
+            });
           }
           document.documentElement.dataset.bootMode = music ? "music" : "default";
           try {
             var saved = JSON.parse(localStorage.getItem("ruforge-settings") || "{}");
             if (!music && saved && saved.legacyVideoColors === true) {
               document.documentElement.dataset.rfVideoPalette = "legacy";
+            }
+            // main.tsx syncs --accent only after the bundle loads; the splash paints long before that.
+            if (saved && typeof saved.accentColor === "string" && /^#[0-9a-fA-F]{6}$/.test(saved.accentColor)) {
+              document.documentElement.style.setProperty("--rf-boot-accent", saved.accentColor);
             }
             if (saved && saved.appDensity === "compact") {
               document.documentElement.dataset.rfDensity = "compact";
@@ -116,11 +121,22 @@
         display: none !important;
       }
 
+      /* Same file index.css loads, declared here so the wordmark does not swap fonts mid-splash. */
+      @font-face {
+        font-family: "Cabinet Grotesk";
+        src: url("/fonts/cabinet-grotesk-variable.woff2") format("woff2");
+        font-weight: 100 900;
+        font-style: normal;
+        font-display: swap;
+      }
+
       #rf-boot {
-        --boot-accent-1: #EDCF9B;
-        --boot-accent-2: #D4A373;
-        --boot-accent-3: #FDF0D5;
+        --boot-base: #0b0b0b;
+        --boot-lift: rgb(255 255 255 / 0.075);
+        --boot-accent: var(--rf-boot-accent, #EDCF9B);
         --boot-text: #fafaf9;
+        --boot-ease: cubic-bezier(0.16, 1, 0.3, 1);
+        --boot-ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
 
         position: fixed;
         inset: 0;
@@ -128,13 +144,22 @@
         overflow: hidden;
         pointer-events: none;
         opacity: 1;
-        transition: opacity 420ms cubic-bezier(0.16, 1, 0.3, 1);
+        transition: opacity 420ms var(--boot-ease);
+        /* The owl and cat have near-black outlines; a faint pool of light under each corner keeps their silhouettes readable. */
+        background:
+          radial-gradient(ellipse 48% 58% at 12% 92%, var(--boot-lift), transparent 72%),
+          radial-gradient(ellipse 42% 54% at 88% 8%, var(--boot-lift), transparent 72%),
+          radial-gradient(ellipse 90% 80% at 50% 50%, transparent 55%, rgb(0 0 0 / 0.45)),
+          var(--boot-base);
+      }
+
+      html[data-rf-video-palette="legacy"] #rf-boot {
+        --boot-base: #1c1512;
       }
 
       #rf-boot[data-mode="music"] {
-        --boot-accent-1: #ff0033;
-        --boot-accent-2: #ff007f;
-        --boot-accent-3: #7f00ff;
+        --boot-base: #0a0a0a;
+        --boot-accent: #ff0033;
         --boot-text: #ffffff;
       }
 
@@ -155,173 +180,155 @@
         display: block !important;
       }
 
-      .rf-boot__layer {
+      .rf-boot__art {
         position: absolute;
         inset: 0;
-        background-position: center;
-        background-size: cover;
-        background-repeat: no-repeat;
-        opacity: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
       }
 
-      .rf-boot__layer--default {
-        background-image: url("/boot/normal-background.webp");
+      .rf-boot__owl,
+      .rf-boot__cat {
+        transform-box: fill-box;
       }
 
-      .rf-boot__layer--music {
-        background-image: url("/boot/music-background.webp");
+      .rf-boot__owl {
+        transform-origin: 0% 100%;
       }
 
-      #rf-boot[data-mode="default"] .rf-boot__layer--default,
-      #rf-boot[data-mode="music"] .rf-boot__layer--music {
-        opacity: 1;
+      .rf-boot__cat {
+        transform-origin: 100% 0%;
       }
 
-      /* Siri Window Border Glow Effect (Soft fading off the sides) */
-      .rf-boot__siri-glow {
-        position: absolute;
-        inset: 0;
-        overflow: hidden;
-        pointer-events: none;
-        z-index: 5;
-      }
-
-      .rf-boot__siri-orb {
-        position: absolute;
-        border-radius: 50%;
-        filter: blur(80px);
-        -webkit-filter: blur(80px);
-        opacity: 0.22;
-        mix-blend-mode: screen;
-        pointer-events: none;
-        transition: opacity 0.5s ease;
-      }
-
-      #rf-boot[data-mode="music"] .rf-boot__siri-orb {
-        opacity: 0.32;
-      }
-
-      .rf-boot__siri-orb--1 {
-        top: -15vh;
-        left: 15vw;
-        width: 35vw;
-        height: 30vh;
-        background: var(--boot-accent-1);
-      }
-
-      .rf-boot__siri-orb--2 {
-        bottom: -15vh;
-        right: 15vw;
-        width: 35vw;
-        height: 30vh;
-        background: var(--boot-accent-2);
-      }
-
-      .rf-boot__siri-orb--3 {
-        top: 25vh;
-        right: -12vw;
-        width: 25vw;
-        height: 35vh;
-        background: var(--boot-accent-3);
-      }
-
-      .rf-boot__siri-orb--4 {
-        bottom: 25vh;
-        left: -12vw;
-        width: 25vw;
-        height: 35vh;
-        background: var(--boot-accent-1);
+      .rf-boot__heart {
+        fill: none;
+        stroke: #d99ba7;
+        stroke-width: 17;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-dasharray: 1;
+        stroke-dashoffset: 0;
       }
 
       .rf-boot__container {
         position: absolute;
-        bottom: 8%;
+        bottom: 9%;
         left: 50%;
         transform: translateX(-50%);
         z-index: 10;
+      }
+
+      .rf-boot__title-wrap {
         display: flex;
         flex-direction: column;
         align-items: center;
-        text-align: center;
-        opacity: 1;
+        gap: 14px;
       }
 
       .rf-boot__title {
-        font-family: 'Inter', system-ui, -apple-system, sans-serif;
-        font-size: 0.875rem;
-        font-weight: 500;
-        letter-spacing: 0.25em;
+        font-family: "Cabinet Grotesk", Inter, system-ui, sans-serif;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        letter-spacing: 0.42em;
+        /* Tracking trails after the last letter; matching it on the left keeps the word optically centered. */
+        padding-left: 0.42em;
         text-transform: uppercase;
         color: var(--boot-text);
+        opacity: 0.78;
         margin: 0;
-        opacity: 0.65;
-        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
       }
 
-      @keyframes boot-fade-in {
-        0% {
+      .rf-boot__progress {
+        position: relative;
+        width: 112px;
+        height: 2px;
+        border-radius: 2px;
+        overflow: hidden;
+        background: rgb(255 255 255 / 0.08);
+      }
+
+      .rf-boot__progress-fill {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: var(--boot-accent);
+        opacity: 0.5;
+      }
+
+      @keyframes rf-boot-owl-in {
+        from {
           opacity: 0;
+          transform: translate(-56px, 64px) rotate(-5deg);
         }
-        100% {
+        to {
           opacity: 1;
+          transform: none;
         }
       }
 
-      @keyframes siri-orb-move-1 {
-        0%, 100% {
-          transform: translate(0, 0) scale(1);
+      @keyframes rf-boot-cat-in {
+        from {
+          opacity: 0;
+          transform: translate(56px, -64px) rotate(5deg);
         }
-        50% {
-          transform: translate(10vw, 4vh) scale(1.15);
-        }
-      }
-
-      @keyframes siri-orb-move-2 {
-        0%, 100% {
-          transform: translate(0, 0) scale(1.1);
-        }
-        50% {
-          transform: translate(-10vw, -4vh) scale(0.9);
+        to {
+          opacity: 1;
+          transform: none;
         }
       }
 
-      @keyframes siri-orb-move-3 {
-        0%, 100% {
-          transform: translate(0, 0) scale(0.95);
+      @keyframes rf-boot-heart-draw {
+        from {
+          stroke-dashoffset: 1;
         }
-        50% {
-          transform: translate(-4vw, -8vh) scale(1.1);
+        to {
+          stroke-dashoffset: 0;
         }
       }
 
-      @keyframes siri-orb-move-4 {
-        0%, 100% {
-          transform: translate(0, 0) scale(1.1);
+      @keyframes rf-boot-rise {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
         }
-        50% {
-          transform: translate(4vw, 8vh) scale(0.95);
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      @keyframes rf-boot-sweep {
+        from {
+          transform: translateX(-100%);
+        }
+        to {
+          transform: translateX(260%);
         }
       }
 
       @media (prefers-reduced-motion: no-preference) {
-        .rf-boot__container {
-          animation: boot-fade-in 300ms ease-out forwards;
+        .rf-boot__owl {
+          animation: rf-boot-owl-in 900ms var(--boot-ease) 60ms both;
         }
 
-        .rf-boot__siri-orb--1 {
-          animation: siri-orb-move-1 8s ease-in-out infinite;
+        .rf-boot__cat {
+          animation: rf-boot-cat-in 900ms var(--boot-ease) 160ms both;
         }
 
-        .rf-boot__siri-orb--2 {
-          animation: siri-orb-move-2 8s ease-in-out infinite;
+        .rf-boot__heart {
+          animation: rf-boot-heart-draw 1200ms var(--boot-ease-inout) 420ms both;
         }
 
-        .rf-boot__siri-orb--3 {
-          animation: siri-orb-move-3 7s ease-in-out infinite;
+        .rf-boot__title-wrap {
+          animation: rf-boot-rise 520ms var(--boot-ease) 240ms both;
         }
 
-        .rf-boot__siri-orb--4 {
-          animation: siri-orb-move-4 7s ease-in-out infinite;
+        .rf-boot__progress-fill {
+          right: auto;
+          width: 40%;
+          opacity: 1;
+          animation: rf-boot-sweep 1500ms var(--boot-ease-inout) infinite;
         }
       }
     </style>
@@ -329,16 +336,20 @@
   <body>
     <div id="rf-boot-drag" data-tauri-drag-region></div>
     <div id="rf-boot" data-mode="default" aria-hidden="true">
-      <div class="rf-boot__layer rf-boot__layer--default"></div>
-      <div class="rf-boot__layer rf-boot__layer--music"></div>
-      <div class="rf-boot__siri-glow">
-        <div class="rf-boot__siri-orb rf-boot__siri-orb--1"></div>
-        <div class="rf-boot__siri-orb rf-boot__siri-orb--2"></div>
-        <div class="rf-boot__siri-orb rf-boot__siri-orb--3"></div>
-        <div class="rf-boot__siri-orb rf-boot__siri-orb--4"></div>
-      </div>
+      <svg class="rf-boot__art" viewBox="0 0 1920 1071" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <image class="rf-boot__owl" href="/boot/owl.webp" x="0" y="370" width="824" height="701" />
+        <image class="rf-boot__cat" href="/boot/cat.webp" x="1188" y="0" width="732" height="685" />
+        <path
+          class="rf-boot__heart"
+          pathLength="1"
+          d="M676 642C670 600 720 575 780 580C840 585 880 640 960 635C1030 630 1075 580 1082 520C1088 475 1108 430 1101 397C1095 366 1072 360 1060 377C1046 395 1038 420 1035 440C1028 412 1008 397 983 399C955 401 940 425 948 450C958 485 1010 505 1080 515C1150 522 1230 472 1276 425"
+        />
+      </svg>
       <div class="rf-boot__container" role="status" aria-live="polite" aria-label="Loading RuForge">
-        <h1 class="rf-boot__title">RuForge</h1>
+        <div class="rf-boot__title-wrap">
+          <h1 class="rf-boot__title">RuForge</h1>
+          <div class="rf-boot__progress"><div class="rf-boot__progress-fill"></div></div>
+        </div>
       </div>
     </div>
     <div id="root"></div>

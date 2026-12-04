@@ -1,6 +1,6 @@
 {
-  "updated": "2026-11-14",
-  "version": "0.10.0",
+  "updated": "2026-12-03",
+  "version": "0.11.0",
   "areas": [
     {
       "id": "downloading",
@@ -65,7 +65,8 @@
         { "name": "Copy to a drive", "what": "Copy videos to a folder or USB drive, with a button when a drive is plugged in.", "since": "0.1.9" },
         { "name": "Storage overview", "what": "Groups downloads into Music, Videos, and Livestreams, with each type's size.", "since": "0.5.0" },
         { "name": "Storage cleanup", "what": "Frees space by removing chosen downloads in one batch.", "since": "0.2.0" },
-        { "name": "Live library updates", "what": "Finished and deleted videos update in your library without a reload.", "since": "0.2.2" }
+        { "name": "Live library updates", "what": "Finished and deleted videos update in your library without a reload.", "since": "0.2.2" },
+        { "name": "Faster library", "what": "The library opens faster, and a first scan shows half-watched, most played and newest files first.", "since": "0.11.0" }
       ]
     },
     {
@@ -85,7 +86,9 @@
         { "name": "Zoom into a paused frame", "what": "Ctrl+wheel zooms into a paused frame up to eight times.", "since": "0.7.0" },
         { "name": "Mini player", "what": "A small floating player with compact and large layouts.", "since": "0.1.6" },
         { "name": "Audio file player", "what": "Full player for songs with an equalizer and waveform bars.", "since": "0.1.7" },
-        { "name": "Captions", "what": "Shows captions, with auto captions in complete phrases." }
+        { "name": "Captions", "what": "Shows captions, with auto captions in complete phrases." },
+        { "name": "Volume leveling", "what": "Videos and songs play at the same volume, Smooth or Per file, in Settings > Playback.", "since": "0.11.0" },
+        { "name": "Leveling in the background", "what": "New downloads are leveled on their own, and existing files get leveled in the background.", "since": "0.11.0" }
       ]
     },
     {
@@ -105,7 +108,13 @@
         { "name": "Music profile", "what": "A profile page with your YouTube account, stats, and storage.", "since": "0.1.10" },
         { "name": "Search", "what": "One search bar finds songs, playlists, albums, and artists in your library.", "since": "0.5.0" },
         { "name": "About the artist", "what": "A sheet with a Wikipedia bio, photos, your plays, and top tracks.", "since": "0.5.0" },
-        { "name": "Delete a song", "what": "Moves a song to the Recycle Bin, restorable like videos.", "since": "0.5.0" }
+        { "name": "Delete a song", "what": "Moves a song to the Recycle Bin, restorable like videos.", "since": "0.5.0" },
+        { "name": "Drag from File Explorer", "what": "Drop songs or folders onto a playlist, the queue or the player bar; a folder becomes a playlist in place.", "since": "0.11.0" },
+        { "name": "Drag albums and artists", "what": "Drag an album, artist or playlist onto a playlist or Liked Songs, then add all or pick some.", "since": "0.11.0" },
+        { "name": "Drag to the queue", "what": "Drop selected songs on the queue to play next or on the player bar to play now.", "since": "0.11.0" },
+        { "name": "Reorder and merge playlists", "what": "Drag playlists in Your Library to reorder them, or hold one over another to merge, with Undo.", "since": "0.11.0" },
+        { "name": "Merge suggestions", "what": "A new playlist that looks like one you have offers to merge into it instead.", "since": "0.11.0" },
+        { "name": "Playlist covers", "what": "Drop an image on a playlist header to set its cover; Liked Songs gets its own cover and banner.", "since": "0.11.0" }
       ]
     },
     {
@@ -173,7 +182,8 @@
         { "name": "Paste-link shortcut", "what": "Ctrl+D opens the paste-link downloader.", "since": "0.5.0" },
         { "name": "Alt quick menu", "what": "Hold Alt for a quick menu that switches between modes, including Music.", "since": "0.1.9" },
         { "name": "New playlist shortcut", "what": "Ctrl+N starts a new playlist.", "since": "0.5.0" },
-        { "name": "Media keys", "what": "Keyboard media keys play, pause, and skip tracks.", "since": "0.3.0" }
+        { "name": "Media keys", "what": "Keyboard media keys play, pause, and skip tracks.", "since": "0.3.0" },
+        { "name": "Add to last playlist", "what": "Ctrl+Shift+A adds the playing song to the playlist you used last.", "since": "0.11.0" }
       ]
     },
     {

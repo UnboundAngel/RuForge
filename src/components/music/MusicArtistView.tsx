@@ -1,6 +1,8 @@
 import { useMemo, useState, useEffect } from "react";
 import { localThumbSrc } from "@/lib/localImageSrc";
-import { ChevronLeft, MapPin, Music2, Disc3 } from "lucide-react";
+import { MapPin } from "lucide-react";
+import { BackButton } from "../ui/BackButton";
+import { MusicMissingCover } from "./MusicMissingCover";
 import { motion } from "framer-motion";
 import { useImageFallback } from "@/components/ui/FallbackImg";
 import { useRuforgeStore } from "@/store/ruforgeStore";
@@ -18,16 +20,14 @@ import { useQueueSourcePlayback } from "./useActiveQueueSource";
 import { MusicSourcePlayControls } from "./MusicSourcePlayControls";
 import { MusicLikeButton } from "./MusicLikeButton";
 import { MusicTrackIndexPlay } from "./MusicTrackIndexPlay";
-import {
-  ensureArtistMetaSidecar,
-  readArtistMetaSidecar,
-  type ArtistInfo,
-} from "@/lib/musicMeta";
+import { ensureArtistMetaSidecar, readArtistMetaSidecar, type ArtistInfo } from "@/lib/musicMeta";
 import {
   buildCoverAmbienceTheme,
   extractCoverBackdropFromPath,
   type CoverAmbienceTheme,
 } from "@/prominentColor";
+import { musicCollectionDragProps } from "./add-songs/musicCollectionDrag";
+import { musicTrackDragProps } from "./musicDragImage";
 
 const artistInfoInFlight = new Map<string, Promise<ArtistInfo | null>>();
 
@@ -45,20 +45,20 @@ function artistInfoKeysFor(artistKey: string, displayName: string): string[] {
 type AlbumCardProps = {
   album: string;
   covers: string[];
-  trackCount: number;
+  tracks: MediaFile[];
   year?: number | null;
   onClick: () => void;
   onContextMenu?: (e: React.MouseEvent) => void;
 };
 
-function AlbumCard({ album, covers, trackCount, year, onClick, onContextMenu }: AlbumCardProps) {
+function AlbumCard({ album, covers, tracks, year, onClick, onContextMenu }: AlbumCardProps) {
   const { src: coverSrc, onError: handleCoverError } = useImageFallback(covers, { local: true });
-  const metaLabel = `${trackCount} ${trackCount === 1 ? "song" : "songs"}`;
+  const metaLabel = `${tracks.length} ${tracks.length === 1 ? "song" : "songs"}`;
 
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={onClick} {...musicCollectionDragProps({ kind: "album", title: album, tracks, covers })}
       onContextMenu={(e) => { e.preventDefault(); onContextMenu?.(e); }}
       className="group/album flex min-w-0 flex-col rounded-2xl p-2 text-left transition-colors"
       style={{ background: "var(--music-surface)" }}
@@ -73,12 +73,7 @@ function AlbumCard({ album, covers, trackCount, year, onClick, onContextMenu }: 
             style={{ objectFit: "cover" }}
           />
         ) : (
-          <div
-            className="flex h-full w-full items-center justify-center"
-            style={{ background: "var(--music-surface-raised)", color: "var(--music-text-muted)" }}
-          >
-            <Disc3 size={44} />
-          </div>
+          <MusicMissingCover className="h-full w-full" />
         )}
         <div
           className="pointer-events-none absolute inset-x-0 bottom-0 h-20"
@@ -193,7 +188,7 @@ function SongRow({ file, index, isPlaying, onClick, onContextMenu, menuOpen, mot
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1], delay: motionDelay }}
-      className="group/row flex items-center gap-3 px-4 py-2 rounded-lg cursor-pointer"
+      className="group/row flex items-center gap-3 px-4 py-2 rounded-lg cursor-pointer" {...musicTrackDragProps(file)}
       onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = rowHoverBg; }}
       onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = ""; }}
       onClick={onClick}
@@ -208,7 +203,6 @@ function SongRow({ file, index, isPlaying, onClick, onContextMenu, menuOpen, mot
         labelClassName="text-xs"
       />
 
-      {/* Album thumbnail — always cover-crop, never letterbox */}
       <div
         className="w-10 h-10 shrink-0 overflow-hidden"
         style={{ borderRadius: "var(--music-card-radius, 10px)" }}
@@ -221,12 +215,7 @@ function SongRow({ file, index, isPlaying, onClick, onContextMenu, menuOpen, mot
             style={{ objectFit: "cover" }}
           />
         ) : (
-          <div
-            className="w-full h-full flex items-center justify-center"
-            style={{ background: "var(--music-surface-raised)", color: "var(--music-text-muted)" }}
-          >
-            <Music2 size={14} />
-          </div>
+          <MusicMissingCover className="w-full h-full" />
         )}
       </div>
 
@@ -421,14 +410,11 @@ export function MusicArtistView({ artistKey, onPlayFile, onOpenAlbum, onBack }: 
   if (tracks.length === 0) {
     return (
       <div className="flex flex-col h-full">
-        <button
-          type="button"
+        <BackButton
           onClick={onBack}
-          className="flex items-center gap-1.5 px-4 py-3 shrink-0 text-sm transition-opacity opacity-60 hover:opacity-100"
-          style={{ color: "var(--music-text-secondary)" }}
-        >
-          <ChevronLeft size={16} /> Back
-        </button>
+          tone="inherit"
+          className="shrink-0 px-4 py-3 text-[color:var(--music-text-secondary)]"
+        />
         <div className="flex items-center justify-center flex-1 text-sm" style={{ color: "var(--music-text-muted)" }}>
           no tracks found for this artist
         </div>
@@ -471,20 +457,13 @@ export function MusicArtistView({ artistKey, onPlayFile, onOpenAlbum, onBack }: 
           style={{ background: ambience.headerScrim }}
         />
 
-        <button
-          type="button"
-          onClick={onBack}
-          className="absolute top-4 left-6 z-20 flex items-center gap-1 rounded-full px-3 py-1.5 text-sm transition-opacity opacity-90 hover:opacity-100"
-          style={{ color: "#fff", background: "rgba(0, 0, 0, 0.42)" }}
-        >
-          <ChevronLeft size={16} /> Back
-        </button>
+        <BackButton onClick={onBack} pill className="absolute top-4 left-6 z-20" />
 
         <div className="relative z-10 flex min-h-[320px] items-end gap-6 px-8 pb-6 pt-16">
           {heroCoverSrc ? (
             <img
               src={heroCoverSrc}
-              alt=""
+              alt="" {...musicCollectionDragProps({ kind: "artist", title: displayName, tracks })}
               onError={handleHeroCoverError}
               className="h-44 w-44 shrink-0"
               style={{
@@ -494,16 +473,9 @@ export function MusicArtistView({ artistKey, onPlayFile, onOpenAlbum, onBack }: 
               }}
             />
           ) : (
-            <div
-              className="flex h-44 w-44 shrink-0 items-center justify-center"
-              style={{
-                borderRadius: "var(--music-card-radius, 14px)",
-                background: ambience.chipBg,
-                color: ambience.onCanvasMuted,
-              }}
-            >
-              <Disc3 size={48} />
-            </div>
+            <span className="block h-44 w-44 shrink-0 overflow-hidden rounded-[var(--music-card-radius,14px)] shadow-[0_12px_40px_rgba(0,0,0,0.35)]" {...musicCollectionDragProps({ kind: "artist", title: displayName, tracks })}>
+              <MusicMissingCover className="h-full w-full" />
+            </span>
           )}
 
           <div className="min-w-0 flex-1 pb-1">
@@ -578,7 +550,7 @@ export function MusicArtistView({ artistKey, onPlayFile, onOpenAlbum, onBack }: 
                 key={a.key}
                 album={a.display}
                 covers={a.covers}
-                trackCount={a.tracks.length}
+                tracks={a.tracks}
                 year={a.year}
                 onClick={() => onOpenAlbum(a.key)}
                 onContextMenu={(e) => setMenu({

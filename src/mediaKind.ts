@@ -11,7 +11,7 @@
  * - **[done]** Folder-ordered playlist for mp3/m4a/flac: auto-advance (optional, Settings), prev/next in main player when `scan_gallery` lists multiple audio files in the same directory as the current track; Mini Player advances along sorted audio subset of its strip.
  * - **[done]** Hidden second `<audio preload="auto">` to prefetch next track URL (shrinks gaps; not true gapless — decoder still restarts).
  * - **UI:** Codec/ffprobe text is hidden during playback; `probe_local_media_ffprobe` still runs to populate disk cache / for future callers.
- * - **Skipped:** Web Audio ReplayGain/normalization — too unreliable in plain WebView2 for this codebase without native sink.
+ * - **Volume leveling:** ffmpeg EBU R128 profile per file, applied through element volume (src/playback/loudness).
  * **Still deferred:** crossfade curves, draggable queue/editor, Mediabunny-style gapless preload windows.
  *
  * #### Phase 4 — **backlog**
@@ -27,6 +27,15 @@ export function isAudioOnlyPath(filePath: string): boolean {
   const dot = name.lastIndexOf(".");
   if (dot < 0) return false;
   return AUDIO_ONLY_EXTENSIONS.has(name.slice(dot + 1).toLowerCase());
+}
+
+const VIDEO_EXTENSIONS = new Set(["mp4", "mkv", "webm", "mov", "m4v"]);
+
+export function isVideoPath(filePath: string): boolean {
+  const name = filePath.replace(/^.*[/\\]/, "");
+  const dot = name.lastIndexOf(".");
+  if (dot < 0) return false;
+  return VIDEO_EXTENSIONS.has(name.slice(dot + 1).toLowerCase());
 }
 
 /**

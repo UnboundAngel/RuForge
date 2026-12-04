@@ -34,7 +34,6 @@ import { relaunch } from "@tauri-apps/plugin-process";
 import { runUpdateCheck } from "./updaterCheck";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import {
-  UpdaterStatusIndicator,
   UpdaterFullWindowUpdate,
   CHANGELOG_PAGE,
   type UpdaterPhase,
@@ -58,7 +57,6 @@ import {
   UPDATER_DOWNLOAD_STALL_MS,
   UPDATER_INSTALL_TIMEOUT_MS,
 } from "./updaterInstall";
-import { Icon } from "@iconify/react";
 import MiniPlayer from "./MiniPlayer";
 import MusicMiniPlayer from "./components/music-mini/MusicMiniPlayer";
 import { isAudioOnlyPath } from "./mediaKind";
@@ -70,12 +68,8 @@ import {
   tickAppActivityIdle,
 } from "./lib/appActivitySession";
 import { flattenGalleryScanToMediaFiles } from "./galleryScan";
-import { ExplorerWatchQueueButton } from "./components/ExplorerWatchQueueButton";
-import { ExplorerFollowButton } from "./components/watchlist/ExplorerFollowButton";
-import { NotificationBellButton } from "./components/notifications/NotificationBellButton";
 import { NotificationCenterPopover } from "./components/notifications/NotificationCenterPopover";
 import { ExplorerTitlebarNav } from "./components/ExplorerTitlebarNav";
-import { TitlebarHoverButton } from "./components/TitlebarHoverButton";
 import { DownloaderOverlay } from "./components/downloader/DownloaderOverlay";
 import { PlayerView, type PlayerViewHandle } from "./components/PlayerView";
 import { SettingsView } from "./components/SettingsView";
@@ -131,7 +125,6 @@ import { startSecurityTripwires } from "./lib/securityTripwires";
 import { useNotificationCenterStore } from "./notifications/notificationCenterStore";
 import { isNotifyOverlayDocument } from "./lib/notifyOverlayEvents";
 import { storageBlocksNewDownloads as storageBlocksNewDownloadsFor } from "./lib/storageBlocks";
-import { YouTubeProfileChip } from "./components/music/YouTubeProfileChip";
 import { MUSIC_TOP_BAR_HALF_WIDTH_PX } from "./components/music/MusicTopBar";
 import {
   applyYoutubeProfileProbe,
@@ -225,115 +218,10 @@ import {
 } from "./explorerBoundsSync";
 import { useMainWindowMaximized } from "./hooks/useMainWindowMaximized";
 import { useMainWindowTransparentFrame } from "./hooks/useMainWindowTransparentFrame";
+import { WindowControls } from "./components/WindowControls";
 import { setupTaskbarTransportBridge } from "./lib/taskbarTransportSync";
 import { setupMediaSessionTransport } from "./lib/mediaSessionTransport";
 import { setupDiscordPresenceTransport } from "./lib/discordPresenceTransport";
-
-const WindowControls = ({
-  isMaximized,
-  onExportUsbClick,
-  hasRemovableDrive,
-  showExportButton,
-  navMode,
-  updaterPhase,
-  updaterVersion,
-  showExplorerQueueToolbar,
-  storageBlocksNewDownloads,
-  settingsOpen,
-  onToggleSettings,
-}: {
-  isMaximized: boolean;
-  onExportUsbClick: () => void;
-  hasRemovableDrive: boolean;
-  showExportButton: boolean;
-  navMode: string;
-  updaterPhase: UpdaterPhase;
-  updaterVersion: string | null;
-  showExplorerQueueToolbar: boolean;
-  storageBlocksNewDownloads: boolean;
-  settingsOpen: boolean;
-  onToggleSettings: () => void;
-}) => {
-  const appWindow = getCurrentWindow();
-
-  return (
-    <div className="rf-autohide-chrome fixed top-0 right-0 z-[100] flex h-[var(--rf-titlebar-h)] items-center pr-2 pointer-events-auto">
-      <div className="mr-3">
-        <UpdaterStatusIndicator phase={updaterPhase} version={updaterVersion} />
-      </div>
-
-      {showExplorerQueueToolbar && <ExplorerFollowButton />}
-
-      {showExplorerQueueToolbar && (
-        <ExplorerWatchQueueButton
-          storageBlocksNewDownloads={storageBlocksNewDownloads}
-        />
-      )}
-
-      <NotificationBellButton />
-
-      {navMode === "music" && (
-        <TitlebarHoverButton
-          tooltip="Settings"
-          aria-label="Settings"
-          aria-pressed={settingsOpen}
-          onClick={onToggleSettings}
-          className={settingsOpen ? "text-[color:var(--music-accent)]" : ""}
-        >
-          <Icon icon="tabler:settings" width={18} height={18} />
-        </TitlebarHoverButton>
-      )}
-
-      {showExportButton && navMode !== "music" && (
-        <TitlebarHoverButton
-          tooltip={
-            hasRemovableDrive
-              ? "Export to removable drive"
-              : "Export media bundle"
-          }
-          onClick={onExportUsbClick}
-        >
-          <Icon
-            icon={
-              hasRemovableDrive ? "tabler:device-usb-filled" : "tabler:device-usb"
-            }
-            width={18}
-            height={18}
-          />
-        </TitlebarHoverButton>
-      )}
-
-      <YouTubeProfileChip
-        size="sm"
-        className="h-10 flex items-center justify-end shrink-0 self-center"
-      />
-
-      <div className="w-px h-4 bg-stone-500/20 mx-1" />
-
-      <button
-        onClick={() => appWindow.minimize()}
-        className="w-10 h-10 flex items-center justify-center text-stone-500 hover:text-stone-100 transition-colors"
-      >
-        <Icon icon="tabler:minus" fontSize={16} />
-      </button>
-
-      <button
-        id="ruforge-tb-maximize"
-        onClick={() => appWindow.toggleMaximize()}
-        className="w-10 h-10 flex items-center justify-center text-stone-500 hover:text-stone-100 snap-hover:text-stone-100 transition-colors"
-      >
-        <Icon icon={isMaximized ? "tabler:minimize" : "tabler:maximize"} fontSize={14} />
-      </button>
-
-      <button
-        onClick={() => appWindow.close()}
-        className="w-10 h-10 flex items-center justify-center text-stone-500 hover:text-red-500 transition-colors"
-      >
-        <Icon icon="tabler:x" fontSize={16} />
-      </button>
-    </div>
-  );
-};
 
 const APP_HOTKEY_ACTIONS = ["app.openSettings", "app.openShortcuts", "app.switchMode"] as const;
 const LIBRARY_HOTKEY_ACTIONS = [
@@ -2004,8 +1892,8 @@ function App() {
 
       {!shellBlocked && <ActivityIsland />}
 
-      {/* Global Drag Region - Top strip except sidebar logo and window controls.
-          WebView drag regions ignore DOM z-index, so the strip must not cover clickable titleband chrome. */}
+      {/* Global Drag Region: Tauri starts a drag only when the hit element (or a "deep" ancestor) carries the
+          attribute, so the strip runs under WindowControls (z-100, itself a deep region) to leave no dead gap. */}
       {navMode === "music" ? (
         <>
           {/* Music: gaps for the logo (left) and the centered Home + search bar (MusicTopBar). */}
@@ -2015,14 +1903,14 @@ function App() {
             data-tauri-drag-region
           />
           <div
-            className={`rf-autohide-chrome fixed top-0 z-[50] h-[var(--rf-titlebar-h)] ${showExplorerToolbar ? "right-[440px]" : "right-[320px]"}`}
+            className="rf-autohide-chrome fixed right-0 top-0 z-[50] h-[var(--rf-titlebar-h)]"
             style={{ left: `calc(50% + ${MUSIC_TOP_BAR_HALF_WIDTH_PX}px)` }}
             data-tauri-drag-region
           />
         </>
       ) : (
         <div
-          className={`rf-autohide-chrome fixed top-0 z-[50] h-[var(--rf-titlebar-h)] ${showExplorerToolbar ? "right-[400px]" : "right-[280px]"}`}
+          className="rf-autohide-chrome fixed right-0 top-0 z-[50] h-[var(--rf-titlebar-h)]"
           style={{ left: SIDEBAR_RAIL_W }}
           data-tauri-drag-region
         />
@@ -2314,7 +2202,7 @@ function App() {
       </div>
 
       {(navMode === "music" || activeTab !== "explorer") && (
-        <AppToastHost clearPlayerDock={navMode === "music" || videoPlayerShellVisible} />
+        <AppToastHost clearPlayerDock={navMode === "music" || videoPlayerShellVisible} tips />
       )}
       {backgroundVideoFile ? (
         <div

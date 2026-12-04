@@ -73,6 +73,7 @@ import {
 } from "./playbackLoopStorage";
 import { readInitialPlayerLoopModeFromLs, writePlayerLoopModeToLs } from "./store/types";
 import { readPlaybackSpeed, writePlaybackSpeed } from "./playbackSpeedStorage";
+import { useVolumeLeveler } from "./playback/loudness/volumeLeveler";
 import { extractProminentColorFromPath, hexIsNearBlackOrWhite } from "./prominentColor";
 import { useVideoAmbientBackdrop } from "./useVideoAmbientBackdrop";
 import type { PlayInMiniPayload, SendToMainPayload } from "./playerHandoff";
@@ -609,6 +610,7 @@ export default function MiniPlayer() {
     usePlayerCenterFeedback();
   const { flash: skipFlash, showSkip } = useSkipFlash();
   const mediaRef = useRef<HTMLMediaElement>(null);
+  useVolumeLeveler(mediaRef);
   /** Tracks which file path the mounted media element belongs to (after layout). */
   const mediaPathRef = useRef<string | null>(null);
   /** When set, next `loadedmetadata` on the main media element uses this instead of `readResumeSeconds`. */
@@ -1601,7 +1603,6 @@ export default function MiniPlayer() {
     },
     [scrubDuration, seekToTimeSeconds],
   );
-
 
   const showGallery = isMediaSelectorOpen;
 
@@ -2916,7 +2917,6 @@ export default function MiniPlayer() {
                     className="absolute inset-0 pointer-events-none"
                   >
 
-
                     {/* Cover Art and Metadata Row */}
                     <motion.div 
                       animate={{ top: isHovering ? 36 : 16 }}
@@ -3371,7 +3371,6 @@ export default function MiniPlayer() {
             </motion.div>
           )}
       </motion.div>
-
 
       {/* Bottom Interactive Area - Wraps library strip for stable hover state */}
       <div 

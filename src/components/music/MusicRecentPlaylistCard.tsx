@@ -4,8 +4,10 @@ import type { MediaFile } from "@/types";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { useOptionalMainAudioPlayback } from "@/playback/mainAudioPlaybackContext";
 import { PlayPauseMorphIcon } from "@/components/ui/PlayPauseMorphIcon";
-import { LikedSongsCover } from "./LikedSongsCover";
+import { TrackMosaicCover } from "./LikedSongsCover";
 import { HoverMarqueeText } from "./HoverMarqueeText";
+import { musicCollectionDragProps, type MusicCollection } from "./add-songs/musicCollectionDrag";
+import { musicTrackDragProps } from "./musicDragImage";
 
 type Props = {
   title: string;
@@ -14,6 +16,8 @@ type Props = {
   metaLabel?: string;
   onClick: () => void;
   onContextMenu?: (e: React.MouseEvent) => void;
+  /** Lets the card be dragged onto Your Library. */
+  drag?: MusicCollection | null;
 };
 
 export function MusicRecentPlaylistCard({
@@ -22,6 +26,7 @@ export function MusicRecentPlaylistCard({
   metaLabel,
   onClick,
   onContextMenu,
+  drag,
 }: Props) {
   const count = tracks.length;
   const secondary =
@@ -38,6 +43,7 @@ export function MusicRecentPlaylistCard({
   return (
     <button
       type="button"
+      {...(drag ? musicCollectionDragProps(drag) : musicTrackDragProps(tracks.length === 1 ? tracks[0] : null))}
       onClick={onClick}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -56,7 +62,7 @@ export function MusicRecentPlaylistCard({
       />
 
       <div className="relative w-[4.5rem] h-[4.5rem] shrink-0 overflow-hidden rounded-[1.25rem] transition-transform duration-300 group-hover/pl:scale-105">
-        <LikedSongsCover files={tracks} className="w-full h-full" />
+        <TrackMosaicCover files={tracks} className="w-full h-full" />
         <div className="absolute inset-0 bg-black/30 opacity-0 group-hover/pl:opacity-100 flex items-center justify-center transition-opacity duration-300 rounded-[1.25rem]">
           <PlayPauseMorphIcon
             playing={showPauseOnHover}

@@ -1,0 +1,19 @@
+/* Opaque so the tip stays readable over thumbnails and video; the arrow shares the class so it blends in. */
+.rf-tip-card {
+  background: var(--rf-field-raised);
+  border-color: rgb(255 255 255 / 0.08);
+}
+
+.rf-tip-reply-primary {
+  background: var(--accent);
+  color: var(--rf-on-accent, #0a0a0a);
+}
+
+[data-music-mode="true"] .rf-tip-card {
+  background: #282828;
+}
+
+[data-music-mode="true"] .rf-tip-reply-primary {
+  background: #fff;
+  color: #000;
+}

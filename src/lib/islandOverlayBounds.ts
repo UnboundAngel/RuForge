@@ -10,8 +10,10 @@ export type IslandOverlayBounds = { width: number; height: number };
 const OVERLAY_WIDTH = 366;
 /** Matches the overlay's `pt-[6px]` inset, the 32px compact pill and an 8px bottom margin. */
 const PILL_HEIGHT = 46;
-/** Expanded panels keep slack for the shadow and the audio output menu, which overflow the panel. */
+/** Expanded panels keep slack for their shadow. */
 const EXPANDED_HEIGHT = 220;
+/** The audio output menu drops from the player's top edge past its bottom, so take the full 280 Rust cap. */
+const PLAYER_EXPANDED_HEIGHT = 280;
 /** Rust clamps island bounds to 420x280; the 248px panel plus the 8px top inset fits. */
 const WATCHLIST_EXPANDED_HEIGHT = 272;
 
@@ -20,6 +22,7 @@ export function islandOverlayBounds(state: IslandState): IslandOverlayBounds {
     case "watchlist-expanded":
       return { width: OVERLAY_WIDTH, height: WATCHLIST_EXPANDED_HEIGHT };
     case "expanded":
+      return { width: OVERLAY_WIDTH, height: PLAYER_EXPANDED_HEIGHT };
     case "download-expanded":
       return { width: OVERLAY_WIDTH, height: EXPANDED_HEIGHT };
     default:

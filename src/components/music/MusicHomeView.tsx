@@ -9,8 +9,7 @@ import {
   type SetStateAction,
 } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { localThumbSrc } from "@/lib/localImageSrc";
-import { Play, Waves, Brain } from "lucide-react";
+import { Waves, Brain } from "lucide-react";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { bestCoverPath, hasSquareCover } from "@/mediaKind";
 import { coverPathChain } from "@/albumCoverPath";
@@ -30,8 +29,10 @@ import { resolveLikedFiles } from "./musicLikedTracks";
 import { LikedSongsCard } from "./LikedSongsCover";
 import { MusicQuickPicksGrid, QUICK_PICKS_POOL_CAP } from "./MusicQuickPicksGrid";
 import { MusicAlbumCard } from "./MusicAlbumCard";
+import { MusicArtistPill } from "./MusicArtistPill";
 import { MUSIC_SHELF_GAP_HOME_PX, MusicShelf } from "./MusicShelf";
 import { MusicHomeRecentSection } from "./MusicHomeRecentSection";
+import { MusicHomeMixes } from "./MusicHomeMixes";
 import { musicQueueSource, type MusicQueueSource } from "./musicQueueSource";
 import { cn } from "@/lib/utils";
 import type { PlayHistoryEntry } from "./musicPlayHistory";
@@ -201,57 +202,6 @@ function seededShuffle<T>(items: T[], seed: number): T[] {
   return copy;
 }
 
-type ArtistPillProps = {
-  artist: string;
-  trackCount: number;
-  cover: string | null;
-  onClick: () => void;
-  onContextMenu?: (e: React.MouseEvent) => void;
-};
-
-/** Circular artist avatars — profile-style, subtle hover only. */
-function ArtistPill({ artist, trackCount, cover, onClick, onContextMenu }: ArtistPillProps) {
-  const coverSrc = cover ? localThumbSrc(cover) : null;
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      onContextMenu={(e) => { e.preventDefault(); onContextMenu?.(e); }}
-      className="flex flex-col items-center gap-3 p-1.5 rounded-xl text-center shrink-0 w-24 md:w-28 group/artist"
-    >
-      <div className="relative w-20 h-20 md:w-24 md:h-24 rounded-full shrink-0 transition-transform duration-200 group-hover/artist:scale-105">
-        <div data-squish-cover className="relative w-full h-full rounded-full overflow-hidden shadow bg-transparent border border-white/10 transition-transform duration-150 ease-out">
-          {coverSrc ? (
-            <img
-              src={coverSrc}
-              alt=""
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div
-              className="w-full h-full flex items-center justify-center text-xl font-bold select-none bg-[rgba(255,255,255,0.04)]"
-              style={{ color: "var(--music-text-secondary)" }}
-            >
-              {artist.charAt(0).toUpperCase()}
-            </div>
-          )}
-          <div className="absolute inset-0 bg-black/35 flex items-center justify-center opacity-0 group-hover/artist:opacity-100 transition-opacity duration-200">
-            <Play size={16} className="text-white fill-white" />
-          </div>
-        </div>
-      </div>
-      <div className="min-w-0 w-full flex flex-col gap-0.5">
-        <div className="text-xs font-bold truncate transition-colors group-hover/artist:text-white" style={{ color: "var(--music-text-primary)" }}>
-          {artist}
-        </div>
-        <div className="text-[10px]" style={{ color: "var(--music-text-muted)" }}>
-          {trackCount} song{trackCount !== 1 ? "s" : ""}
-        </div>
-      </div>
-    </button>
-  );
-}
-
 export function MusicHomeView({
   onPlayFile,
   onOpenArtist,
@@ -338,10 +288,7 @@ export function MusicHomeView({
     return result;
   }, [tracks, activeFilter]);
 
-  const likedTracks = useMemo(
-    () => resolveLikedFiles(filteredTracks),
-    [filteredTracks, musicLikedKeys],
-  );
+  const likedTracks = useMemo(() => resolveLikedFiles(filteredTracks), [filteredTracks, musicLikedKeys]);
 
   // Quick picks: most-listened first, then seeded shuffle fallback.
   const quickPicks = useMemo(() => {
@@ -394,18 +341,18 @@ export function MusicHomeView({
   // Artists: group by PRIMARY artist only so "Juice WRLD, Trippie Redd" and
   // "Juice WRLD" both map to "Juice WRLD" rather than creating separate entries.
   const artists = useMemo(() => {
-    const map = new Map<string, { key: string; display: string; trackCount: number; cover: string | null }>();
+    const map = new Map<string, { key: string; display: string; tracks: MediaFile[]; cover: string | null }>();
     for (const t of filteredTracks) {
       const raw = t.artist ?? t.albumArtist ?? "";
       if (!raw) continue;
       const primary = primaryArtist(raw);
       const key = primary.toLowerCase();
       if (!map.has(key)) {
-        map.set(key, { key, display: primary, trackCount: 0, cover: bestCoverPath(t) });
+        map.set(key, { key, display: primary, tracks: [], cover: bestCoverPath(t) });
       }
-      map.get(key)!.trackCount++;
+      map.get(key)!.tracks.push(t);
     }
-    return [...map.values()].sort((a, b) => b.trackCount - a.trackCount).slice(0, 12);
+    return [...map.values()].sort((a, b) => b.tracks.length - a.tracks.length).slice(0, 12);
   }, [filteredTracks]);
 
   if (galleryLoading && tracks.length === 0) {
@@ -484,7 +431,7 @@ export function MusicHomeView({
   );
 }
 
-type HomeArtist = { key: string; display: string; trackCount: number; cover: string | null };
+type HomeArtist = { key: string; display: string; tracks: MediaFile[]; cover: string | null };
 
 type HomeAlbum = {
   albumKey: string;
@@ -587,20 +534,18 @@ const MusicHomeBody = memo(function MusicHomeBody({
               )}
             </AnimatePresence>
 
-            {/* Artists circular scroll shelf */}
+            {activeFilter === "all" && <MusicHomeMixes tracks={filteredTracks} onPlayFile={onPlayFile} />}
             {artists.length > 0 && (
               <MusicShelf title="Artists" gap={MUSIC_SHELF_GAP_HOME_PX}>
                 {artists.map((a) => (
-                  <ArtistPill
+                  <MusicArtistPill
                     key={a.key}
                     artist={a.display}
-                    trackCount={a.trackCount}
+                    tracks={a.tracks}
                     cover={a.cover}
                     onClick={() => onOpenArtist(a.key)}
                     onContextMenu={(e) => {
-                      const artistTracks = filteredTracks.filter(
-                        (t) => primaryArtist(t.artist ?? t.albumArtist ?? "").toLowerCase() === a.key,
-                      );
+                      const artistTracks = a.tracks;
                       setMenu({
                         context: { kind: "artist", artistKey: a.key, displayName: a.display },
                         x: e.clientX,
@@ -627,6 +572,7 @@ const MusicHomeBody = memo(function MusicHomeBody({
                     title={a.album}
                     subtitle={a.artist}
                     covers={a.covers}
+                    tracks={a.tracks}
                     onClick={() => onOpenAlbum(a.artistKey, a.albumKey)}
                     onContextMenu={(e) => setMenu({
                       context: { kind: "album", artistKey: a.artistKey, albumKey: a.albumKey, displayName: a.album, artistName: a.artist },

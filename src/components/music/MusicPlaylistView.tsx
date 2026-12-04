@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useOptionalMainAudioPlayback } from "@/playback/mainAudioPlaybackContext";
 import { useRuforgeStore } from "@/store/ruforgeStore";
+import { mediaPathKey } from "@/lib/mediaPathMatch";
 import { DEFAULT_MUSIC_PLAYLIST_TITLE } from "@/virtualPlaylists";
+import { splitAlbumTitle } from "@/lib/playlistDisplayTitle";
 import { openPlaylistImportInto } from "@/playlistImport/importSession";
 import type { MediaFile } from "@/types";
 import { MusicRowContextMenu, type MusicRowContextMenuState } from "./MusicRowContextMenu";
@@ -25,6 +27,11 @@ import {
   type PlaylistViewPrefs,
 } from "./musicPlaylistSort";
 import { MusicPlaylistFinder } from "./MusicPlaylistFinder";
+import { usePlaylistRowDrag } from "./usePlaylistRowDrag";
+import { MUSIC_DROP_ATTR, useMusicDropZone } from "./add-songs/musicPointerDrag";
+import { MusicPlaylistMissing } from "./MusicPlaylistMissing";
+import { matchMovedSongs } from "./musicRelink";
+import { relinkPlaylistPaths } from "./musicPlaylistEdits";
 
 type Props = {
   playlistId: string;
@@ -37,10 +44,6 @@ type Props = {
   onBack: () => void;
 };
 
-function pathKey(path: string): string {
-  return path.replace(/\//g, "\\").toLowerCase();
-}
-
 const UNTOUCHED_TITLE = new RegExp(`^${DEFAULT_MUSIC_PLAYLIST_TITLE} #\\d+$`);
 
 export function MusicPlaylistView({ playlistId, onPlayFile, onBack }: Props) {
@@ -51,17 +54,15 @@ export function MusicPlaylistView({ playlistId, onPlayFile, onBack }: Props) {
   const deleteVirtualPlaylist = useRuforgeStore((s) => s.deleteVirtualPlaylist);
   const addToVirtualPlaylist = useRuforgeStore((s) => s.addToVirtualPlaylist);
   const removePathsFromVirtualPlaylist = useRuforgeStore((s) => s.removePathsFromVirtualPlaylist);
-  const reorderVirtualPlaylistByPath = useRuforgeStore((s) => s.reorderVirtualPlaylistByPath);
   const enqueueManualQueue = useRuforgeStore((s) => s.enqueueManualQueue);
+  const setVirtualPlaylistThumbnail = useRuforgeStore((s) => s.setVirtualPlaylistThumbnail);
+  const notify = useRuforgeStore((s) => s.notify);
   const libraryTracks = useMusicLibraryTracks();
   const playlists = useMusicPlaylistRecords();
   const record = playlists.find((p) => p.id === playlistId) ?? null;
   const title = record?.title;
   const source = useMemo(() => (title != null ? musicQueueSource("playlist", title) : null), [title]);
   const [menu, setMenu] = useState<MusicRowContextMenuState | null>(null);
-  const [dragPath, setDragPath] = useState<string | null>(null);
-  const [dropPath, setDropPath] = useState<string | null>(null);
-  const [selectedPath, setSelectedPath] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [editFocus, setEditFocus] = useState<"title" | "description" | null>(null);
   const [prefs, setPrefsState] = useState<PlaylistViewPrefs>(() => readPlaylistViewPrefs(playlistId));
@@ -69,7 +70,6 @@ export function MusicPlaylistView({ playlistId, onPlayFile, onBack }: Props) {
   useEffect(() => {
     setPrefsState(readPlaylistViewPrefs(playlistId));
     setQuery("");
-    setSelectedPath(null);
   }, [playlistId]);
 
   const setPrefs = (next: PlaylistViewPrefs) => {
@@ -81,7 +81,10 @@ export function MusicPlaylistView({ playlistId, onPlayFile, onBack }: Props) {
     () => (record ? resolveMusicPlaylistTracks(record, libraryTracks) : { tracks: [], missingPaths: [] }),
     [record, libraryTracks],
   );
-  const coverFile = useMemo(() => (record ? playlistCoverFile(record, tracks) : null), [record, tracks]);
+  const coverFile = useMemo(
+    () => (record ? playlistCoverFile(record, tracks, libraryTracks) : null),
+    [record, tracks, libraryTracks],
+  );
 
   const shown = useMemo(
     () => (record ? filterPlaylistTracks(sortPlaylistTracks(tracks, record, prefs.sort, prefs.desc), query) : []),
@@ -92,15 +95,30 @@ export function MusicPlaylistView({ playlistId, onPlayFile, onBack }: Props) {
   const paused = playback?.paused ?? true;
   const addedAt = useMemo(() => (record ? addedAtLookup(record) : () => 0), [record]);
   const inPlaylist = useMemo(() => {
-    const keys = new Set(record?.items.map((i) => pathKey(i.path)));
-    return (path: string) => keys.has(pathKey(path));
+    const keys = new Set(record?.items.map((i) => mediaPathKey(i.path)));
+    return (path: string) => keys.has(mediaPathKey(path));
   }, [record]);
 
   // The row handlers below never change identity, so memoized rows skip the playback
   // ticks (several per second) and drag hovers that re-render this view. They read
   // whatever is current through this ref instead of closing over it.
-  const live = useRef({ record, source, shown, dragPath, dropPath, playback, playingFile, onPlayFile });
-  live.current = { record, source, shown, dragPath, dropPath, playback, playingFile, onPlayFile };
+  const live = useRef({ record, source, shown, playback, playingFile, onPlayFile });
+  live.current = { record, source, shown, playback, playingFile, onPlayFile };
+  const reorderable = prefs.sort === "custom" && !prefs.desc && query.trim() === "";
+  const rows = usePlaylistRowDrag({ record, shown, positional: reorderable });
+  const viewDrop = useMusicDropZone({
+    accepts: (p) => p.kind === "paths" && p.paths.length > 0 && p.fromPlaylistId !== record?.id,
+    drop: (p, mods) => p.kind === "paths" && rows.dropAt(null, p, mods),
+    label: rows.rowLabel,
+    // A folder dropped while songs are missing is taken as where they moved, not as new songs.
+    dropFiles: (drop) => {
+      const moves = matchMovedSongs(missingPaths, drop.audio);
+      if (moves.size === 0) return false;
+      relinkPlaylistPaths(moves);
+      notify(moves.size === 1 ? "Found 1 moved song" : `Found ${moves.size} moved songs`);
+      return true;
+    },
+  });
 
   const playFile = useCallback((file: MediaFile) => {
     const { source, shown, onPlayFile } = live.current;
@@ -122,22 +140,6 @@ export function MusicPlaylistView({ playlistId, onPlayFile, onBack }: Props) {
       playlistId: record.id,
     });
   }, [playFile]);
-  const endDrag = useCallback(() => {
-    setDragPath(null);
-    setDropPath(null);
-  }, []);
-  const reorderOver = useCallback((e: React.DragEvent, path: string) => {
-    const { dragPath, dropPath } = live.current;
-    if (!dragPath) return;
-    e.preventDefault();
-    e.dataTransfer.dropEffect = "move";
-    if (dropPath !== path) setDropPath(path);
-  }, []);
-  const reorderDrop = useCallback((path: string) => {
-    const { record, dragPath } = live.current;
-    if (record && dragPath && dragPath !== path) reorderVirtualPlaylistByPath(record.id, dragPath, path);
-    endDrag();
-  }, [reorderVirtualPlaylistByPath, endDrag]);
 
   if (!record || !source) {
     return (
@@ -148,18 +150,19 @@ export function MusicPlaylistView({ playlistId, onPlayFile, onBack }: Props) {
   }
 
   const untouched = record.items.length === 0 && UNTOUCHED_TITLE.test(record.title);
-  const dragIndex = dragPath ? shown.findIndex((t) => t.path === dragPath) : -1;
-  const reorderable = prefs.sort === "custom" && !prefs.desc && query.trim() === "";
 
   const handleDelete = async () => {
     if (await confirmDeleteMusicPlaylist(record, tracks, coverFile)) deleteVirtualPlaylist(record.id);
   };
 
+  const shownTitle = splitAlbumTitle(record.title);
+
   return (
-    <div className="flex flex-col h-full overflow-y-auto rf-scrollbar">
+    <div {...{ [MUSIC_DROP_ATTR]: viewDrop }} className="flex flex-col h-full overflow-y-auto rf-scrollbar">
       <MusicPlaylistHeader
         key={record.id}
-        title={record.title}
+        title={shownTitle.title}
+        kindLabel={shownTitle.isAlbum ? "Album" : "Playlist"}
         description={record.description}
         onEditDescription={() => setEditFocus("description")}
         tracks={tracks}
@@ -167,6 +170,8 @@ export function MusicPlaylistView({ playlistId, onPlayFile, onBack }: Props) {
         startEditing={untouched}
         onRename={(title) => renameVirtualPlaylist(record.id, title)}
         onBack={onBack}
+        drag={{ kind: shownTitle.isAlbum ? "album" : "playlist", title: shownTitle.title, tracks, recordId: record.id }}
+        onSetCover={(path) => setVirtualPlaylistThumbnail(record.id, path)}
       >
         <MusicPlaylistActionBar
           title={record.title}
@@ -187,21 +192,6 @@ export function MusicPlaylistView({ playlistId, onPlayFile, onBack }: Props) {
         />
       </MusicPlaylistHeader>
 
-      {missingPaths.length > 0 && (
-        <div className="mx-5 mb-2 flex items-center gap-3 rounded-xl bg-white/[0.05] px-4 py-2.5 text-xs text-[color:var(--music-text-secondary)]">
-          <span className="flex-1">
-            {missingPaths.length} {missingPaths.length === 1 ? "song is" : "songs are"} not in your library right now.
-          </span>
-          <button
-            type="button"
-            onClick={() => removePathsFromVirtualPlaylist(record.id, missingPaths)}
-            className="font-semibold text-[color:var(--music-text-primary)] hover:underline"
-          >
-            Remove from playlist
-          </button>
-        </div>
-      )}
-
       {tracks.length > 0 && (
         <div className="@container">
           <MusicPlaylistColumnHeader prefs={prefs} onSort={(key) => setPrefs(nextSortOnHeaderClick(prefs, key))} />
@@ -215,23 +205,18 @@ export function MusicPlaylistView({ playlistId, onPlayFile, onBack }: Props) {
                 addedAt={addedAt(file.path)}
                 isPlaying={playingFile?.path === file.path}
                 showPause={playingFile?.path === file.path && !paused}
-                selected={selectedPath === file.path}
+                selected={rows.selected.has(file.path)}
                 menuOpen={menu?.context.kind === "song" && menu.context.file.path === file.path}
-                reorderable={reorderable}
-                dragging={dragPath === file.path}
-                dropIndicator={
-                  dropPath === file.path && dragPath && dragPath !== file.path
-                    ? dragIndex < i ? "below" : "above"
-                    : null
-                }
-                onSelect={setSelectedPath}
+                dragging={rows.dragPaths?.includes(file.path) ?? false}
+                dropIndicator={rows.indicatorFor(file.path, i)}
+                onSelect={rows.select}
                 onPlay={playFile}
                 onPlayToggle={togglePlayFile}
                 onContextMenu={openRowMenu}
-                onReorderStart={setDragPath}
-                onReorderOver={reorderOver}
-                onReorderDrop={reorderDrop}
-                onReorderEnd={endDrag}
+                onDragStart={rows.dragStart}
+                onRowOver={rows.rowOver}
+                onRowDrop={rows.dropAt}
+                rowLabel={rows.rowLabel}
               />
             ))}
             {shown.length === 0 && (
@@ -242,6 +227,8 @@ export function MusicPlaylistView({ playlistId, onPlayFile, onBack }: Props) {
           </section>
         </div>
       )}
+
+      <MusicPlaylistMissing paths={missingPaths} onRemove={() => removePathsFromVirtualPlaylist(record.id, missingPaths)} />
 
       <MusicPlaylistFinder
         playlistId={record.id}

@@ -16,7 +16,7 @@ type SettingsModalShellProps = {
   onClose: () => void;
   titleId: string;
   title: string;
-  description?: string;
+  description?: ReactNode;
   /** Uppercase label above title; omit or null to hide. Default: Settings */
   eyebrow?: string | null;
   icon?: LucideIcon;

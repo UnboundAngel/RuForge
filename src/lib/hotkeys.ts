@@ -1,5 +1,6 @@
 import { isMacPlatform } from "./shortcutLabels";
 import { VIDEO_SEQUENCE_HOTKEYS } from "./hotkeysVideoSequence";
+import { MUSIC_HOTKEYS } from "./hotkeysMusic";
 
 /**
  * Chord strings look like `Mod+Shift+KeyK`: modifiers in `Mod`, `Alt`, `Shift` order, then a
@@ -31,6 +32,7 @@ export type HotkeyActionId =
   | "music.search"
   | "music.toggleNav"
   | "music.newPlaylist"
+  | "music.addToLastPlaylist"
   | "player.playPause"
   | "player.seekBack"
   | "player.seekForward"
@@ -133,54 +135,7 @@ export const HOTKEY_ACTIONS: HotkeyAction[] = [
     scope: "library",
     defaults: ["Mod+KeyB"],
   },
-  {
-    id: "music.goHome",
-    label: "Go to Home",
-    description: "Music Home.",
-    group: "music",
-    scope: "music",
-    defaults: ["Alt+Digit1"],
-  },
-  {
-    id: "music.goExplore",
-    label: "Go to Explore",
-    description: "Browse YouTube Music.",
-    group: "music",
-    scope: "music",
-    defaults: ["Alt+Digit2"],
-  },
-  {
-    id: "music.goLibrary",
-    label: "Go to Library",
-    description: "Your songs, albums and playlists.",
-    group: "music",
-    scope: "music",
-    defaults: ["Alt+Digit3"],
-  },
-  {
-    id: "music.search",
-    label: "Search",
-    description: "Puts the cursor in the Music search bar.",
-    group: "music",
-    scope: "music",
-    defaults: ["Mod+KeyK"],
-  },
-  {
-    id: "music.toggleNav",
-    label: "Toggle Your Library panel",
-    description: "Expands or collapses the left panel.",
-    group: "music",
-    scope: "music",
-    defaults: ["Mod+KeyB"],
-  },
-  {
-    id: "music.newPlaylist",
-    label: "New playlist",
-    description: "Creates an empty playlist and opens it.",
-    group: "music",
-    scope: "music",
-    defaults: ["Mod+KeyN"],
-  },
+  ...MUSIC_HOTKEYS,
   {
     id: "player.playPause",
     label: "Play / pause",

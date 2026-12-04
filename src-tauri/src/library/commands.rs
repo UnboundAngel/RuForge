@@ -1,6 +1,10 @@
+use serde::Serialize;
 use tauri::{AppHandle, State};
 
+use crate::commands::gallery::GalleryEntry;
+
 use super::config;
+use super::priority;
 use super::library_state::LibraryState;
 use super::types::{LibraryConfig, LibraryConfigPatch, LibrarySnapshot};
 
@@ -22,6 +26,35 @@ pub async fn get_library_snapshot(
         ready,
         entries,
     })
+}
+
+#[derive(Serialize)]
+pub struct LibraryPriority {
+    pub ready: bool,
+    pub complete: bool,
+    pub entries: Vec<GalleryEntry>,
+}
+
+/// First-run early entries (most played, then newest). Never waits on the walk.
+/// `complete` means the desktop snapshot is already available via `get_library_snapshot`.
+#[tauri::command]
+pub async fn get_library_priority(state: State<'_, LibraryState>) -> Result<LibraryPriority, String> {
+    let complete = state.is_desktop_ready().await;
+    if state.cache_was_loaded() {
+        return Ok(LibraryPriority { ready: false, complete, entries: Vec::new() });
+    }
+    let (ready, entries) = state.priority_snapshot();
+    Ok(LibraryPriority { ready, complete, entries })
+}
+
+/// Frontend-known in-progress videos, placed ahead of the other priority entries.
+#[tauri::command]
+pub async fn library_priority_add(
+    app: AppHandle,
+    state: State<'_, LibraryState>,
+    paths: Vec<String>,
+) -> Result<(), String> {
+    priority::add_paths(&app, &state, paths).await
 }
 
 /// Force a full reindex without waiting for the next `get_library_snapshot` call.

@@ -162,6 +162,7 @@ export function MusicHomeRecentSection({
                           key={`pl:${pl.folderKey}`}
                           title={record?.title ?? pl.title}
                           tracks={pl.tracks}
+                          drag={{ kind: "playlist", title: record?.title ?? pl.title, tracks: pl.tracks, recordId: record?.id }}
                           onClick={() => record ? openMusicPlaylist(record.id) : onPlayFile(
                             pl.tracks[0]!,
                             pl.tracks,
@@ -241,6 +242,7 @@ export function MusicHomeRecentSection({
                         title={a.album}
                         subtitle={a.artist}
                         covers={coverPathChain(a.tracks[0]!)}
+                        tracks={a.tracks}
                         onClick={() => onOpenAlbum(a.artistKey, a.albumKey)}
                         onContextMenu={(e) =>
                           setMenu({

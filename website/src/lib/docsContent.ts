@@ -281,6 +281,7 @@ export const DOCS_CONTENT: Record<string, DocsPageContent> = {
         '<span class="docs-term" data-term="chapter scrubber"><strong>Chapter scrubber</strong></span>: the seek bar split into the video\'s chapters. Hover a part to see its name, click it to jump there.',
         '<span class="docs-term" data-term="scrub preview"><strong>Scrub preview</strong></span>: the small picture that shows up when you hover the seek bar.',
         '<span class="docs-term" data-term="auto-advance"><strong>Auto-advance</strong></span>: when a video ends, the next file in the same folder starts.',
+        '<span class="docs-term" data-term="volume leveling"><strong>Volume leveling</strong></span>: plays every video and song at the same volume. Pick Smooth or Per file in Settings > Playback.',
       ],
     },
   },
@@ -501,12 +502,6 @@ export const DOCS_CONTENT: Record<string, DocsPageContent> = {
         'Links from other sites can sometimes download, because yt-dlp supports them, but they aren\'t supported. If one breaks, there\'s no fix coming.',
       ],
     },
-    'The queue clears when you close the app': {
-      paragraphs: [
-        'Downloads that are waiting or running are lost when you quit RuForge. Finished files are safe in your library.',
-        'Reloading the window keeps the queue. Running downloads come back paused, and you can resume them.',
-      ],
-    },
     'Signed-in videos need cookies': {
       paragraphs: [
         'Age-restricted, members-only, and some private videos only download with your YouTube sign-in. See <a href="/docs/cookies-and-ytdlp">yt-dlp and cookies</a>.',
@@ -514,7 +509,6 @@ export const DOCS_CONTENT: Record<string, DocsPageContent> = {
     },
     'Audio playback': {
       bullets: [
-        'There\'s no volume leveling between songs yet.',
         'Songs can crossfade, but there\'s no true gapless playback, so albums that flow from track to track may have a short gap.',
       ],
     },

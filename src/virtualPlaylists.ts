@@ -31,6 +31,10 @@ export type VirtualPlaylistRecord = {
   sourceFolder?: string;
   /** Music only: a deleted downloaded playlist, kept so the next scan does not recreate it. */
   dismissed?: boolean;
+  /** Music only: position in Your Library's Custom order, set the first time the user drags. */
+  libraryOrder?: number;
+  /** Music only: the download is an album release (read from its sidecar), kept out of Your Library. */
+  album?: boolean;
 };
 
 export const PLAYLIST_DESCRIPTION_MAX = 300;
@@ -135,6 +139,8 @@ export function normalizeRecord(raw: VirtualPlaylistRecord): VirtualPlaylistReco
     ...(gameId ? { gameId } : {}),
     ...(sourceFolder ? { sourceFolder } : {}),
     ...(sourceFolder && raw.dismissed === true ? { dismissed: true } : {}),
+    ...(kind === "music" && Number.isFinite(raw.libraryOrder) ? { libraryOrder: raw.libraryOrder } : {}),
+    ...(sourceFolder && typeof raw.album === "boolean" ? { album: raw.album } : {}),
     items,
     thumbnailPath:
       typeof raw.thumbnailPath === "string" && raw.thumbnailPath

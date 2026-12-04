@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { localThumbSrc } from "@/lib/localImageSrc";
-import { Shuffle, Play, ChevronLeft, MoreHorizontal } from "lucide-react";
+import { Shuffle, Play, MoreHorizontal } from "lucide-react";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { useOptionalMainAudioPlayback } from "@/playback/mainAudioPlaybackContext";
 import { isAudioOnlyPath, bestCoverPath } from "@/mediaKind";
@@ -9,11 +9,12 @@ import { formatDuration } from "@/components/downloader/downloaderFormat";
 import type { MediaFile } from "@/types";
 import { resolveLikedFiles } from "./musicLikedTracks";
 import { buildSmartShuffleOrder } from "./musicSmartShuffle";
-import { LikedSongsCover } from "./LikedSongsCover";
+import { MusicLikedBanner } from "./MusicLikedBanner";
 import { MusicLikeButton } from "./MusicLikeButton";
 import { MusicRowContextMenu, type MusicRowContextMenuState } from "./MusicRowContextMenu";
 import { musicQueueSource, type MusicQueueSource } from "./musicQueueSource";
 import { MusicTrackIndexPlay } from "./MusicTrackIndexPlay";
+import { MusicMissingCover } from "./MusicMissingCover";
 import { musicTrackDragProps } from "./musicDragImage";
 
 const LIKED_SOURCE = musicQueueSource("liked", "Liked Songs");
@@ -47,14 +48,7 @@ function TrackRow({ file, index, isPlaying, onClick, onContextMenu, menuOpen }: 
       {coverSrc ? (
         <img src={coverSrc} alt="" className="w-11 h-11 shrink-0 object-cover" style={{ borderRadius: "var(--music-card-radius)" }} />
       ) : (
-        <div
-          className="w-11 h-11 shrink-0 flex items-center justify-center"
-          style={{ borderRadius: "var(--music-card-radius)", background: "var(--music-surface-raised)", color: "var(--music-text-muted)" }}
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
-          </svg>
-        </div>
+        <MusicMissingCover className="w-11 h-11 shrink-0 rounded-[var(--music-card-radius)]" />
       )}
       <div className="flex-1 min-w-0">
         <div
@@ -134,44 +128,9 @@ export function MusicLikedView({ onPlayFile, onBack }: Props) {
 
   return (
     <div className="flex flex-col h-full overflow-y-auto rf-scrollbar">
-      <div className="relative shrink-0 overflow-hidden" style={{ minHeight: 180 }}>
-        <div
-          className="absolute inset-0 pointer-events-none overflow-hidden"
-          style={{ filter: "blur(40px) brightness(0.35)", transform: "scale(1.15)" }}
-        >
-          <LikedSongsCover files={tracks} className="w-full h-full min-h-[180px]" />
-        </div>
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{ background: "linear-gradient(to bottom, transparent 30%, var(--music-surface) 100%)" }}
-        />
-        <button
-          type="button"
-          onClick={handleBack}
-          className="absolute top-3 left-3 z-20 flex items-center gap-1.5 text-sm opacity-70 hover:opacity-100 transition-opacity"
-          style={{ color: "var(--music-text-primary)" }}
-        >
-          <ChevronLeft size={16} /> Back
-        </button>
+      <MusicLikedBanner songCount={tracks.length} totalSeconds={totalDuration} onBack={handleBack} />
 
-        <div className="relative z-10 flex items-end gap-5 px-5 pb-5 pt-12 pointer-events-none [&_button]:pointer-events-auto">
-          <LikedSongsCover files={tracks} className="w-32 h-32 shrink-0" />
-          <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-widest mb-1" style={{ color: "var(--music-text-muted)" }}>
-              Playlist
-            </p>
-            <h1 className="text-xl font-bold truncate" style={{ color: "var(--music-text-primary)" }}>
-              Liked Songs
-            </h1>
-            <p className="text-xs mt-1" style={{ color: "var(--music-text-muted)" }}>
-              {tracks.length} {tracks.length === 1 ? "song" : "songs"}
-              {totalDuration > 0 && ` · ${formatDuration(totalDuration)}`}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div className="flex items-center gap-3 px-5 py-3 shrink-0">
+      <div className="flex items-center gap-3 px-6 py-3 shrink-0">
         <button
           type="button"
           onClick={() => tracks[0] && onPlayFile(tracks[0], tracks, LIKED_SOURCE)}

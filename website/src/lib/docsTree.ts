@@ -482,7 +482,6 @@ const FULL_DOCS_TREE: DocsSection[] = [
         outline: [
           'Windows only',
           'Made for YouTube',
-          'The queue clears when you close the app',
           'Signed-in videos need cookies',
           'Audio playback',
         ],

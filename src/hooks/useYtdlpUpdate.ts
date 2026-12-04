@@ -59,8 +59,9 @@ export function useYtdlpUpdate(enabled = true) {
 
           if (phase === "downloading") setPercent((prev) => p ?? prev);
           if (phase === "verifying") setPercent(null);
+          // `updating` stays on until downloadUpdate has refreshed status; clearing it here
+          // flashed the Update button back while the old status still said updateAvailable.
           if (phase === "done") {
-            setUpdating(false);
             setPercent(100);
             setTimeout(() => setPercent(null), 900);
           }

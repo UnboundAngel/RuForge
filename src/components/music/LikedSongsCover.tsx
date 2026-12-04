@@ -1,15 +1,23 @@
-import { useMemo, type ReactNode } from "react";
-import { Heart } from "lucide-react";
+import { useMemo, useState, type ReactNode } from "react";
+import likedSongsCoverArt from "@/assets/liked-songs-cover.svg";
 import { localImageSrc } from "@/lib/localImageSrc";
 import { bestCoverPath } from "@/mediaKind";
 import type { MediaFile } from "@/types";
 import { cn } from "@/lib/utils";
+import { albumKeyFromFile } from "./musicShelfDedup";
+import { musicCollectionDragProps } from "./add-songs/musicCollectionDrag";
 
 export function collectLikedCoverPaths(files: MediaFile[], max = 4): string[] {
   const paths: string[] = [];
+  const seen = new Set<string>();
   for (const f of files) {
     const cover = bestCoverPath(f);
-    if (!cover || paths.includes(cover)) continue;
+    if (!cover) continue;
+    // Each downloaded track carries its own copy of the album art, so one album is one tile.
+    const album = albumKeyFromFile(f);
+    const key = album ? `album:${album}` : cover;
+    if (seen.has(key)) continue;
+    seen.add(key);
     paths.push(cover);
     if (paths.length >= max) break;
   }
@@ -19,57 +27,52 @@ export function collectLikedCoverPaths(files: MediaFile[], max = 4): string[] {
 type CoverProps = {
   files: MediaFile[];
   className?: string;
-  /** Shown when no track has art; defaults to the Liked Songs heart. */
+  /** Shown on a plain tile when no track has art; without it, the Liked Songs art. */
   emptyIcon?: ReactNode;
   radius?: string;
   /** Rendered at 128 px or less: use cached thumbnails. */
   thumb?: boolean;
 };
 
-export function LikedSongsCover({
+/** Up to four distinct album arts from the tracks; one art when there are fewer. */
+export function TrackMosaicCover({
   files,
   className,
   emptyIcon,
   radius = "var(--music-card-radius, 14px)",
   thumb,
 }: CoverProps) {
-  const covers = useMemo(() => collectLikedCoverPaths(files), [files]);
+  const [broken, setBroken] = useState<ReadonlySet<string>>(() => new Set());
+  // Ask for spares so a cover file that fails to load is replaced instead of leaving a hole.
+  const candidates = useMemo(() => collectLikedCoverPaths(files, 8), [files]);
+  const covers = candidates.filter((p) => !broken.has(p));
   const src = (path: string) => localImageSrc(path, { thumb });
+  const onError = (path: string) => () => setBroken((prev) => new Set(prev).add(path));
 
-  if (covers.length === 0) {
+  if (covers.length === 0 && emptyIcon) {
     return (
       <div
-        className={cn("relative overflow-hidden flex items-center justify-center", className)}
-        style={{
-          borderRadius: radius,
-          background: "linear-gradient(135deg, #3a0810 0%, #1a1012 45%, #121212 100%)",
-        }}
+        className={cn("flex items-center justify-center bg-[#282828]", className)}
+        style={{ borderRadius: radius }}
       >
-        {emptyIcon ?? (
-          <Heart size={40} fill="#ff0033" stroke="#ff0033" strokeWidth={1.5} style={{ opacity: 0.85 }} />
-        )}
+        {emptyIcon}
       </div>
     );
   }
 
-  if (covers.length === 1) {
+  if (covers.length === 0) return <LikedSongsCover className={className} radius={radius} />;
+
+  // Like Spotify: a mosaic needs four distinct arts, anything less is the first art alone.
+  if (covers.length < 4) {
     return (
       <img
+        key={covers[0]}
         src={src(covers[0]!)}
         alt=""
+        onError={onError(covers[0]!)}
         className={cn("object-cover", className)}
         style={{ borderRadius: radius }}
       />
-    );
-  }
-
-  if (covers.length === 2) {
-    return (
-      <div className={cn("grid grid-cols-2 overflow-hidden", className)} style={{ borderRadius: radius }}>
-        {covers.map((path) => (
-          <img key={path} src={src(path)} alt="" className="w-full h-full object-cover" />
-        ))}
-      </div>
     );
   }
 
@@ -78,20 +81,29 @@ export function LikedSongsCover({
       className={cn("grid grid-cols-2 grid-rows-2 overflow-hidden", className)}
       style={{ borderRadius: radius }}
     >
-      {Array.from({ length: 4 }, (_, i) => {
-        const path = covers[i];
-        if (path) {
-          return <img key={path} src={src(path)} alt="" className="w-full h-full object-cover" />;
-        }
-        return (
-          <div
-            key={`empty-${i}`}
-            className="w-full h-full"
-            style={{ background: "linear-gradient(135deg, #2a0408 0%, #141414 100%)" }}
-          />
-        );
-      })}
+      {covers.slice(0, 4).map((path) => (
+        <img key={path} src={src(path)} alt="" onError={onError(path)} className="w-full h-full object-cover" />
+      ))}
     </div>
+  );
+}
+
+/** Liked Songs always wears its own art, like Spotify, never its tracks' covers. */
+export function LikedSongsCover({
+  className,
+  radius = "var(--music-card-radius, 14px)",
+}: {
+  className?: string;
+  radius?: string;
+}) {
+  return (
+    <img
+      src={likedSongsCoverArt}
+      alt=""
+      draggable={false}
+      className={cn("object-cover", className)}
+      style={{ borderRadius: radius }}
+    />
   );
 }
 
@@ -104,6 +116,7 @@ export function LikedSongsCard({ files, onClick }: CardProps) {
   return (
     <button
       type="button"
+      {...musicCollectionDragProps({ kind: "playlist", title: "Liked Songs", tracks: files })}
       onClick={onClick}
       className="group/card flex w-full min-w-0 items-center gap-4 sm:gap-5 rounded-2xl px-3 py-3 sm:px-4 sm:py-3.5 text-left transition-[filter,transform] duration-200 hover:brightness-110 active:scale-[0.995]"
       style={{
@@ -111,7 +124,7 @@ export function LikedSongsCard({ files, onClick }: CardProps) {
       }}
     >
       <div className="relative w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 shrink-0 overflow-hidden rounded-xl transition-transform duration-200 group-hover/card:scale-[1.03]">
-        <LikedSongsCover files={files} className="w-full h-full" />
+        <LikedSongsCover className="w-full h-full" />
         <div className="absolute inset-0 bg-black/45 flex items-center justify-center opacity-0 group-hover/card:opacity-100 transition-opacity duration-300">
           <div
             className="w-11 h-11 rounded-full flex items-center justify-center"

@@ -335,7 +335,7 @@ impl CompanionState {
                     log::Level::Info,
                     "companion library index build started (background)"
                 );
-                if let Err(e) = lib.reindex(&app_reindex).await {
+                if let Err(e) = lib.ensure_indexed(&app_reindex).await {
                     crate::rf_log!(
                         "companion.server",
                         log::Level::Warn,

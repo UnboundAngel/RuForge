@@ -67,7 +67,22 @@ impl Drop for ChildJob {
 /// Like `tauri_plugin_shell::process::Command::output`, but the child tree dies if this future
 /// is dropped (a timeout abandoning it) or RuForge exits.
 pub async fn output(cmd: impl Into<Command>) -> std::io::Result<Output> {
+    run_output(tokio::process::Command::from(cmd.into())).await
+}
+
+/// `output` at idle CPU priority, for background work the user is not waiting on.
+pub async fn output_idle(cmd: impl Into<Command>) -> std::io::Result<Output> {
     let mut cmd = tokio::process::Command::from(cmd.into());
+    #[cfg(windows)]
+    {
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        const IDLE_PRIORITY_CLASS: u32 = 0x0000_0040;
+        cmd.creation_flags(CREATE_NO_WINDOW | IDLE_PRIORITY_CLASS);
+    }
+    run_output(cmd).await
+}
+
+async fn run_output(mut cmd: tokio::process::Command) -> std::io::Result<Output> {
     cmd.stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())

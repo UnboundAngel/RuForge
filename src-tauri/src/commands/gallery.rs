@@ -6,6 +6,8 @@ use serde::{Deserialize, Serialize};
 use crate::commands::media::scrub_sprites_complete_for_path;
 use crate::commands::media::list_scrub_sprite_paths_for_video;
 use crate::library::path_access::{allow_library_path, allow_path};
+use crate::library::sidecar_index::{self, SidecarFields};
+use crate::library::sidecar_parse::ytdlp_sidecar_metadata;
 use crate::utils::{is_audio_only_ext, is_item_bucket, is_media_ext, is_playlist_bucket, primary_vtt_sidecar, thumb_dir_for_stem, vtt_sidecars_for_stem, POSTER_FILE, THUMB_DIR_NAME};
 
 fn is_scrub_sprite_video_ext(ext: &str) -> bool {
@@ -146,7 +148,7 @@ pub struct PlaylistCollection {
     pub items: Vec<MediaFile>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum GalleryEntry {
     Media {
@@ -220,6 +222,11 @@ fn should_hard_skip_stranded_ytdlp_temp(path: &std::path::Path) -> bool {
     sibling_final_muxed_video_exists(parent, base)
 }
 
+/// The one filter deciding which files the library walk (and the priority enumeration) picks up.
+pub(crate) fn is_walkable_media_file(path: &std::path::Path, ext: &str) -> bool {
+    is_media_ext(ext) && !should_hard_skip_stranded_ytdlp_temp(path)
+}
+
 pub(crate) fn resolve_info_json_path(parent: &std::path::Path, stem: &str) -> Option<std::path::PathBuf> {
     for candidate in [stem, strip_ytdlp_stream_suffix(stem)] {
         let primary = parent.join(format!("{}.info.json", candidate));
@@ -232,42 +239,6 @@ pub(crate) fn resolve_info_json_path(parent: &std::path::Path, stem: &str) -> Op
         }
     }
     None
-}
-
-/// Canonical identity fields from a `{stem}.musicmeta.json` sidecar.
-struct CanonicalMeta {
-    artist: Option<String>,
-    album: Option<String>,
-    title: Option<String>,
-    year: Option<u32>,
-    mb_release_id: Option<String>,
-    match_confidence: Option<u32>,
-}
-
-fn read_canonical_meta(parent: &std::path::Path, stem: &str) -> CanonicalMeta {
-    let empty = CanonicalMeta {
-        artist: None,
-        album: None,
-        title: None,
-        year: None,
-        mb_release_id: None,
-        match_confidence: None,
-    };
-    let sidecar = parent.join(format!("{stem}.musicmeta.json"));
-    if !sidecar.is_file() {
-        return empty;
-    }
-    let Ok(content) = std::fs::read_to_string(&sidecar) else { return empty; };
-    let Ok(json) = serde_json::from_str::<serde_json::Value>(&content) else { return empty; };
-
-    CanonicalMeta {
-        artist: json["canonicalArtist"].as_str().map(str::trim).filter(|s| !s.is_empty()).map(String::from),
-        album: json["canonicalAlbum"].as_str().map(str::trim).filter(|s| !s.is_empty()).map(String::from),
-        title: json["canonicalTitle"].as_str().map(str::trim).filter(|s| !s.is_empty()).map(String::from),
-        year: json["year"].as_u64().map(|y| y as u32),
-        mb_release_id: json["mbReleaseId"].as_str().map(str::trim).filter(|s| !s.is_empty()).map(String::from),
-        match_confidence: json["matchConfidence"].as_u64().map(|c| c as u32),
-    }
 }
 
 fn normalize_group_title(raw: &str) -> String {
@@ -285,228 +256,6 @@ fn media_title_for_grouping(file: &MediaFile, path: &Path) -> String {
         return normalize_group_title(name);
     }
     normalize_group_title(base)
-}
-
-fn source_id_from_ytdlp_info(json: &serde_json::Value) -> Option<String> {
-    json["id"]
-        .as_str()
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .map(String::from)
-}
-
-/// Sort, fix end times, drop invalid rows. Returns None if fewer than two chapters.
-fn normalize_ytdlp_chapters(raw: Vec<Chapter>, duration: f64) -> Option<Vec<Chapter>> {
-    let mut out: Vec<Chapter> = raw
-        .into_iter()
-        .filter(|c| c.start_time.is_finite() && c.start_time >= 0.0)
-        .collect();
-    if out.is_empty() {
-        return None;
-    }
-    out.sort_by(|a, b| {
-        a.start_time
-            .partial_cmp(&b.start_time)
-            .unwrap_or(std::cmp::Ordering::Equal)
-    });
-    let dur = if duration.is_finite() && duration > 0.0 {
-        duration
-    } else {
-        0.0
-    };
-    let n = out.len();
-    for i in 0..n {
-        let next_start = if i + 1 < n {
-            out[i + 1].start_time
-        } else {
-            dur
-        };
-        let end = out[i].end_time;
-        if !end.is_finite() || end <= out[i].start_time {
-            out[i].end_time = if next_start > out[i].start_time {
-                next_start
-            } else if dur > out[i].start_time {
-                dur
-            } else {
-                out[i].start_time + 1.0
-            };
-        } else if dur > 0.0 && out[i].end_time > dur {
-            out[i].end_time = dur;
-        }
-        if out[i].title.trim().is_empty() {
-            out[i].title = "Chapter".to_string();
-        }
-    }
-    if out.len() < 2 {
-        return None;
-    }
-    Some(out)
-}
-
-fn ytdlp_sidecar_metadata(
-    info_json_path: &std::path::Path,
-) -> (
-    f64,
-    Option<Vec<Chapter>>,
-    Option<String>,
-    Option<String>,
-    Option<String>,
-    Option<String>,
-    Option<u32>,
-) {
-    std::fs::read_to_string(info_json_path)
-        .ok()
-        .and_then(|content| serde_json::from_str::<serde_json::Value>(&content).ok())
-        .map(|json| {
-            let duration = json["duration"]
-                .as_f64()
-                .or_else(|| json["duration"].as_u64().map(|u| u as f64))
-                .or_else(|| json["duration"].as_i64().map(|i| i as f64))
-                .filter(|d| d.is_finite() && *d >= 0.0)
-                .unwrap_or(0.0);
-            let raw_chapters: Vec<Chapter> = json["chapters"]
-                .as_array()
-                .map(|arr| {
-                    arr.iter()
-                        .filter_map(|c| {
-                            let start = c["start_time"]
-                                .as_f64()
-                                .or_else(|| c["start_time"].as_u64().map(|u| u as f64))
-                                .or_else(|| c["start_time"].as_i64().map(|i| i as f64))?;
-                            if !start.is_finite() || start < 0.0 {
-                                return None;
-                            }
-                            let end = c["end_time"]
-                                .as_f64()
-                                .or_else(|| c["end_time"].as_u64().map(|u| u as f64))
-                                .or_else(|| c["end_time"].as_i64().map(|i| i as f64))
-                                .unwrap_or(0.0);
-                            Some(Chapter {
-                                title: c["title"]
-                                    .as_str()
-                                    .unwrap_or("Chapter")
-                                    .to_string(),
-                                start_time: start,
-                                end_time: end,
-                            })
-                        })
-                        .collect()
-                })
-                .unwrap_or_default();
-            let chapters = normalize_ytdlp_chapters(raw_chapters, duration);
-            let metadata_title = json["title"]
-                .as_str()
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-                .map(String::from);
-            let download_metadata_hint = download_metadata_hint_from_ytdlp_info(&json);
-            let source_url = json["webpage_url"].as_str().map(String::from);
-            let source_id = source_id_from_ytdlp_info(&json);
-            let playlist_index = json["playlist_index"]
-                .as_u64()
-                .or_else(|| json["playlist_index"].as_i64().map(|i| i as u64))
-                .map(|u| u as u32)
-                .filter(|&n| n > 0);
-            (
-                duration,
-                chapters,
-                metadata_title,
-                download_metadata_hint,
-                source_url,
-                source_id,
-                playlist_index,
-            )
-        })
-        .unwrap_or((0.0, None, None, None, None, None, None))
-}
-
-/// Music metadata container extracted from embedded tags + fallbacks.
-struct MusicMeta {
-    artist: Option<String>,
-    album: Option<String>,
-    album_artist: Option<String>,
-    track_no: Option<u32>,
-    embedded_cover_path: Option<String>,
-}
-
-/// Extract music metadata for audio-only files.
-/// Resolution order: embedded tags (lofty) -> yt-dlp .info.json -> filename heuristic.
-fn extract_music_meta(
-    file_path: &std::path::Path,
-    info_json_value: Option<&serde_json::Value>,
-    thumb_dir: &std::path::Path,
-    stem: &str,
-) -> MusicMeta {
-    use lofty::prelude::*;
-    use lofty::probe::Probe;
-
-    let mut artist: Option<String> = None;
-    let mut album: Option<String> = None;
-    let mut album_artist: Option<String> = None;
-    let mut track_no: Option<u32> = None;
-    let mut embedded_cover_path: Option<String> = None;
-
-    // Try reading embedded tags via lofty.
-    if let Ok(tagged) = Probe::open(file_path).and_then(|p| p.read()) {
-        if let Some(tag) = tagged.primary_tag().or_else(|| tagged.first_tag()) {
-            use lofty::tag::Accessor;
-            if let Some(v) = tag.artist().map(|s| s.to_string()).filter(|s| !s.is_empty()) {
-                artist = Some(v);
-            }
-            if let Some(v) = tag.album().map(|s| s.to_string()).filter(|s| !s.is_empty()) {
-                album = Some(v);
-            }
-            if let Some(v) = tag.get_string(&lofty::tag::ItemKey::AlbumArtist).map(String::from).filter(|s| !s.is_empty()) {
-                album_artist = Some(v);
-            }
-            if let Some(n) = tag.track() {
-                track_no = Some(n);
-            }
-
-            // Extract embedded cover art: write to .ruforge_thumbs/{stem}/music_cover.jpg once.
-            if let Some(picture) = tag.pictures().first() {
-                let cover_path = thumb_dir.join(stem).join("music_cover.jpg");
-                if !cover_path.is_file() {
-                    if let Some(parent) = cover_path.parent() {
-                        let _ = std::fs::create_dir_all(parent);
-                    }
-                    let _ = std::fs::write(&cover_path, picture.data());
-                }
-                if cover_path.is_file() {
-                    embedded_cover_path = Some(cover_path.to_string_lossy().to_string());
-                }
-            }
-        }
-    }
-
-    // Fill gaps from .info.json (uploader -> artist, channel -> album_artist).
-    if let Some(json) = info_json_value {
-        if artist.is_none() {
-            artist = json["artist"].as_str().map(str::trim).filter(|s| !s.is_empty()).map(String::from)
-                .or_else(|| json["uploader"].as_str().map(str::trim).filter(|s| !s.is_empty()).map(String::from))
-                .or_else(|| json["creator"].as_str().map(str::trim).filter(|s| !s.is_empty()).map(String::from));
-        }
-        if album.is_none() {
-            album = json["album"].as_str().map(str::trim).filter(|s| !s.is_empty()).map(String::from);
-        }
-        if album_artist.is_none() {
-            album_artist = json["album_artist"].as_str().map(str::trim).filter(|s| !s.is_empty()).map(String::from)
-                .or_else(|| json["channel"].as_str().map(str::trim).filter(|s| !s.is_empty()).map(String::from));
-        }
-    }
-
-    // Filename heuristic: "Artist - Title.ext" -> artist from stem prefix.
-    if artist.is_none() {
-        let stem_str = stem;
-        if let Some(dash_pos) = stem_str.find(" - ") {
-            let candidate = stem_str[..dash_pos].trim();
-            if !candidate.is_empty() {
-                artist = Some(candidate.to_string());
-            }
-        }
-    }
-
-    MusicMeta { artist, album, album_artist, track_no, embedded_cover_path }
 }
 
 fn leading_index_from_media_stem(stem: &str) -> Option<u32> {
@@ -579,124 +328,14 @@ fn scan_media_recursive(dir_path: &std::path::Path, depth: u8) -> Vec<MediaFile>
         }
 
         let ext = path.extension().and_then(|s| s.to_str()).unwrap_or("");
-        if !is_media_ext(ext) {
-            continue;
-        }
-        if should_hard_skip_stranded_ytdlp_temp(&path) {
+        if !is_walkable_media_file(&path, ext) {
             continue;
         }
 
-        let metadata = match std::fs::metadata(&path) {
-            Ok(m) => m,
+        match scan_media_file_direct(&path) {
+            Ok(file) => files.push(file),
             Err(_) => continue,
-        };
-        let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("");
-        let parent = path.parent().unwrap_or(std::path::Path::new(""));
-
-        let thumbnail_path = ["jpg", "webp"].iter().find_map(|&e| {
-            let p = parent.join(format!("{}.{}", stem, e));
-            if p.is_file() {
-                Some(p.to_string_lossy().to_string())
-            } else {
-                None
-            }
-        });
-
-        let ruforge_poster_path = {
-            let p = thumb_dir_for_stem(parent, stem).join(POSTER_FILE);
-            if p.is_file() {
-                Some(p.to_string_lossy().to_string())
-            } else {
-                None
-            }
-        };
-
-        let subtitle_path = primary_vtt_sidecar(parent, stem).map(|p| p.to_string_lossy().to_string());
-
-        let sidecar = resolve_info_json_path(parent, stem);
-        let sidecar_json: Option<serde_json::Value> = sidecar.as_deref().and_then(|p| {
-            std::fs::read_to_string(p).ok().and_then(|s| serde_json::from_str(&s).ok())
-        });
-        let (
-            duration,
-            chapters,
-            metadata_title,
-            download_metadata_hint,
-            source_url,
-            source_id,
-            playlist_index,
-        ) = sidecar
-            .as_deref()
-            .map(ytdlp_sidecar_metadata)
-            .unwrap_or((0.0, None, None, None, None, None, None));
-
-        let display_name = metadata_title.unwrap_or_else(|| stem.to_string());
-
-        let created = match metadata.created() {
-            Ok(time) => time
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap_or_default()
-                .as_secs(),
-            Err(_) => 0,
-        };
-
-        // Populate music metadata for audio-only files only (keeps video scan cost unchanged).
-        let (artist, album, album_artist, track_no, embedded_cover_path) =
-            if is_audio_only_ext(ext) {
-                let thumb_dir = parent.join(THUMB_DIR_NAME);
-                let mm = extract_music_meta(&path, sidecar_json.as_ref(), &thumb_dir, stem);
-                (mm.artist, mm.album, mm.album_artist, mm.track_no, mm.embedded_cover_path)
-            } else {
-                (None, None, None, None, None)
-            };
-
-        let canonical = if is_audio_only_ext(ext) {
-            read_canonical_meta(&parent, stem)
-        } else {
-            CanonicalMeta { artist: None, album: None, title: None, year: None, mb_release_id: None, match_confidence: None }
-        };
-
-        let scrub_sprites_complete = if is_audio_only_ext(ext) || !is_scrub_sprite_video_ext(ext) {
-            true
-        } else {
-            scrub_sprites_complete_for_path(&path, duration)
-        };
-
-        let scrub_sprite_paths = if is_audio_only_ext(ext) || !is_scrub_sprite_video_ext(ext) {
-            Vec::new()
-        } else {
-            list_scrub_sprite_paths_for_video(&path)
-        };
-
-        files.push(MediaFile {
-            name: display_name,
-            path: path.to_string_lossy().to_string(),
-            size: metadata.len(),
-            created,
-            duration,
-            thumbnail_path,
-            ruforge_poster_path,
-            subtitle_path,
-            chapters,
-            download_metadata_hint,
-            source_url,
-            source_id,
-            playlist_index,
-            artist,
-            album,
-            album_artist,
-            track_no,
-            embedded_cover_path,
-            canonical_artist: canonical.artist,
-            canonical_album: canonical.album,
-            canonical_title: canonical.title,
-            year: canonical.year,
-            mb_release_id: canonical.mb_release_id,
-            match_confidence: canonical.match_confidence,
-            scrub_sprites_complete,
-            scrub_sprite_paths,
-            youtube: sidecar_json.as_ref().and_then(youtube_source_meta),
-        });
+        }
     }
     if files.len() >= 2 {
         files.sort_by(compare_media_playlist_order);
@@ -704,62 +343,7 @@ fn scan_media_recursive(dir_path: &std::path::Path, depth: u8) -> Vec<MediaFile>
     dedupe_media_files(files)
 }
 
-fn download_metadata_hint_from_ytdlp_info(json: &serde_json::Value) -> Option<String> {
-    let v_part = yt_dlp_codec_token(json.get("vcodec"));
-    let a_part = yt_dlp_codec_token(json.get("acodec"));
-    let codec = match (&v_part, &a_part) {
-        (Some(v), Some(a)) => format!("{} + {}", v, a),
-        (Some(v), None) => v.clone(),
-        (None, Some(a)) => a.clone(),
-        (None, None) => String::new(),
-    };
-
-    let bit = bitrate_hint_from_ytdlp_root(json).map(|kb| format!("~{} kb/s", kb));
-
-    match (!codec.is_empty(), bit) {
-        (true, Some(b)) => Some(format!("{} · {}", codec, b)),
-        (true, None) => Some(codec),
-        (false, Some(b)) => Some(b),
-        _ => None,
-    }
-}
-
-fn bitrate_hint_from_ytdlp_root(json: &serde_json::Value) -> Option<u32> {
-    for key in ["tbr", "abr", "vbr"] {
-        if let Some(b) = bitrate_kbps_from_ytdlp_value(json.get(key)) {
-            return Some(b);
-        }
-    }
-    None
-}
-
-fn bitrate_kbps_from_ytdlp_value(v: Option<&serde_json::Value>) -> Option<u32> {
-    let json = v?;
-    let n = json
-        .as_f64()
-        .or_else(|| json.as_u64().map(|u| u as f64))
-        .or_else(|| json.as_i64().map(|i| i as f64))?;
-    if !n.is_finite() || n <= 0.0 {
-        return None;
-    }
-    let kb = n.round().clamp(1.0, 999_999.0) as u32;
-    Some(kb)
-}
-
-fn yt_dlp_codec_token(raw: Option<&serde_json::Value>) -> Option<String> {
-    let s = raw?.as_str()?.trim();
-    if s.is_empty() || s.eq_ignore_ascii_case("none") {
-        return None;
-    }
-    let s = if s.len() > 48 {
-        format!("{}…", &s[..47])
-    } else {
-        s.to_string()
-    };
-    Some(s)
-}
-
-fn gallery_skip_subdirectory(folder_name: &str) -> bool {
+pub(crate) fn gallery_skip_subdirectory(folder_name: &str) -> bool {
     folder_name.starts_with('.') || folder_name == THUMB_DIR_NAME
 }
 
@@ -1092,7 +676,7 @@ pub fn scan_gallery_dir(dir: &str) -> Result<Vec<GalleryEntry>, String> {
 
         if path.is_file() {
             let ext = path.extension().and_then(|s| s.to_str()).unwrap_or("");
-            if is_media_ext(ext) && !should_hard_skip_stranded_ytdlp_temp(&path) {
+            if is_walkable_media_file(&path, ext) {
                 let media = scan_media_file_direct(&path)?;
                 out.push(GalleryEntry::Media { file: media });
             }
@@ -1225,7 +809,7 @@ fn scan_item_bucket_dir(bucket_path: &std::path::Path) -> Result<Vec<GalleryEntr
         }
         if entry.is_file() {
             let ext = entry.extension().and_then(|s| s.to_str()).unwrap_or("");
-            if is_media_ext(ext) && !should_hard_skip_stranded_ytdlp_temp(&entry) {
+            if is_walkable_media_file(&entry, ext) {
                 let media = scan_media_file_direct(&entry)?;
                 out.push(GalleryEntry::Media { file: media });
             }
@@ -1262,7 +846,7 @@ fn scan_playlist_bucket_dir(bucket_path: &std::path::Path) -> Result<Vec<Gallery
     Ok(out)
 }
 
-fn scan_media_file_direct(path: &std::path::Path) -> Result<MediaFile, String> {
+pub(crate) fn scan_media_file_direct(path: &std::path::Path) -> Result<MediaFile, String> {
     let metadata = std::fs::metadata(path).map_err(|e| e.to_string())?;
     let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("");
     let parent = path.parent().unwrap_or(std::path::Path::new(""));
@@ -1287,21 +871,12 @@ fn scan_media_file_direct(path: &std::path::Path) -> Result<MediaFile, String> {
 
     let subtitle_path = primary_vtt_sidecar(parent, stem).map(|p| p.to_string_lossy().to_string());
 
-    let sidecar = resolve_info_json_path(parent, stem);
-    let (
-        duration,
-        chapters,
-        metadata_title,
-        download_metadata_hint,
-        source_url,
-        source_id,
-        playlist_index,
-    ) = sidecar
-        .as_deref()
-        .map(ytdlp_sidecar_metadata)
-        .unwrap_or((0.0, None, None, None, None, None, None));
+    let ext = path.extension().and_then(|s| s.to_str()).unwrap_or("");
+    let audio = is_audio_only_ext(ext);
+    let SidecarFields { info, youtube, music, canonical } =
+        sidecar_index::fields_for(path, &metadata, parent, stem, audio);
+    let duration = info.duration;
 
-    let display_name = metadata_title.unwrap_or_else(|| stem.to_string());
     let created = metadata
         .created()
         .map(|t| {
@@ -1311,39 +886,20 @@ fn scan_media_file_direct(path: &std::path::Path) -> Result<MediaFile, String> {
         })
         .unwrap_or_default();
 
-    let ext = path.extension().and_then(|s| s.to_str()).unwrap_or("");
-    let sidecar_json = sidecar
-        .as_deref()
-        .and_then(|p| std::fs::read_to_string(p).ok())
-        .and_then(|s| serde_json::from_str::<serde_json::Value>(&s).ok());
-    let (artist, album, album_artist, track_no, embedded_cover_path) = if is_audio_only_ext(ext) {
-        let thumb_dir = parent.join(THUMB_DIR_NAME);
-        let mm = extract_music_meta(path, sidecar_json.as_ref(), &thumb_dir, stem);
-        (mm.artist, mm.album, mm.album_artist, mm.track_no, mm.embedded_cover_path)
-    } else {
-        (None, None, None, None, None)
-    };
-
-    let canonical = if is_audio_only_ext(ext) {
-        read_canonical_meta(parent, stem)
-    } else {
-        CanonicalMeta { artist: None, album: None, title: None, year: None, mb_release_id: None, match_confidence: None }
-    };
-
-    let scrub_sprites_complete = if is_audio_only_ext(ext) || !is_scrub_sprite_video_ext(ext) {
+    let scrub_sprites_complete = if audio || !is_scrub_sprite_video_ext(ext) {
         true
     } else {
         scrub_sprites_complete_for_path(path, duration)
     };
 
-    let scrub_sprite_paths = if is_audio_only_ext(ext) || !is_scrub_sprite_video_ext(ext) {
+    let scrub_sprite_paths = if audio || !is_scrub_sprite_video_ext(ext) {
         Vec::new()
     } else {
         list_scrub_sprite_paths_for_video(path)
     };
 
     Ok(MediaFile {
-        name: display_name,
+        name: info.metadata_title.unwrap_or_else(|| stem.to_string()),
         path: path.to_string_lossy().to_string(),
         size: metadata.len(),
         created,
@@ -1351,16 +907,16 @@ fn scan_media_file_direct(path: &std::path::Path) -> Result<MediaFile, String> {
         thumbnail_path,
         ruforge_poster_path,
         subtitle_path,
-        chapters,
-        download_metadata_hint,
-        source_url,
-        source_id,
-        playlist_index,
-        artist,
-        album,
-        album_artist,
-        track_no,
-        embedded_cover_path,
+        chapters: info.chapters,
+        download_metadata_hint: info.download_metadata_hint,
+        source_url: info.source_url,
+        source_id: info.source_id,
+        playlist_index: info.playlist_index,
+        artist: music.artist,
+        album: music.album,
+        album_artist: music.album_artist,
+        track_no: music.track_no,
+        embedded_cover_path: music.embedded_cover_path,
         canonical_artist: canonical.artist,
         canonical_album: canonical.album,
         canonical_title: canonical.title,
@@ -1369,7 +925,7 @@ fn scan_media_file_direct(path: &std::path::Path) -> Result<MediaFile, String> {
         match_confidence: canonical.match_confidence,
         scrub_sprites_complete,
         scrub_sprite_paths,
-        youtube: sidecar_json.as_ref().and_then(youtube_source_meta),
+        youtube,
     })
 }
 

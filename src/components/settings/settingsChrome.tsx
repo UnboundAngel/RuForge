@@ -30,6 +30,8 @@ interface SettingItemProps {
   control?: React.ReactNode;
   active?: boolean;
   onClick?: () => void;
+  /** `data-tip-anchor` so tips and What's new can point at or scroll to this row. */
+  anchor?: string;
 }
 
 const SettingsSectionHeader: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -76,6 +78,7 @@ export const SettingItem: React.FC<SettingItemProps> = ({
   control,
   active = true,
   onClick,
+  anchor,
 }) => {
   const { query, forceShow } = useContext(SettingsSearchContext);
   if (!settingsTextMatches(query, title, description, keywords) && !forceShow) {
@@ -83,7 +86,7 @@ export const SettingItem: React.FC<SettingItemProps> = ({
   }
 
   return (
-    <div onClick={onClick} className={`group rf-settings-row ${onClick ? "cursor-pointer" : ""}`}>
+    <div onClick={onClick} data-tip-anchor={anchor} className={`group rf-settings-row ${onClick ? "cursor-pointer" : ""}`}>
       <div className="rf-settings-row-label space-y-[0.1875rem]">
         <h4 className={active ? "text-stone-100" : "text-stone-400"}>
           {icon ? (

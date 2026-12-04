@@ -17,6 +17,7 @@ use crate::commands::media::normalize_media_key;
 use super::config::{self};
 use super::scanner::{self, ProbeCache};
 use super::types::{CompanionLibraryItem, LibraryConfig};
+use super::{priority, sidecar_index, snapshot_cache};
 
 /// Event name the desktop store subscribes to for push-driven refresh instead of
 /// polling. Fired after every successful reindex whose version changed.
@@ -54,6 +55,15 @@ pub struct LibraryState {
     companion_items: RwLock<HashMap<String, CompanionLibraryItem>>,
     version: RwLock<String>,
     desktop_ready: RwLock<bool>,
+    /// True once a real walk in this process has published; `desktop_ready` alone may
+    /// only mean the disk snapshot cache was loaded.
+    desktop_fresh: AtomicBool,
+    cache_loaded: AtomicBool,
+    /// Hash of the last published desktop entries (cache or walk). `version` is
+    /// overwritten by the companion catalog, so the changed-check cannot use it.
+    desktop_hash: RwLock<String>,
+    priority_entries: std::sync::Mutex<Vec<GalleryEntry>>,
+    priority_ready: AtomicBool,
     companion_ready: RwLock<bool>,
     probe_cache: RwLock<ProbeCache>,
     remux_cache_dir: RwLock<Option<PathBuf>>,
@@ -75,6 +85,11 @@ impl LibraryState {
             companion_items: RwLock::new(HashMap::new()),
             version: RwLock::new(String::from("empty")),
             desktop_ready: RwLock::new(false),
+            desktop_fresh: AtomicBool::new(false),
+            cache_loaded: AtomicBool::new(false),
+            desktop_hash: RwLock::new(String::new()),
+            priority_entries: std::sync::Mutex::new(Vec::new()),
+            priority_ready: AtomicBool::new(false),
             companion_ready: RwLock::new(false),
             probe_cache: RwLock::new(HashMap::new()),
             remux_cache_dir: RwLock::new(None),
@@ -82,6 +97,118 @@ impl LibraryState {
             probe_lock: Mutex::new(()),
             reindex_gen: AtomicU64::new(0),
             reindex_flight: Mutex::new(None),
+        }
+    }
+
+    /// Setup-time load of the disk caches. Must run before anything can start a
+    /// reindex, so locks are uncontended and `try_write` always succeeds.
+    pub fn preload_caches(&self, cache_dir: &std::path::Path) {
+        let started = std::time::Instant::now();
+        let indexed = sidecar_index::load(cache_dir);
+        let roots = match self.config.try_read() {
+            Ok(cfg) => config::effective_roots(&cfg),
+            Err(_) => return,
+        };
+        let loaded = snapshot_cache::load(cache_dir, &roots);
+        let count = loaded.as_ref().map_or(0, |l| l.entries.len());
+        if let Some(snap) = loaded {
+            if let (Ok(mut entries), Ok(mut version), Ok(mut hash), Ok(mut ready)) = (
+                self.desktop_entries.try_write(),
+                self.version.try_write(),
+                self.desktop_hash.try_write(),
+                self.desktop_ready.try_write(),
+            ) {
+                *entries = snap.entries;
+                *version = snap.version.clone();
+                *hash = snap.version;
+                *ready = true;
+                self.cache_loaded.store(true, Ordering::SeqCst);
+            }
+        }
+        crate::rf_log!(
+            "library.scan",
+            log::Level::Info,
+            "library cache load {}ms: {} desktop entries ({}), {indexed} sidecar index entries",
+            started.elapsed().as_millis(),
+            count,
+            if self.cache_loaded.load(Ordering::SeqCst) { "used" } else { "none" }
+        );
+    }
+
+    pub fn cache_was_loaded(&self) -> bool {
+        self.cache_loaded.load(Ordering::SeqCst)
+    }
+
+    pub async fn is_desktop_ready(&self) -> bool {
+        *self.desktop_ready.read().await
+    }
+
+    /// (ready, entries) of the first-run priority set.
+    pub fn priority_snapshot(&self) -> (bool, Vec<GalleryEntry>) {
+        let entries = self.priority_entries.lock().unwrap_or_else(|e| e.into_inner()).clone();
+        (self.priority_ready.load(Ordering::SeqCst), entries)
+    }
+
+    pub(crate) fn priority_keys(&self) -> HashSet<String> {
+        self.priority_entries
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .iter()
+            .filter_map(|e| match e {
+                GalleryEntry::Media { file } => Some(normalize_media_key(&file.path)),
+                GalleryEntry::Playlist { .. } => None,
+            })
+            .collect()
+    }
+
+    /// Returns false (and publishes nothing) when the full walk already landed.
+    pub(crate) async fn publish_priority(
+        &self,
+        app: &AppHandle,
+        entries: Vec<GalleryEntry>,
+        front: bool,
+    ) -> bool {
+        if *self.desktop_ready.read().await {
+            return false;
+        }
+        {
+            let mut slot = self.priority_entries.lock().unwrap_or_else(|e| e.into_inner());
+            let known: HashSet<String> = slot
+                .iter()
+                .filter_map(|e| match e {
+                    GalleryEntry::Media { file } => Some(normalize_media_key(&file.path)),
+                    GalleryEntry::Playlist { .. } => None,
+                })
+                .collect();
+            let fresh: Vec<GalleryEntry> = entries
+                .into_iter()
+                .filter(|e| match e {
+                    GalleryEntry::Media { file } => !known.contains(&normalize_media_key(&file.path)),
+                    GalleryEntry::Playlist { .. } => false,
+                })
+                .collect();
+            if front {
+                slot.splice(0..0, fresh);
+            } else {
+                slot.extend(fresh);
+            }
+        }
+        self.priority_ready.store(true, Ordering::SeqCst);
+        priority::emit_ready(app);
+        true
+    }
+
+    /// First-run only: nothing cached, so build a small early set while the walk runs.
+    pub fn spawn_priority_phase(&self, app: &AppHandle) {
+        if self.cache_was_loaded() {
+            return;
+        }
+        tauri::async_runtime::spawn(priority::run_phase(app.clone()));
+    }
+
+    fn persist_desktop(&self, app: &AppHandle, roots: Vec<String>, version: String, entries: &[GalleryEntry]) {
+        if let Ok(dir) = app.path().app_cache_dir() {
+            snapshot_cache::save_detached(dir, roots, version, entries.to_vec());
         }
     }
 
@@ -136,7 +263,12 @@ impl LibraryState {
             let mut entries = self.desktop_entries.write().await;
             *entries = gallery::remove_paths_from_gallery_entries(&entries, &keys);
             let version = scanner::desktop_version_hash(&entries);
+            if *self.desktop_ready.read().await {
+                let roots = self.effective_roots().await;
+                self.persist_desktop(app, roots, version.clone(), &entries);
+            }
             drop(entries);
+            *self.desktop_hash.write().await = version.clone();
             *self.version.write().await = version;
         }
 
@@ -175,11 +307,10 @@ impl LibraryState {
         let items = self.companion_items.read().await;
         let projections = items.values().map(|i| i.projection.clone()).collect();
         let companion_ready = *self.companion_ready.read().await;
-        let desktop_ready = *self.desktop_ready.read().await;
         (
             self.version.read().await.clone(),
             companion_ready,
-            companion_ready && !desktop_ready,
+            companion_ready && !self.desktop_fresh.load(Ordering::SeqCst),
             projections,
         )
     }
@@ -221,10 +352,14 @@ impl LibraryState {
     async fn publish_desktop(&self, app: &AppHandle, desktop_entries: Vec<GalleryEntry>) {
         let desktop_entries = gallery::retain_existing_media_entries(desktop_entries);
         let version = scanner::desktop_version_hash(&desktop_entries);
-        let changed = *self.version.read().await != version;
+        let changed = *self.desktop_hash.read().await != version;
+        let roots = self.effective_roots().await;
+        self.persist_desktop(app, roots, version.clone(), &desktop_entries);
         *self.desktop_entries.write().await = desktop_entries;
+        *self.desktop_hash.write().await = version.clone();
         *self.version.write().await = version;
         *self.desktop_ready.write().await = true;
+        self.desktop_fresh.store(true, Ordering::SeqCst);
         // A snapshot fetched between a download finishing and this walk replaces the store
         // without the new file; the companion probe that also emits can be superseded or fail.
         if changed {
@@ -348,7 +483,7 @@ impl LibraryState {
     async fn begin_or_join_reindex(&self, app: &AppHandle, force: bool) -> Option<Arc<ReindexFlight>> {
         let mut slot = self.reindex_flight.lock().await;
         if !force {
-            if *self.desktop_ready.read().await {
+            if self.desktop_fresh.load(Ordering::SeqCst) {
                 return None;
             }
             if let Some(existing) = slot.as_ref() {
@@ -368,11 +503,41 @@ impl LibraryState {
         app: &AppHandle,
         force: bool,
     ) -> Result<(), String> {
+        if !force && self.desktop_fresh.load(Ordering::SeqCst) {
+            return Ok(());
+        }
         if !force && *self.desktop_ready.read().await {
+            // Cached snapshot is servable now; refresh from disk without making the caller wait.
+            let _ = self.begin_or_join_reindex(app, false).await;
             return Ok(());
         }
         match self.begin_or_join_reindex(app, force).await {
             Some(flight) => Self::wait_flight_desktop(&flight).await,
+            None => Ok(()),
+        }
+    }
+
+    /// Waits until a real walk (not the disk cache) has published.
+    pub async fn wait_desktop_fresh(&self, app: &AppHandle) -> Result<(), String> {
+        match self.begin_or_join_reindex(app, false).await {
+            Some(flight) => Self::wait_flight_desktop(&flight).await,
+            None => Ok(()),
+        }
+    }
+
+    /// Startup indexing for the companion: joins any running flight (or starts one
+    /// if no real walk happened yet) and waits for the probe phase too.
+    pub async fn ensure_indexed(&self, app: &AppHandle) -> Result<(), String> {
+        let running = self.reindex_flight.lock().await.clone();
+        let flight = match running {
+            Some(f) => Some(f),
+            None => self.begin_or_join_reindex(app, false).await,
+        };
+        match flight {
+            Some(f) => {
+                Self::wait_flight_desktop(&f).await?;
+                Self::wait_flight_probe(&f).await
+            }
             None => Ok(()),
         }
     }
@@ -385,10 +550,21 @@ impl LibraryState {
             let _guard = self.reindex_lock.lock().await;
             let my_gen = self.reindex_gen.fetch_add(1, Ordering::SeqCst) + 1;
             let roots = self.effective_roots().await;
+            let walk_started = std::time::Instant::now();
+            sidecar_index::begin_walk();
             let desktop_entries = scanner::walk_desktop_entries(&roots).await?;
+            let (hits, misses) = sidecar_index::finish_walk(app.path().app_cache_dir().ok()).await;
+            crate::rf_log!(
+                "library.scan",
+                log::Level::Info,
+                "desktop walk {}ms: {} entries, sidecar index {hits} hits / {misses} misses",
+                walk_started.elapsed().as_millis(),
+                desktop_entries.len()
+            );
             let desktop_len = desktop_entries.len();
             *self.companion_ready.write().await = false;
             self.publish_desktop(app, desktop_entries.clone()).await;
+            crate::commands::loudness::queue::note_library_walk(app, &desktop_entries);
             on_desktop();
             (desktop_entries, desktop_len, my_gen)
         };

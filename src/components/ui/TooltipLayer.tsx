@@ -1,4 +1,5 @@
 import {
+  type CSSProperties,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -8,8 +9,11 @@ import {
 import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/utils";
+import "./tooltipCaret.css";
 
 type TipPos = { top: number; left: number };
+/** `dir` is where the diamond points (toward the anchor); `at` is its offset along that edge. */
+type Caret = { dir: "up" | "down" | "left" | "right"; at: number };
 
 const SHORTCUT_SUFFIX = /^(.*\S)\s*\(((?:Ctrl|Alt|Shift|Meta)\+[^)]+)\)$/;
 
@@ -18,20 +22,43 @@ function splitShortcut(text: string): { label: string; shortcut: string | null }
   return m ? { label: m[1], shortcut: m[2] } : { label: text, shortcut: null };
 }
 
-type TipSide = "auto" | "right";
+type TipSide = "auto" | "right" | "left";
 
 function readSide(anchor: HTMLElement): TipSide {
-  return anchor.getAttribute("data-tooltip-side") === "right" ? "right" : "auto";
+  const side = anchor.getAttribute("data-tooltip-side");
+  return side === "right" || side === "left" ? side : "auto";
 }
 
-function clampTip(anchor: DOMRect, tip: DOMRect, side: TipSide): TipPos {
+/** Small controls point their tip at themselves with a half diamond. */
+function wantsCaret(anchor: HTMLElement): boolean {
+  return anchor.hasAttribute("data-tooltip-caret");
+}
+
+const CARET_INSET = 10;
+
+/** Null when a clamped tip ends up overlapping its anchor and has nothing clear to point across. */
+function caretFor(anchor: DOMRect, tip: DOMRect, pos: TipPos): Caret | null {
+  const clamp = (v: number, size: number) => Math.max(CARET_INSET, Math.min(v, size - CARET_INSET));
+  const x = clamp(anchor.left + anchor.width / 2 - pos.left, tip.width);
+  const y = clamp(anchor.top + anchor.height / 2 - pos.top, tip.height);
+  if (pos.top + tip.height <= anchor.top) return { dir: "down", at: x };
+  if (pos.top >= anchor.bottom) return { dir: "up", at: x };
+  if (pos.left + tip.width <= anchor.left) return { dir: "right", at: y };
+  if (pos.left >= anchor.right) return { dir: "left", at: y };
+  return null;
+}
+
+function clampTip(anchor: DOMRect, tip: DOMRect, side: TipSide, caret = false): TipPos {
   const pad = 8;
-  const gap = side === "right" ? 10 : 8;
-  if (side === "right") {
-    let left = anchor.right + gap;
-    if (left + tip.width > window.innerWidth - pad) {
-      left = Math.max(pad, anchor.left - gap - tip.width);
-    }
+  const gap = caret ? 11 : side === "auto" ? 8 : 10;
+  if (side !== "auto") {
+    const rightOf = anchor.right + gap;
+    const leftOf = anchor.left - gap - tip.width;
+    const fitsRight = rightOf + tip.width <= window.innerWidth - pad;
+    const fitsLeft = leftOf >= pad;
+    let left: number;
+    if (side === "right") left = fitsRight ? rightOf : Math.max(pad, leftOf);
+    else left = fitsLeft || !fitsRight ? Math.max(pad, leftOf) : rightOf;
     const top = anchor.top + anchor.height / 2 - tip.height / 2;
     return {
       top: Math.max(pad, Math.min(top, window.innerHeight - tip.height - pad)),
@@ -67,7 +94,9 @@ const WRAP_AFTER_CHARS = 36;
 export const MUSIC_TOOLTIP_SELECTOR = ".rf-music-tooltip-anchor[data-tooltip]";
 /**
  * Every other `data-tooltip` in the app. Use it instead of the native `title` attribute.
- * Optional: `data-tooltip-side="right"` (sidebar rail), `data-tooltip-shortcut` (key chip).
+ * Optional: `data-tooltip-side="right"` (sidebar rail) or `"left"` (controls stacked on a right
+ * edge, so the tip never covers their neighbors), `data-tooltip-shortcut` (key chip),
+ * `data-tooltip-caret` (half diamond pointing at small controls like reaction pills).
  */
 export const APP_TOOLTIP_SELECTOR = "[data-tooltip]:not(.rf-music-tooltip-anchor)";
 
@@ -84,8 +113,11 @@ export function TooltipLayer({ selector, disabled = false }: Props) {
   const anchorRef = useRef<HTMLElement | null>(null);
   const disabledRef = useRef(disabled);
   disabledRef.current = disabled;
+  const pointerRef = useRef<{ x: number; y: number } | null>(null);
+  const viaPointerRef = useRef(false);
   const [label, setLabel] = useState<string | null>(null);
   const [pos, setPos] = useState<TipPos | null>(null);
+  const [caret, setCaret] = useState<Caret | null>(null);
   const [shownAnchor, setShownAnchor] = useState<HTMLElement | null>(null);
   // Remount (and replay the entrance) per anchor, never per label, so live text updates in place.
   const [tipKey, setTipKey] = useState(0);
@@ -94,11 +126,18 @@ export function TooltipLayer({ selector, disabled = false }: Props) {
     const anchor = anchorRef.current;
     const tip = tipRef.current;
     if (!anchor || !tip) return;
-    setPos(clampTip(anchor.getBoundingClientRect(), tip.getBoundingClientRect(), readSide(anchor)));
+    const a = anchor.getBoundingClientRect();
+    const t = tip.getBoundingClientRect();
+    const side = readSide(anchor);
+    const withCaret = wantsCaret(anchor);
+    const next = clampTip(a, t, side, withCaret);
+    setPos(next);
+    setCaret(withCaret ? caretFor(a, t, next) : null);
   }, []);
 
   const show = useCallback((anchor: HTMLElement) => {
-    if (disabledRef.current) return;
+    // A pointer drag (Your Library reorder) passes over anchors that should stay quiet.
+    if (disabledRef.current || document.documentElement.dataset.rfDragging !== undefined) return;
     const text = anchor.getAttribute("data-tooltip")?.trim();
     if (!text) return;
     anchorRef.current = anchor;
@@ -112,10 +151,16 @@ export function TooltipLayer({ selector, disabled = false }: Props) {
     setShownAnchor(null);
     setLabel(null);
     setPos(null);
+    setCaret(null);
   }, []);
 
   useEffect(() => {
+    const onPointerMove = (e: PointerEvent) => {
+      pointerRef.current = { x: e.clientX, y: e.clientY };
+    };
+
     const onPointerOver = (e: PointerEvent) => {
+      pointerRef.current = { x: e.clientX, y: e.clientY };
       const target = e.target;
       if (!(target instanceof Element)) return;
       const anchor = target.closest(selector);
@@ -125,10 +170,12 @@ export function TooltipLayer({ selector, disabled = false }: Props) {
         return;
       }
       if (anchorRef.current === anchor) return;
+      viaPointerRef.current = true;
       show(anchor);
     };
 
     const onPointerOut = (e: PointerEvent) => {
+      if (e.relatedTarget == null) pointerRef.current = null;
       const anchor = anchorRef.current;
       if (!anchor) return;
       const related = e.relatedTarget;
@@ -140,7 +187,9 @@ export function TooltipLayer({ selector, disabled = false }: Props) {
       const target = e.target;
       if (!(target instanceof Element)) return;
       const anchor = target.closest(selector);
-      if (anchor instanceof HTMLElement) show(anchor);
+      if (!(anchor instanceof HTMLElement)) return;
+      viaPointerRef.current = false;
+      show(anchor);
     };
 
     const onFocusOut = (e: FocusEvent) => {
@@ -151,11 +200,18 @@ export function TooltipLayer({ selector, disabled = false }: Props) {
       hide();
     };
 
+    // A native drag swallows pointer events, so the tip would ride along until the next hover.
+    const onDragStart = () => hide();
+
+    document.addEventListener("pointermove", onPointerMove, { passive: true });
+    document.addEventListener("dragstart", onDragStart);
     document.addEventListener("pointerover", onPointerOver);
     document.addEventListener("pointerout", onPointerOut);
     document.addEventListener("focusin", onFocusIn);
     document.addEventListener("focusout", onFocusOut);
     return () => {
+      document.removeEventListener("pointermove", onPointerMove);
+      document.removeEventListener("dragstart", onDragStart);
       document.removeEventListener("pointerover", onPointerOver);
       document.removeEventListener("pointerout", onPointerOut);
       document.removeEventListener("focusin", onFocusIn);
@@ -186,18 +242,36 @@ export function TooltipLayer({ selector, disabled = false }: Props) {
   useLayoutEffect(() => {
     if (!label) return;
     updatePos();
-    window.addEventListener("scroll", updatePos, true);
+    // A background window gets wheel scrolls but no pointer events, so content slides under a still pointer.
+    const onScroll = () => {
+      const anchor = anchorRef.current;
+      const point = pointerRef.current;
+      if (anchor && point && viaPointerRef.current) {
+        const under = document.elementFromPoint(point.x, point.y);
+        if (!under || !anchor.contains(under)) {
+          const next = under?.closest(selector);
+          if (next instanceof HTMLElement) show(next);
+          else hide();
+          return;
+        }
+      }
+      updatePos();
+    };
+    window.addEventListener("scroll", onScroll, true);
     window.addEventListener("resize", updatePos);
     return () => {
-      window.removeEventListener("scroll", updatePos, true);
+      window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", updatePos);
     };
-  }, [label, updatePos]);
+  }, [label, shownAnchor, selector, show, hide, updatePos]);
 
   if (!label || typeof document === "undefined") return null;
 
   const wrap = label.length > WRAP_AFTER_CHARS;
-  const style = pos ? { top: pos.top, left: pos.left } : { top: -9999, left: -9999 };
+  const style = {
+    ...(pos ? { top: pos.top, left: pos.left } : { top: -9999, left: -9999 }),
+    ...(caret ? { "--rf-tip-caret-at": `${caret.at}px` } : null),
+  } as CSSProperties;
 
   const split = splitShortcut(label);
   const text = split.label;
@@ -206,7 +280,11 @@ export function TooltipLayer({ selector, disabled = false }: Props) {
     <span
       key={tipKey}
       ref={tipRef}
-      className={cn("rf-music-tooltip", wrap && "rf-music-tooltip--wrap")}
+      className={cn(
+        "rf-music-tooltip",
+        wrap && "rf-music-tooltip--wrap",
+        caret && `rf-music-tooltip--caret-${caret.dir}`,
+      )}
       style={style}
       role="tooltip"
     >

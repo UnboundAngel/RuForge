@@ -1,0 +1,60 @@
+import type { HotkeyAction } from "./hotkeys";
+
+export const MUSIC_HOTKEYS: HotkeyAction[] = [
+  {
+    id: "music.goHome",
+    label: "Go to Home",
+    description: "Music Home.",
+    group: "music",
+    scope: "music",
+    defaults: ["Alt+Digit1"],
+  },
+  {
+    id: "music.goExplore",
+    label: "Go to Explore",
+    description: "Browse YouTube Music.",
+    group: "music",
+    scope: "music",
+    defaults: ["Alt+Digit2"],
+  },
+  {
+    id: "music.goLibrary",
+    label: "Go to Library",
+    description: "Your songs, albums and playlists.",
+    group: "music",
+    scope: "music",
+    defaults: ["Alt+Digit3"],
+  },
+  {
+    id: "music.search",
+    label: "Search",
+    description: "Puts the cursor in the Music search bar.",
+    group: "music",
+    scope: "music",
+    defaults: ["Mod+KeyK"],
+  },
+  {
+    id: "music.toggleNav",
+    label: "Toggle Your Library panel",
+    description: "Expands or collapses the left panel.",
+    group: "music",
+    scope: "music",
+    defaults: ["Mod+KeyB"],
+  },
+  {
+    id: "music.newPlaylist",
+    label: "New playlist",
+    description: "Creates an empty playlist and opens it.",
+    group: "music",
+    scope: "music",
+    defaults: ["Mod+KeyN"],
+  },
+  {
+    id: "music.addToLastPlaylist",
+    label: "Add to last playlist",
+    description: "Adds the playing song to the playlist you last added a song to.",
+    group: "music",
+    scope: "music",
+    defaults: ["Mod+Shift+KeyA"],
+  },
+];

@@ -1,148 +1,109 @@
 ---
 name: ruforge-release
 description: >-
-  Ordered RuForge public release ritual: version bump, updater.json, signed
-  NSIS, commit to main, gh release, drain shipped.jsonl Unreleased, live updater
-  verify. Use when Angel says ship, release, push it out, or when work is
-  updater.json, gh release, WinGet, or a version bump for users.
+  Ordered RuForge public release ritual: pre-flight, scope and version, update
+  notes plus What's new, onboarding and website unified, signed NSIS, commit to
+  main, public snapshot, gh release, STATE and roadmap roll, live verify. Use
+  when Angel says ship, release, push it out, or when work is updater.json, gh
+  release, WinGet, or a version bump for users.
 ---
 
 # RuForge release
 
-Run these steps **in order**. Do not skip, reorder, or parallelize. If a step fails, stop and report. Do not call a partial release a success.
+Steps run **in order**. Never skip, reorder or parallelize. A failed step stops the release; report it, never call a partial release a success.
 
-**Branch:** all release commits go to **main**. If you are not on `main`, stop. Do not create a feature branch. Do not git-surgery a dirty tree; ask Angel.
+- **Branch:** all release commits go to `main`. Not on `main`: stop. No feature branch, no git surgery on a dirty tree; ask Angel.
+- **Roles:** Angel runs the signed build and approves the notes. Mint owns everything else.
+- **Held release** (cut now, ship later): follow [`held-release.md`](held-release.md) instead of steps 8-9.
+- Unreleased lives in `docs/agents/release/shipped.jsonl`, filtered by `STATE.md` `Shipping version`. Read it with `node scripts/shipped.mjs list`, never by opening the file.
 
-**Angel vs Mint:** Angel runs the signed Windows build only. Mint owns GitHub, version files, `updater.json`, commit, tag, release copy, Unreleased drain, live verify.
+## 1. Pre-flight
 
-Unreleased source of truth is `docs/agents/release/shipped.jsonl`, filtered by `STATE.md` `Shipping version`. Print it with `node scripts/shipped.mjs list`. Do not paste the log into STATE.
+All must pass before anything else:
 
-Changelog / version-graph field detail: [`docs/agents/release/CHANGELOG-AUTHORING.md`](../../docs/agents/release/CHANGELOG-AUTHORING.md). Read it at step 8 only.
+- `git fetch sync main`; `main` equals `sync/main` or is ahead of it only with Angel's work. Tree is clean apart from work Angel says ships.
+- `npx tsc --noEmit -p .` passes.
+- `npx vitest run` passes. A file that fails only on a hook timeout gets rerun alone (`npx vitest run <file>`); passing alone counts as flaky, name it in the report.
+- `node scripts/file-size-check.mjs` passes.
 
-## Held release (cut now, ship later)
+## 2. Scope and version
 
-When Angel wants a version frozen and signed but not given to users yet (users get a week on the current version first, and main moves on to the next one):
+- Every `held for v<x>` note in `STATE.md` (Now, Next 3) and in shipped rows: confirm the work is really in the code. Angel's word beats a failed grep; ask before calling something missing.
+- `git branch -r --no-merged sync/main` and list the `feat/*` ones to Angel. Anything he expects in this release must be merged first.
+- Drop anything Debugging-gated, scheduled-locked (`scripts/scheduled.mjs`) or Games-private from the public scope.
+- Pick the bump with [`.cursor/rules/version-bump.mdc`](../../rules/version-bump.mdc). Never default to patch +1: one MINOR trigger (a new Settings control counts) means minor with patch 0.
 
-1. Run steps 1-5 on `main` as usual, then push `main` to sync and create `release/<semver>` on sync at that commit. Commit the step 5 signature to `release/<semver>` only.
-2. Step 7 as a **draft** GitHub Release (`gh release create v<semver> --draft`) with the installer. Skip step 6's snapshot and the public `updater.json`.
-3. On `main`, set `STATE.md` `Shipping version` to the next version and note the held one under Status, so new `shipped.mjs add` rows land on the next version. Leave the version files alone; the next release bumps them.
-4. Ship day: on `release/<semver>` (use a `git worktree`, not a checkout of main's tree), refresh `pub_date` and run step 5b, push. Then `RUFORGE_PUBLISH=1 node scripts/publish-snapshot.mjs --ref release/<semver> "Release: v<semver>"` (dry-run first), and publish the draft right after with `gh release edit v<semver> -R UnboundAngel/RuForge --target <snapshot sha> --draft=false` (a draft has no tag until then), then steps 8-10. Merge `release/<semver>` back into `main` and keep `main`'s `Shipping version`.
+## 3. Notes (Angel approves before the build)
 
-Nothing lands on `release/<semver>` except release fixes Angel asks for.
+Draft `updater.json` `notes`: a JSON string holding `{ notes, additions[], fixes[] }`. `notes` is a short markdown teaser of `- **Area**: line` bullets; each label becomes a What's new tile. Then show the draft to Angel and wait for his OK. Notes never change after the signed build without a rebuild discussion.
 
-## 1. Drain Unreleased → version bump (+ onboarding)
+Hygiene, every line:
 
-Run `node scripts/shipped.mjs list` and read that list. **Do not default to patch +1.** Do not open the whole JSONL unless search needs it (`node scripts/shipped.mjs find …`).
+- Voice per [`docs/agents/angel-voice.md`](../../../docs/agents/angel-voice.md): talks to the user, plain words, says where to find it (Settings > Playback).
+- No emdashes. No Shorts. No internal names, file paths, flags or ticket numbers.
+- Fixes list only bugs users could hit in the last public version. A bug introduced and fixed between releases is not a fix.
+- The `notes` string parses as JSON and the outer file still parses.
+- Each teaser label matches a key in `AREAS` (`src/components/whats-new/areas.tsx`, lowercased) or gets one added in step 4.
 
-Pick the bump with [`.cursor/rules/version-bump.mdc`](../../rules/version-bump.mdc) (SemVer 2.0.0 mapped to RuForge: what counts as patch, minor, major, and what never counts). One public MINOR trigger means minor with patch 0; otherwise patch +1.
+## 4. Every feature lands everywhere, under one name
 
-**Onboarding:** any new user-facing feature that needs a walkthrough must have a row in `src/lib/onboardingSteps.ts` with `introducedIn` matching the chosen version. Contract: `docs/agents/AGENT-REFERENCE.md`. If warranted and missing, ask Angel. Bug-fix-only releases add no steps.
+Pick one user-facing name per feature and use it on every surface: teaser label, What's new tile, onboarding step, `website/src/content/features.json`, the roadmap entry and the generated changelog. For each addition:
 
-State the chosen version and why in the step 10 report.
+- **Deep link.** Its `AREAS` entry has a `go` that opens the page the feature lives on and a `cta` naming it. If that page scrolls, `go` also smooth-scrolls the feature into view: the feature's element carries a `data-tip-anchor` (the marker tips use; Settings rows take `anchor="<id>"` on `SettingItem`), and `go` calls `revealAnchor("<id>")` from `src/components/whats-new/revealAnchor.ts` right after navigating (smooth scroll to center once it mounts, instant under reduced motion). A tile with no `go` is allowed only when the feature has no page (the island).
+- **Onboarding.** Decide per feature and write the decision in the report:
+  - Seen once and obvious: nothing.
+  - Easier shown than told: a What's new clip, `src/assets/whats-new/<area-slug>.mp4` + `<area-slug>-poster.webp` (auto-attached by slug; Angel's captures go through `node scripts/dev/whats-new-clip.mjs`, agent captures through `scripts/dev/record.mjs`; under 400 KB, about 1280 wide).
+  - Needs doing to learn (a gesture, a multi-step flow): an onboarding step in `src/lib/onboardingSteps.ts` with `introducedIn` = this version. Contract: `docs/agents/AGENT-REFERENCE.md`. Missing and warranted: ask Angel.
+- **Shortcuts.** Every new key or gesture has its Settings > Shortcuts row.
+- **Website.** Run the content pass in [`website-content.md`](website-content.md) now, so the snapshot in step 8 carries it.
 
-## 2. Bump all three together
+## 5. Bump versions
 
-`package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` `[package] version`. Confirm they match.
+`package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` `[package] version`, plus `Cargo.lock` for the crate. All three match. Set `updater.json` `version` and `url` (`.../releases/download/v<semver>/RuForge_<semver>_x64-setup.exe`); leave `signature` empty.
 
-## 3. Prep `updater.json` (before build)
+## 6. Signed build (Angel only)
 
-Structured `notes`: markdown teaser + `additions` and `fixes` arrays. Set `version`, `url` (`.../releases/download/v<semver>/RuForge_<semver>_x64-setup.exe`). Leave `signature` empty until step 5. Do not paste the whole Unreleased dump into `notes`.
+Start `npm run build:signed -- -WithGames` in a Terminal tab titled "signed build" and link it (no terminal tool: give the command in a code block). `-WithGames` is required for every public installer; without it Games is stripped. Angel types the signing password; never ask for it, read it or store it. Wait for Angel to say it finished.
 
-## 3b. Tools are not bundled (no step)
+Upgrade check: Angel runs the new installer over his installed public version and opens the app once. Playlists, Liked Songs, settings, stats and the queue must survive. A loss stops the release.
 
-Installers carry no yt-dlp, ffmpeg or Deno: `tauri.conf.json` has no `externalBin`, and the app downloads each tool on first launch (yt-dlp from its latest GitHub release, ffmpeg from `website/public/tools.json`). The copies in `src-tauri/binaries/` are dev-only. Nothing to refresh before the build. Touch `tools.json` only when Angel ships a new ffmpeg build.
+## 7. Finish `updater.json` and website assets
 
-## 4. Signed build (Angel only)
+- `signature` = the **contents** of `src-tauri/target/release/bundle/nsis/RuForge_<semver>_x64-setup.exe.sig`, never a path. Set `pub_date`.
+- `npm run prep:website-release` writes `website/src/content/releases/v<x-y-z>.md`, copies the installer to `website/public/releases/` and builds the site. Never hand-edit a version string on the site; it reads `updater.json`.
 
-Mint starts it for Angel: run `npm run build:signed -- -WithGames` in a Terminal panel tab (`run_in_terminal`, title "signed build") and link that tab, or, when no terminal tool exists, give the command in a `bash` code block so Angel can hit Run. `-WithGames` is required for every public installer; without it the script sets `RUFORGE_PUBLIC_BUILD=1` and strips Games. Angel types the signing password himself; never ask for it, read it, or put it anywhere. Wait for Angel to say it finished, then read `RuForge_<semver>_x64-setup.exe.sig` under `src-tauri/target/release/bundle/nsis/`.
+## 8. Commit, GitHub Release, snapshot
 
-## 5. Finish `updater.json`
+Order matters: the live `updater.json` must never point at a missing asset.
 
-Paste `.sig` **file contents** (base64) into `signature`. Set `pub_date`. Never put a path or URL in `signature`.
+1. Commit everything (version files, `updater.json`, step 4 and 7 output, unreleased code) and push to `sync` `main`.
+2. `gh release create v<semver> --draft -R UnboundAngel/RuForge` with the NSIS `.exe`. No `.sig` files.
+3. Snapshot: `node scripts/setup-git-remotes.mjs`, `git fetch sync main`, `git fetch public main`, `node scripts/publish-snapshot.mjs --dry-run`, then `RUFORGE_PUBLISH=1 node scripts/publish-snapshot.mjs "Release: v<semver>"`. Record the snapshot hash. Never `git push public`.
+4. `gh release edit v<semver> -R UnboundAngel/RuForge --target <snapshot sha> --draft=false`.
 
-## 5b. Website release assets
+## 9. Roll the record and republish
 
-`npm run prep:website-release` from repo root (needs signed NSIS). `npm run prep:website-release:changelog-only` if the signed build is not ready. It does three things, all generated:
+- `docs/agents/release/versions/version-<semver>.json` and its row in `docs/agents/release/versioner.html` ([`CHANGELOG-AUTHORING.md`](../../../docs/agents/release/CHANGELOG-AUTHORING.md); read it here only).
+- `STATE.md`: `Last shipped to users` = this version, `Shipping version` = next, refresh Status, Now, Next 3, Open P0, `Last updated`. `shipped.jsonl` stays as is.
+- `website/src/content/roadmap.json`: every `"roadmapStatus": "unreleased"` entry this release covers flips to `"status": "Finished"` and loses `roadmapStatus`. List each flip, or write "No roadmap entries to flip."
+- Commit to `sync` `main`, dry-run the snapshot (only `STATE.md`, `docs/`, `website/` may appear; app code means stop and ask), then `RUFORGE_PUBLISH=1 node scripts/publish-snapshot.mjs "Release: v<semver> website and roadmap"`. The roadmap's "coming in vX" label reads `Shipping version` at build time, which is why this second snapshot exists.
 
-- writes `website/src/content/releases/v<x-y-z>.md` from `updater.json` `notes` (additions, fixes) and `pub_date`,
-- copies the installer to `website/public/releases/RuForge_<semver>_x64-setup.exe` (`/download` streams it same-origin),
-- runs the website build.
+## 10. HARD BLOCK: live verify
 
-The header "Latest" badge, JSON-LD `softwareVersion` and download filenames read `updater.json` at build time (`__APP_VERSION__` in `website/astro.config.mjs`); never hand-edit a version string on the site.
+- `https://raw.githubusercontent.com/UnboundAngel/RuForge/main/updater.json` parses, `version` is this release, `platforms.windows-x86_64.signature` is long base64.
+- The GitHub Release asset name equals the `updater.json` `url` filename.
+- `node scripts/verify-website-release.mjs --wait 600` passes every row.
 
-## 6. Commit on sync + snapshot to public main
+Any failure means the release failed. Committed is not live.
 
-Confirm release work is on `sync` `main` (private source of truth). Commit must include `updater.json`, all three version files, the step 5b output (release markdown and installer under `website/public/releases/`), and unreleased code. Push that commit to **`sync` `main`** first.
+**Rollback** (live `updater.json` broken: bad signature, missing asset, crash on launch): on `sync` `main`, restore `updater.json` to the previous release's content, commit, snapshot with `"Rollback: updater.json to v<prev>"`, verify it is live. Users who already updated keep the new build; tell Angel which fix release they need.
 
-Then publish a downstream snapshot (no private history) onto public:
+## 11. Report
 
-```
-node scripts/setup-git-remotes.mjs
-git fetch sync main
-git fetch public main
-RUFORGE_PUBLISH=1 node scripts/publish-snapshot.mjs "Release: v<semver>"
-```
+Version and why, pre-flight result (flaky files named), sync commit and snapshot hashes, GitHub Release URL, live version, website check result, roadmap flips, website files touched, per-feature onboarding decision, anything left for Angel.
 
-Do not `git push public` of a sync branch. Record the snapshot commit hash from the script output.
+WinGet: if `UnboundAngel.RuForge` is merged in `microsoft/winget-pkgs` (see `STATE.md` Notes), remind Angel the manifest needs a version bump PR. While the first PR is still in review, write "WinGet: first PR still in review".
 
-## 7. GitHub Release
+## Sneak peek (optional, never part of the release)
 
-Create the release on **`UnboundAngel/RuForge`** (public). Tag **`v<semver>`** must match the `updater.json` download path. Upload NSIS `.exe` (required). MSI optional. Do not attach `.sig` files.
-
-## 8. Drain Unreleased → graph + roll STATE
-
-a. Append released changes into `docs/agents/release/versions/version-<semver>.json` (CHANGELOG-AUTHORING.md). Add registry row in `docs/agents/release/versioner.html`.
-
-b. In `STATE.md`: set `Last shipped to users` to the version just released; set `Shipping version` to the next unreleased; refresh Now, Next 3, Open P0; update `Last updated`. Leave `shipped.jsonl` as-is (rows keep their `v`). The next cycle's `shipped:unreleased` follows the new Shipping version, so the list is empty until new `shipped:add` rows.
-
-c. In `website/src/content/roadmap.json`: flip matching entries to `"status": "Finished"`. List every entry flipped or write "No roadmap entries to flip."
-
-d. Republish the website so it picks up a-c. The roadmap's "coming in vX" label reads `STATE.md` `Shipping version` at build time, and the step 6 snapshot went out before the roll. Commit a-c to `sync` `main`, then:
-
-```
-git fetch sync main
-git fetch public main
-node scripts/publish-snapshot.mjs --dry-run
-RUFORGE_PUBLISH=1 node scripts/publish-snapshot.mjs "Release: v<semver> website and roadmap"
-```
-
-Do step 8e before this commit so one republish carries all of it. The dry-run must list only `STATE.md`, `docs/`, and `website/` paths. If app code shows up, stop and ask Angel.
-
-e. Website content pass. The generated files from 5b cover the version, download and changelog only. Everything below is hand-written and goes stale unless updated here. Go through the release's additions and fixes (`version-<semver>.json`) and check each item:
-
-| File | Update when |
-| --- | --- |
-| `website/src/content/roadmap.json` | Always (8c). Every shipped entry flips to `Finished`; nothing still says "coming" for this version. |
-| `website/src/content/features.json` | Any user-facing addition. Add rows under the right area (or a new area for a new mode), set `version` to `<semver>` and `updated` to today. It lists released features only. |
-| `website/src/lib/features.ts` (feeds `/features`, `/features/all`, `/features.txt`) and feature pages under `website/src/pages/features/` + `/m/` twins | A new mode or major feature gets its own page or section; existing pages get changed behavior. |
-| `website/public/llms.txt` | A new feature page, mode or headline capability. Keep the "Feature pages" list matching the real pages. |
-| Home teasers (`website/src/components/*Peek.astro`, `src/pages/index.astro`, `src/pages/m/index.astro`) | A "Sneak peek" or "coming" teaser for something this release ships: turn it into a shipped feature card or remove it. |
-| Docs (`website/src/lib/docsContent.ts`, `docsTree.ts`) | A new or changed Setting, shortcut, network call or privacy-relevant behavior. The privacy and network tables must match the code. |
-| Built-with pages (`website/src/lib/builtWithPages.ts`, `builtWithCodeExamples.ts`) | The architecture they describe changed (for example tools are downloaded on first launch, not bundled). |
-| Compare page, FAQ, `structuredData.ts` `featureList` | A claim there is now wrong or a headline feature is missing. |
-
-Copy rules: `website/AGENTS.md` (Copy and SEO, voice). Visual changes follow that file's screenshot rules. List each file touched in the step 10 report, or write "No website content changes needed" with the reason.
-
-Do not keep a second shipped log in AGENTS.md.
-
-## 9. HARD BLOCK: live verify
-
-Fetch `https://raw.githubusercontent.com/UnboundAngel/RuForge/main/updater.json`
-
-- Body parses as JSON.
-- Parsed `version` equals the version you just released.
-- `platforms.windows-x86_64.signature` is a long base64 string, not a path, URL, or empty.
-
-Then check the website:
-
-```
-node scripts/verify-website-release.mjs --wait 600
-```
-
-It must pass every row: `ruforge.app/updater.json`, the header "Latest" badge and JSON-LD version, both download pages' installer name, the changelog entry, and both roadmap pages' entries and next version. It retries for 10 minutes while Cloudflare Pages deploys.
-
-If any check fails, the release failed. Committed != live on `main`.
-
-## 10. Report
-
-Chosen version + rationale, pushed commit hash, website content files touched (8e), GitHub Release URL, live `version` from step 9, website check result, confirmation the Release asset matches `updater.json` `url`.
+Only for work that is **not** in this release and has something real to show (a branch, a finished design). Propose it to Angel with what it would show; build nothing until he says yes. Never tease a feature this release already ships.

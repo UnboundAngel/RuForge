@@ -259,9 +259,6 @@ html[data-rf-density="compact"] {
   --rf-window-outer-radius: 12px;
   /* MusicTopBar search pill; the Music island slot is laid out against it. */
   --rf-music-search-w: min(420px, 32vw);
-  /* Activity island shell (the in-app portal and the overlay both set data-rf-nav-mode). */
-  --rf-island-shell-media: #121212;
-  --rf-island-shell-music: #24080d;
   /* Video mode window chrome (title band, rail, tab bulges). */
   --rf-bezel: #000000;
   /* Floating panels, drawers and dialog rims. */
@@ -285,7 +282,6 @@ html[data-rf-video-palette="legacy"] {
   --rf-well-raised: #201c1a;
   --rf-popover-bg: #322620;
   --rf-popover-raised: rgb(255 255 255 / 0.06);
-  --rf-island-shell-media: #181210;
   --rf-bezel: #271C18;
   --rf-surface: #271C18;
   --rf-surface-deep: #1D1613;
@@ -1083,63 +1079,6 @@ button.rf-hotkey-chip:active {
     opacity: 0;
   }
 }
-/* Song drag preview: follows the cursor on the menus' raised surface. */
-.rf-music-drag-ghost {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 10000;
-  pointer-events: none;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  max-width: 300px;
-  padding: 6px 16px 6px 6px;
-  border-radius: 12px;
-  background: #282828;
-  border: 1px solid rgb(255 255 255 / 0.12);
-  box-shadow: 0 16px 40px rgb(0 0 0 / 0.6), 0 2px 8px rgb(0 0 0 / 0.4);
-  color: #fff;
-  line-height: 1.25;
-  will-change: transform;
-}
-.rf-music-drag-ghost > * {
-  animation: rf-music-drag-ghost-in 120ms ease-out;
-}
-@keyframes rf-music-drag-ghost-in {
-  from {
-    opacity: 0;
-    scale: 0.94;
-  }
-}
-.rf-music-drag-ghost-cover {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  border-radius: 6px;
-  object-fit: cover;
-  background: #3a3a3a;
-}
-.rf-music-drag-ghost-text {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.rf-music-drag-ghost-title,
-.rf-music-drag-ghost-artist {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.rf-music-drag-ghost-title {
-  font-size: 13px;
-  font-weight: 600;
-}
-.rf-music-drag-ghost-artist {
-  font-size: 12px;
-  color: rgb(255 255 255 / 0.6);
-}
 /* Wide text buttons: press feedback without the hover grow. */
 .rf-music-press-soft {
   transition-property: scale, background-color, color, opacity;
@@ -1859,12 +1798,8 @@ button.rf-yt-profile-pill {
 }
 
 .rf-island-shell {
-  --rf-island-shell: var(--rf-island-shell-media);
+  --rf-island-shell: #000;
   background-color: var(--rf-island-shell);
-}
-
-[data-rf-nav-mode="music"] .rf-island-shell {
-  --rf-island-shell: var(--rf-island-shell-music);
 }
 
 /* Music centers Home + search in the titlebar, so the island takes the gap between the logo and Home.
