@@ -1,0 +1,123 @@
+/* Achievement faces. Inside a face 1em is one design unit: card width / 200, banner width / 360, emblem width / 62. */
+
+.ach-face {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  flex: none;
+  color: #fff;
+}
+.ach-face > * { position: absolute; }
+.ach-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  pointer-events: none;
+}
+.ach-tex { inset: 0; width: 100%; height: 100%; }
+
+.ach-card { aspect-ratio: 200 / 280; border-radius: 14em; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
+.ach-banner { aspect-ratio: 360 / 80; border-radius: 16em; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
+.ach-emblem { aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16); }
+
+.ach-mark { aspect-ratio: 1; }
+.ach-mark svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.ach-card .ach-mark { left: 50%; top: 36%; height: 30%; translate: -50% -50%; }
+.ach-banner .ach-mark { right: 18em; top: 50%; height: 62%; translate: 0 -50%; }
+.ach-emblem .ach-mark { left: 50%; top: 50%; height: 50%; translate: -50% -50%; }
+.ach-face[data-locked] .ach-mark { opacity: 0.17; }
+/* A ghost is a locked tier that keeps its rank art, dimmed like a print not yet developed. */
+.ach-face[data-ghost] .ach-tex { filter: grayscale(0.45) brightness(0.7); }
+.ach-face[data-ghost] .ach-mark { opacity: 0.42; }
+[data-chasing] .ach-face[data-ghost] .ach-tex { filter: grayscale(0.1) brightness(0.9); }
+[data-chasing] .ach-face[data-ghost] .ach-mark { opacity: 0.7; }
+
+.ach-scrim { inset: 0; pointer-events: none; }
+.ach-card .ach-scrim { background: linear-gradient(0deg, rgb(0 0 0 / 0.5) 0%, rgb(0 0 0 / 0.18) 30%, transparent 50%); }
+.ach-banner .ach-scrim { background: linear-gradient(90deg, rgb(0 0 0 / 0.5) 0%, rgb(0 0 0 / 0.18) 40%, transparent 62%); }
+
+.ach-text { display: flex; flex-direction: column; min-width: 0; }
+.ach-card .ach-text { inset: auto 15em 15em 15em; gap: 3.5em; }
+.ach-banner .ach-text { inset: 0 auto 0 15em; right: 80em; justify-content: center; gap: 4em; }
+.ach-title {
+  font-family: var(--font-display);
+  font-size: 19em;
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+.ach-banner .ach-title { font-size: 17em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ach-sub {
+  font-size: max(10em, 11px);
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.72);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ach-face[data-locked] .ach-title { color: rgb(255 255 255 / 0.55); }
+.ach-face[data-locked] .ach-sub { color: rgb(255 255 255 / 0.4); }
+
+.ach-streak-line { display: flex; align-items: baseline; gap: 6em; margin: 0; white-space: nowrap; }
+.ach-streak-line b { font-size: 13.5em; font-weight: 700; color: #fff; }
+.ach-streak-line b em {
+  font-style: normal;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.65em;
+  line-height: 1;
+  margin-right: 0.3em;
+}
+.ach-streak-line span { font-size: 11em; font-weight: 500; color: rgb(255 255 255 / 0.6); }
+.ach-week { display: flex; gap: 5em; }
+.ach-week i {
+  width: 16em;
+  height: 16em;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgb(255 255 255 / 0.92);
+  color: #0b2bd0;
+}
+.ach-week i svg { width: 10em; height: 10em; }
+.ach-face[data-rank="purple"] .ach-week i { color: #2b0f6b; }
+.ach-face[data-rank="orange"] .ach-week i { color: #5e170d; }
+.ach-face[data-rank="prism"] .ach-week i { color: #1a0f45; }
+
+/* A slow light sweep across collected faces on hover; the art stays still. */
+.ach-sheen {
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.14) 50%, transparent 65%);
+  background-size: 250% 100%;
+  background-position: 120% 0;
+  opacity: 0;
+  transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-position 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ach-hover:hover .ach-sheen,
+.ach-hover:focus-visible .ach-sheen { opacity: 1; background-position: -20% 0; }
+@media (prefers-reduced-motion: reduce) {
+  .ach-sheen { transition: none; }
+}
+
+/* A note slip tucked into a banner's corner in the bell and island, pointing at the card back's handwritten note. */
+.ach-note-tag {
+  position: absolute;
+  top: -4px;
+  right: 3%;
+  padding: 0 7px 1px;
+  border-radius: 2px;
+  background: #f6f0e2;
+  color: #23305a;
+  font-family: var(--font-hand);
+  font-size: 13px;
+  line-height: 1.35;
+  white-space: nowrap;
+  rotate: 3deg;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.45);
+  pointer-events: none;
+}

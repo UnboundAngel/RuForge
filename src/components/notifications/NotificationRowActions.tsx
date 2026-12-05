@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Icon as Iconify } from "@iconify/react";
-import { Check, Download, ExternalLink, FolderOpen, HardDrive, Play, RotateCcw } from "lucide-react";
+import { Check, Download, ExternalLink, FolderOpen, HardDrive, Play, RotateCcw, Trophy } from "lucide-react";
 import { POLL_PICK_ACTIONS, type NotificationActionId, type NotificationItem, type PollPickAction } from "@/notifications/types";
 
 const PICK_META = Object.fromEntries(
@@ -19,6 +19,7 @@ export const ACTION_META: Record<NotificationActionId, { tooltip: string; icon: 
   "open-storage-settings": { tooltip: "Open storage settings", icon: (s) => <HardDrive size={s} strokeWidth={2.25} /> },
   "resume-queue": { tooltip: "Resume downloads", icon: (s) => <Play size={s} strokeWidth={2.25} className="fill-current" /> },
   "open-link": { tooltip: "Open", icon: (s) => <ExternalLink size={s} strokeWidth={2.25} /> },
+  "open-achievements": { tooltip: "Open in Achievements", icon: (s) => <Trophy size={s} strokeWidth={2.25} /> },
   ...PICK_META,
 };
 

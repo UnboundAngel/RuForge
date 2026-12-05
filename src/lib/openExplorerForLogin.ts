@@ -1,4 +1,5 @@
 import { scheduleExplorerProfileProbeAfterShow } from "@/lib/youtubeProfileProbeRunner";
+import { startYoutubeLoginAttempt } from "@/lib/youtubeLoginAttempt";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 
 /** Switch to the main Explorer tab so the user can sign into YouTube (shared cookie jar). */
@@ -9,4 +10,5 @@ export function openExplorerForLogin(): void {
   }
   setActiveTab("explorer");
   scheduleExplorerProfileProbeAfterShow("login-nav");
+  startYoutubeLoginAttempt();
 }

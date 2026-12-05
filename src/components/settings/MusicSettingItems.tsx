@@ -12,13 +12,14 @@ export function MusicSettingItems() {
       <SettingItem
         title="Suggest songs from YouTube Music"
         icon={<BrandIcon name="youtubemusic" />}
-        description="Playlist recommendations also show songs you haven't downloaded. A song from the playlist is sent to YouTube Music to find similar ones."
+        description="Uses your downloaded songs to suggest new ones from YouTube Music."
         active={suggest}
         control={<Switch checked={suggest} onChange={() => updateSetting("suggestYoutubeMusicSongs", !suggest)} />}
       />
       <SettingItem
         title="Ask before merging playlists"
-        description="Dropping a playlist onto another in Your Library asks first. Off merges right away, with Undo."
+        description=""
+        keywords="drop undo"
         active={askMerge}
         control={<Switch checked={askMerge} onChange={() => updateSetting("musicMergeNoConfirm", askMerge)} />}
       />

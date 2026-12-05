@@ -7,11 +7,14 @@ import {
 import { requestStatsExtraSlotPreview } from "../../../lib/statsExtraSlotPreview";
 import { ScheduledSlot } from "@/components/scheduled/ScheduledSlot";
 import { previewLevelingBacklogPrompt } from "@/playback/loudness/useLevelingBacklogPrompt";
+import { setCardNotesPreview, useCardNotesPreview } from "@/lib/cardNotesPreview";
+import { Switch } from "../../ui/Switch";
 import { SettingItem, SettingsSection } from "../settingsChrome";
 import { previewUploadIsland } from "../previewUploadIsland";
 import { DebugButton } from "./DebugButton";
 
 export function ScreenPreviewsSection() {
+  const notesPreview = useCardNotesPreview();
   return (
     <SettingsSection variant="group"
       title="Screen previews"
@@ -69,6 +72,13 @@ export function ScreenPreviewsSection() {
         description="Stage the 3 newest unseen uploads on the island and minimize the main window. Marks nothing seen."
         keywords="channel uploads dynamic island"
         onClick={() => void previewUploadIsland()}
+      />
+      <SettingItem
+        title="Show all card notes"
+        description="Every achievement card back shows its handwritten note, collected or not. Changes no stats. Resets on restart."
+        keywords="achievements card back note handwritten locked"
+        active={notesPreview}
+        control={<Switch checked={notesPreview} onChange={setCardNotesPreview} />}
       />
       {import.meta.env.DEV ? (
         <SettingItem

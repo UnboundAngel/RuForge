@@ -4,7 +4,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, WebviewWindow};
+use tauri::{AppHandle, Webview};
 use uuid::Uuid;
 
 use crate::commands::music_playlists::write_atomic;
@@ -183,7 +183,7 @@ pub struct WatchBeginResult {
 #[tauri::command]
 pub fn activity_watch_begin(
     app: AppHandle,
-    webview: WebviewWindow,
+    webview: Webview,
     input: WatchBeginInput,
 ) -> Result<WatchBeginResult, String> {
     reject_if_remote(&webview)?;
@@ -226,7 +226,7 @@ pub fn activity_watch_begin(
 #[tauri::command]
 pub fn activity_watch_accumulate(
     app: AppHandle,
-    webview: WebviewWindow,
+    webview: Webview,
     event_id: String,
     delta_sec: f64,
     speed: f64,
@@ -258,7 +258,7 @@ pub fn activity_watch_accumulate(
 #[tauri::command]
 pub fn activity_watch_sponsor_skip(
     app: AppHandle,
-    webview: WebviewWindow,
+    webview: Webview,
     event_id: String,
     seconds: f64,
 ) -> Result<(), String> {
@@ -278,7 +278,7 @@ pub fn activity_watch_sponsor_skip(
 #[tauri::command]
 pub fn activity_watch_transfer(
     app: AppHandle,
-    webview: WebviewWindow,
+    webview: Webview,
     surface: WatchSurface,
 ) -> Result<(), String> {
     reject_if_remote(&webview)?;
@@ -294,7 +294,7 @@ pub fn activity_watch_transfer(
 #[tauri::command]
 pub fn activity_watch_end(
     app: AppHandle,
-    webview: WebviewWindow,
+    webview: Webview,
     event_id: String,
     end_reason: WatchEndReason,
 ) -> Result<(), String> {

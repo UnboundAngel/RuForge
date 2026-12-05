@@ -1,6 +1,6 @@
 # Angel's voice
 
-How Angel writes to users. Match it for user-facing copy (dialogs, notices, prompts), only shorter.
+How Angel writes to users. Match it for user-facing copy (dialogs, notices, prompts), only shorter. Tooltips and setting descriptions: start from his drafts in [`angel-tooltips.md`](angel-tooltips.md).
 
 ## Example (verbatim, Angel's draft for the volume leveling prompt)
 

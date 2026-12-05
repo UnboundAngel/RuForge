@@ -44,22 +44,21 @@ export function useAutoHideChrome(active: boolean): boolean {
       setNearChrome(false);
       return;
     }
-    const onMove = (e: MouseEvent) => {
+    // Leaves are judged like moves, by where the pointer was: the snap-layout hit-test over maximize is its
+    // own native window, so reaching that button fires a leave from inside the title band, and the top resize
+    // border is non-client, so a pointer flicked up can stop there with no mousemove inside the reveal strip.
+    const onPointer = (e: MouseEvent) => {
       const { top, left } = chromeBounds();
       const near = hiddenRef.current
         ? e.clientY <= REVEAL_EDGE_PX || e.clientX <= REVEAL_EDGE_PX
         : e.clientY <= top || e.clientX <= left;
       setNearChrome(near);
     };
-    // The top resize border is non-client, so a pointer flicked up can stop there with no mousemove inside
-    // the reveal strip; leaving through the top or left edge counts as reaching it.
-    const onLeave = (e: MouseEvent) =>
-      setNearChrome(hiddenRef.current && (e.clientY <= REVEAL_EDGE_PX || e.clientX <= REVEAL_EDGE_PX));
-    window.addEventListener("mousemove", onMove, { passive: true });
-    document.documentElement.addEventListener("mouseleave", onLeave);
+    window.addEventListener("mousemove", onPointer, { passive: true });
+    document.documentElement.addEventListener("mouseleave", onPointer);
     return () => {
-      window.removeEventListener("mousemove", onMove);
-      document.documentElement.removeEventListener("mouseleave", onLeave);
+      window.removeEventListener("mousemove", onPointer);
+      document.documentElement.removeEventListener("mouseleave", onPointer);
     };
   }, [active]);
 

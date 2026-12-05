@@ -113,7 +113,7 @@ export function NotificationPrefsView({
       <Section title="Alerts">
         <Row
           title="New upload alerts"
-          description="In app, or on the desktop island while RuForge is in the background."
+          description="Lets you know when a channel you follow posts something new."
           control={
             <Switch
               size="sm"

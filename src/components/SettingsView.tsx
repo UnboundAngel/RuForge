@@ -966,7 +966,7 @@ export const SettingsView: React.FC<{
               <SettingsSection title="System">
                 <SettingItem
                   title="Launch at Startup"
-                  description="Automatically start RuForge when you log in to your computer."
+                  description="Opens RuForge when you sign in to your PC."
                   active={settings.launchAtStartup}
                   control={
                     <Switch
@@ -990,7 +990,7 @@ export const SettingsView: React.FC<{
               <SettingsSection title="Discord" icon={<BrandIcon name="discord" size={20} />}>
                 <SettingItem
                   title="Show activity on Discord"
-                  description="When Discord is open, share RuForge activity with friends. What they see is controlled by the two options below."
+                  description="Lets your Discord friends see what you're watching or listening to."
                   active={settings.discordPresenceEnabled}
                   control={
                     <Switch
@@ -1006,7 +1006,7 @@ export const SettingsView: React.FC<{
                 />
                 <SettingItem
                   title="Include media titles"
-                  description="When watching or listening, show the real track or video name. Off uses generic lines like Watching a video."
+                  description="Shows the real song or video name instead of a generic line."
                   active={settings.discordPresenceEnabled}
                   control={
                     <Switch
@@ -1023,7 +1023,7 @@ export const SettingsView: React.FC<{
                 />
                 <SettingItem
                   title="Include browsing status"
-                  description="Off: friends only see you while watching, listening, or downloading. On: also show library, Explorer, downloader, and settings."
+                  description="Also shows when you're browsing, not just watching, listening or downloading."
                   active={settings.discordPresenceEnabled}
                   control={
                     <Switch
@@ -1042,7 +1042,7 @@ export const SettingsView: React.FC<{
               <SettingsSection title="Developer">
                 <SettingItem
                   title="Debugging settings"
-                  description="Shows a Debugging tab with developer tools (group playlist files, cycle updater UI, and future debug actions)."
+                  description="Shows a Debugging tab with developer tools."
                   active={settings.showDebuggingSettings}
                   control={
                     <Switch
@@ -1130,7 +1130,7 @@ export const SettingsView: React.FC<{
                 />
                 <SettingItem
                   title="Library scan locations"
-                  description="Folders shown in Media. Internal vault is always included. Does not change where downloads save."
+                  description="Folders that show up in your library. Downloads still save where they did."
                 />
                 <SettingItem
                   title="Internal vault"
@@ -1160,7 +1160,7 @@ export const SettingsView: React.FC<{
                 ))}
                 <SettingItem
                   title="Add library scan folder"
-                  description="Use for export drives or archives without routing new downloads there."
+                  description="Shows files from another folder or drive without downloading there."
                   control={
                     <button
                       type="button"
@@ -1175,7 +1175,7 @@ export const SettingsView: React.FC<{
               <SettingsSection title="Audio">
                 <SettingItem
                   title="Download audio only"
-                  description="Extract audio with yt-dlp (no video file). Thumbnail and metadata are still saved for the library player."
+                  description="Saves just the audio. You still get the thumbnail and info in your library."
                   active={settings.downloadAudioOnly}
                   control={
                     <Switch
@@ -1188,7 +1188,7 @@ export const SettingsView: React.FC<{
                 />
                 <SettingItem
                   title="Remember queue audio choice"
-                  description="When you toggle Audio (A) on a queue row, also update the default for new downloads."
+                  description="Turning Audio on or off for a download also sets it for new ones."
                   active={settings.rememberAudioOnlyDefault}
                   control={
                     <Switch
@@ -1205,7 +1205,7 @@ export const SettingsView: React.FC<{
                 {settings.downloadAudioOnly && (
                   <SettingItem
                     title="Audio format"
-                    description="Passed to yt-dlp --audio-format (requires ffmpeg for conversion)."
+                    description="The file type audio downloads save as."
                     control={
                       <CustomSelect
                         value={(settings.downloadAudioFormat ?? 'm4a').toUpperCase()}
@@ -1366,7 +1366,7 @@ export const SettingsView: React.FC<{
                 />
                 <SettingItem
                   title="Skip Duplicates"
-                  description="Automatically skip downloads when the video is already in your library."
+                  description="Won't download something that's already in your library."
                   active={settings.skipDuplicatesAutomatically}
                   control={
                     <Switch
@@ -1382,7 +1382,7 @@ export const SettingsView: React.FC<{
                 />
                 <SettingItem
                   title="Auto-save Playing Songs"
-                  description="When browsing YouTube Music, automatically queue an audio download the moment you play a song — no copy-paste needed. Toggle anytime from the Music bar."
+                  description="Automatically queues the song you're listening to in YouTube Music for smoother downloads."
                   active={settings.autoDownloadPlayingSongs}
                   control={
                     <Switch
@@ -1400,7 +1400,7 @@ export const SettingsView: React.FC<{
                 <SettingItem
                   title="YouTube feed in Video Library"
                   icon={<BrandIcon name="youtube" />}
-                  description="Mixes videos from your YouTube home feed in with your downloads so you can preview and grab them without opening YouTube. Uses your signed-in cookies."
+                  description="Mixes your YouTube home feed in with your downloads so you can grab videos here."
                   active={settings.showYoutubeFeedInLibrary !== false}
                   control={
                     <Switch
@@ -1421,7 +1421,7 @@ export const SettingsView: React.FC<{
               >
                 <SettingItem
                   title="New upload alerts"
-                  description="Shows a notice when a channel you follow posts. In the background it appears on the desktop island."
+                  description="Lets you know when a channel you follow posts something new."
                   active={settings.watchlistAlerts !== false}
                   control={
                     <Switch
@@ -1536,7 +1536,7 @@ export const SettingsView: React.FC<{
               <SettingsSection title="Export" keywords="usb drive removable title bar titlebar">
                 <SettingItem
                   title="Export media bundle"
-                  description="Copy library media and sidecars to a folder or removable drive."
+                  description="Copies your library to a folder or USB drive."
                   control={
                     <button
                       type="button"
@@ -1549,7 +1549,7 @@ export const SettingsView: React.FC<{
                 />
                 <SettingItem
                   title="Export button in title bar"
-                  description="Shows a drive button next to the notifications bell that opens the export for your whole library, pointed at a plugged-in removable drive when there is one."
+                  description="Adds a button next to the bell for quickly exporting your library to a USB drive."
                   active={settings.showExportInTitlebar === true}
                   control={
                     <Switch
@@ -1582,7 +1582,7 @@ export const SettingsView: React.FC<{
               <SettingsSection title="Playback">
                 <SettingItem
                   title="Auto-advance local audio"
-                  description="When an mp3/m4a/flac track ends, plays the next one in alphabetical path order, same folder listing for the fullscreen player's directory scan and the Mini Player strip."
+                  description="When a song ends, plays the next one in the same folder."
                   active={settings.audioAutoAdvanceFolder !== false}
                   control={
                     <Switch
@@ -1598,7 +1598,7 @@ export const SettingsView: React.FC<{
                 />
                 <SettingItem
                   title="Prefetch next audio"
-                  description="Preloads the queued track in Chromium/WebView to reduce dead air. True gapless decode is not achievable with standalone HTML audio tags."
+                  description="Loads the next song early so there's less silence between tracks."
                   active={settings.audioPrefetchNext !== false}
                   control={
                     <Switch
@@ -1645,7 +1645,7 @@ export const SettingsView: React.FC<{
                 />
                 <SettingItem
                   title="Ghost mode shortcut"
-                  description="Turns ghost mode on or off while another app is in front. While it is on, the playback keys under Shortcuts > Ghost mode work from any app too."
+                  description="Turns ghost mode on or off from any app. Its playback keys work everywhere while it's on."
                   control={<HotkeyBindingControl id="player.ghostMode" />}
                 />
               </SettingsSection>
@@ -1690,7 +1690,7 @@ export const SettingsView: React.FC<{
                 />
                 <SettingItem
                   title="Legacy colors in video player"
-                  description="Brings back the warm brown look in video mode. Off uses the same black theme as Music, with your accent color."
+                  description="Brings back the old warm brown look in the video player."
                   active={settings.legacyVideoColors === true}
                   control={
                     <Switch
@@ -1703,7 +1703,7 @@ export const SettingsView: React.FC<{
                 />
                 <SettingItem
                   title="Hide bars while a video plays"
-                  description="The side rail and title bar tuck into the window edge while a video is playing. Move the pointer to the top or left edge to bring them back."
+                  description="More room for the video. Move your mouse to the top or left edge to bring the bars back."
                   active={settings.autoHideChromeWhilePlaying === true}
                   control={
                     <Switch
@@ -1717,7 +1717,7 @@ export const SettingsView: React.FC<{
                 <IslandNotificationsSettingItem />
                 <SettingItem
                   title="App density"
-                  description="Cozy is the standard size. Compact slims the title bar and the side rail so more of the window goes to your content."
+                  description="Compact slims the title bar and side rail so you get more room."
                   control={
                     <div className="flex p-1.5 bg-[color:var(--rf-set-well)] rounded-2xl shadow-[inset_0_2px_8px_rgba(0,0,0,0.6)] border border-white/5">
                       {(['cozy', 'compact'] as const).map(t => (
@@ -1770,7 +1770,7 @@ export const SettingsView: React.FC<{
                 <SettingsSection title="Performance">
                   <SettingItem
                     title="Hardware Acceleration"
-                    description="Lets WebView2 use GPU for page rendering and video playback. Turn off only for graphics glitches, this is not audio quality. Changing this restarts RuForge (Windows)."
+                    description="Uses your GPU for smoother video. Turn off if you see glitches (restarts RuForge)."
                     active={settings.hardwareAcceleration}
                     control={
                       <Switch

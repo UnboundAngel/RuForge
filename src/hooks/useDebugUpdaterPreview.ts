@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { listen } from "@tauri-apps/api/event";
-import { getVersion } from "@tauri-apps/api/app";
 import type { UpdaterPhase } from "@/components/UpdaterLayers";
-import { loadDraftRelease, MOCK_POST_INSTALL_JSON, type DraftRelease } from "@/lib/releaseNotesPreview";
+import {
+  loadDraftRelease,
+  MOCK_POST_INSTALL_JSON,
+  MOCK_POST_INSTALL_VERSION,
+  type DraftRelease,
+} from "@/lib/releaseNotesPreview";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import {
   buildPostInstallPayload,
@@ -53,7 +57,7 @@ export function useDebugUpdaterPreview(s: Setters): string | null {
         if (current === "downloading") return "installing";
         if (current === "installing") {
           const d = draftRef.current;
-          x.setPostInstall(buildPostInstallPayload(d?.version ?? "9.9.9", d?.body ?? MOCK_POST_INSTALL_JSON));
+          x.setPostInstall(buildPostInstallPayload(d?.version ?? MOCK_POST_INSTALL_VERSION, d?.body ?? MOCK_POST_INSTALL_JSON));
           setDraftNotes(null);
         }
         return "idle";
@@ -62,9 +66,7 @@ export function useDebugUpdaterPreview(s: Setters): string | null {
     const unlisteners = [
       listen("debug-preview-whats-new", () => {
         if (!debugOn()) return;
-        void getVersion().then((v) =>
-          setters.current.setPostInstall(buildPostInstallPayload(v, MOCK_POST_INSTALL_JSON)),
-        );
+        setters.current.setPostInstall(buildPostInstallPayload(MOCK_POST_INSTALL_VERSION, MOCK_POST_INSTALL_JSON));
       }),
       listen("debug-cycle-updater", () => cycleUpdater(null)),
       listen("debug-preview-draft-whats-new", () => {

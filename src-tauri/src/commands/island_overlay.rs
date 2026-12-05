@@ -28,6 +28,8 @@ static LAST_MAIN_MONITOR: Mutex<Option<Monitor>> = Mutex::new(None);
 /// The overlay only re-sends bounds when its state changes, so a re-show must keep the last size.
 static LAST_LOGICAL_BOUNDS: Mutex<(f64, f64)> = Mutex::new((DEFAULT_LOGICAL_W, DEFAULT_LOGICAL_H));
 static LAST_ISLAND_MONITOR_POS: Mutex<Option<(i32, i32)>> = Mutex::new(None);
+/// HWND that was in front when the island expanded; collapsing hands focus back to it.
+static FOREGROUND_BEFORE_EXPAND: Mutex<Option<usize>> = Mutex::new(None);
 
 fn last_logical_bounds() -> (f64, f64) {
     LAST_LOGICAL_BOUNDS
@@ -245,6 +247,7 @@ fn ensure_island_window(app: &AppHandle) -> Result<tauri::WebviewWindow, String>
         .skip_taskbar(true)
         .always_on_top(true)
         .focused(false)
+        .focusable(false)
         .visible(false)
         .window_classname(OBS_COMPAT_WINDOW_CLASSNAME);
 
@@ -366,6 +369,63 @@ pub fn island_cursor_position(app: AppHandle) -> Option<(f64, f64)> {
         (cursor.y - origin.y as f64) / scale,
     ))
 }
+
+/// The island takes focus only while expanded, where Escape and click-outside collapse need it.
+/// A collapsed pill that took focus on click left main inactive, and WebView2 sends no hover to
+/// an inactive window, so main's title bar buttons stopped lighting up until main was clicked.
+#[tauri::command]
+pub fn set_island_expanded(app: AppHandle, expanded: bool) -> Result<(), String> {
+    let Some(island) = app.get_webview_window(ISLAND_LABEL) else {
+        return Ok(());
+    };
+    if expanded {
+        if let Ok(mut prev) = FOREGROUND_BEFORE_EXPAND.lock() {
+            *prev = foreground_hwnd();
+        }
+        island.set_focusable(true).map_err(|e| e.to_string())?;
+        return island.set_focus().map_err(|e| e.to_string());
+    }
+    let had_focus = island.is_focused().unwrap_or(false);
+    island.set_focusable(false).map_err(|e| e.to_string())?;
+    let prev = FOREGROUND_BEFORE_EXPAND.lock().ok().and_then(|mut p| p.take());
+    // Losing focus to a click elsewhere already put the right window in front.
+    if had_focus {
+        if let Some(hwnd) = prev {
+            restore_foreground(hwnd, island.hwnd().ok().map(|h| h.0 as usize));
+        }
+    }
+    Ok(())
+}
+
+#[cfg(windows)]
+fn foreground_hwnd() -> Option<usize> {
+    use windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
+    let fg = unsafe { GetForegroundWindow() };
+    (!fg.0.is_null()).then_some(fg.0 as usize)
+}
+
+#[cfg(not(windows))]
+fn foreground_hwnd() -> Option<usize> {
+    None
+}
+
+#[cfg(windows)]
+fn restore_foreground(hwnd: usize, island: Option<usize>) {
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::UI::WindowsAndMessaging::{IsIconic, IsWindow, IsWindowVisible, SetForegroundWindow};
+    if island == Some(hwnd) {
+        return;
+    }
+    let hwnd = HWND(hwnd as *mut core::ffi::c_void);
+    unsafe {
+        if IsWindow(Some(hwnd)).as_bool() && IsWindowVisible(hwnd).as_bool() && !IsIconic(hwnd).as_bool() {
+            let _ = SetForegroundWindow(hwnd);
+        }
+    }
+}
+
+#[cfg(not(windows))]
+fn restore_foreground(_hwnd: usize, _island: Option<usize>) {}
 
 #[tauri::command]
 pub fn set_island_click_through(app: AppHandle, ignore: bool) -> Result<(), String> {

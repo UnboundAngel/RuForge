@@ -40,6 +40,7 @@ import { effectiveDownloadSubLangs } from "../../store/types";
 import { readClipboardYouTubeUrl } from "../../downloaderClipboardYoutube";
 import { findLibraryDuplicate, type DuplicateMatch } from "../../duplicateDownload";
 import { applyReplaceBeforeDownload } from "../../replaceLibraryDownload";
+import { applyHeroUrl } from "./applyHeroUrl";
 import type { DuplicateDownloadChoice } from "../DuplicateDownloadDialog";
 import {
   buildPlaylistEnqueuePlan,
@@ -1404,22 +1405,19 @@ export function useDownloaderView({
         await promoteStagedBarToDownloadQueue();
       }
 
+      let queued: readonly string[] = urls;
       if (mainEmpty) {
-        const [first, ...rest] = urls as string[];
-        setDownloaderUrl(first);
-        for (const u of rest) {
-          await enqueueViaQuickPath(u);
-        }
-      } else {
-        for (const u of urls) {
-          await enqueueViaQuickPath(u);
-        }
+        applyHeroUrl(urls[0], "drop");
+        setPlaylistItemAudioOverrides({});
+        setClipboardPastedHint(false);
+        setClipboardOfferUrl(null);
+        queued = urls.slice(1);
       }
+      for (const u of queued) await enqueueViaQuickPath(u);
     },
     [
       storageBlocksNewDownloads,
       notify,
-      setDownloaderUrl,
       resolveDuplicate,
       enqueueDownloadOnly,
       promptDuplicateChoice,

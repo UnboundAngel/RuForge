@@ -63,7 +63,7 @@ Pick one user-facing name per feature and use it on every surface: teaser label,
 
 ## 6. Signed build (Angel only)
 
-Start `npm run build:signed -- -WithGames` in a Terminal tab titled "signed build" and link it (no terminal tool: give the command in a code block). `-WithGames` is required for every public installer; without it Games is stripped. Angel types the signing password; never ask for it, read it or store it. Wait for Angel to say it finished.
+Start `npm run build:signed` in a Terminal tab titled "signed build" and link it (no terminal tool: give the command in a code block). It includes Games by default, which every public installer needs; never pass `-NoGames` for a release. Angel types the signing password; never ask for it, read it or store it. Wait for Angel to say it finished.
 
 Upgrade check: Angel runs the new installer over his installed public version and opens the app once. Playlists, Liked Songs, settings, stats and the queue must survive. A loss stops the release.
 

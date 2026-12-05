@@ -17,6 +17,7 @@ import {
   Repeat,
   Settings2,
   Sparkles,
+  AppWindow,
   type LucideIcon,
 } from "lucide-react";
 import { invoke } from "@tauri-apps/api/core";
@@ -108,6 +109,7 @@ export const AREAS: Record<string, Area> = {
   },
   "volume leveling": { Icon: AudioLines, go: measureLibrary, cta: "Even out older files" },
   "mini player": { Icon: PictureInPicture2 },
+  window: { Icon: AppWindow },
   island: { Icon: PanelTop },
   "dynamic island": {
     Icon: PanelTop,

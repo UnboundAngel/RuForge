@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, WebviewWindow};
+use tauri::{AppHandle, Webview};
 
 use super::rollups::{ensure_rollups, NamedCount};
 use super::{activity_dir, app_data_dir, reject_remote, run_blocking, StatValue};
@@ -71,7 +71,7 @@ fn detail_from_days(
 #[tauri::command]
 pub async fn stats_item(
     app: AppHandle,
-    webview: WebviewWindow,
+    webview: Webview,
     query: StatsItemQuery,
 ) -> Result<StatsItemDetail, String> {
     reject_remote(&webview)?;

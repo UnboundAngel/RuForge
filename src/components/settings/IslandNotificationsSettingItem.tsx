@@ -19,7 +19,7 @@ export function IslandNotificationsSettingItem() {
     <>
       <SettingItem
         title="Dynamic Island over other apps"
-        description="When active shows it only for playback, downloads and new uploads. Off keeps the top of your screen clear."
+        description="When active means it only shows up for playback, downloads and new uploads."
         keywords="dynamic island overlay always hide off other apps top of screen"
         control={
           <div className="flex p-1.5 bg-[color:var(--rf-set-well)] rounded-2xl shadow-[inset_0_2px_8px_rgba(0,0,0,0.6)] border border-white/5">
@@ -46,7 +46,7 @@ export function IslandNotificationsSettingItem() {
       />
       <SettingItem
         title="Notifications in island"
-        description="The bell opens notifications inside the Dynamic Island. Tapping the empty island opens them too."
+        description="The bell opens your notifications in the island. Tapping the empty island works too."
         keywords="bell dynamic island"
         active={on}
         control={<Switch checked={on} onChange={() => updateSetting("notificationsInIsland", !on)} />}

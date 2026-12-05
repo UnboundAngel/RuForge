@@ -1,15 +1,13 @@
 export type DraftRelease = { version: string; body: string };
 
+/** The release the Settings > Debugging What's New preview pretends to have installed. */
+export const MOCK_POST_INSTALL_VERSION = "0.11.1";
+
 /** Mirrors a real `updater.json` body for the Settings > Debugging What's New preview. */
 export const MOCK_POST_INSTALL_JSON = JSON.stringify({
   notes: [
-    "# Follow your channels",
-    "- **Library**: A YouTube-style home with your feed, channel shelves and creator pages.",
-    "- **Follow**: Follow channels, get new uploads in a notification center, and auto-download them if you like.",
-    "- **Music**: Playlists, YouTube Music recommendations with previews, one search bar, and import from screenshots.",
-    "- **Island**: Downloads and notices show at the top of your screen while RuForge is in the background.",
-    "- **Downloads**: Playlists list in seconds, storage is checked before a download starts, and errors say what to fix.",
-    "- **Fixes**: Steadier playback, downloads that clean up after themselves, and yt-dlp and ffmpeg that close with RuForge.",
+    "# An early Christmas present",
+    "- **Also**: You can drag a YouTube link in now, the X button actually quits with the tray off, most of the Settings tooltips got rewritten, and a pile of smaller fixes are in the changelog.",
   ].join("\n"),
 });
 

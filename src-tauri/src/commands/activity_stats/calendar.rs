@@ -1,7 +1,7 @@
 //! Calendar grid and hour-by-weekday clock.
 
 use serde::Serialize;
-use tauri::{AppHandle, WebviewWindow};
+use tauri::{AppHandle, Webview};
 
 use super::rollups::ensure_rollups;
 use super::{
@@ -23,7 +23,7 @@ pub struct CalendarDay {
 #[tauri::command]
 pub async fn stats_calendar(
     app: AppHandle,
-    webview: WebviewWindow,
+    webview: Webview,
     year: i32,
 ) -> Result<Vec<CalendarDay>, String> {
     reject_remote(&webview)?;
@@ -65,7 +65,7 @@ fn empty_clock() -> Vec<Vec<StatValue<f64>>> {
 #[tauri::command]
 pub async fn stats_clock(
     app: AppHandle,
-    webview: WebviewWindow,
+    webview: Webview,
     area: String,
     range: StatsRange,
 ) -> Result<ClockMatrix, String> {

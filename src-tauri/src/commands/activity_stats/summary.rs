@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use serde::Serialize;
-use tauri::{AppHandle, WebviewWindow};
+use tauri::{AppHandle, Webview};
 
 use super::rollups::{ensure_rollups, DayAgg, RollupsFile};
 use super::{
@@ -102,7 +102,7 @@ pub(crate) fn compute_summary(
 #[tauri::command]
 pub async fn stats_summary(
     app: AppHandle,
-    webview: WebviewWindow,
+    webview: Webview,
     range: StatsRange,
 ) -> Result<StatsSummary, String> {
     reject_remote(&webview)?;

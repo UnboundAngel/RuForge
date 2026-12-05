@@ -1,0 +1,30 @@
+/* Christmas Achievements banner: cranberry night with a pink glow where the cards are held. */
+.rf-wn-banner {
+  background:
+    radial-gradient(60% 120% at 80% 55%, #7a1430 0%, transparent 70%),
+    radial-gradient(70% 90% at 10% 0%, rgb(255 120 150 / 0.16) 0%, transparent 65%),
+    linear-gradient(160deg, #3b0814 0%, #22050d 55%, #14030a 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 160 185 / 0.12);
+}
+
+.rf-wn-banner-rays {
+  background: repeating-conic-gradient(from 0deg at 79% 58%, rgb(255 190 210 / 0.07) 0deg 4deg, transparent 4deg 12deg);
+  mask-image: radial-gradient(45% 80% at 79% 58%, #000 0%, transparent 100%);
+}
+
+.rf-wn-banner-glow {
+  background: radial-gradient(closest-side, rgb(255 92 130 / 0.38), transparent);
+  filter: blur(6px);
+}
+
+/* Depth in the banner's own wine hue so the cards never sit on a grey halo. */
+.rf-wn-banner-card {
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 10px 14px rgb(30 2 10 / 0.6));
+}
+
+.rf-wn-banner-cta {
+  background: linear-gradient(180deg, #ffe0e8 0%, #ffb3c6 100%);
+  box-shadow: 0 4px 14px rgb(255 90 130 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.7);
+}
+

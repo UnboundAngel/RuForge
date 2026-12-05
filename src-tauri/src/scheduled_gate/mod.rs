@@ -6,7 +6,7 @@ mod remote;
 mod unlock;
 
 use serde::Serialize;
-use tauri::{AppHandle, WebviewWindow};
+use tauri::{AppHandle, Webview};
 pub use unlock::ScheduledFeature;
 
 mod features {
@@ -34,7 +34,7 @@ pub struct ScheduledStatus {
     unlocked: bool,
 }
 
-fn require_main(webview: &WebviewWindow) -> Result<(), String> {
+fn require_main(webview: &Webview) -> Result<(), String> {
     match webview.label() {
         "main" => Ok(()),
         other => Err(format!("scheduled features refused webview label: {other}")),
@@ -42,7 +42,7 @@ fn require_main(webview: &WebviewWindow) -> Result<(), String> {
 }
 
 #[tauri::command]
-pub fn scheduled_status(webview: WebviewWindow) -> Result<Vec<ScheduledStatus>, String> {
+pub fn scheduled_status(webview: Webview) -> Result<Vec<ScheduledStatus>, String> {
     require_main(&webview)?;
     Ok(MANIFEST
         .iter()
@@ -55,7 +55,7 @@ pub fn scheduled_status(webview: WebviewWindow) -> Result<Vec<ScheduledStatus>, 
 #[tauri::command]
 pub async fn scheduled_invoke(
     app: AppHandle,
-    webview: WebviewWindow,
+    webview: Webview,
     id: String,
     method: String,
     args: serde_json::Value,

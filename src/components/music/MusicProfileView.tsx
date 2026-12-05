@@ -9,10 +9,8 @@ import type { MediaFile } from "@/types";
 import { cn } from "@/lib/utils";
 import { openExplorerForLogin } from "@/lib/openExplorerForLogin";
 import { sanitizeYoutubeAvatarUrl } from "@/lib/youtubeAvatarUrl";
-import {
-  formatYoutubeHandleLabel,
-  youtubeProfileHoverLabel,
-} from "@/lib/youtubeProfileSession";
+import { formatYoutubeHandleLabel, youtubeProfileHoverLabel } from "@/lib/youtubeProfileSession";
+import { ProfileAchievementsRow } from "@/components/achievements/ProfileAchievementsRow";
 import { fileMatchesArtistKey, primaryArtist } from "./musicArtist";
 import { musicTrackIdentityKey } from "./musicShelfDedup";
 import { LikedSongsCover, TrackMosaicCover } from "./LikedSongsCover";
@@ -576,6 +574,8 @@ export function MusicProfileView({ onBack }: Props) {
             />
           </div>
         </section>
+
+        <ProfileAchievementsRow />
 
         {!listenReady && <HighlightsLoading />}
 

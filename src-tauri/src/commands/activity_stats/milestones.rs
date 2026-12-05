@@ -5,13 +5,15 @@ use std::path::Path;
 
 use chrono::{TimeZone, Utc};
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, WebviewWindow};
+use tauri::{AppHandle, Webview};
 
 use super::bests::compute_bests;
 use super::rollups::{ensure_rollups, milestones_path, RollupsFile, SCHEMA_V};
 use super::streaks::compute_streaks;
 use super::summary::sum_days;
-use super::{activity_dir, app_data_dir, now_ms, reject_remote, run_blocking};
+use super::{
+    activity_dir, app_data_dir, lock_milestones, now_ms, ping_milestones, reject_remote, run_blocking,
+};
 use crate::commands::music_playlists::write_atomic;
 
 struct MilestoneDef {
@@ -322,14 +324,17 @@ pub struct MilestoneNote {
 #[tauri::command]
 pub async fn stats_milestones(
     app: AppHandle,
-    webview: WebviewWindow,
+    webview: Webview,
 ) -> Result<Vec<MilestoneRow>, String> {
     reject_remote(&webview)?;
     run_blocking(move || {
         let dir = activity_dir(&app)?;
         let app_data = app_data_dir(&app)?;
         let rollups = ensure_rollups(&dir, &app_data)?;
-        let _ = evaluate_milestones_from(&dir, &app_data, &rollups);
+        let _guard = lock_milestones();
+        if evaluate_milestones_from(&dir, &app_data, &rollups) {
+            ping_milestones(&app);
+        }
         Ok(load_milestones(&dir).crossed)
     })
     .await
@@ -338,11 +343,12 @@ pub async fn stats_milestones(
 #[tauri::command]
 pub async fn stats_take_milestone_notes(
     app: AppHandle,
-    webview: WebviewWindow,
+    webview: Webview,
 ) -> Result<Vec<MilestoneNote>, String> {
     reject_remote(&webview)?;
     run_blocking(move || {
     let dir = activity_dir(&app)?;
+    let _guard = lock_milestones();
     let mut file = load_milestones(&dir);
     let notes: Vec<MilestoneNote> = file
         .pending_notes

@@ -131,6 +131,10 @@ export default function IslandOverlayApp() {
   useIslandFollowActiveMonitor(visible && !anyExpanded);
 
   useEffect(() => {
+    void invoke("set_island_expanded", { expanded: anyExpanded }).catch(() => {});
+  }, [anyExpanded]);
+
+  useEffect(() => {
     if (!anyExpanded) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setExpandedTarget(null);

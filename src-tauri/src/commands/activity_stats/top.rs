@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use serde::Serialize;
-use tauri::{AppHandle, WebviewWindow};
+use tauri::{AppHandle, Webview};
 
 use super::rollups::{ensure_rollups, NamedCount, RollupsFile};
 use super::{
@@ -156,7 +156,7 @@ fn top_from_rollups(
 #[tauri::command]
 pub async fn stats_top(
     app: AppHandle,
-    webview: WebviewWindow,
+    webview: Webview,
     area: String,
     metric: String,
     range: StatsRange,

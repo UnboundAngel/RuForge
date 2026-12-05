@@ -400,7 +400,7 @@ function ExportBundleDialog({
       titleId="export-bundle-title"
       title="Export bundle"
       icon={FolderOutput}
-      description="Copy library media and sidecars to a folder or removable drive."
+      description="Copy your library to a folder or USB drive."
       zIndexClass="z-[200]"
       footer={footer}
     >

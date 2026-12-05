@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { motion } from "motion/react";
 import { formatAge } from "@/components/library/youtubeFeed";
+import { HoverMarqueeText } from "@/components/music/HoverMarqueeText";
 import { notificationBody, notificationHeadline, notificationKicker, type NotificationKicker } from "@/notifications/panelModel";
 import type { NotificationActionId, NotificationItem } from "@/notifications/types";
 import { NotificationDevCard } from "./NotificationDevCard";
@@ -38,8 +40,9 @@ function quietBadge(item: NotificationItem): boolean {
 }
 
 export function NotificationRow({ item, channelName, onAction, onMarkRead, onContextMenu, compact = false, flat = false }: Props) {
+  const [hovered, setHovered] = useState(false);
   if (item.kind === "stats-milestone") {
-    return <NotificationMilestoneRow item={item} onMarkRead={onMarkRead} onContextMenu={onContextMenu} compact={compact} />;
+    return <NotificationMilestoneRow item={item} onAction={onAction} onMarkRead={onMarkRead} onContextMenu={onContextMenu} compact={compact} />;
   }
   if (item.source === "dev") {
     return <NotificationDevCard item={item} onAction={onAction} onMarkRead={onMarkRead} onContextMenu={onContextMenu} compact={compact} />;
@@ -49,11 +52,14 @@ export function NotificationRow({ item, channelName, onAction, onMarkRead, onCon
   const { title, detail } = notificationBody(item, kicker);
   const age = formatAge(item.createdAt / 1000);
   const read = item.read;
+  const titleTone = read ? "text-[12px] text-stone-400" : "text-[13px] text-stone-50";
   return (
     <motion.li
       layout="position"
       variants={ROW_ENTER}
       onContextMenu={(e) => onContextMenu(item, e)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       className={`group relative flex items-center rounded-2xl transition-colors duration-150 focus-within:bg-white/[0.06] hover:bg-white/[0.06] ${
         compact
           ? `gap-2.5 py-1.5 pl-1.5 pr-1.5 ${flat ? "" : "bg-white/[0.03]"}`
@@ -71,14 +77,16 @@ export function NotificationRow({ item, channelName, onAction, onMarkRead, onCon
         <NotificationPrimaryAction item={item} onAction={onAction} />
       </NotificationThumb>
       <div className="min-w-0 flex-1">
-        <p className="flex min-w-0 items-baseline gap-1.5 text-[11px] font-semibold">
-          <span className={`truncate ${read ? "text-stone-500" : TONE[kicker.tone]}`}>{kicker.text}</span>
+        <div className="flex min-w-0 items-baseline gap-1.5 text-[11px] font-semibold">
+          <HoverMarqueeText text={kicker.text} active={hovered} className={read ? "text-stone-500" : TONE[kicker.tone]} />
           <span className="shrink-0 font-medium text-stone-600">{age}</span>
-        </p>
-        <p data-tooltip={compact ? title : undefined} className={`mt-0.5 font-semibold leading-snug ${compact ? "truncate" : "line-clamp-2"} ${read ? "text-[12px] text-stone-400" : "text-[13px] text-stone-50"}`}>
-          {title}
-        </p>
-        {detail && !read ? <p className="mt-0.5 truncate text-[11px] text-stone-500">{detail}</p> : null}
+        </div>
+        {compact ? (
+          <HoverMarqueeText text={title} active={hovered} className={`mt-0.5 font-semibold leading-snug ${titleTone}`} />
+        ) : (
+          <p className={`mt-0.5 line-clamp-2 font-semibold leading-snug ${titleTone}`}>{title}</p>
+        )}
+        {detail && !read ? <HoverMarqueeText text={detail} active={hovered} className="mt-0.5 text-[11px] text-stone-500" /> : null}
       </div>
       <NotificationSideActions item={item} onAction={onAction} onMarkRead={onMarkRead} dense={compact} />
     </motion.li>

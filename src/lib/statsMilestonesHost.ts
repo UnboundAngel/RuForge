@@ -14,11 +14,20 @@ function isMainWindow(): boolean {
   }
 }
 
+const drainedListeners = new Set<() => void>();
+
+/** Runs after a drain recorded at least one milestone note, so open views can pick up the new tier. */
+export function onMilestoneNotesDrained(fn: () => void): () => void {
+  drainedListeners.add(fn);
+  return () => {
+    drainedListeners.delete(fn);
+  };
+}
+
 async function drainNotes(): Promise<void> {
   try {
-    const notes = await statsTakeMilestoneNotes();
+    const notes = (await statsTakeMilestoneNotes()).filter(isMilestoneNote);
     for (const note of notes) {
-      if (!isMilestoneNote(note)) continue;
       recordNotification({
         id: `stats:${note.id}`,
         source: "stats",
@@ -34,6 +43,7 @@ async function drainNotes(): Promise<void> {
         record: note.value != null ? { value: note.value, previous: note.previous, titles: note.titles } : undefined,
       });
     }
+    if (notes.length) drainedListeners.forEach((fn) => fn());
   } catch (e) {
     console.warn("[statsMilestones] drain failed", e);
   }

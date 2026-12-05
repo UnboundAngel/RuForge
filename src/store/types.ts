@@ -47,7 +47,8 @@ export type MusicDetail =
   | { kind: "liked"; backTo?: "profile" }
   | { kind: "playlist"; id: string }
   | { kind: "profile" }
-  | { kind: "stats"; backTo?: "profile" };
+  | { kind: "stats"; backTo?: "profile" }
+  | { kind: "achievements"; family?: string; tier?: string };
 
 /** Signed-in YouTube account read from the embedded Explorer session. */
 export type YouTubeExplorerProfile = {
@@ -133,6 +134,8 @@ export function normalizeIslandMode(raw: unknown): IslandMode {
 
 export interface RuforgeSettings {
   launchAtStartup: boolean;
+  /** Set once RuForge has applied `launchAtStartup` to Windows; after that the OS entry is the truth. */
+  launchAtStartupRegistered: boolean;
   minimizeToTray: boolean;
   /** When true, yt-dlp extracts audio only (`-x`) using `downloadAudioFormat`. */
   downloadAudioOnly: boolean;
@@ -245,6 +248,7 @@ export function clampMiniGhostOpacity(raw: unknown): number {
 
 export const DEFAULT_SETTINGS: RuforgeSettings = {
   launchAtStartup: true,
+  launchAtStartupRegistered: false,
   minimizeToTray: true,
   downloadAudioOnly: false,
   rememberAudioOnlyDefault: false,

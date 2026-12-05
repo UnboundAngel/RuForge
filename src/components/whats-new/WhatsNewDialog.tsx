@@ -9,7 +9,13 @@ import { UpdaterReleaseNotesMarkdown } from "../UpdaterLayers";
 import { AREAS, FALLBACK_AREA } from "./areas";
 import { BESIDE_STAGE, FeatureList, LeadFeature, splitLead } from "./WhatsNewFeatures";
 import { WhatsNewPreview } from "./WhatsNewPreview";
+import { openAchievementCard } from "../achievements/openAchievements";
+import { AchievementsBanner } from "./AchievementsBanner";
 import { AchievementsStage } from "./WhatsNewSneakPeek";
+import { WhatsNewSnow } from "./WhatsNewSnow";
+
+// The Christmas special dresses up its own notes only; later releases open plain.
+const CHRISTMAS_VERSION = "0.11.1";
 
 // Redirect on ruforge.app so the invite can change without an app update.
 const DISCORD_PAGE = "https://ruforge.app/discord";
@@ -58,6 +64,11 @@ type Props = {
 export function WhatsNewDialog({ open, version, notes, onDismiss, onOpenChangelog }: Props) {
   const content = useMemo(() => parseWhatsNew(notes), [notes]);
   const { headline, tiles, extras } = content;
+  const christmas = version === CHRISTMAS_VERSION;
+  // Held here so peeking at a preview and coming back does not wrap the present again.
+  const [unwrapped, setUnwrapped] = useState(false);
+  const unwrap = useCallback(() => setUnwrapped(true), []);
+  const stageUnwrap = christmas && !unwrapped ? unwrap : undefined;
   const [previewKey, setPreviewKey] = useState<string | null>(null);
   const [direction, setDirection] = useState<SwapDirection>("forward");
   const gridRef = useRef<HTMLDivElement>(null);
@@ -77,7 +88,10 @@ export function WhatsNewDialog({ open, version, notes, onDismiss, onOpenChangelo
   }, []);
 
   useEffect(() => {
-    if (!open) setPreviewKey(null);
+    if (!open) {
+      setPreviewKey(null);
+      setUnwrapped(false);
+    }
   }, [open]);
 
   // Escape steps back to the grid first; the dialog itself closes through its backdrop, X and Got it.
@@ -110,7 +124,8 @@ export function WhatsNewDialog({ open, version, notes, onDismiss, onOpenChangelo
       titleId="ruforge-whats-new-title"
       title={headline ?? (version ? `What's new in ${version}` : "What's New")}
       titleClassName="rf-settings-page-title text-[1.5rem] font-normal leading-tight"
-      eyebrow={null}
+      eyebrow={christmas ? `RuForge ${version}` : null}
+      decor={christmas ? <WhatsNewSnow /> : undefined}
       bodyClassName="flex flex-col overflow-hidden !p-0"
       maxWidthClass="max-w-3xl"
       maxHeightClass="max-h-[min(90vh,860px)]"
@@ -157,6 +172,16 @@ export function WhatsNewDialog({ open, version, notes, onDismiss, onOpenChangelo
             onGo={go}
             minHeight={gridHeight.current}
           />
+        ) : christmas ? (
+          // Achievements is the whole gift; everything else waits in one line so the present is not buried in tiles.
+          <div ref={gridRef} className="flex flex-col">
+            <AchievementsBanner onOpen={() => go(() => openAchievementCard())} onUnwrap={stageUnwrap} />
+            {extras.map((line) => (
+              <p key={line} className="mt-3 px-1 text-[12px] leading-relaxed text-stone-500">
+                {line}
+              </p>
+            ))}
+          </div>
         ) : tiles.length > 0 ? (
           <div ref={gridRef} className="flex flex-col">
             {lead ? (

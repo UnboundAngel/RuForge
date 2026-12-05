@@ -109,7 +109,10 @@ export async function ensureSessionProbeWebview(): Promise<boolean> {
   }
 }
 
-export async function runExplorerProfileProbe(reason: string): Promise<void> {
+export async function runExplorerProfileProbe(
+  reason: string,
+  ticksOverride?: number,
+): Promise<void> {
   const needsProbe = sessionNeedsExplorerProbe(reason);
   const { youtubeSessionStatus, youtubeExplorerProfile } =
     useRuforgeStore.getState();
@@ -137,7 +140,8 @@ export async function runExplorerProfileProbe(reason: string): Promise<void> {
 
   const uiLabel = EMBEDDED_EXPLORER_WEBVIEW_LABEL;
   const bootLabel = EXPLORER_SESSION_PROBE_WEBVIEW_LABEL;
-  const ticks = identityOnly ? IDENTITY_PROBE_TICKS : PROBE_INTERNAL_TICKS;
+  const ticks =
+    ticksOverride ?? (identityOnly ? IDENTITY_PROBE_TICKS : PROBE_INTERNAL_TICKS);
   const script = buildExplorerProfileProbeScript(ticks);
 
   try {

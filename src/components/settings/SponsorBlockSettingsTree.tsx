@@ -162,7 +162,7 @@ export const SponsorBlockSettingsTree: React.FC = () => {
             . Licensed under the SponsorBlock database terms.
           </p>
           <SettingsDescription
-            description="Crowdsourced segments for sponsors and intros on downloaded YouTube videos. Cached beside each file via the privacy-preserving hash API."
+            description="Skips sponsors and intros in downloaded YouTube videos, marked by other viewers."
             forceClose={forceCloseDesc}
           />
         </div>

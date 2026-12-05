@@ -1,12 +1,13 @@
 {
-  "updated": "2026-12-03",
-  "version": "0.11.0",
+  "updated": "2026-12-05",
+  "version": "0.11.1",
   "areas": [
     {
       "id": "downloading",
       "title": "Downloading",
       "features": [
         { "name": "Paste a link", "what": "Paste a YouTube link to save a video or song to your computer." },
+        { "name": "Drag a link in", "what": "Drag a YouTube link into the app and it loads like a pasted one.", "since": "0.11.1" },
         { "name": "Audio-only downloads", "what": "Save just the sound of a video as a song file.", "since": "0.1.5" },
         { "name": "Playlist downloads", "what": "Paste a playlist link and save each song or video into its own folder.", "since": "0.1.8" },
         { "name": "Batch downloads", "what": "Add several links at once and track each one's progress.", "since": "0.4.0" },
@@ -114,7 +115,10 @@
         { "name": "Drag to the queue", "what": "Drop selected songs on the queue to play next or on the player bar to play now.", "since": "0.11.0" },
         { "name": "Reorder and merge playlists", "what": "Drag playlists in Your Library to reorder them, or hold one over another to merge, with Undo.", "since": "0.11.0" },
         { "name": "Merge suggestions", "what": "A new playlist that looks like one you have offers to merge into it instead.", "since": "0.11.0" },
-        { "name": "Playlist covers", "what": "Drop an image on a playlist header to set its cover; Liked Songs gets its own cover and banner.", "since": "0.11.0" }
+        { "name": "Playlist covers", "what": "Drop an image on a playlist header to set its cover; Liked Songs gets its own cover and banner.", "since": "0.11.0" },
+        { "name": "Achievements", "what": "33 achievement cards for downloading, listening, watch time, data pulled, streaks and imported playlists, rarer as you climb.", "since": "0.11.1" },
+        { "name": "Achievements on your profile", "what": "Your Music profile shows your best card per category, and See all opens every tier with progress to the next.", "since": "0.11.1" },
+        { "name": "Notes on the back", "what": "Click a collected card to turn it over and read a handwritten note from the dev.", "since": "0.11.1" }
       ]
     },
     {

@@ -1,0 +1,118 @@
+/* Card backs on the Achievements page. Units: 1em is one card design unit (card width / 200), so the
+   back scales with the deck exactly like the face does. */
+
+.ach-flipbox {
+  container-type: inline-size;
+  perspective: 1100px;
+}
+.ach-flip {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.62s var(--ach-ease);
+}
+.ach-flip[data-flipped] { transform: rotateY(180deg); }
+.ach-flip > .ach-face { backface-visibility: hidden; }
+
+.ach-back {
+  position: absolute;
+  inset: 0;
+  font-size: 0.5cqi;
+  border-radius: 14em;
+  overflow: hidden;
+  backface-visibility: hidden;
+  transform: rotateY(180deg);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.5) inset, 0 0 0 1px rgb(0 0 0 / 0.25);
+}
+.ach-back-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* Mirrored, as if the front's ink soaked through the stock. */
+.ach-back-tex { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transform: scaleX(-1); }
+.ach-back[data-sealed] .ach-back-tex { filter: grayscale(0.45) brightness(0.7); }
+
+/* The ink the printed pattern uses: the rank's light, lifted toward white so it reads on every part of the art. */
+.ach-back { --ink: color-mix(in oklab, var(--tint) 70%, #fff); --shade: rgb(6 6 10 / 0.55); }
+
+.ach-back-stock { fill: none; stroke: #ece6da; stroke-width: 9; }
+.ach-back-ground { fill: rgb(6 6 10 / 0.3); }
+.ach-back-lattice { fill: none; stroke: var(--ink); stroke-width: 0.6; opacity: 0.38; }
+.ach-back-dot { fill: var(--ink); opacity: 0.5; }
+.ach-back-fan { fill: var(--shade); stroke: var(--ink); stroke-width: 0.8; }
+.ach-back-fan-line { fill: none; stroke: var(--ink); stroke-width: 0.6; opacity: 0.6; }
+.ach-back-rosette { fill: var(--shade); stroke: var(--ink); stroke-width: 0.9; stroke-linejoin: round; }
+.ach-back-frame { fill: none; stroke: var(--ink); stroke-width: 1.1; opacity: 0.85; }
+.ach-back-frame-thin { stroke-width: 0.5; opacity: 0.55; }
+.ach-back-pip { fill: var(--ink); stroke: rgb(6 6 10 / 0.7); stroke-width: 1.4; paint-order: stroke; }
+
+.ach-back-halo { fill: var(--shade); stroke: var(--ink); stroke-width: 0.6; stroke-opacity: 0.6; }
+.ach-back-seal-hi { stop-color: color-mix(in oklab, var(--tint) 80%, #fff); }
+.ach-back-seal-lo { stop-color: color-mix(in oklab, var(--tint) 55%, #000); }
+.ach-back-seal-ring { fill: none; stroke: rgb(0 0 0 / 0.28); stroke-width: 1; }
+.ach-back-mark {
+  left: 50%;
+  top: 50%;
+  width: 34em;
+  height: 34em;
+  position: absolute;
+  translate: -50% -50%;
+  filter: drop-shadow(0 1.5em 1.5em rgb(0 0 0 / 0.35));
+}
+.ach-back-mark svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* The note: a cream slip tucked into the frame, written in pen. */
+.ach-note {
+  position: absolute;
+  left: 25em;
+  right: 25em;
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  gap: 4em;
+  padding: 16em 13em 14em 15em;
+  background: #f6f0e2;
+  border-radius: 2em;
+  box-shadow: 0 2em 6em rgb(0 0 0 / 0.5), 0 0 0 0.6em rgb(0 0 0 / 0.08);
+  rotate: -1.6deg;
+  color: #23305a;
+  font-family: var(--font-hand);
+}
+/* Ruled lines drawn per line box so the writing always sits on them. */
+.ach-note p {
+  margin: 0;
+  font-size: 18em;
+  line-height: 1.3em;
+  background: repeating-linear-gradient(180deg, transparent 0 calc(1.3em - 1px), rgb(70 110 170 / 0.22) calc(1.3em - 1px) 1.3em);
+  text-wrap: pretty;
+}
+/* The logo's red fill inside its black ink line; a named playlist or channel swaps the fill for its art's color. */
+.ach-note-logo,
+.ach-note-word {
+  color: var(--word, #d83a36);
+  -webkit-text-stroke: 0.05em #1d1d1f;
+  paint-order: stroke fill;
+}
+.ach-note-word { --word: #23305a; }
+/* The playlist's cover, taped over the slip's corner like a photo. */
+.ach-note-cover {
+  position: absolute;
+  top: -26em;
+  right: -6em;
+  width: 44em;
+  height: 44em;
+  object-fit: cover;
+  border: 2.5em solid #fbf8f1;
+  border-radius: 1.5em;
+  rotate: 7deg;
+  box-shadow: 0 2em 5em rgb(0 0 0 / 0.45);
+}
+.ach-note > span {
+  align-self: flex-end;
+  font-size: 19em;
+  line-height: 1.2;
+  rotate: -4deg;
+  color: #34478a;
+}
+.ach-note > span::before { content: "- "; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ach-flip { transition: none; }
+}

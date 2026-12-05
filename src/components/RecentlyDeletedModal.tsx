@@ -183,11 +183,8 @@ export function RecentlyDeletedModal({ open, onClose }: Props) {
         await new Promise((r) => setTimeout(r, 380));
         removeFromList(entry.id);
         notify("Restored to your library.");
-        void fetchEntries({
-          manageLoadingStart: false,
-          skipPosterBackfill: true,
-          skipScrubBackfill: true,
-        });
+        void useRuforgeStore.getState().refreshStorageStats();
+        void fetchEntries({ manageLoadingStart: false, skipPosterBackfill: true, skipScrubBackfill: true });
       } else if (!result.recoverable) {
         notify(`Files are no longer in the system ${systemTrashName()}.`, "warning");
         await refresh();

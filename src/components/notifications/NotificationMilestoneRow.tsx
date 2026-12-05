@@ -1,11 +1,15 @@
 import { motion, useReducedMotion } from "motion/react";
 import { Check, Trophy } from "lucide-react";
 import { formatAge } from "@/components/library/youtubeFeed";
-import type { NotificationItem } from "@/notifications/types";
+import type { NotificationActionId, NotificationItem } from "@/notifications/types";
+import { achievementTier } from "@/components/achievements/achievementCatalog";
+import { AchievementBanner, AchievementStreakBanner } from "@/components/achievements/AchievementFace";
+import { CARD_NOTES } from "@/components/achievements/page/cardNotes";
 import { NotificationRecordRow, recordKind } from "./NotificationRecordRow";
 
 type Props = {
   item: NotificationItem;
+  onAction: (item: NotificationItem, action: NotificationActionId) => void;
   onMarkRead: (item: NotificationItem) => void;
   onContextMenu: (item: NotificationItem, e: React.MouseEvent) => void;
   compact?: boolean;
@@ -62,8 +66,8 @@ function StreakFlame({ read, reduceMotion }: { read: boolean; reduceMotion: bool
 const checkClass =
   "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-stone-500 opacity-0 transition-[opacity,color,background-color] duration-150 hover:bg-white/[0.07] hover:text-stone-100 focus-visible:bg-white/[0.07] focus-visible:text-stone-100 focus-visible:opacity-100 focus-visible:outline-none group-focus-within:opacity-100 group-hover:opacity-100";
 
-/** A stats achievement. Streaks show the flame, the count and the week; other milestones get a trophy and two lines. */
-export function NotificationMilestoneRow({ item, onMarkRead, onContextMenu, compact = false }: Props) {
+/** A stats milestone. Achievement tiers wear their banner art; older streak rows keep the flame and week, anything else a trophy. */
+export function NotificationMilestoneRow({ item, onAction, onMarkRead, onContextMenu, compact = false }: Props) {
   const reduceMotion = useReducedMotion();
   const streak = streakDays(item.title);
   const record = streak == null ? recordKind(item) : null;
@@ -72,17 +76,33 @@ export function NotificationMilestoneRow({ item, onMarkRead, onContextMenu, comp
   }
   const read = item.read;
   const age = formatAge(item.createdAt / 1000);
+  const tier = achievementTier(item.id);
   return (
     <motion.li
       layout="position"
       variants={ROW_ENTER}
-      data-tooltip={item.subtitle ?? undefined}
+      data-tooltip={tier ? undefined : (item.subtitle ?? undefined)}
       onContextMenu={(e) => onContextMenu(item, e)}
-      className={`group relative flex items-center gap-3 rounded-2xl py-2 pl-3 pr-1.5 transition-colors duration-150 focus-within:bg-white/[0.06] hover:bg-white/[0.06] ${
-        compact || !read ? "bg-white/[0.03]" : ""
+      className={`group relative flex items-center rounded-2xl transition-colors duration-150 focus-within:bg-white/[0.06] hover:bg-white/[0.06] ${
+        tier ? "gap-1.5 p-1.5" : `gap-3 py-2 pl-3 pr-1.5 ${compact || !read ? "bg-white/[0.03]" : ""}`
       }`}
     >
-      {streak != null ? (
+      {tier ? (
+        <button
+          type="button"
+          aria-label={`${tier.title}: open in Achievements`}
+          onClick={() => onAction(item, "open-achievements")}
+          className={`relative block min-w-0 flex-1 cursor-pointer rounded-xl text-left transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--accent)] ${read ? "opacity-60 group-hover:opacity-100" : ""}`}
+        >
+          {tier.family === "streak" ? (
+            <AchievementStreakBanner tier={tier} width="fill" days={streak ?? tier.threshold} age={age} />
+          ) : (
+            <AchievementBanner tier={tier} width="fill" title={tier.title} sub={age} />
+          )}
+          {/* People meet achievements here first, so this is where they learn the card backs carry a note. */}
+          {CARD_NOTES[tier.id] ? <span className="ach-note-tag">i left you a note</span> : null}
+        </button>
+      ) : streak != null ? (
         <>
           <StreakFlame read={read} reduceMotion={reduceMotion} />
           <div className="min-w-0 flex-1">

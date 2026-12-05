@@ -528,6 +528,7 @@ function explorerProfileProbeInner(): string {
     ${profileNameProbeHelper()}
       try {
         if (!__rf_tauri_emit) return;
+        var rfHost = String(window.location.hostname || "").toLowerCase(); if (rfHost !== "youtube.com" && rfHost.slice(-12) !== ".youtube.com") return;
         var loggedInCfg = false;
         var loggedOut = false;
         try {
@@ -598,9 +599,7 @@ function explorerProfileProbeInner(): string {
           emit(null);
           return;
         }
-        if (!signedIn) {
-          if (__rf_attempt < __rf_max) return;
-        }
+        if (!signedIn) { if (__rf_attempt < __rf_max) return; emit(null); return; }
         if (!channelHandle && __rf_attempt >= 4 && __rf_attempt <= 6 && !window.__rf_menu_opened) {
           try {
             var menuBtn = rfDeepQuery(

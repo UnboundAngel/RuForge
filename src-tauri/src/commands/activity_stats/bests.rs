@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use serde::Serialize;
-use tauri::{AppHandle, WebviewWindow};
+use tauri::{AppHandle, Webview};
 
 use super::rollups::ensure_rollups;
 use super::{activity_dir, app_data_dir, reject_remote, run_blocking, StatValue};
@@ -180,7 +180,7 @@ pub(crate) fn compute_bests(dir: &Path, app_data: &Path) -> Result<StatsBests, S
 }
 
 #[tauri::command]
-pub async fn stats_bests(app: AppHandle, webview: WebviewWindow) -> Result<StatsBests, String> {
+pub async fn stats_bests(app: AppHandle, webview: Webview) -> Result<StatsBests, String> {
     reject_remote(&webview)?;
     run_blocking(move || compute_bests(&activity_dir(&app)?, &app_data_dir(&app)?)).await
 }

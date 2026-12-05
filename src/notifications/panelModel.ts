@@ -19,6 +19,7 @@ const CLOSING_ACTIONS: ReadonlySet<NotificationActionId> = new Set([
   "open-explorer",
   "play",
   "open-storage-settings",
+  "open-achievements",
 ]);
 
 export function actionClosesPopover(action: NotificationActionId): boolean {

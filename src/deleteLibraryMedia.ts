@@ -58,6 +58,7 @@ export async function deleteLibraryMedia(
   try {
     const result = await deleteMediaAtPath(file.path);
     clearPlaybackStateForDeletedPaths([file.path]);
+    void useRuforgeStore.getState().refreshStorageStats();
     const sourceUrl = file.sourceUrl?.trim();
     if (sourceUrl) {
       await removeQueueJobsForSourceUrl(sourceUrl);

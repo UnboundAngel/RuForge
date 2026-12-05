@@ -41,6 +41,7 @@ import {
 import { WhatsNewDialog } from "./components/whats-new/WhatsNewDialog";
 import { useDebugUpdaterPreview } from "./hooks/useDebugUpdaterPreview";
 import { useUpdateAvailableBridge } from "./hooks/useUpdateAvailableBridge";
+import { useBackgroundUpdateChecks } from "./hooks/useBackgroundUpdateChecks";
 import { useToolsInstall } from "./hooks/useToolsInstall";
 import {
   buildPostInstallPayload,
@@ -599,13 +600,13 @@ function App() {
           notify(`Update v${result.version} found. Downloading…`);
           await handleInstallRestartRef.current();
         }
-        return;
+        return result.kind;
       }
       if (result.kind === "up-to-date") {
         if (userInitiated) {
           notify(`You're up to date (v${result.currentVersion}).`);
         }
-        return;
+        return result.kind;
       }
       if (userInitiated) {
         notify(
@@ -615,6 +616,7 @@ function App() {
       } else {
         console.error("Update check failed", result.message);
       }
+      return result.kind;
     },
     [applyAvailableUpdate, notify],
   );
@@ -1160,10 +1162,7 @@ function App() {
   const performUpdateCheckRef = useRef(performUpdateCheck);
   performUpdateCheckRef.current = performUpdateCheck;
 
-  useEffect(() => {
-    if (import.meta.env.DEV) return;
-    void performUpdateCheckRef.current(false);
-  }, []);
+  useBackgroundUpdateChecks(updaterPhase, () => performUpdateCheckRef.current(false));
 
   useEffect(() => {
     void invoke<string>("embedded_explorer_webview_label").then((label) => {

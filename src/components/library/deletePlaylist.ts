@@ -58,6 +58,7 @@ export async function deletePlaylistWithConfirm(playlist: PlaylistCollection): P
     }
   }
   clearPlaybackStateForDeletedPaths(deleted);
+  if (deleted.length > 0) void useRuforgeStore.getState().refreshStorageStats();
   if (failed) {
     notify("Some files could not be deleted. They may still be in use.", "warning");
   } else {

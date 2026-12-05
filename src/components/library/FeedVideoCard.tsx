@@ -1,7 +1,8 @@
 import { memo, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, Download, Loader2, Pause, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
+import { Check, Download, Loader2, Pause, Play, RotateCcw, Video, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { FallbackImg } from "@/components/ui/FallbackImg";
 import { formatDuration } from "@/components/downloader/downloaderFormat";
 import { useOutsideDownloadPercent } from "@/components/music/useMusicOutsideRecommendations";
 import { useRuforgeStore } from "@/store/ruforgeStore";
@@ -299,15 +300,17 @@ export const FeedVideoCard = memo(function FeedVideoCard({
         data-squish-cover
         className="rf-art-clip relative aspect-video bg-[color:var(--rf-well-raised)] transition-transform duration-150 ease-out [--rf-art-r:var(--r-media,16px)]"
       >
-        {video.thumbnail ? (
-          <img
-            src={video.thumbnail}
-            alt=""
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 ease-out group-hover/card:scale-[1.03]"
-          />
-        ) : null}
+        <FallbackImg
+          src={video.thumbnail}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 ease-out group-hover/card:scale-[1.03]"
+          fallback={
+            <div className="absolute inset-0 flex items-center justify-center">
+              <Video className="w-12 h-12 text-stone-700" strokeWidth={1.25} aria-hidden />
+            </div>
+          }
+        />
 
         {status ? <FeedPreviewVideo videoId={video.videoId} status={status} /> : null}
 

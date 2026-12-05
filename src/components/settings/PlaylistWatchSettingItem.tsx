@@ -8,7 +8,7 @@ export function PlaylistWatchSettingItem() {
   return (
     <SettingItem
       title="Watch downloaded playlists"
-      description="Checks YouTube playlists you downloaded and adds a bell notice when someone adds videos, with a button to download them."
+      description="Tells you when playlists you downloaded get new videos, so you can grab them too."
       active={on}
       control={<Switch checked={on} onChange={() => updateSetting("playlistWatchEnabled", !on)} />}
     />

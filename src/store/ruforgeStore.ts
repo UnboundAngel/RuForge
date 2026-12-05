@@ -3,12 +3,12 @@ import { persist } from "zustand/middleware";
 import { invoke } from "@tauri-apps/api/core";
 import { emitTo, listen } from "@tauri-apps/api/event";
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
-import { enable, disable, isEnabled } from "@tauri-apps/plugin-autostart";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { sanitizeVideoInfo } from "../components/downloader/downloaderFormat";
 import type { GalleryEntry, MediaFile, PlaylistCollection, ProgressPayload, VideoInfo } from "../types";
+import { applyRehydratedSettings } from "./applyRehydratedSettings";
+import { setAutostart } from "../lib/autostart";
 import {
-  hydrateLibraryFromRust,
   isDirInLibraryScanList,
   libraryConfigToStoreFields,
   normalizeScanDirKey,
@@ -227,7 +227,7 @@ export interface RuforgeStore extends DownloadQueueSlice {
   /** Downloader slice (not persisted). */
   url: string;
   /** Where the hero URL last came from (paste vs explorer add). */
-  urlSourceHint: "clipboard" | "explorer" | null;
+  urlSourceHint: "clipboard" | "explorer" | "drop" | null;
   /** True while Replace/Cancel duplicate dialog is open (`DuplicateDownloadDialog`). */
   downloaderDuplicateDialogOpen: boolean;
   /** True while Download was clicked and the start is still waiting on metadata or the duplicate check. */
@@ -1375,8 +1375,7 @@ export const useRuforgeStore = create<RuforgeStore>()(
 
         if (key === "launchAtStartup") {
           try {
-            if (resolvedValue) await enable();
-            else await disable();
+            await setAutostart(resolvedValue as boolean);
           } catch (e) {
             console.error("Failed to update autostart:", e);
           }
@@ -2057,44 +2056,11 @@ export const useRuforgeStore = create<RuforgeStore>()(
       }),
       /** Must match `version` returned from `getItem` in `createRuforgePersistStorage` (both 0). */
       version: 0,
-      /**
-       * Runs once after rehydration. With synchronous `getItem`, hydration finishes during
-       * `create()` before React mounts — so tray/autostart `invoke` fire at store init time,
-       * not in a post-mount effect. That is intentional (single sync from persisted prefs);
-       * Tauri IPC is available here in the normal Vite+Tauri bootstrap order.
-       */
-      onRehydrateStorage: () => {
-        return (state, error) => {
-          if (error || !state) return;
-          const mc = clampMaxConcurrentDownloads(state.settings.maxConcurrentDownloads);
-          useRuforgeStore.setState({
-            maxConcurrentDownloads: mc,
-            settings: {
-              ...DEFAULT_SETTINGS,
-              ...state.settings,
-              maxConcurrentDownloads: mc,
-              autoDownloadPlayingSongs: state.settings.autoDownloadPlayingSongs !== false,
-            },
-          });
-          void (async () => {
-            await invoke("update_tray_config", { minimize: state.settings.minimizeToTray });
-            try {
-              const enabled = await isEnabled();
-              if (enabled !== state.settings.launchAtStartup) {
-                if (state.settings.launchAtStartup) await enable();
-                else await disable();
-              }
-            } catch (e) {
-              console.error("Autostart sync failed:", e);
-            }
-            try {
-              const cfg = await hydrateLibraryFromRust();
-              useRuforgeStore.setState(libraryConfigToStoreFields(cfg));
-            } catch (e) {
-              console.error("Library config hydrate failed:", e);
-            }
-          })();
-        };
+      // Sync `getItem` hydrates inside `create()`, before `useRuforgeStore` is assigned. Touching
+      // it here directly threw (swallowed by persist), so Rust kept its tray default of on.
+      onRehydrateStorage: () => (state, error) => {
+        if (error || !state) return;
+        queueMicrotask(() => applyRehydratedSettings(state.settings, useRuforgeStore));
       },
     },
   ),

@@ -6,9 +6,9 @@ Shipping version: 0.11.1 (unreleased)
 
 Last shipped to users: 0.11.0
 
-Last updated: 2026-12-03 (Unreleased log)
+Last updated: 2026-12-04 (Unreleased log)
 
-Status: 0.11.0 live on GitHub and updater.json (release https://github.com/UnboundAngel/RuForge/releases/tag/v0.11.0, tag on public snapshot `60c0085`). Shipped log entries tagged `"v":"0.10.1"` went out as 0.11.0. Version files read 0.11.0. WinGet `UnboundAngel.RuForge` is live (`winget install UnboundAngel.RuForge`). Installers carry no tools: yt-dlp and ffmpeg download on first launch. Public installers are built with `npm run build:signed -- -WithGames`, so Games ships free in the binary while its source stays private. From 0.6.0 on, the app checks `ruforge.app/updater.json` (Cloudflare Pages 302 to the GitHub raw file) with GitHub as the fallback; daily launch counts are in Cloudflare zone analytics filtered by path `/updater.json`. Companion still developer-gated on localhost. Local Vite binds 1430 (HMR 1431) so it does not collide with Finch on 1420. Website Astro is pinned to 4321.
+Status: 0.11.0 live on GitHub and updater.json (release https://github.com/UnboundAngel/RuForge/releases/tag/v0.11.0, tag on public snapshot `60c0085`). Shipped log entries tagged `"v":"0.10.1"` went out as 0.11.0. Version files read 0.11.0. WinGet `UnboundAngel.RuForge` is live (`winget install UnboundAngel.RuForge`). Installers carry no tools: yt-dlp and ffmpeg download on first launch. Public installers are built with `npm run build:signed` (Games included by default; `-NoGames` strips it), so Games ships free in the binary while its source stays private. From 0.6.0 on, the app checks `ruforge.app/updater.json` (Cloudflare Pages 302 to the GitHub raw file) with GitHub as the fallback; daily launch counts are in Cloudflare zone analytics filtered by path `/updater.json`. Companion still developer-gated on localhost. Local Vite binds 1430 (HMR 1431) so it does not collide with Finch on 1420. Website Astro is pinned to 4321.
 
 Closed release notes for 0.7.0 and earlier: `docs/agents/release/versions/`. Do not paste them back into this file.
 
@@ -28,6 +28,13 @@ node scripts/shipped.mjs list
 Rules: root `AGENTS.md` → **How to log Unreleased**.
 
 ## Now
+
+Saturday Christmas update (2026-12-05) ships as 0.11.1. Teased in the "From the dev" bell notice (`e8202d59`); the spoiler image (card fan, rarity labels dropped) is `docs/ruforge/design/achievements/promo/spoiler.html`.
+
+- Headline: Achievements. 33 tiers across downloads, listening, watch time, data pulled, streaks and imported playlists (ids match `milestones.rs`), each with card, banner and emblem art ported from the promo (`src/components/achievements/`, `src/styles/achievements.css`). They show as banners in the bell, as a best-per-category shelf on the Music profile, and on a full Achievements page under the profile (tier ladders, progress to next). Promo, art source and screenshots: `docs/ruforge/design/achievements/` (private). The What's new sneak peek reactions (`/api/react` on the poll D1 tables) shipped with 0.11.0.
+- Also in it (13 shipped-log entries, `node scripts/shipped.mjs list`): System Tray and Launch at startup apply on launch, so X fully quits with the tray off even while music plays (Ruforge-priv#14, closed); Launch at startup follows Task Manager's Startup apps; dev builds no longer register for startup; desktop island no longer steals focus while collapsed; the in-app island's click-out backdrop stops at the title bar so minimize and close keep hover while it is expanded; settings tooltips cut back in Angel's voice; profile button opens the Music profile on the first click; bug-report batch (storage bar refresh, dropped links load like pastes, bell text marquee, offline feed thumbnails, comments notch, login spinner, auto-hide chrome over maximize); creator page double menu.
+- Still to do: clicking a bell banner to open the Achievements page (not built; bell rows also render in the island webview). Release prep not started: version files still read 0.11.0, no 0.11.1 updater notes or What's new draft yet, WinGet manifest bump after the release.
+- Angel is editing it on his laptop before release; do not start release steps until he says ship it.
 
 0.11.0 shipped: Volume leveling (Smooth or Per file, background leveling of old files), Music drag and drop (File Explorer drops, albums and artists onto playlists, queue and player bar drops, reorder and merge playlists, covers), faster library, slimmer island, add-to-last-playlist key. Drained into `docs/agents/release/versions/version-0.11.0.json`; roadmap flipped "the library loads quicker as it grows", "volume leveling" and "install and update with WinGet" to Finished. The creator page duplicate right-click menu fix landed after the 0.11.0 build and ships in 0.11.1.
 Rust tests the app crate cannot run (`cargo test` crashes with STATUS_ENTRYPOINT_NOT_FOUND) live in `src-tauri/test-harness/`; see its README.

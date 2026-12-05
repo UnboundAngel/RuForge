@@ -38,6 +38,7 @@ import { closeNotificationPopover } from "@/notifications/popoverActions";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { DynamicIsland, type IslandState } from "./DynamicIsland";
 import { useIslandNotifications } from "./useIslandNotifications";
+import { IslandClickOutBackdrop } from "./IslandClickOutBackdrop";
 type IslandSavedCapture = {
   entry: DevCaptureEntry;
   previewSrc: string;
@@ -311,6 +312,8 @@ export function ActivityIsland() {
     setIslandWaveformInactive(waveformPaused);
   }, [waveformPaused]);
 
+  const collapseIsland = useCallback(() => setUserExpanded(false), []);
+
   const settingsAccent = useRuforgeStore((s) =>
     typeof s.settings.accentColor === "string" ? s.settings.accentColor : "#EDCF9B",
   );
@@ -416,20 +419,13 @@ export function ActivityIsland() {
 
   return createPortal(
     <>
-      {notificationsOpen || isExpanded ? (
-        <button
-          type="button"
-          className="pointer-events-auto fixed inset-0 z-[109] bg-transparent"
-          aria-label={notificationsOpen ? "Close notifications" : "Dismiss now playing"}
-          onClick={() => {
-            if (notificationsOpen) {
-              closeNotificationPopover();
-              return;
-            }
-            setUserExpanded(false);
-          }}
-        />
-      ) : null}
+      <IslandClickOutBackdrop
+        notificationsOpen={notificationsOpen}
+        isExpanded={isExpanded}
+        islandRef={islandWrapRef}
+        onCloseNotifications={closeNotificationPopover}
+        onCollapse={collapseIsland}
+      />
 
       <div
         className={`rf-activity-island-portal rf-autohide-chrome pointer-events-none fixed top-0 flex overflow-visible pt-[var(--rf-island-top)] ${

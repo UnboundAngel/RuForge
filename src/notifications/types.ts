@@ -45,7 +45,8 @@ export type NotificationActionId =
   | "retry"
   | "open-storage-settings"
   | "resume-queue"
-  | "open-link";
+  | "open-link"
+  | "open-achievements";
 
 export type NotificationItem = {
   /** Stable `${source}:${key}` so re-recording updates in place. */

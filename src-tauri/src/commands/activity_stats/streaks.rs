@@ -5,7 +5,7 @@ use std::path::Path;
 
 use chrono::{Duration, Local, NaiveDate};
 use serde::Serialize;
-use tauri::{AppHandle, WebviewWindow};
+use tauri::{AppHandle, Webview};
 
 use super::rollups::ensure_rollups;
 use super::{activity_dir, app_data_dir, reject_remote, run_blocking, StatValue};
@@ -90,7 +90,7 @@ pub(crate) fn compute_streaks(dir: &Path, app_data: &Path) -> Result<StatsStreak
 }
 
 #[tauri::command]
-pub async fn stats_streaks(app: AppHandle, webview: WebviewWindow) -> Result<StatsStreaks, String> {
+pub async fn stats_streaks(app: AppHandle, webview: Webview) -> Result<StatsStreaks, String> {
     reject_remote(&webview)?;
     run_blocking(move || compute_streaks(&activity_dir(&app)?, &app_data_dir(&app)?)).await
 }

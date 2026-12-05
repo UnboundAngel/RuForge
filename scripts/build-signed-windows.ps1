@@ -13,11 +13,11 @@
     3) Secure prompt in the console
 
   Optional:  -NoPause    (skip "Press Enter" at end, e.g. for other scripts)
-             -WithGames  (include Games mode; releases from 0.10.0 on ship with it)
+             -NoGames    (strip Games mode; every release installer since 0.10.0 ships with it)
 #>
 param(
   [switch]$NoPause,
-  [switch]$WithGames
+  [switch]$NoGames
 )
 
 $ErrorActionPreference = "Stop"
@@ -68,13 +68,13 @@ else {
   }
 }
 
-if ($WithGames) {
-  Remove-Item Env:RUFORGE_PUBLIC_BUILD -ErrorAction SilentlyContinue
-  Write-Host "Games included (-WithGames). This is the release installer." -ForegroundColor Cyan
+if ($NoGames) {
+  $env:RUFORGE_PUBLIC_BUILD = "1"
+  Write-Host "Games stripped (-NoGames). Do not ship this as a release installer." -ForegroundColor Yellow
 }
 else {
-  $env:RUFORGE_PUBLIC_BUILD = "1"
-  Write-Host "Games stripped (RUFORGE_PUBLIC_BUILD=1). Release installers need -WithGames." -ForegroundColor Yellow
+  Remove-Item Env:RUFORGE_PUBLIC_BUILD -ErrorAction SilentlyContinue
+  Write-Host "Games included. This is the release installer." -ForegroundColor Cyan
 }
 
 Write-Host "`nRunning npm run tauri build (frontend + signed bundles)...`n" -ForegroundColor Cyan

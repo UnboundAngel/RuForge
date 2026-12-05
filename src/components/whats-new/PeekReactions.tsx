@@ -20,8 +20,8 @@ function applyPick(prev: Reactions, next: string | null): Reactions {
   return { counts, picked: next };
 }
 
-/** Hype pill on a sneak peek: one reaction per install, tap it again to take it back. */
-export function PeekReactions({ peek }: { peek: string }) {
+/** Hype pill on a sneak peek: one reaction per install, tap it again to take it back. Inline lays it out as a row in the flow. */
+export function PeekReactions({ peek, inline = false }: { peek: string; inline?: boolean }) {
   const [state, setState] = useState<Reactions>({ counts: {}, picked: null });
   const [pop, setPop] = useState<{ id: string; n: number } | null>(null);
   const reduce = useReducedMotion();
@@ -55,7 +55,11 @@ export function PeekReactions({ peek }: { peek: string }) {
   };
 
   return (
-    <div className="absolute bottom-3 right-3 z-10 flex flex-col items-stretch gap-0.5 rounded-[18px] bg-black/85 p-1 shadow-[0_8px_20px_rgb(10_3_28/0.6)] ring-1 ring-white/10 backdrop-blur-md">
+    <div
+      className={`z-10 flex gap-0.5 rounded-[18px] bg-black/85 p-1 ring-1 ring-white/10 backdrop-blur-md ${
+        inline ? "relative flex-row" : "absolute bottom-3 right-3 flex-col items-stretch shadow-[0_8px_20px_rgb(10_3_28/0.6)]"
+      }`}
+    >
       {REACTIONS.map(({ id, emoji, label }) => {
         const count = state.counts[id] ?? 0;
         const on = state.picked === id;
@@ -68,7 +72,7 @@ export function PeekReactions({ peek }: { peek: string }) {
             aria-label={label}
             data-tooltip={label}
             data-tooltip-caret
-            data-tooltip-side="left"
+            data-tooltip-side={inline ? "top" : "left"}
             className={`group flex h-7 items-center gap-1 rounded-full px-2 transition-colors duration-200 ${
               on ? "bg-white/15" : "hover:bg-white/[0.07]"
             }`}

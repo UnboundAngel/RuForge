@@ -1,0 +1,41 @@
+/* Christmas What's new: cranberry wash from the top edge, fading out before the cards. */
+.rf-wn-xmas-wash {
+  height: 220px;
+  background:
+    radial-gradient(70% 100% at 18% 0%, rgb(160 34 48 / 0.26) 0%, transparent 70%),
+    radial-gradient(60% 90% at 88% 0%, rgb(36 110 70 / 0.16) 0%, transparent 70%);
+}
+
+/* Snow falls through the header and thins out over the top of the cards. */
+.rf-wn-snow {
+  height: 230px;
+  mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
+}
+
+.rf-wn-flake {
+  position: absolute;
+  top: -6px;
+  border-radius: 9999px;
+  background: #fff;
+  animation-name: rf-wn-flake-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.rf-wn-flake-still {
+  animation: none;
+  transform: translate3d(0, var(--rf-flake-rest), 0);
+}
+
+@keyframes rf-wn-flake-fall {
+  from {
+    transform: translate3d(0, -8px, 0);
+  }
+  50% {
+    transform: translate3d(calc(var(--rf-flake-drift) * -0.5), 115px, 0);
+  }
+  to {
+    transform: translate3d(var(--rf-flake-drift), 236px, 0);
+  }
+}

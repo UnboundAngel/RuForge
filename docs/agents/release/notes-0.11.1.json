@@ -1,0 +1,22 @@
+{
+  "notes": "# An early Christmas present\n- **Also**: You can drag a YouTube link in now, the X button actually quits with the tray off, most of the Settings tooltips got rewritten, and a pile of smaller fixes are in the changelog.",
+  "additions": [
+    "Achievements: 33 achievements across downloads, listening, watch time, data pulled, streaks and imported playlists, each with its own card art that gets rarer as you climb",
+    "Achievements: your Music profile shows your best one per category, See all opens the full page with progress to the next tier, and new ones land in the bell",
+    "Achievements: click a card on the full page to turn it over; collected ones have a handwritten note from me on the back",
+    "Downloads: a YouTube link dragged into the app loads its info like a pasted one",
+    "Settings: most settings tooltips cut back and personalized"
+  ],
+  "fixes": [
+    "Window: with System Tray off, the X button fully quits RuForge, even while music is playing; Launch at startup applies on launch too",
+    "Window: turning RuForge off in Task Manager's Startup apps turns Launch at startup off in Settings",
+    "Island: clicking the desktop island no longer pulls focus from the window you're in",
+    "Music: the profile button outside Music opens your profile on the first click",
+    "Player: with Hide bars while a video plays on, pointing at maximize no longer hides the window controls",
+    "Player: the comments drawer notch goes away after a partial pull",
+    "YouTube: the Log in spinner stops once you finish signing in",
+    "Notifications: cut-off bell text scrolls on hover, and offline thumbnails show a placeholder",
+    "Library: the storage bar updates right after you delete or restore videos",
+    "Creator page: right-clicking a video on two shelves opens one menu instead of two"
+  ]
+}

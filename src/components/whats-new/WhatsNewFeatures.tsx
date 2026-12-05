@@ -112,7 +112,7 @@ function Feature({ tile, onGo, onPreview, inline, center, big }: { tile: WhatsNe
       <span className={`${big ? "mt-2" : "mt-1.5"} block ${textClass}`}>{tile.text}</span>
     </>
   );
-  const shell = `flex rounded-[14px] bg-[color:var(--rf-field)] px-4 py-3.5 text-left ${inline ? "items-center gap-x-3" : "flex-col"} ${center ? "justify-center" : ""}`;
+  const shell = `rf-wn-tile flex rounded-[14px] bg-[color:var(--rf-field)] px-4 py-3.5 text-left ${inline ? "items-center gap-x-3" : "flex-col"} ${center ? "justify-center" : ""}`;
   if (!action) return <div className={shell}>{body}</div>;
   return (
     <button

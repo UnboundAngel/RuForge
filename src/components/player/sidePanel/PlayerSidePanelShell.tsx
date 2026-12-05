@@ -117,6 +117,8 @@ export function PlayerSidePanelShell({
         cancelHold();
       } else if (isDragging) {
         setIsDragging(false);
+        // The hold that began this drag left the notch full size; a drag that snaps shut would uncover it.
+        holdProgress.set(0);
         const shouldOpen = targetX.get() < SIDE_PANEL_WIDTH * 0.55;
         // Snap here too: releasing on the side it started leaves `isOpen` unchanged, so the effect never re-fires.
         targetX.set(shouldOpen ? 0 : SIDE_PANEL_WIDTH);
@@ -137,7 +139,7 @@ export function PlayerSidePanelShell({
         window.removeEventListener("blur", handlePointerUp);
       };
     }
-  }, [isHolding, isDragging, onOpenChange, targetX]);
+  }, [isHolding, isDragging, onOpenChange, targetX, holdProgress]);
 
   useEffect(() => {
     if (!isOpen) return;

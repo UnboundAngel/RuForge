@@ -4,6 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 use std::time::UNIX_EPOCH;
 
 use chrono::{Local, TimeZone};
@@ -559,7 +560,16 @@ fn clear_all_listen(file: &mut RollupsFile, dirty_months: &mut BTreeSet<String>)
     }
 }
 
+// Stats commands fire together (the Achievements page asks for three at once) and each may rewrite the cache
+// through the same .tmp names, so concurrent rebuilds lost the rename race with "file not found".
+static ROLLUPS_LOCK: Mutex<()> = Mutex::new(());
+
 pub(crate) fn ensure_rollups(dir: &Path, app_data: &Path) -> Result<RollupsFile, String> {
+    let _guard = ROLLUPS_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    rebuild_rollups(dir, app_data)
+}
+
+fn rebuild_rollups(dir: &Path, app_data: &Path) -> Result<RollupsFile, String> {
     // Drop legacy monolith if present so size reports reflect the new layout.
     let legacy = dir.join(ROLLUPS_FILENAME);
     if legacy.is_file() {

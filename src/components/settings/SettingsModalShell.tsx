@@ -39,6 +39,8 @@ type SettingsModalShellProps = {
   /** `fade` opens in place with opacity only: no slide or scale, so text never re-snaps when the motion ends. */
   entrance?: "rise" | "fade";
   titleClassName?: string;
+  /** Painted behind the header and body inside the panel, e.g. a seasonal backdrop. */
+  decor?: ReactNode;
 };
 
 const SHELL_THEME = {
@@ -77,6 +79,7 @@ export function SettingsModalShell({
   bodyScrollInsetTop,
   entrance = "rise",
   titleClassName,
+  decor,
 }: SettingsModalShellProps) {
   const t = SHELL_THEME[theme];
   /** App dialogs all wear the Settings bezel: rim around a well. Music stays flat like Spotify. */
@@ -140,8 +143,14 @@ export function SettingsModalShell({
               className={cn(
                 "flex min-h-0 flex-1 flex-col",
                 rim && "overflow-hidden rounded-[18px] bg-[color:var(--rf-surface-deep)]",
+                decor != null && "relative isolate",
               )}
             >
+              {decor != null ? (
+                <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden>
+                  {decor}
+                </div>
+              ) : null}
               <header className="shrink-0 space-y-2 px-6 pb-1 pt-6">
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0 flex-1 space-y-2">

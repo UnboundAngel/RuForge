@@ -10,7 +10,7 @@ use std::sync::{Mutex, OnceLock};
 
 use chrono::{FixedOffset, Local, TimeZone, Utc};
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Manager, WebviewWindow};
+use tauri::{AppHandle, Manager, Webview};
 use uuid::Uuid;
 
 mod types;
@@ -69,7 +69,7 @@ pub fn is_allowed_activity_label(label: &str) -> bool {
     ALLOWED_IPC_LABELS.contains(&label)
 }
 
-pub(crate) fn reject_if_remote(webview: &WebviewWindow) -> Result<(), String> {
+pub(crate) fn reject_if_remote(webview: &Webview) -> Result<(), String> {
     let label = webview.label();
     if is_allowed_activity_label(label) {
         Ok(())
@@ -592,7 +592,7 @@ pub fn activity_startup_housekeeping(app: &AppHandle) -> Result<(), String> {
 #[tauri::command]
 pub fn activity_record(
     app: AppHandle,
-    webview: WebviewWindow,
+    webview: Webview,
     events: Vec<ActivityRecordInput>,
 ) -> Result<(), String> {
     reject_if_remote(&webview)?;
@@ -614,7 +614,7 @@ pub fn activity_record(
 #[tauri::command]
 pub fn activity_bump_counters(
     app: AppHandle,
-    webview: WebviewWindow,
+    webview: Webview,
     ids: Vec<String>,
 ) -> Result<(), String> {
     reject_if_remote(&webview)?;
@@ -629,7 +629,7 @@ pub fn activity_bump_counters(
 #[tauri::command]
 pub async fn activity_query(
     app: AppHandle,
-    webview: WebviewWindow,
+    webview: Webview,
     from: i64,
     to: i64,
     kinds: Option<Vec<String>>,
@@ -647,7 +647,7 @@ pub async fn activity_query(
 #[tauri::command]
 pub async fn activity_export(
     app: AppHandle,
-    webview: WebviewWindow,
+    webview: Webview,
     format: String,
     path: String,
 ) -> Result<(), String> {
@@ -684,13 +684,13 @@ pub async fn activity_export(
 }
 
 #[tauri::command]
-pub async fn activity_clear(app: AppHandle, webview: WebviewWindow) -> Result<(), String> {
+pub async fn activity_clear(app: AppHandle, webview: Webview) -> Result<(), String> {
     reject_if_remote(&webview)?;
     super::activity_stats::run_blocking(move || with_log_lock(|| clear_all(&data_dir(&app)?))).await
 }
 
 #[tauri::command]
-pub fn activity_backfill_report(app: AppHandle, webview: WebviewWindow) -> Result<Option<BackfillMarker>, String> {
+pub fn activity_backfill_report(app: AppHandle, webview: Webview) -> Result<Option<BackfillMarker>, String> {
     reject_if_remote(&webview)?;
     with_log_lock(|| {
         let dir = data_dir(&app)?;

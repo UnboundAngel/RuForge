@@ -10,12 +10,12 @@ mod streaks;
 mod summary;
 mod top;
 
-use std::sync::atomic::{AtomicI64, Ordering};
-use std::sync::{Mutex, OnceLock};
+use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
+use std::sync::{Mutex, MutexGuard, OnceLock};
 
 use chrono::{Datelike, FixedOffset, Local, TimeZone, Utc};
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
+use tauri::{AppHandle, Emitter, Manager, Webview};
 
 pub use bests::{stats_bests, StatsBests};
 pub use calendar::{stats_calendar, stats_clock};
@@ -37,10 +37,24 @@ const MILESTONE_DEBOUNCE_MS: i64 = 60_000;
 const STATS_MILESTONES_EVENT: &str = "stats-milestones";
 
 static LAST_EVAL_MS: AtomicI64 = AtomicI64::new(0);
+static TRAILING_PENDING: AtomicBool = AtomicBool::new(false);
 static EVAL_MUTEX: OnceLock<Mutex<()>> = OnceLock::new();
 
 fn eval_mutex() -> &'static Mutex<()> {
     EVAL_MUTEX.get_or_init(|| Mutex::new(()))
+}
+
+/// Held across every read-modify-write of milestones.json, so an evaluation and a drain cannot hand out
+/// the same note twice or race the .tmp rename. Guards no data, so a poisoned lock is safe to take.
+pub(crate) fn lock_milestones() -> MutexGuard<'static, ()> {
+    eval_mutex().lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// Whichever caller finds a crossing tells main; a crossing marked without the ping waits for a restart.
+pub(crate) fn ping_milestones(app: &AppHandle) {
+    if let Some(main) = app.get_webview_window("main") {
+        let _ = main.emit(STATS_MILESTONES_EVENT, ());
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -178,7 +192,7 @@ where
         .map_err(|e| e.to_string())?
 }
 
-pub(crate) fn reject_remote(webview: &WebviewWindow) -> Result<(), String> {
+pub(crate) fn reject_remote(webview: &Webview) -> Result<(), String> {
     super::activity_log::reject_if_remote(webview)
 }
 
@@ -186,19 +200,26 @@ pub(crate) fn activity_dir(app: &AppHandle) -> Result<std::path::PathBuf, String
     super::activity_log::data_dir(app)
 }
 
-/// Day date `YYYY-MM-DD` included if that UTC calendar day overlaps `[from, to]`.
+/// Rollup days are local calendar dates and carry no offset, so the machine's zone stands in for it.
+/// Reading them as UTC dropped today's activity for users east of UTC.
+fn local_day_bounds_ms(nd: chrono::NaiveDate) -> Option<(i64, i64)> {
+    let start = Local
+        .from_local_datetime(&nd.and_hms_opt(0, 0, 0)?)
+        .earliest()?;
+    let next = Local
+        .from_local_datetime(&nd.succ_opt()?.and_hms_opt(0, 0, 0)?)
+        .earliest()?;
+    Some((start.timestamp_millis(), next.timestamp_millis() - 1))
+}
+
+/// Day date `YYYY-MM-DD` included if that local calendar day overlaps `[from, to]`.
 pub(crate) fn day_in_range(date: &str, from: i64, to: i64) -> bool {
     let Ok(nd) = chrono::NaiveDate::parse_from_str(date, "%Y-%m-%d") else {
         return false;
     };
-    let Some(start) = nd.and_hms_opt(0, 0, 0) else {
+    let Some((start_ms, end_ms)) = local_day_bounds_ms(nd) else {
         return false;
     };
-    let Some(end) = nd.and_hms_opt(23, 59, 59) else {
-        return false;
-    };
-    let start_ms = start.and_utc().timestamp_millis();
-    let end_ms = end.and_utc().timestamp_millis();
     start_ms <= to && end_ms >= from
 }
 
@@ -212,18 +233,35 @@ pub fn clear_rollups_and_milestones(dir: &std::path::Path) -> Result<(), String>
 }
 
 pub fn note_activity_changed(app: &AppHandle) {
-    let now = now_ms();
     let last = LAST_EVAL_MS.load(Ordering::Relaxed);
-    if last != 0 && now - last < MILESTONE_DEBOUNCE_MS {
+    let wait_ms = MILESTONE_DEBOUNCE_MS - (now_ms() - last);
+    if last == 0 || wait_ms <= 0 {
+        housekeeping(app);
         return;
     }
-    housekeeping(app);
+    schedule_trailing_eval(app, wait_ms);
+}
+
+/// A debounced call still has to be evaluated once the window closes, or the end of a burst waits for
+/// the next unrelated event. One pending run covers every call made before it fires.
+fn schedule_trailing_eval(app: &AppHandle, wait_ms: i64) {
+    if TRAILING_PENDING.swap(true, Ordering::AcqRel) {
+        return;
+    }
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(std::time::Duration::from_millis(wait_ms as u64)).await;
+        TRAILING_PENDING.store(false, Ordering::Release);
+        let _ = run_blocking(move || {
+            housekeeping(&app);
+            Ok(())
+        })
+        .await;
+    });
 }
 
 pub fn housekeeping(app: &AppHandle) {
-    let Ok(_guard) = eval_mutex().lock() else {
-        return;
-    };
+    let _guard = lock_milestones();
     let Ok(dir) = activity_dir(app) else {
         return;
     };
@@ -237,9 +275,7 @@ pub fn housekeeping(app: &AppHandle) {
     let ping = evaluate_milestones_from(&dir, &app_data, &rollups);
     LAST_EVAL_MS.store(now_ms(), Ordering::Relaxed);
     if ping {
-        if let Some(main) = app.get_webview_window("main") {
-            let _ = main.emit(STATS_MILESTONES_EVENT, ());
-        }
+        ping_milestones(app);
     }
 }
 
@@ -343,5 +379,24 @@ mod range_tests {
         let p = previous_range(r);
         assert_eq!(p.from, 0);
         assert_eq!(p.to, 999);
+    }
+
+    #[test]
+    fn today_local_day_is_in_a_range_ending_now() {
+        let now = now_ms();
+        let tz = Local::now().offset().local_minus_utc() / 60;
+        let today = local_date_for(now, tz);
+        assert!(day_in_range(&today, now - 1_000, now));
+        assert!(day_in_range(&today, i64::MIN / 4, now));
+    }
+
+    #[test]
+    fn day_outside_range_is_excluded() {
+        let now = now_ms();
+        let day_ms = 24 * 60 * 60 * 1000;
+        let tz = Local::now().offset().local_minus_utc() / 60;
+        let old = local_date_for(now - 5 * day_ms, tz);
+        assert!(!day_in_range(&old, now - day_ms, now));
+        assert!(!day_in_range("not-a-date", 0, now));
     }
 }

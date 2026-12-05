@@ -11,6 +11,7 @@ export async function deleteLibraryFileForReplace(path: string): Promise<void> {
   await deleteMediaAtPath(path);
   clearPlaybackStateForDeletedPaths([path]);
   await useRuforgeStore.getState().fetchEntries({ manageLoadingStart: false });
+  void useRuforgeStore.getState().refreshStorageStats();
 }
 
 export async function applyReplaceBeforeDownload(

@@ -19,7 +19,7 @@ import { MusicTopBar } from "./MusicTopBar";
 import { musicQueueSource, type MusicQueueSource } from "./musicQueueSource";
 import { MusicTrackView } from "./MusicTrackView";
 import { MusicProfileView } from "./MusicProfileView";
-import { MusicStatsView } from "./MusicStatsView";
+import { MusicProfileSubpage } from "./MusicProfileSubpage";
 import { MusicExploreBottomBar } from "./MusicExploreBottomBar";
 import { MusicNavBackCell } from "./MusicNavBackCell";
 import { MusicExploreDownloadPanel } from "./MusicExploreDownloadPanel";
@@ -1508,9 +1508,9 @@ export function MusicShell({
                     <motion.div key="profile" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="absolute inset-0 overflow-y-auto overflow-x-hidden rf-scrollbar">
                       <MusicProfileView onBack={closeMusicDetail} />
                     </motion.div>
-                  ) : musicDetail?.kind === "stats" ? (
-                    <motion.div key="stats" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="absolute inset-0 overflow-y-auto overflow-x-hidden rf-scrollbar">
-                      <MusicStatsView onBack={closeMusicDetail} />
+                  ) : musicDetail?.kind === "stats" || musicDetail?.kind === "achievements" ? (
+                    <motion.div key={musicDetail.kind} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="absolute inset-0 overflow-y-auto overflow-x-hidden rf-scrollbar">
+                      <MusicProfileSubpage kind={musicDetail.kind} onBack={closeMusicDetail} />
                     </motion.div>
                   ) : activeView === "home" ? (
                     <motion.div key="home" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="absolute inset-0 overflow-hidden">
