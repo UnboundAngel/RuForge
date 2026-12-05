@@ -1,0 +1,122 @@
+{
+  "nodes": [
+    {
+      "id": "t-achievements",
+      "type": "task",
+      "label": "Achievements",
+      "agent": "claude",
+      "details": [
+        "33 achievements across downloads, listening, watch time, data pulled, streaks and imported playlists, each with its own card art that gets rarer as you climb.",
+        "The Music profile shows the best one per category; See all opens the full page with progress to the next tier; new ones land in the bell.",
+        "Click a card on the full page to turn it over; collected ones have a handwritten note on the back."
+      ],
+      "files": []
+    },
+    {
+      "id": "t-downloads",
+      "type": "task",
+      "label": "Downloads",
+      "agent": "claude",
+      "details": [
+        "A YouTube link dragged into the app loads its info like a pasted one."
+      ],
+      "files": []
+    },
+    {
+      "id": "t-settings",
+      "type": "task",
+      "label": "Settings",
+      "agent": "claude",
+      "details": [
+        "Most settings tooltips cut back and personalized."
+      ],
+      "files": []
+    },
+    {
+      "id": "t-updates",
+      "type": "task",
+      "label": "Update checks",
+      "agent": "claude",
+      "details": [
+        "Update checks rerun hourly, 5 min after a failure, when the network returns and when the window comes back after 15 min, instead of only at launch.",
+        "From the dev notices and polls fetch every 15 min with If-None-Match instead of every 6 h."
+      ],
+      "files": []
+    },
+    {
+      "id": "f-window",
+      "type": "fix",
+      "label": "Window",
+      "agent": "claude",
+      "details": [
+        "With System Tray off, the X button fully quits RuForge, even while music is playing; Launch at startup applies on launch too.",
+        "Turning RuForge off in Task Manager's Startup apps turns Launch at startup off in Settings."
+      ],
+      "files": []
+    },
+    {
+      "id": "f-island",
+      "type": "fix",
+      "label": "Island",
+      "agent": "claude",
+      "details": [
+        "Clicking the desktop island no longer pulls focus from the window you're in."
+      ],
+      "files": []
+    },
+    {
+      "id": "f-music",
+      "type": "fix",
+      "label": "Music",
+      "agent": "claude",
+      "details": [
+        "The profile button outside Music opens your profile on the first click."
+      ],
+      "files": []
+    },
+    {
+      "id": "f-player",
+      "type": "fix",
+      "label": "Player",
+      "agent": "claude",
+      "details": [
+        "With Hide bars while a video plays on, pointing at maximize no longer hides the window controls.",
+        "The comments drawer notch goes away after a partial pull."
+      ],
+      "files": []
+    },
+    {
+      "id": "f-misc",
+      "type": "fix",
+      "label": "Bug-report batch",
+      "agent": "claude",
+      "details": [
+        "The Log in spinner stops once you finish signing in.",
+        "Cut-off bell text scrolls on hover, and offline thumbnails show a placeholder.",
+        "The storage bar updates right after you delete or restore videos.",
+        "Right-clicking a video on two creator page shelves opens one menu instead of two."
+      ],
+      "files": []
+    }
+  ],
+  "edges": [
+    { "source": "claude", "target": "t-achievements" },
+    { "source": "t-achievements", "target": "ruforge" },
+    { "source": "claude", "target": "t-downloads" },
+    { "source": "t-downloads", "target": "ruforge" },
+    { "source": "claude", "target": "t-settings" },
+    { "source": "t-settings", "target": "ruforge" },
+    { "source": "claude", "target": "t-updates" },
+    { "source": "t-updates", "target": "ruforge" },
+    { "source": "claude", "target": "f-window" },
+    { "source": "f-window", "target": "ruforge" },
+    { "source": "claude", "target": "f-island" },
+    { "source": "f-island", "target": "ruforge" },
+    { "source": "claude", "target": "f-music" },
+    { "source": "f-music", "target": "ruforge" },
+    { "source": "claude", "target": "f-player" },
+    { "source": "f-player", "target": "ruforge" },
+    { "source": "claude", "target": "f-misc" },
+    { "source": "f-misc", "target": "ruforge" }
+  ]
+}
