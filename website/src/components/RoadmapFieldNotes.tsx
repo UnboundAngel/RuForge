@@ -4,8 +4,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useHaptic } from './mobile/useHaptic';
 import RoadmapReadySection, { AREA_ICON } from './RoadmapReadySection';
 import RoadmapSectionHead from './RoadmapSectionHead';
+import RoadmapPlannedTable from './RoadmapPlannedTable';
+import RoadmapPartsList from './RoadmapPartsList';
+import { Chevron, PriorityGauge } from './RoadmapGlyphs';
 import {
-  priorityArcDasharray,
+  byPriorityThenTitle,
   priorityLabel,
   type RoadmapItem,
   type RoadmapPriority,
@@ -93,70 +96,6 @@ function MetaSwap({
       <span className={`rf-roadmap-priority-inline rf-roadmap-priority-inline--${priority}`}>
         {priorityLabel(priority)}
       </span>
-    </span>
-  );
-}
-
-function PriorityGauge({
-  priority,
-  size = 15,
-  lead = false,
-  mobile = false,
-  quiet = false,
-  onMobileTap,
-}: {
-  priority: RoadmapPriority;
-  size?: number;
-  lead?: boolean;
-  mobile?: boolean;
-  /** Decorative next to a written label: no tooltip, no focus stop. */
-  quiet?: boolean;
-  onMobileTap?: () => void;
-}) {
-  const label = priorityLabel(priority);
-  const arcDA = priorityArcDasharray(priority);
-
-  const handleClick = (event: React.MouseEvent) => {
-    if (!mobile || !onMobileTap) return;
-    event.stopPropagation();
-    onMobileTap();
-  };
-
-  return (
-    <span
-      className={`rf-roadmap-priority-trig rf-roadmap-priority-trig--${priority}${lead ? ' rf-roadmap-priority-trig--lead' : ''}${mobile ? ' rf-roadmap-priority-trig--mobile' : ''}`}
-      tabIndex={mobile || quiet ? undefined : 0}
-      role={quiet ? undefined : 'img'}
-      aria-label={quiet ? undefined : `Priority: ${label}`}
-      aria-hidden={quiet || undefined}
-      onClick={handleClick}
-    >
-      <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <circle
-          className="rf-roadmap-priority-track"
-          cx="8"
-          cy="8"
-          r="5.5"
-          stroke="currentColor"
-          strokeWidth="2"
-        />
-        <circle
-          className="rf-roadmap-priority-arc"
-          cx="8"
-          cy="8"
-          r="5.5"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeDasharray={arcDA}
-          strokeDashoffset="-8.6"
-          strokeLinecap="round"
-        />
-      </svg>
-      {!mobile && !quiet && (
-        <span className="rf-roadmap-priority-tt" role="tooltip">
-          {label} priority
-        </span>
-      )}
     </span>
   );
 }
@@ -286,132 +225,13 @@ function PlannedRow({
             />
           )}
         </div>
+        {item.children?.length ? <RoadmapPartsList title={item.title} parts={item.children} /> : null}
       </div>
     </li>
   );
 }
 
-type PlannedSort = 'priority' | 'area';
-
-const PRIORITY_RANK: Record<RoadmapPriority, number> = { essential: 0, high: 1, medium: 2, low: 3 };
-
-function SortHeader({
-  label,
-  column,
-  sort,
-  reversed,
-  onSort,
-}: {
-  label: string;
-  column: PlannedSort;
-  sort: PlannedSort;
-  reversed: boolean;
-  onSort: (column: PlannedSort) => void;
-}) {
-  const active = sort === column;
-  return (
-    <th
-      scope="col"
-      aria-sort={active ? (reversed ? 'descending' : 'ascending') : 'none'}
-      className="rf-roadmap-table-th"
-    >
-      <button
-        type="button"
-        className={`rf-roadmap-table-sort${active ? ' is-active' : ''}`}
-        onClick={() => onSort(column)}
-      >
-        {label}
-        <svg
-          className={`rf-roadmap-table-arrow${active && reversed ? ' is-reversed' : ''}`}
-          width="10"
-          height="10"
-          viewBox="0 0 10 10"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path d="M2.5 4l2.5 2.5L7.5 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
-    </th>
-  );
-}
-
-function PlannedTable({ items }: { items: RoadmapItem[] }) {
-  const [sort, setSort] = useState<PlannedSort>('priority');
-  const [reversed, setReversed] = useState(false);
-
-  const onSort = (column: PlannedSort) => {
-    if (column === sort) {
-      setReversed((r) => !r);
-    } else {
-      setSort(column);
-      setReversed(false);
-    }
-  };
-
-  const rows = [...items].sort((a, b) => {
-    const byPriority = PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
-    const byArea = a.area.localeCompare(b.area);
-    const primary = sort === 'priority' ? byPriority : byArea;
-    const secondary = sort === 'priority' ? byArea : byPriority;
-    return (reversed ? -primary : primary) || secondary || a.title.localeCompare(b.title);
-  });
-
-  return (
-    <table className="rf-roadmap-table">
-      <thead>
-        <tr>
-          <th scope="col" className="rf-roadmap-table-th">
-            <span className="rf-roadmap-table-label">feature</span>
-          </th>
-          <SortHeader label="area" column="area" sort={sort} reversed={reversed} onSort={onSort} />
-          <SortHeader label="priority" column="priority" sort={sort} reversed={reversed} onSort={onSort} />
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((item) => {
-          const Icon = AREA_ICON[item.area];
-          return (
-            <tr key={item.title} className="rf-roadmap-table-row">
-              <td className="rf-roadmap-table-title">{item.title}</td>
-              <td className={`rf-roadmap-table-area rf-roadmap-ready--${item.area.toLowerCase()}`}>
-                <span className="rf-roadmap-ready-chip">
-                  <Icon size={13} strokeWidth={2.4} aria-hidden="true" />
-                  {item.area}
-                </span>
-              </td>
-              <td className={`rf-roadmap-table-priority rf-roadmap-table-priority--${item.priority}`}>
-                <PriorityGauge priority={item.priority} size={15} quiet />
-                {priorityLabel(item.priority)}
-              </td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
-  );
-}
-
 const SHIPPED_GROUP_PREVIEW = 4;
-
-function Chevron({ open, size = 14 }: { open: boolean; size?: number }) {
-  return (
-    <svg
-      className={`rf-roadmap-attached-chevron${open ? ' is-open' : ''}`}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.25"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M6 9l6 6 6-6" />
-    </svg>
-  );
-}
 
 function ShippedGroupCard({ area, list }: { area: RoadmapItem['area']; list: RoadmapItem[] }) {
   const [open, setOpen] = useState(false);
@@ -465,9 +285,7 @@ function ShippedGroups({ items }: { items: RoadmapItem[] }) {
   )
     .map(([area, list]) => ({
       area: area as RoadmapItem['area'],
-      list: [...list].sort(
-        (a, b) => PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority] || a.title.localeCompare(b.title),
-      ),
+      list: [...list].sort(byPriorityThenTitle),
     }))
     .sort((a, b) => b.list.length - a.list.length || a.area.localeCompare(b.area));
 
@@ -678,7 +496,7 @@ export default function RoadmapFieldNotes({
               ))}
             </ul>
           ) : (
-            <PlannedTable items={planned} />
+            <RoadmapPlannedTable items={planned} />
           )}
         </section>
       )}

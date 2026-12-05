@@ -69,5 +69,16 @@
   { "appArea": "Explorer", "difficulty": "Medium", "featureName": "download buttons under the YouTube page, like Music has", "priority": "Medium", "status": "To-Do" },
   { "appArea": "Player", "difficulty": "Medium", "featureName": "volume leveling, so every file plays at a steady volume", "priority": "High", "status": "Finished" },
   { "appArea": "Player", "difficulty": "Medium", "featureName": "an equalizer with a draggable curve and presets like Bass Booster, Jazz and Vocal Booster", "priority": "Medium", "status": "To-Do", "roadmapStatus": "planned" },
-  { "appArea": "Notifications", "difficulty": "Medium", "featureName": "real art for every achievement you unlock in the bell", "priority": "Medium", "status": "Finished" }
+  { "appArea": "Notifications", "difficulty": "Medium", "featureName": "real art for every achievement you unlock in the bell", "priority": "Medium", "status": "Finished" },
+  {
+    "appArea": "Notifications", "difficulty": "Medium", "featureName": "more achievements, and more ways to show them off", "priority": "High", "status": "To-Do",
+    "children": [
+      { "appArea": "Notifications", "difficulty": "Medium", "featureName": "see how many people worldwide unlocked each achievement, and what share that is, opt-in and anonymous", "priority": "High", "status": "To-Do" },
+      { "appArea": "Notifications", "difficulty": "Low", "featureName": "pick which achievements show on your profile", "priority": "Medium", "status": "To-Do" },
+      { "appArea": "Notifications", "difficulty": "Low", "featureName": "see which achievements you're closest to unlocking", "priority": "Medium", "status": "To-Do" },
+      { "appArea": "Notifications", "difficulty": "Medium", "featureName": "secret achievements you only find by using the app", "priority": "Medium", "status": "To-Do" },
+      { "appArea": "Notifications", "difficulty": "Medium", "featureName": "seasonal achievements you can only earn at certain times of year", "priority": "Medium", "status": "To-Do" },
+      { "appArea": "Notifications", "difficulty": "Low", "featureName": "copy an achievement card as an image to share it", "priority": "Low", "status": "To-Do" }
+    ]
+  }
 ]

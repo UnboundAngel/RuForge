@@ -20,6 +20,8 @@ export type RoadmapItem = {
   area: RoadmapArea;
   status: RoadmapStatus;
   priority: RoadmapPriority;
+  /** Parts of a bigger piece of work, listed under it instead of as their own rows. */
+  children?: RoadmapItem[];
 };
 
 export type LegacyRoadmapEntry = {
@@ -30,6 +32,7 @@ export type LegacyRoadmapEntry = {
   /** Preferred Field Notes bucket when set. */
   roadmapStatus?: RoadmapStatus;
   phase?: 'progress' | 'planned';
+  children?: LegacyRoadmapEntry[];
 };
 
 const ARC_CIRCUMFERENCE = 34.56;
@@ -81,13 +84,23 @@ function mapStatus(entry: LegacyRoadmapEntry): RoadmapStatus {
   return 'planned';
 }
 
+export const PRIORITY_RANK: Record<RoadmapPriority, number> = { essential: 0, high: 1, medium: 2, low: 3 };
+
+export function byPriorityThenTitle(a: RoadmapItem, b: RoadmapItem): number {
+  return PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority] || a.title.localeCompare(b.title);
+}
+
 export function transformRoadmapEntry(entry: LegacyRoadmapEntry): RoadmapItem {
-  return {
+  const item: RoadmapItem = {
     title: entry.featureName,
     area: mapArea(entry.appArea),
     status: mapStatus(entry),
     priority: mapPriority(entry.priority),
   };
+  if (entry.children?.length) {
+    item.children = entry.children.map(transformRoadmapEntry).sort(byPriorityThenTitle);
+  }
+  return item;
 }
 
 export function loadRoadmapEntries(): LegacyRoadmapEntry[] {

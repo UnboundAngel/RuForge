@@ -1,0 +1,176 @@
+/* Parts of a planned item: folded rows under their parent in the desktop table and the mobile list. */
+
+/* Fixed layout keeps the header's 11rem / 10rem columns exact, so the parts grid lines up under them. */
+.rf-roadmap-table:has(.rf-roadmap-table-parts) {
+  table-layout: fixed;
+}
+
+.rf-roadmap-table-row.has-parts > td {
+  border-bottom: none;
+}
+
+.rf-roadmap-table-parts > td {
+  padding: 0;
+  border-bottom: 1px solid rgb(201 184 122 / 0.07);
+}
+
+.rf-roadmap-table-parts:last-child > td {
+  border-bottom: none;
+}
+
+.rf-roadmap-parts-toggle {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rf-roadmap-parts-toggle:focus-visible {
+  outline: 2px solid rgb(237 215 156 / 0.6);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.rf-roadmap-parts-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex-shrink: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: rgb(201 184 122 / 0.5);
+  transition: color 150ms ease;
+}
+
+.rf-roadmap-parts-toggle:hover .rf-roadmap-parts-count,
+.rf-roadmap-parts-toggle[aria-expanded='true'] .rf-roadmap-parts-count {
+  color: #edd79c;
+}
+
+.rf-roadmap-parts-list {
+  margin: 0;
+  padding: 0 0 0.375rem;
+  list-style: none;
+}
+
+.rf-roadmap-parts-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 11rem 10rem;
+  align-items: center;
+}
+
+.rf-roadmap-parts-row > * {
+  padding: 0.5rem 1.25rem;
+}
+
+.rf-roadmap-parts-row > * + * {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  border-left: 1px solid rgb(201 184 122 / 0.09);
+}
+
+.rf-roadmap-parts-title {
+  position: relative;
+  padding-left: 2.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: rgb(232 220 192 / 0.72);
+}
+
+/* Tree line back to the parent title. */
+.rf-roadmap-parts-title::before {
+  content: '';
+  position: absolute;
+  left: 1.5rem;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid rgb(201 184 122 / 0.16);
+}
+
+.rf-roadmap-parts-row:last-child .rf-roadmap-parts-title::before {
+  bottom: 50%;
+}
+
+.rf-roadmap-parts-title::after {
+  content: '';
+  position: absolute;
+  left: 1.5rem;
+  top: 50%;
+  width: 0.5rem;
+  border-top: 1px solid rgb(201 184 122 / 0.16);
+}
+
+.rf-roadmap-parts-area .rf-roadmap-ready-chip {
+  padding: 0.25rem 0.625rem 0.25rem 0.5rem;
+  font-size: 0.75rem;
+}
+
+.rf-roadmap-parts-priority .rf-roadmap-priority-trig {
+  margin-right: 0.5rem;
+}
+
+.rf-roadmap-m-parts {
+  margin-top: 0.5rem;
+}
+
+.rf-roadmap-m-parts-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  min-height: 2rem;
+  padding: 0;
+  background: none;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: rgb(201 184 122 / 0.6);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rf-roadmap-m-parts-toggle[aria-expanded='true'] {
+  color: #edd79c;
+}
+
+.rf-roadmap-m-parts-list {
+  margin: 0.25rem 0 0;
+  padding: 0 0 0 0.875rem;
+  list-style: none;
+  border-left: 1px solid rgb(201 184 122 / 0.16);
+}
+
+.rf-roadmap-m-parts-row {
+  padding: 0.4375rem 0;
+}
+
+.rf-roadmap-m-parts-title {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: rgb(232 220 192 / 0.72);
+}
+
+.rf-roadmap-m-parts-meta {
+  display: flex;
+  gap: 0.625rem;
+  margin-top: 0.1875rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(201 184 122 / 0.34);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-roadmap-parts-count {
+    transition: none;
+  }
+}
