@@ -5,13 +5,15 @@ import ReleaseArchiveItem from './ReleaseArchiveItem.astro';
 import ReleaseChangeGroup from './ReleaseChangeGroup.astro';
 import { releaseAnchor } from '../lib/releaseNotes';
 import { SITE } from '../lib/site';
+import type { UpcomingRelease } from '../lib/upcomingRelease';
 
 interface Props {
   releases: CollectionEntry<'releases'>[];
+  upcoming?: UpcomingRelease | null;
   compact?: boolean;
 }
 
-const { releases, compact = false } = Astro.props;
+const { releases, upcoming = null, compact = false } = Astro.props;
 const [latest, ...earlier] = releases;
 
 const formatDate = (date: Date) =>
@@ -21,6 +23,28 @@ const formatDate = (date: Date) =>
 ---
 
 <div class:list={['release-list', compact && 'release-list--compact']}>
+  {
+    upcoming && (
+      <article id="coming-next" class="release">
+        <header class="release__head">
+          <div>
+            <p class="release__eyebrow">coming next</p>
+            <h2 class="release__heading-wrap">
+              <a href="#coming-next" class="release__heading no-underline">{upcoming.version ? `v${upcoming.version}` : 'next update'}</a>
+            </h2>
+            <p class="release__date">
+              done but not out yet, last changed <time datetime={upcoming.updated}>{formatDate(new Date(upcoming.updated))}</time>
+            </p>
+          </div>
+        </header>
+
+        <div class="release__body">
+          {upcoming.additions.length > 0 && <ReleaseChangeGroup kind="add" items={upcoming.additions} compact={compact} />}
+          {upcoming.fixes.length > 0 && <ReleaseChangeGroup kind="fix" items={upcoming.fixes} compact={compact} />}
+        </div>
+      </article>
+    )
+  }
   {
     latest && (() => {
       const { version, date, additions, fixes } = latest.data;

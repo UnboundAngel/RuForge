@@ -8,6 +8,7 @@ import ruforgeLogo from '../../assets/ruforge-logo.png';
 import { getCollection } from 'astro:content';
 import { SITE } from '../../lib/site';
 import { compareReleasesNewestFirst } from '../../lib/releaseNotes';
+import { readUpcomingRelease } from '../../lib/upcomingRelease';
 
 const logoImage = await getImage({ src: ruforgeLogo, width: 64 });
 const releases = (await getCollection('releases')).sort((a, b) => compareReleasesNewestFirst(a.data, b.data));
@@ -44,7 +45,7 @@ const since = releases.at(-1)?.data.date.toLocaleDateString('en-US', { month: 'l
       </a>
     </div>
 
-    <ReleaseList releases={releases} compact />
+    <ReleaseList releases={releases} upcoming={readUpcomingRelease()} compact />
   </main>
 
   <MobileFooter />

@@ -66,6 +66,8 @@ Never hardcode a version.
 
 `src/content/releases/*.md` is generated from root `updater.json` structured `notes` by `npm run prep:website-release` (repo root). Never hand-edit it.
 
+The Coming next card reads `src/content/upcoming.json`, which `node scripts/changes.mjs upcoming` writes from the unreleased change files (Games ones excluded). `commit and push` regenerates it and, on `main`, publishes only that file to public, so the live changelog shows finished but unreleased work. Never hand-edit it.
+
 ## Legal
 
 Legal pages render `docs/ruforge/legal/*.md` at build time (`src/lib/legal.ts`). There is no copy in `website/`.

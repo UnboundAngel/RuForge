@@ -4,9 +4,9 @@ Applies when working under `website/`. Root [`AGENTS.md`](../AGENTS.md) still ap
 
 ## After visual changes
 
-Screenshot at two sizes: desktop and mobile (390px wide; the `/m/` route when one exists). Crop each shot to the region you changed (element screenshot by selector), look at both yourself for visible issues before reporting, and give Angel both as markdown file links. Cursor chat does not render image attachments. Copy shots into `.screenshots/` at the repo root (gitignored) and link by workspace-relative path with forward slashes; links into `%TEMP%` do not open.
+Screenshot at two sizes: desktop and mobile (390px wide; the `/m/` route when one exists). Crop each shot to the region you changed (element screenshot by selector), look at both yourself for visible issues before reporting, and give Angel both as markdown file links. Copy shots into `.screenshots/` at the repo root (gitignored) and link by workspace-relative path with forward slashes; links into `%TEMP%` do not open.
 
-Angel keeps desktop and `/m/` tabs open in the Cursor browser: note each tab's URL before you touch it, shoot mobile in a tab you opened yourself where possible, and when done clear any device emulation and navigate every tab you used back to the URL it had before. Never leave a desktop tab on an `/m/` page or in mobile emulation.
+Angel keeps desktop and `/m/` tabs open in the browser pane: note each tab's URL before you touch it, shoot mobile in a tab you opened yourself where possible, and when done clear any device emulation and navigate every tab you used back to the URL it had before. Never leave a desktop tab on an `/m/` page or in mobile emulation.
 
 ## Links and images
 

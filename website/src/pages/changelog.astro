@@ -3,7 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ReleaseList from '../components/ReleaseList.astro';
 import { getCollection } from 'astro:content';
 import { compareReleasesNewestFirst } from '../lib/releaseNotes';
+import { readUpcomingRelease } from '../lib/upcomingRelease';
 
+const upcoming = readUpcomingRelease();
 const releases = (await getCollection('releases')).sort((a, b) => compareReleasesNewestFirst(a.data, b.data));
 
 const totalAdded = releases.reduce((sum, release) => sum + release.data.additions.length, 0);
@@ -42,7 +44,7 @@ const totalFixed = releases.reduce((sum, release) => sum + release.data.fixes.le
   </section>
 
   <div class="rf-roadmap-body">
-    <ReleaseList releases={releases} />
+    <ReleaseList releases={releases} upcoming={upcoming} />
   </div>
 </BaseLayout>
 
