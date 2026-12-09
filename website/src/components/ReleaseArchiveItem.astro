@@ -222,7 +222,10 @@ const dateLabel = date
     overflow: hidden;
   }
 
+  /* The change cards sit on this panel, not the page, so their notch and fill step up one tone. */
   .archive__body {
+    --release-behind: #271c18;
+    --release-card: var(--color-rf-raised);
     display: flex;
     flex-direction: column;
     gap: 2rem;

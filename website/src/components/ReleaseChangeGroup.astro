@@ -1,4 +1,5 @@
 ---
+import { Bug } from 'lucide-react';
 import { releaseAreaIcon } from '../lib/releaseAreaIcons';
 import { splitReleaseNote } from '../lib/releaseNotes';
 
@@ -10,6 +11,7 @@ interface Props {
 
 const { kind, items, compact = false } = Astro.props;
 const lines = items.map(splitReleaseNote);
+const areaClass = (group: string | null) => (group ? `rf-roadmap-ready--${group.toLowerCase()}` : 'release-area--plain');
 ---
 
 <section class="space-y-4">
@@ -17,24 +19,45 @@ const lines = items.map(splitReleaseNote);
     {kind === 'add' ? 'added' : 'fixed'}
     <span class="release-group__count">{items.length}</span>
   </h3>
-  <ul class:list={['release-grid', compact && 'release-grid--compact']}>
-    {
-      lines.map((line) => {
-        const Icon = line.area ? releaseAreaIcon(line.area) : null;
-        return (
-          <li class:list={['release-card', line.group ? `rf-roadmap-ready--${line.group.toLowerCase()}` : 'release-card--plain']}>
-            {Icon && (
-              <span class="release-card__area">
-                <Icon size={12} strokeWidth={2.4} aria-hidden="true" />
-                {line.area}
+  {
+    kind === 'add' ? (
+      <ul class:list={['release-grid', compact && 'release-grid--compact']}>
+        {lines.map((line) => {
+          const Icon = line.area ? releaseAreaIcon(line.area) : null;
+          return (
+            <li class:list={['release-add', areaClass(line.group)]}>
+              {Icon && (
+                <span class="rf-roadmap-ready-notch">
+                  <span class="rf-roadmap-ready-chip">
+                    <Icon size={13} strokeWidth={2.4} aria-hidden="true" />
+                    {line.area}
+                  </span>
+                </span>
+              )}
+              <span class="release-add__text">{line.text}</span>
+            </li>
+          );
+        })}
+      </ul>
+    ) : (
+      <ul class:list={['release-fixes', compact && 'release-fixes--compact']}>
+        {lines.map((line) => {
+          const Icon = line.area ? releaseAreaIcon(line.area) : Bug;
+          return (
+            <li class:list={['release-fix', areaClass(line.group)]}>
+              <span class="release-fix__icon" aria-hidden="true">
+                <Icon size={14} strokeWidth={2.2} />
               </span>
-            )}
-            <span class="release-card__text">{line.text}</span>
-          </li>
-        );
-      })
-    }
-  </ul>
+              <span class="release-fix__body">
+                {line.area && <span class="release-fix__area">{line.area}</span>}
+                <span class="release-fix__text">{line.text}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    )
+  }
 </section>
 
 <style>
@@ -52,59 +75,98 @@ const lines = items.map(splitReleaseNote);
     color: rgb(201 184 122 / 0.45);
   }
 
-  .release-grid {
+  .release-area--plain {
+    --rf-chip: #c9b87a;
+  }
+
+  .release-grid,
+  .release-fixes {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.625rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .release-grid--compact {
+  .release-grid {
+    gap: 0.625rem;
+  }
+
+  .release-grid--compact,
+  .release-fixes--compact {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .release-card--plain {
-    --rf-chip: #c9b87a;
+  /* The notch paints --release-behind over the card corner, so a parent on a raised panel must set it to that panel's color. */
+  .release-add {
+    --rf-ready-cut: var(--release-behind, var(--color-rf-bg));
+    --rf-ready-r: 14px;
+    --rf-ready-pad-y: 0.4375rem;
+    --rf-ready-pad-x: 1rem;
+    display: flow-root;
+    padding: var(--rf-ready-pad-y) var(--rf-ready-pad-x) 1rem 1.125rem;
+    border-radius: var(--rf-ready-r);
+    background: var(--release-card, #2b211c);
   }
 
-  .release-card {
+  .release-add__text {
+    display: block;
+    padding-top: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--color-rf-text);
+  }
+
+  .release-fixes {
+    column-gap: 2rem;
+    row-gap: 1.125rem;
+  }
+
+  .release-fix {
     display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .release-fix__icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--rf-chip) 16%, var(--release-behind, var(--color-rf-bg)));
+    color: var(--rf-chip);
+  }
+
+  .release-fix__body {
+    display: flex;
+    min-width: 0;
     flex-direction: column;
-    border-radius: 14px;
-    background: #2b211c;
-    overflow: hidden;
+    gap: 0.25rem;
+    padding-top: 0.125rem;
   }
 
-  .release-card__area {
-    display: flex;
-    align-items: center;
-    gap: 0.375rem;
-    padding: 0.625rem 1.125rem;
-    background: color-mix(in srgb, var(--rf-chip) 15%, #2b211c);
+  .release-fix__area {
     font-size: 0.625rem;
     font-weight: 800;
     letter-spacing: 0.12em;
-    line-height: 1;
+    line-height: 1.2;
     text-transform: uppercase;
     color: var(--rf-chip);
   }
 
-  .release-card__text {
-    padding: 1rem 1.125rem;
-    font-size: 0.9375rem;
-    font-weight: 500;
+  .release-fix__text {
+    font-size: 0.875rem;
     line-height: 1.5;
-    color: var(--color-rf-text);
-  }
-
-  .release-card__area + .release-card__text {
-    padding-top: 0.75rem;
+    color: var(--color-rf-text-muted);
   }
 
   @media (max-width: 767px) {
-    .release-grid {
+    .release-grid,
+    .release-fixes {
       grid-template-columns: minmax(0, 1fr);
     }
   }
