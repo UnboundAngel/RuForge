@@ -11,9 +11,9 @@ const AREA_KEYWORDS: [RoadmapArea, string[]][] = [
   ['Browser', ['youtube', 'explore', 'browser', 'discord', 'channel', 'webview']],
   ['Downloads', ['download', 'queue', 'yt-dlp', 'ffmpeg']],
   ['Library', ['library', 'playlist', 'liked', 'delete', 'media', 'gallery', 'thumbnail', 'storage', 'cleanup', 'export']],
-  ['Player', ['player', 'playback', 'music', 'lyric', 'chapter', 'subtitle', 'sponsor', 'volume', 'island', 'audio', 'crossfade', 'scrub', 'comment', 'listen']],
+  ['Player', ['player', 'playback', 'music', 'equalizer', 'lyric', 'chapter', 'subtitle', 'sponsor', 'volume', 'island', 'audio', 'crossfade', 'scrub', 'comment', 'listen']],
   ['Performance', ['perf', 'update', 'install', 'startup', 'cache', 'crash', 'debug', 'telemetry', 'boot', 'splash']],
-  ['Settings', ['setting', 'appearance', 'accent', 'chrome', 'window', 'radial', 'navigation', 'title', 'notification', 'tip', 'onboarding']],
+  ['Settings', ['setting', 'shortcut', 'appearance', 'accent', 'chrome', 'window', 'radial', 'navigation', 'title', 'notification', 'tip', 'onboarding']],
 ];
 
 function areaGroup(area: string): RoadmapArea | null {
@@ -26,6 +26,21 @@ export function splitReleaseNote(line: string): ReleaseNoteLine {
   const match = line.match(/^([A-Z][A-Za-z0-9 /&+-]{1,23}):\s+(.+)$/s);
   if (!match) return { area: null, group: null, text: line };
   return { area: match[1], group: areaGroup(match[1]), text: match[2] };
+}
+
+const SETTINGS_PATH = /\bSettings(?: > [A-Z][A-Za-z]*(?: [A-Z][A-Za-z]*)*)+/g;
+
+/** Splits out `Settings > Page > Section` so the place to look can stand apart from the sentence. */
+export function splitSettingsPaths(text: string): { text: string; steps?: string[] }[] {
+  const parts: { text: string; steps?: string[] }[] = [];
+  let last = 0;
+  for (const match of text.matchAll(SETTINGS_PATH)) {
+    if (match.index > last) parts.push({ text: text.slice(last, match.index) });
+    parts.push({ text: match[0], steps: match[0].split(' > ') });
+    last = match.index + match[0].length;
+  }
+  if (last < text.length) parts.push({ text: text.slice(last) });
+  return parts;
 }
 
 export function releaseAnchor(version: string): string {

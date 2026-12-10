@@ -1,4 +1,6 @@
+import type { ComponentType } from 'react';
 import {
+  Activity,
   AppWindow,
   AudioWaveform,
   Bell,
@@ -8,17 +10,18 @@ import {
   Download,
   Folder,
   GalleryHorizontal,
+  Gamepad2,
   Gauge,
   Globe,
   HardDrive,
   Headphones,
   Heart,
   Image,
+  Keyboard,
   LibraryBig,
   Lightbulb,
   ListMusic,
   ListVideo,
-  MessageCircle,
   MessageSquare,
   MicVocal,
   Music,
@@ -30,15 +33,32 @@ import {
   Rss,
   Settings,
   Share,
+  Shield,
   SkipForward,
+  SlidersHorizontal,
   Tag,
   Trash2,
+  Trophy,
+  UserPlus,
+  UserRound,
   Volume2,
-  type LucideIcon,
 } from 'lucide-react';
+import { DiscordMark, YouTubeMark, type MarkProps } from '../components/BrandMark';
+
+export type AreaIcon = ComponentType<MarkProps>;
 
 /** First match wins, so the more specific keywords come first. */
-const AREA_ICONS: [string, LucideIcon][] = [
+const AREA_ICONS: [string, AreaIcon][] = [
+  ['equalizer', SlidersHorizontal],
+  ['shortcut', Keyboard],
+  ['achievement', Trophy],
+  ['game', Gamepad2],
+  ['privacy', Shield],
+  ['telemetry', Shield],
+  ['follow', UserPlus],
+  ['creator', UserRound],
+  ['activity', Activity],
+  ['website', Globe],
   ['lyric', MicVocal],
   ['island', PictureInPicture2],
   ['crossfade', AudioWaveform],
@@ -49,9 +69,9 @@ const AREA_ICONS: [string, LucideIcon][] = [
   ['comment', MessageSquare],
   ['volume', Volume2],
   ['listen', Headphones],
-  ['discord', MessageCircle],
+  ['discord', DiscordMark],
   ['channel', Rss],
-  ['youtube', Globe],
+  ['youtube', YouTubeMark],
   ['explore', Globe],
   ['browser', Globe],
   ['playlist', ListMusic],
@@ -87,9 +107,11 @@ const AREA_ICONS: [string, LucideIcon][] = [
   ['update', RefreshCw],
   ['install', RefreshCw],
   ['perf', Gauge],
+  ['nav', Compass],
+  ['app', AppWindow],
 ];
 
-export function releaseAreaIcon(area: string): LucideIcon {
+export function releaseAreaIcon(area: string): AreaIcon {
   const key = area.toLowerCase();
   return AREA_ICONS.find(([word]) => key.includes(word))?.[1] ?? Tag;
 }

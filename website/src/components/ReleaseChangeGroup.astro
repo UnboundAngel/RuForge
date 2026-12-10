@@ -1,7 +1,8 @@
 ---
-import { Bug } from 'lucide-react';
+import { Bug, Plus } from 'lucide-react';
 import { releaseAreaIcon } from '../lib/releaseAreaIcons';
-import { splitReleaseNote } from '../lib/releaseNotes';
+import { splitReleaseNote, splitSettingsPaths } from '../lib/releaseNotes';
+import { groupByPage } from '../lib/releasePages';
 
 interface Props {
   kind: 'add' | 'fix';
@@ -21,21 +22,44 @@ const areaClass = (group: string | null) => (group ? `rf-roadmap-ready--${group.
   </h3>
   {
     kind === 'add' ? (
-      <ul class:list={['release-grid', compact && 'release-grid--compact']}>
-        {lines.map((line) => {
-          const Icon = line.area ? releaseAreaIcon(line.area) : null;
+      <ul class="release-pages">
+        {groupByPage(lines).map(({ page, areas, count }) => {
+          const PageIcon = page.icon;
           return (
-            <li class:list={['release-add', areaClass(line.group)]}>
-              {Icon && (
-                <span class="rf-roadmap-ready-notch">
-                  <span class="rf-roadmap-ready-chip">
-                    <Icon size={13} strokeWidth={2.4} aria-hidden="true" />
-                    {line.area}
-                  </span>
-                </span>
-              )}
-              <span class="release-add__text">{line.text}</span>
-            </li>
+          <li class:list={['release-page', areaClass(page.tone)]}>
+            <div class="release-page__head">
+              <span class="release-page__icon" aria-hidden="true">
+                <PageIcon size={20} strokeWidth={2.2} />
+              </span>
+              <h4 class="release-page__name">{page.name}</h4>
+              <span class="release-page__count">{count}</span>
+            </div>
+            <div class:list={['release-page__areas', !compact && areas.length > 1 && 'release-page__areas--split']}>
+              {areas.map(({ area, texts }) => {
+                const Icon = area ? releaseAreaIcon(area) : null;
+                return (
+                  <section class="release-sub">
+                    {Icon && (
+                      <h5 class="release-sub__name">
+                        <Icon size={15} strokeWidth={2.4} />
+                        {area}
+                        {texts.length > 1 && <span class="release-sub__count">{texts.length}</span>}
+                      </h5>
+                    )}
+                    <ul class="release-sub__items">
+                      {texts.map((text) => (
+                        <li class="release-sub__item">
+                          <Plus size={13} strokeWidth={2.6} aria-hidden="true" />
+                          {/* One line on purpose: Astro keeps the newlines between tags as spaces, which split "Playback," into "Playback ,". */}
+                          <span>{splitSettingsPaths(text).map((part) => (part.steps ? <span class="release-path">{part.steps.map((step, index) => <span class="release-path__step">{index > 0 && <span class="release-path__sep"> › </span>}{step}</span>)}</span> : part.text))}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                );
+              })}
+            </div>
+          </li>
           );
         })}
       </ul>
@@ -79,47 +103,140 @@ const areaClass = (group: string | null) => (group ? `rf-roadmap-ready--${group.
     --rf-chip: #c9b87a;
   }
 
-  .release-grid,
+  .release-pages,
+  .release-sub__items,
   .release-fixes {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .release-grid {
-    gap: 0.625rem;
+  .release-pages {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
   }
 
-  .release-grid--compact,
-  .release-fixes--compact {
-    grid-template-columns: minmax(0, 1fr);
+  .release-page {
+    padding: 1.25rem 1.5rem 1.5rem;
+    border-radius: 20px;
+    background: #2b211c;
   }
 
-  /* The notch paints --release-behind over the card corner, so a parent on a raised panel must set it to that panel's color. */
-  .release-add {
-    --rf-ready-cut: var(--release-behind, var(--color-rf-bg));
-    --rf-ready-r: 14px;
-    --rf-ready-pad-y: 0.4375rem;
-    --rf-ready-pad-x: 1rem;
-    display: flow-root;
-    padding: var(--rf-ready-pad-y) var(--rf-ready-pad-x) 1rem 1.125rem;
-    border-radius: var(--rf-ready-r);
-    background: var(--release-card, #2b211c);
+  .release-page__head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
   }
 
-  .release-add__text {
-    display: block;
-    padding-top: 0.5rem;
+  .release-page__icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--rf-chip) 18%, #2b211c);
+    color: var(--rf-chip);
+  }
+
+  .release-page__name {
     font-family: var(--font-display);
-    font-size: 1rem;
-    font-weight: 600;
-    line-height: 1.45;
+    font-size: 1.375rem;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    line-height: 1.1;
     color: var(--color-rf-text);
   }
 
+  .release-page__count,
+  .release-sub__count {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: rgb(201 184 122 / 0.5);
+  }
+
+  .release-page__count {
+    margin-left: auto;
+    font-size: 0.875rem;
+  }
+
+  /* Columns instead of a grid so a tall area does not stretch the short one beside it. */
+  .release-page__areas--split {
+    columns: 2;
+    column-gap: 2.5rem;
+  }
+
+  .release-sub {
+    break-inside: avoid;
+    padding-bottom: 1.25rem;
+  }
+
+  .release-sub:last-child {
+    padding-bottom: 0;
+  }
+
+  .release-sub__name {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.625rem;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 750;
+    line-height: 1.2;
+    color: var(--color-rf-text);
+  }
+
+  .release-sub__name > :global(svg) {
+    flex-shrink: 0;
+    color: var(--rf-chip);
+  }
+
+  .release-sub__count {
+    font-size: 0.75rem;
+  }
+
+  .release-sub__items {
+    display: grid;
+    gap: 0.625rem;
+  }
+
+  .release-sub__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: rgb(237 215 156 / 0.8);
+  }
+
+  .release-sub__item > :global(svg) {
+    flex-shrink: 0;
+    margin-top: 0.3rem;
+    color: var(--rf-chip);
+  }
+
+  .release-path {
+    display: inline;
+    font-weight: 700;
+    color: var(--color-rf-text);
+  }
+
+  .release-path__step {
+    white-space: nowrap;
+  }
+
+  .release-path__sep {
+    font-weight: 500;
+    color: rgb(201 184 122 / 0.55);
+  }
+
   .release-fixes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 2rem;
     row-gap: 1.125rem;
   }
@@ -164,8 +281,19 @@ const areaClass = (group: string | null) => (group ? `rf-roadmap-ready--${group.
     color: var(--color-rf-text-muted);
   }
 
+  .release-fixes--compact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   @media (max-width: 767px) {
-    .release-grid,
+    .release-page {
+      padding: 1.125rem 1.125rem 1.25rem;
+    }
+
+    .release-page__areas--split {
+      columns: 1;
+    }
+
     .release-fixes {
       grid-template-columns: minmax(0, 1fr);
     }

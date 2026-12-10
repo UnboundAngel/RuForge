@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import Icon from './Icon.astro';
-import ReleaseChangeGroup from './ReleaseChangeGroup.astro';
+import ReleaseChangeCards from './ReleaseChangeCards.astro';
 import { releaseAnchor } from '../lib/releaseNotes';
 import { SITE } from '../lib/site';
 
@@ -55,8 +55,8 @@ const dateLabel = date
   <div id={bodyId} class="archive__collapse" inert>
     <div class="archive__collapse-inner">
       <div class="archive__body">
-        {additions.length > 0 && <ReleaseChangeGroup kind="add" items={additions} compact={compact} />}
-        {fixes.length > 0 && <ReleaseChangeGroup kind="fix" items={fixes} compact={compact} />}
+        {additions.length > 0 && <ReleaseChangeCards kind="add" items={additions} compact={compact} />}
+        {fixes.length > 0 && <ReleaseChangeCards kind="fix" items={fixes} compact={compact} />}
         {
           compact && (
             <a href={`${SITE.releases}/tag/v${version}`} target="_blank" rel="noopener noreferrer" class="rf-pill-link rf-m-btn self-start">
@@ -222,10 +222,7 @@ const dateLabel = date
     overflow: hidden;
   }
 
-  /* The change cards sit on this panel, not the page, so their notch and fill step up one tone. */
   .archive__body {
-    --release-behind: #271c18;
-    --release-card: var(--color-rf-raised);
     display: flex;
     flex-direction: column;
     gap: 2rem;
