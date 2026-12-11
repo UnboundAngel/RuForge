@@ -1,7 +1,7 @@
 {
   "version": "0.12.0",
   "additions": [
-    "Music: Crossfade under ⋯ on the player bar opens its own panel that draws how the two songs overlap, shows where the next one fades in, and has Hear it to jump right before the fade",
+    "Music: Crossfade under ⋯ on the player bar opens a small panel with an on/off switch, the length, and when the next song fades in",
     "Discord: your activity shows the album cover or the video thumbnail, like Spotify does; turn it off with Show covers in Settings > General > Discord",
     "Discord: your friends see the artist or the video name right in the member list, like Spotify",
     "Discord: with media titles on, the song or video name, the cover and a Watch on YouTube button open it on YouTube",
