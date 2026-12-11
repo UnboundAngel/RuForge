@@ -7,7 +7,7 @@
     "Discord: Settings > General > Discord tells you whether RuForge is connected or still waiting for Discord, and your status comes back on its own when you restart Discord",
     "Discord: paused music keeps the artist with a Paused tag, and browsing YouTube shows as Exploring YouTube",
     "Equalizer: pick a sound style in Settings > Playback, like Bass Booster, Vocal Booster, Night Mode or a genre, and push it anywhere from Subtle to Max",
-    "Equalizer: drag the dots on the curve to make your own and hear it change while you drag; double-click a dot to reset that band",
+    "Equalizer: drag the dots on the curve to make your own and hear it change while you drag, and what plays matches the curve you see; double-click a dot to reset that band",
     "Equalizer: it changes every song and video you play, not just Music",
     "Settings: click anywhere on a setting's row to flip its switch, not just the switch itself",
     "Settings: every tab uses the same toggles, pickers and dropdowns, and dropdowns size to fit their options",
@@ -28,5 +28,5 @@
     "Volume leveling: library song previews, hover previews and feed previews follow your volume slider and leveling instead of playing at full volume",
     "Volume leveling: replacing a download, moving or renaming your library and a briefly locked file no longer leave songs unleveled or at full volume, and skipping fast no longer holds the new song quiet"
   ],
-  "updated": "2026-12-09"
+  "updated": "2026-12-11"
 }
