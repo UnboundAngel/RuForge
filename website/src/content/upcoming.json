@@ -31,6 +31,7 @@
     "Discord: pausing or seeking in the mini players now shows on Discord",
     "Discord: with several downloads running, your status counts all of them instead of naming only the first",
     "Music: the expanded player no longer leaves an old song's artist and album stuck at the top after a track change",
+    "Music: you can drag the window from the empty title bar space around Home and search again, not just by the bell",
     "SponsorBlock: Unskip intro only shows for an intro that actually got skipped",
     "SponsorBlock: opening a video waits until it has loaded before skipping, and a skip your resume position overrides gets tried again",
     "Volume leveling: skipping to a song, a crossfade, the pop-out player and seeking no longer play a burst of louder, unleveled audio first",
