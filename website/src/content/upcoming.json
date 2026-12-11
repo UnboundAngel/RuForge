@@ -14,6 +14,8 @@
     "Equalizer: hold Compare to hear the song without it at the same loudness, so you can tell if it actually sounds better and not just louder",
     "Equalizer: a curve you drag out of a preset says which one it came from, and Reset takes you back to that preset; drag the dots back where they were and it's that preset again",
     "Music: the card that follows your cursor when you drag songs is smaller and matches the dark Music menus",
+    "Music: the hover rail on the right edge matches the dark Music menus, with a short line under the expand button",
+    "Music: Add to playlist in the right-click menu opens centered beside the menu, with a bigger search box that stays on top while a shorter playlist list scrolls",
     "Settings: click anywhere on a setting's row to flip its switch, not just the switch itself",
     "Settings: every tab uses the same toggles, pickers and dropdowns, and dropdowns size to fit their options",
     "Settings: the Legacy colors switch previews the look it turns on",
