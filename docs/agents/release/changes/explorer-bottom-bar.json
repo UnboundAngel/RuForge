@@ -1,6 +1,0 @@
-{
-  "bump": "patch",
-  "added": [
-    "Explorer: the bar under YouTube now has a Download button for the video you're watching, shows when it's downloading or already in your library, and lets you grab a playlist"
-  ]
-}

@@ -1,8 +1,0 @@
-{
-  "bump": "patch",
-  "added": [
-    "Music: the hover rail on the right edge matches the dark Music menus, with a short line under the expand button",
-    "Music: Add to playlist in the right-click menu opens centered beside the menu, with a bigger search box that stays on top while a shorter playlist list scrolls"
-  ],
-  "fixed": []
-}

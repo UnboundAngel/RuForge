@@ -1,9 +1,0 @@
-{
-  "bump": "minor",
-  "added": [
-    "Volume leveling: with leveling on, your whole library gets smoothed out in the background on its own, including files from before you turned it on"
-  ],
-  "fixed": [
-    "Volume leveling: replacing a download, moving or renaming your library and a briefly locked file no longer leave songs unleveled or at full volume, and skipping fast no longer holds the new song quiet"
-  ]
-}

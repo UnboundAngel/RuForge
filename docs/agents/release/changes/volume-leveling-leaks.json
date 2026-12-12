@@ -1,7 +1,0 @@
-{
-  "bump": "patch",
-  "fixed": [
-    "Volume leveling: skipping to a song, a crossfade, the pop-out player and seeking no longer play a burst of louder, unleveled audio first",
-    "Volume leveling: library song previews, hover previews and feed previews follow your volume slider and leveling instead of playing at full volume"
-  ]
-}

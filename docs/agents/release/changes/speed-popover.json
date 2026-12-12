@@ -1,7 +1,0 @@
-{
-  "bump": "patch",
-  "added": [
-    "Music: Playback speed under ⋯ on the player bar is a small slider panel with Reset instead of a long list of speeds"
-  ],
-  "fixed": []
-}

@@ -1,6 +1,0 @@
-{
-  "bump": "patch",
-  "fixed": [
-    "Music: with volume leveling on, crossfade no longer plays the outgoing song at full volume, and the hand-off no longer clicks or drops the visualizers"
-  ]
-}
