@@ -1,6 +1,10 @@
 # RuForge
 
+[![GitHub stars](https://img.shields.io/github/stars/UnboundAngel/RuForge?style=flat&label=stars&color=edcf9b)](https://github.com/UnboundAngel/RuForge/stargazers)
+
 RuForge is a free, open-source Windows app that saves YouTube videos and music to your PC, keeps them in one library, and plays them offline.
+
+If you like it, a star helps a ton. It's how more people find RuForge.
 
 ![RuForge: paste a YouTube link, download it, then play it in Music mode with synced lyrics](docs/media/hero.gif)
 
