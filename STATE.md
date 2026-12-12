@@ -18,7 +18,7 @@ Do not paste bullets here. One file per change in `docs/agents/release/changes/`
 
 ## Now
 
-0.12.1 / next: the Achievements follow-ups still open on the roadmap ("more achievements, and more ways to show them off": worldwide unlock counts, profile shelf picks, closest to unlocking, secret and seasonal achievements, share a card). Secret and seasonal ones are one-off badges, not threshold ladders: `achievementCatalog.ts` only knows six families of tiers (`FAMILY_ORDER`) and the profile shelf shows one card per family, so add a one-off achievement kind and a place for it on the page and shelf before adding any. Worldwide counts must be opt-in and anonymous and need PRIVACY.md updated in the same release (PRIVACY.md already misses `/api/poll` and `/api/react`). Popout miniplayer UI rework depends on the open bell poll. WinGet manifest bump for 0.12.0.
+0.12.1 / next: the Achievements follow-ups still open on the roadmap ("more achievements, and more ways to show them off": worldwide unlock counts, profile shelf picks, closest to unlocking, secret and seasonal achievements, share a card). Secret and seasonal ones are one-off badges, not threshold ladders: `achievementCatalog.ts` only knows six families of tiers (`FAMILY_ORDER`) and the profile shelf shows one card per family, so add a one-off achievement kind and a place for it on the page and shelf before adding any. Worldwide counts must be opt-in and anonymous and need PRIVACY.md updated in the same release (PRIVACY.md already misses `/api/poll` and `/api/react`). Popout miniplayer UI rework depends on the open bell poll. WinGet 0.12.0 bump: waits on the WINGET_TOKEN secret, then `gh workflow run winget.yml -R UnboundAngel/RuForge -f tag=v0.12.0`.
 
 0.12.0 shipped (2026-12-12): Equalizer (presets, strength, draggable curve, Compare, player bar entry), Discord covers, artist in the member list and Watch on YouTube button, contextual Explorer bottom bar with Download, bell notifications in the island by default, background volume leveling of old files, Crossfade and Playback speed panels, Debugging updater rows merged. Drained into `docs/agents/release/versions/version-0.12.0.json`; roadmap flipped the equalizer and the Explorer download buttons to Finished.
 
@@ -43,7 +43,7 @@ None.
 ## Notes (not P0)
 
 - Now that 0.7.0+ shipped: update the winget manifest `AppsAndFeaturesEntries` `Publisher` to `UnboundAngel` (installer `bundle.publisher` now sets it).
-- WinGet: `UnboundAngel.RuForge` merged in microsoft/winget-pkgs (PR 446178, 2026-11-27). `winget show` reported 0.10.0 on 2026-12-03, so each release needs a manifest version bump PR (or `wingetcreate update`) for the new installer; 0.12.0 still needs one.
+- WinGet: `UnboundAngel.RuForge` merged in microsoft/winget-pkgs (PR 446178, 2026-11-27). `winget show` reported 0.10.0 on 2026-12-03, 0.10.0 came from an outside contributor (PR 493818). From 0.12.0 on, `.github/workflows/winget.yml` on the public repo opens the bump PR when a release is published; it needs the `WINGET_TOKEN` secret (classic PAT, public_repo + workflow) on UnboundAngel/RuForge.
 
 - Codex stays out of app implementation by default. Use it for CI, GitHub, Cursor prompts, and review summaries. Codex chats: `docs/agents/codex/AGENTS.md`.
 - SponsorBlock is integrated; master toggle on by default.
