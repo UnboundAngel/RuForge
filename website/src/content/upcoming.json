@@ -13,6 +13,7 @@
     "Equalizer: open it straight from the Music player bar under ⋯ > Equalizer, which also shows the style you're on, and slide its strength from Subtle to Max right there",
     "Equalizer: hold Compare to hear the song without it at the same loudness, so you can tell if it actually sounds better and not just louder",
     "Equalizer: a curve you drag out of a preset says which one it came from, and Reset takes you back to that preset; drag the dots back where they were and it's that preset again",
+    "Dynamic Island: the bell now opens your notifications right in the island by default, you can switch back in Settings > Appearance",
     "Music: the card that follows your cursor when you drag songs is smaller and matches the dark Music menus",
     "Music: the hover rail on the right edge matches the dark Music menus, with a short line under the expand button",
     "Music: Add to playlist in the right-click menu opens centered beside the menu, with a bigger search box that stays on top while a shorter playlist list scrolls",
@@ -37,7 +38,7 @@
     "Volume leveling: skipping to a song, a crossfade, the pop-out player and seeking no longer play a burst of louder, unleveled audio first",
     "Volume leveling: library song previews, hover previews and feed previews follow your volume slider and leveling instead of playing at full volume",
     "Volume leveling: replacing a download, moving or renaming your library and a briefly locked file no longer leave songs unleveled or at full volume, and skipping fast no longer holds the new song quiet",
-    "Windows: the media flyout, media keys and apps that show what's playing now say RuForge with the track's cover instead of Microsoft Edge WebView2"
+    "Windows: the media flyout, media keys and apps that show what's playing now say RuForge with the track's cover instead of Microsoft Edge WebView2, videos playing in the Explorer included"
   ],
   "updated": "2026-12-12"
 }
