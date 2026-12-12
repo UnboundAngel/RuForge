@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Star } from 'lucide-react';
+import ForgeStar from '../ForgeStar';
 import { GITHUB_MARK_PATH, formatStars, loadGithubStars } from '../../lib/githubStars';
 import { SITE } from '../../lib/site';
 import './downloadStarAsk.css';
@@ -33,7 +33,7 @@ export default function DownloadStarAsk() {
         Star on GitHub
         {stars !== null && (
           <span className="rf-dl-star-count">
-            <Star size={12} aria-hidden />
+            <ForgeStar size={14} />
             {formatStars(stars)}
           </span>
         )}

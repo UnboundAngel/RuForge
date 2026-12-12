@@ -1,6 +1,7 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
+import ForgeStar from './ForgeStar.astro';
 import HeaderDownloadButton from './HeaderDownloadButton.astro';
 import SiteHeaderNav from './SiteHeaderNav';
 import { SITE } from '../lib/site';
@@ -33,7 +34,7 @@ import { SITE } from '../lib/site';
       >
         <Icon name="github" size={18} />
         <span class="site-header-github__stars" data-gh-star-count hidden>
-          <Icon name="star" size={12} />
+          <ForgeStar size={14} />
           <span data-gh-star-number></span>
         </span>
         <span class="site-header-github__tip" aria-hidden="true">Star on GitHub</span>
@@ -234,17 +235,6 @@ import { SITE } from '../lib/site';
     display: none;
   }
 
-  .site-header-github__stars :global(svg) {
-    color: var(--color-rf-accent);
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .site-header-github:hover .site-header-github__stars :global(svg),
-  .site-header-github:focus-visible .site-header-github__stars :global(svg) {
-    fill: currentColor;
-    transform: scale(1.15) rotate(-8deg);
-  }
-
   /* Hangs below the pill: a label that grows inside the bar slides over the nav links. */
   .site-header-github__tip {
     position: absolute;
@@ -284,11 +274,6 @@ import { SITE } from '../lib/site';
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .site-header-github:hover .site-header-github__stars :global(svg),
-    .site-header-github:focus-visible .site-header-github__stars :global(svg) {
-      transform: none;
-    }
-
     .site-header-github__tip,
     .site-header-github:hover .site-header-github__tip,
     .site-header-github:focus-visible .site-header-github__tip {
