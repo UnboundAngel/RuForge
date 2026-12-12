@@ -1,0 +1,71 @@
+.rf-dl-star {
+  margin-top: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.rf-dl-star-note {
+  font-size: 0.8125rem;
+  color: var(--color-rf-text-muted);
+}
+
+.rf-dl-star-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  background: var(--color-rf-raised);
+  color: var(--color-rf-text);
+  padding: 0.625rem 1.125rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition:
+    background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rf-dl-star-btn:hover,
+.rf-dl-star-btn:focus-visible {
+  background: var(--color-rf-raised-hover);
+}
+
+.rf-dl-star-btn:active {
+  transform: scale(0.97);
+}
+
+.rf-dl-star-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: 0.25rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  color: var(--color-rf-text-muted);
+}
+
+.rf-dl-star-count svg {
+  color: var(--color-rf-accent);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rf-dl-star-btn:hover .rf-dl-star-count svg,
+.rf-dl-star-btn:focus-visible .rf-dl-star-count svg {
+  fill: currentColor;
+  transform: scale(1.15) rotate(-8deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-dl-star-btn,
+  .rf-dl-star-count svg {
+    transition: none;
+  }
+
+  .rf-dl-star-btn:active,
+  .rf-dl-star-btn:hover .rf-dl-star-count svg,
+  .rf-dl-star-btn:focus-visible .rf-dl-star-count svg {
+    transform: none;
+  }
+}

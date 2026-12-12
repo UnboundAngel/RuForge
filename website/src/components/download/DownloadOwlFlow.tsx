@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import DownloadOwlHero from './DownloadOwlHero';
+import DownloadStarAsk from './DownloadStarAsk';
 import { Component as SilkBackground } from '../ui/silk-background-animation';
 import {
   type ProgressSnapshot,
@@ -374,6 +375,8 @@ export default function DownloadOwlFlow({
                 Open installer
               </button>
             )}
+
+            <DownloadStarAsk />
 
             <div className="mt-6 flex items-center gap-2 flex-wrap justify-center text-xs">
               <a

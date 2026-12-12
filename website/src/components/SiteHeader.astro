@@ -28,15 +28,39 @@ import { SITE } from '../lib/site';
         class="site-header-github no-underline"
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Unbound Angel on GitHub"
+        aria-label="Star RuForge on GitHub"
+        data-gh-star
       >
         <Icon name="github" size={18} />
-        <span class="site-header-github__tip" aria-hidden="true">Unbound Angel</span>
+        <span class="site-header-github__stars" data-gh-star-count hidden>
+          <Icon name="star" size={12} />
+          <span data-gh-star-number></span>
+        </span>
+        <span class="site-header-github__tip" aria-hidden="true">Star on GitHub</span>
       </a>
       <HeaderDownloadButton />
     </div>
   </header>
 </div>
+
+<script>
+  import { formatStars, loadGithubStars } from '../lib/githubStars';
+
+  async function showHeaderStars() {
+    const stars = await loadGithubStars();
+    if (stars === null) return;
+    document.querySelectorAll<HTMLElement>('[data-gh-star]').forEach((link) => {
+      const wrap = link.querySelector<HTMLElement>('[data-gh-star-count]');
+      const number = link.querySelector<HTMLElement>('[data-gh-star-number]');
+      if (!wrap || !number) return;
+      number.textContent = formatStars(stars);
+      wrap.hidden = false;
+      link.setAttribute('aria-label', `Star RuForge on GitHub, ${stars} stars`);
+    });
+  }
+
+  document.addEventListener('astro:page-load', () => void showHeaderStars());
+</script>
 
 <style>
   .site-header-anchor {
@@ -178,8 +202,10 @@ import { SITE } from '../lib/site';
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: 2.25rem;
+    gap: 0.5rem;
+    min-width: 2.25rem;
     height: 2.25rem;
+    padding-inline: 0.5625rem;
     border-radius: 9999px;
     color: var(--color-rf-text-muted);
     transition:
@@ -191,6 +217,32 @@ import { SITE } from '../lib/site';
   .site-header-github:focus-visible {
     color: var(--color-rf-text);
     background: rgb(var(--rf-ink-rgb) / 0.06);
+  }
+
+  .site-header-github__stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--color-rf-text);
+  }
+
+  .site-header-github__stars[hidden] {
+    display: none;
+  }
+
+  .site-header-github__stars :global(svg) {
+    color: var(--color-rf-accent);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .site-header-github:hover .site-header-github__stars :global(svg),
+  .site-header-github:focus-visible .site-header-github__stars :global(svg) {
+    fill: currentColor;
+    transform: scale(1.15) rotate(-8deg);
   }
 
   /* Hangs below the pill: a label that grows inside the bar slides over the nav links. */
@@ -232,6 +284,11 @@ import { SITE } from '../lib/site';
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .site-header-github:hover .site-header-github__stars :global(svg),
+    .site-header-github:focus-visible .site-header-github__stars :global(svg) {
+      transform: none;
+    }
+
     .site-header-github__tip,
     .site-header-github:hover .site-header-github__tip,
     .site-header-github:focus-visible .site-header-github__tip {
