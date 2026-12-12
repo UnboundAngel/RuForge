@@ -36,7 +36,8 @@
     "SponsorBlock: opening a video waits until it has loaded before skipping, and a skip your resume position overrides gets tried again",
     "Volume leveling: skipping to a song, a crossfade, the pop-out player and seeking no longer play a burst of louder, unleveled audio first",
     "Volume leveling: library song previews, hover previews and feed previews follow your volume slider and leveling instead of playing at full volume",
-    "Volume leveling: replacing a download, moving or renaming your library and a briefly locked file no longer leave songs unleveled or at full volume, and skipping fast no longer holds the new song quiet"
+    "Volume leveling: replacing a download, moving or renaming your library and a briefly locked file no longer leave songs unleveled or at full volume, and skipping fast no longer holds the new song quiet",
+    "Windows: the media flyout, media keys and apps that show what's playing now say RuForge with the track's cover instead of Microsoft Edge WebView2"
   ],
-  "updated": "2026-12-11"
+  "updated": "2026-12-12"
 }
