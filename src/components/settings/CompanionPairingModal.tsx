@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { X } from "lucide-react";
 import ruforgeAppIcon from "../../assets/ruforgeAppIcon.png";
 import { companionQrSvg } from "../../lib/companionQr";
 import { OVERLAY_Z_CLASS } from "../../lib/overlayZIndex";
+import { SettingsModalBtnGhost } from "./SettingsModalShell";
+import { SettingsCloseButton } from "./SettingsButton";
 import {
   motionDuration,
   overlayFadeTransition,
@@ -139,21 +140,14 @@ export const CompanionPairingModal: React.FC<CompanionPairingModalProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label={phone ? "Pair a phone" : "Pairing link"}
-            className="relative rounded-[24px] bg-[color:var(--rf-surface)] p-[7px] shadow-[0_16px_48px_rgba(0,0,0,0.45)]"
+            className="rf-dialog-rim relative shadow-dialog"
             initial={{ opacity: 0, y: 12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={motionDuration(reduceMotion, overlayPanelTransition)}
           >
-            <div className="relative flex flex-col items-center rounded-[18px] bg-[color:var(--rf-surface-deep)] px-8 pb-7 pt-9">
-              <button
-                type="button"
-                onClick={onClose}
-                className="absolute right-3 top-3 rounded-lg p-1.5 text-stone-500 transition-colors hover:text-stone-200"
-                aria-label="Close"
-              >
-                <X size={18} />
-              </button>
+            <div className="rf-dialog-well relative flex flex-col items-center px-8 pb-7 pt-9">
+              <SettingsCloseButton onClick={onClose} className="absolute right-3 top-3" />
 
               <QrTile value={(phone ? pairing?.phoneUrl : pairing?.url) ?? ""} />
 
@@ -173,27 +167,17 @@ export const CompanionPairingModal: React.FC<CompanionPairingModalProps> = ({
 
               <div className="mt-5 flex h-8 items-center">
                 {expired ? (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={onRefresh}
-                    className="rounded-[var(--radius-input)] px-4 py-2 text-[10px] font-black uppercase tracking-[0.2em] text-[color:var(--accent)] transition-[filter,transform] hover:brightness-110 active:scale-[0.98] disabled:opacity-40"
-                  >
+                  <SettingsModalBtnGhost disabled={busy} onClick={onRefresh}>
                     New code
-                  </button>
+                  </SettingsModalBtnGhost>
                 ) : phone ? (
                   <p className="text-[12px] text-stone-500">
                     Scan with your iPhone, then type this code
                   </p>
                 ) : (
-                  <button
-                    type="button"
-                    disabled={!pairing || busy}
-                    onClick={onOpenLocal}
-                    className="rounded-[var(--radius-input)] px-4 py-2 text-[10px] font-black uppercase tracking-[0.2em] text-[color:var(--accent)] transition-[filter,transform] hover:brightness-110 active:scale-[0.98] disabled:opacity-40"
-                  >
+                  <SettingsModalBtnGhost disabled={!pairing || busy} onClick={onOpenLocal}>
                     Open on this PC
-                  </button>
+                  </SettingsModalBtnGhost>
                 )}
               </div>
             </div>

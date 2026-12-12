@@ -7,10 +7,8 @@ import type { CompanionItem } from "../types";
 const CONFIRM_ABOVE = 25;
 const CONFIRM_MS = 4000;
 
-type Props = { items: CompanionItem[]; label: string; className?: string; withText?: boolean };
-
-/** Batch save for a page or list: save the rest, or stop whatever of it is still downloading. */
-export function SaveAllButton({ items, label, className = "ph-source-btn", withText = false }: Props) {
+/** Batch save state for a page or list: save the rest, or stop whatever of it is still downloading. */
+export function useSaveAll(items: CompanionItem[], label: string) {
   const { saved, progress, queued } = useOfflineState();
   const open = items.filter((i) => !saved.has(i.id));
   const running = items.filter((i) => progress.has(i.id) || queued.has(i.id));
@@ -34,21 +32,38 @@ export function SaveAllButton({ items, label, className = "ph-source-btn", withT
     }
   };
 
-  const text = running.length > 0 ? `Stop ${running.length}` : allSaved ? "Saved" : armed ? `Save ${open.length}? Tap again` : `Save ${open.length}`;
   const aria = running.length > 0 ? `Stop downloading ${label}` : allSaved ? `${label} is saved` : `Save ${label} to this device`;
-  const Icon = running.length > 0 ? X : allSaved ? Check : Download;
-  const ariaLabel = armed ? `Tap again to save ${open.length} items from ${label}` : aria;
+  const partial = running.reduce((n, i) => n + (progress.get(i.id) ?? 0), 0);
+  return {
+    open: open.length,
+    running: running.length,
+    allSaved,
+    armed,
+    act,
+    ariaLabel: armed ? `Tap again to save ${open.length} items from ${label}` : aria,
+    disabled: items.length === 0 || (allSaved && running.length === 0),
+    /** Share of the list on the phone, counting the part of each running download. */
+    fraction: items.length > 0 ? (items.length - open.length + partial) / items.length : 0,
+  };
+}
+
+type Props = { items: CompanionItem[]; label: string; className: string };
+
+export function SaveAllButton({ items, label, className }: Props) {
+  const s = useSaveAll(items, label);
+  const text = s.running > 0 ? `Stop ${s.running}` : s.allSaved ? "Saved" : s.armed ? `Save ${s.open}? Tap again` : `Save ${s.open}`;
+  const Icon = s.running > 0 ? X : s.allSaved ? Check : Download;
 
   return (
     <button
       type="button"
-      className={`${className}${withText ? " ph-save-all" : ""}${allSaved ? " ph-save-all--done" : ""}${armed ? " ph-save-all--armed" : ""}`}
-      disabled={items.length === 0 || (allSaved && running.length === 0)}
-      onClick={act}
-      aria-label={ariaLabel}
+      className={`${className}${s.allSaved ? " ph-save-all--done" : ""}${s.armed ? " ph-save-all--armed" : ""}`}
+      disabled={s.disabled}
+      onClick={s.act}
+      aria-label={s.ariaLabel}
     >
-      <Icon size={withText ? 16 : 26} strokeWidth={2.25} />
-      {withText ? text : null}
+      <Icon size={16} strokeWidth={2.25} />
+      {text}
     </button>
   );
 }

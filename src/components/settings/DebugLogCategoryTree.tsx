@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, ChevronRight, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "motion/react";
@@ -7,11 +7,11 @@ import {
   allDebugCategoryIds,
   collectDescendantCategoryIds,
   DEBUG_CATEGORY_TREE,
-  findDebugCategoryNode,
   parentCheckboxState,
   type DebugCategoryNode,
 } from "../../debug/debugCategories";
 import { DebugLogSideIcon } from "../../debug/DebugLogSideIcon";
+import { SettingsButtonGroup } from "./SettingsButton";
 import { invoke } from "@tauri-apps/api/core";
 
 function syncRustCategories(enabled: string[]) {
@@ -62,10 +62,10 @@ function CategoryCheckbox({
             ? "border-[color-mix(in_srgb,var(--accent),transparent_40%)] bg-[color:var(--accent)]"
             : indeterminate
               ? "border-stone-600 bg-stone-800"
-              : "border-stone-700 bg-[#120e0c]",
+              : "border-stone-700 bg-[color:var(--rf-surface-deep)]",
         )}
       >
-        {checked ? <Check size={10} strokeWidth={3} className="text-[#1a1410]" /> : null}
+        {checked ? <Check size={10} strokeWidth={3} className="text-[color:var(--rf-on-accent)]" /> : null}
         {indeterminate && !checked ? (
           <Minus size={10} strokeWidth={3} className="text-stone-400" />
         ) : null}
@@ -194,32 +194,23 @@ export const DebugLogCategoryTree: React.FC = () => {
     [updateSetting],
   );
 
+  useEffect(() => writeExpandedIds(expanded), [expanded]);
+
   const onToggleExpand = useCallback((id: string) => {
     setExpanded((prev) => {
       const n = new Set(prev);
       if (n.has(id)) n.delete(id);
       else n.add(id);
-      writeExpandedIds(n);
       return n;
     });
   }, []);
 
   const onToggleCategory = useCallback(
     (id: string, checked: boolean) => {
-      const node = findDebugCategoryNode(id);
-      const descendants = collectDescendantCategoryIds(id);
       const next = new Set(settings.debugLogEnabledCategories);
-      if (checked) {
-        next.add(id);
-        for (const d of descendants) next.add(d);
-      } else {
-        next.delete(id);
-        for (const d of descendants) next.delete(d);
-        if (node?.children?.length) {
-          for (const child of node.children) {
-            next.delete(child.id);
-          }
-        }
+      for (const d of [id, ...collectDescendantCategoryIds(id)]) {
+        if (checked) next.add(d);
+        else next.delete(d);
       }
       applyEnabled([...next]);
     },
@@ -230,22 +221,12 @@ export const DebugLogCategoryTree: React.FC = () => {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => applyEnabled([])}
-          className="rf-settings-btn"
-        >
-          Clear all
-        </button>
-        <button
-          type="button"
-          onClick={() => applyEnabled(allDebugCategoryIds())}
-          className="rf-settings-btn"
-        >
-          Enable all
-        </button>
-      </div>
+      <SettingsButtonGroup
+        actions={[
+          ["Clear all", () => applyEnabled([])],
+          ["Enable all", () => applyEnabled(allDebugCategoryIds())],
+        ]}
+      />
       <div
         className="mt-1"
         role="tree"

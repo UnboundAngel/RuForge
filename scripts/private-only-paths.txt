@@ -8,6 +8,9 @@ docs/agents/PERSONAL.md
 docs/ruforge/archive/
 .claude/
 
+# Maintainer analytics Worker + Grafana dashboard.
+infra/stats/
+
 # Games (paid extra): real module + Rust + caps + Worker + plans. Stub stays public.
 src/games/
 src-tauri/src/games/
@@ -21,7 +24,13 @@ docs/ruforge/plans/game-guides.plan.md
 docs/ruforge/plans/g5-g6-spec.md
 docs/ruforge/plans/games-monetization.md
 scripts/file-size-baseline.games.json
+scripts/dup-baseline.games.json
+scripts/knip-baseline.games.json
+scripts/lint-baseline.games.json
+scripts/text-baseline.games.json
+scripts/complexity-baseline.games.json
 docs/agents/release/shipped-games.jsonl
+docs/agents/release/changes/games/
 docs/ruforge/plans/game-detection.plan.md
 docs/ruforge/plans/gamer-update.plan.md
 docs/ruforge/plans/stats-and-recap.md

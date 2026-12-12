@@ -29,5 +29,6 @@ layout_editor*
 # File-size baseline for Games files (names private paths)
 scripts/file-size-baseline.games.json
 docs/agents/release/shipped-games.jsonl
+docs/agents/release/changes/games/
 docs/ruforge/plans/game-detection.plan.md
 docs/ruforge/plans/gamer-update.plan.md

@@ -1,0 +1,40 @@
+/* Tonal fills only (no engraving). Library: accent tint + accent knob. Music: Spotify's solid red track, white knob.
+   A tone repaints the switch in the look its setting turns on, so the control previews its effect. */
+.rf-switch {
+  --sw-track: rgb(255 255 255 / 0.1);
+  --sw-track-on: color-mix(in srgb, var(--accent), transparent 78%);
+  --sw-knob: #78716c;
+  --sw-knob-on: var(--accent);
+  background: var(--sw-track);
+  transition: background-color 200ms;
+}
+
+.rf-switch[data-checked="true"] {
+  background: var(--sw-track-on);
+}
+
+.rf-switch-knob {
+  background: var(--sw-knob);
+  transition: background-color 200ms;
+}
+
+.rf-switch[data-checked="true"] .rf-switch-knob {
+  background: var(--sw-knob-on);
+}
+
+[data-music-mode="true"] .rf-switch {
+  --sw-track: rgb(255 255 255 / 0.16);
+  --sw-track-on: var(--music-accent);
+  --sw-knob: #fff;
+  --sw-knob-on: #fff;
+}
+
+/* Legacy video palette: the user's own accent (--accent-rgb, which Music never overrides) on warm brown.
+   The off track keeps the neutral off track's lightness so it still reads as off. */
+.rf-switch[data-tone="legacy"],
+[data-music-mode="true"] .rf-switch[data-tone="legacy"] {
+  --sw-track: #45342b;
+  --sw-track-on: color-mix(in srgb, rgb(var(--accent-rgb)) 30%, #271c18);
+  --sw-knob: #a8a29e;
+  --sw-knob-on: rgb(var(--accent-rgb));
+}

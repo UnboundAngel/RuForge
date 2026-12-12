@@ -11,7 +11,12 @@ import {
   getMainPlaybackBridgeOwner,
   subscribeMainPlaybackBridge,
 } from "@/lib/mainPlaybackBridge";
-import type { ActivityRenderState, CurrentActivity } from "@/lib/activityTypes";
+import {
+  handoffPosition,
+  isMiniOwner,
+  type ActivityRenderState,
+  type CurrentActivity,
+} from "@/lib/activityTypes";
 import { bestCoverPath, isAudioOnlyPath } from "@/mediaKind";
 import { readFurthestPlaybackSec, readStoredPlaybackDuration } from "@/playbackStorage";
 import { useRuforgeStore } from "@/store/ruforgeStore";
@@ -50,7 +55,7 @@ function resolveRenderState(
   activityOwner: ReturnType<typeof useRuforgeStore.getState>["activityOwner"],
   playingFile: MediaFile | null,
 ): ActivityRenderState {
-  if (activityOwner === "video-mini" || activityOwner === "music-mini") {
+  if (isMiniOwner(activityOwner)) {
     return "mini-owned";
   }
   if (!playingFile) return "idle";
@@ -112,7 +117,7 @@ export function useCurrentActivity(): CurrentActivity {
   const { currentTime, duration } = useMemo(() => {
     if (renderState === "mini-owned") {
       const f = activityHandoff?.file;
-      const t = activityHandoff?.startTime ?? 0;
+      const t = activityHandoff ? handoffPosition(activityHandoff) : 0;
       const dur =
         f && f.duration > 0
           ? f.duration

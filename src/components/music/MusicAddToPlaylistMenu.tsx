@@ -67,14 +67,14 @@ export function MusicAddToPlaylistPicker({
 
   return (
     <>
-      <label className="flex items-center gap-2 h-8 px-2 rounded-lg bg-white/[0.06] text-[12px] text-white/60 focus-within:bg-white/[0.09]">
-        <Search size={MUSIC_MENU_ICON_SIZE} className="shrink-0" aria-hidden />
+      <label className="flex shrink-0 items-center gap-2 h-9 px-2.5 mb-1 rounded-lg bg-white/[0.08] text-[13px] text-white/55 transition-colors duration-100 focus-within:bg-white/[0.11] focus-within:text-white/80">
+        <Search size={15} strokeWidth={2.25} className="shrink-0" aria-hidden />
         <input
           autoFocus={autoFocus}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Find a playlist"
-          className="min-w-0 flex-1 bg-transparent border-0 outline-none text-white placeholder:text-white/35"
+          className="min-w-0 flex-1 bg-transparent border-0 outline-none text-white placeholder:text-white/45"
           aria-label="Find a playlist"
         />
       </label>
@@ -86,18 +86,21 @@ export function MusicAddToPlaylistPicker({
           icon={<Plus size={MUSIC_MENU_ICON_SIZE} strokeWidth={2.25} />}
           onClick={handleNew}
         />
-        {visible.map((record) => (
-          <PlaylistPickRow
-            key={record.id}
-            record={record}
-            libraryTracks={libraryTracks}
-            membership={playlistMembership(record, paths)}
-            onToggle={handleToggle}
-          />
-        ))}
-        {playlists.length > 0 && visible.length === 0 && (
-          <p className="px-1.5 py-2 text-[11px] text-white/40">No playlist matches</p>
-        )}
+        {/* Only the playlists scroll, so search and New playlist stay in reach on a long library. */}
+        <div className="-mr-1 max-h-[306px] pr-3 overflow-y-auto overflow-x-hidden rf-scrollbar">
+          {visible.map((record) => (
+            <PlaylistPickRow
+              key={record.id}
+              record={record}
+              libraryTracks={libraryTracks}
+              membership={playlistMembership(record, paths)}
+              onToggle={handleToggle}
+            />
+          ))}
+          {playlists.length > 0 && visible.length === 0 && (
+            <p className="px-1.5 py-2 text-[11px] text-white/40">No playlist matches</p>
+          )}
+        </div>
       </MusicMenuSection>
     </>
   );

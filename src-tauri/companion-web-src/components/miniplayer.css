@@ -1,0 +1,113 @@
+/* Mini player: the now playing strip docked on the tab bar. The sheet's ghost twin (.ph-mini--ghost, styles.css) reuses these boxes. */
+
+/* Full-width strip resting on the docked bar: the negative margins undo the dock's side padding and its gap to the bar. */
+.ph-mini {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  align-self: stretch;
+  margin: 0 calc(-1 * max(8px, env(safe-area-inset-right))) -10px calc(-1 * max(8px, env(safe-area-inset-left)));
+  padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+  border-radius: 12px 12px 0 0;
+  background: var(--art-mini, var(--ph-surface-2));
+  overflow: hidden;
+  transition: background-color 240ms var(--ph-ease);
+}
+
+.ph-mini .ph-icon-btn:active:not(:disabled) {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.ph-mini-open {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  touch-action: pan-y;
+}
+
+/* Puts the triangle's right edge as far from the card edge as the cover is from the left. */
+.ph-mini .ph-mini-play {
+  width: 36px;
+  height: 36px;
+  margin-right: -2px;
+}
+
+.ph-mini-now {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ph-mini-art {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--ph-text-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The full player's picture shrinks to exactly this box when it collapses. */
+.ph-mini-art--video {
+  width: calc(40px * 16 / 9);
+  border-radius: 6px;
+}
+
+.ph-mini-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.ph-mini-title,
+.ph-mini-artist {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ph-mini-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ph-text);
+}
+
+.ph-mini-artist {
+  font-size: 13px;
+  color: var(--ph-text-2);
+}
+
+.ph-mini-progress {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+}
+
+.ph-mini-progress-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--ph-text);
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-mini {
+    transition: none;
+  }
+}

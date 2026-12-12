@@ -10,14 +10,13 @@ import {
   type DevReplayMode,
 } from "../../../lib/devLastDownloadBatch";
 import { SettingItem, SettingsSection } from "../settingsChrome";
-import { DebugButton } from "./DebugButton";
+import { SettingsButton } from "../SettingsButton";
+import { SettingsSegmented, type SegmentedOption } from "../SettingsSegmented";
 
-const MODE_ON =
-  "bg-[color:var(--accent)] text-[color:var(--rf-set-on-accent)] border-[color:var(--accent)]";
-const MODE_OFF =
-  "bg-[color:var(--rf-set-well)] text-stone-400 border-white/10 hover:bg-[color:var(--rf-set-hover)]";
-const MODE_BTN =
-  "px-4 py-2 rounded-xl text-[10px] font-black tracking-widest transition-all border active:scale-95";
+const MODES: SegmentedOption<DevReplayMode>[] = [
+  { value: "real", label: "Real" },
+  { value: "simulate", label: "Simulate" },
+];
 
 /** Dev builds only. */
 export function DownloadReplaySection({ active }: { active: boolean }) {
@@ -41,20 +40,11 @@ export function DownloadReplaySection({ active }: { active: boolean }) {
   };
 
   return (
-    <SettingsSection variant="group" title="Download replay" keywords="replay redownload batch simulate yt-dlp queue">
+    <SettingsSection title="Download replay" keywords="replay redownload batch simulate yt-dlp queue">
       <SettingItem
         title="Re-download replay mode"
         description="Real download runs yt-dlp then deletes resolved output paths. Simulate replays queue/UI paths without bandwidth."
-        control={
-          <div className="flex gap-2">
-            <button type="button" onClick={() => changeMode("real")} className={`${MODE_BTN} ${mode === "real" ? MODE_ON : MODE_OFF}`}>
-              REAL
-            </button>
-            <button type="button" onClick={() => changeMode("simulate")} className={`${MODE_BTN} ${mode === "simulate" ? MODE_ON : MODE_OFF}`}>
-              SIMULATE
-            </button>
-          </div>
-        }
+        control={<SettingsSegmented value={mode} options={MODES} onChange={changeMode} ariaLabel="Re-download replay mode" />}
       />
       <SettingItem
         title="Re-download last batch"
@@ -62,11 +52,12 @@ export function DownloadReplaySection({ active }: { active: boolean }) {
         keywords="replay batch"
         control={
           <div className="flex flex-col items-end gap-2">
-            <DebugButton
-              label="Replay batch"
+            <SettingsButton
               disabled={!hasLastBatch || queueBusy}
               onClick={() => void emit("debug-replay-download-batch")}
-            />
+            >
+              Replay batch
+            </SettingsButton>
             <button
               type="button"
               disabled={!hasLastBatch}

@@ -21,11 +21,12 @@ function arg(name) {
 
 ensureRemotes();
 
-// push first (may no-op commit)
+// Half-done work may not know its change file yet; the release audit still lists the commit.
 try {
   execFileSync(process.execPath, [join(root, 'scripts/triggers/push.mjs')], {
     cwd: root,
     stdio: 'inherit',
+    env: { ...process.env, RUFORGE_WIP: '1' },
   });
 } catch {
   console.error('leave: push failed; handoff not written');

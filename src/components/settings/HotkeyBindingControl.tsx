@@ -3,14 +3,17 @@ import { create } from "zustand";
 import { Plus, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useRuforgeStore } from "@/store/ruforgeStore";
+import "@/styles/hotkey-control.css";
 import {
   chordFitsScope,
   chordFromEvent,
   chordKeyLabels,
+  findHotkeyConflicts,
   formatChord,
   hotkeyAction,
   HOTKEY_MAX_BINDINGS,
   isBindingCustomized,
+  isHotkeyRebindable,
   isModifierCode,
   isReservedChord,
   resolveBindings,
@@ -57,6 +60,7 @@ export const MOUSE_SCROLL = "mouse:scroll";
 export const MOUSE_DRAG = "mouse:drag";
 export const MOUSE_DOUBLE_CLICK = "mouse:doubleClick";
 export const MOUSE_RIGHT_CLICK = "mouse:rightClick";
+export const MOUSE_HOLD = "mouse:hold";
 
 type MousePart = "wheel" | "left" | "right";
 
@@ -65,6 +69,7 @@ const MOUSE_GESTURES: Record<string, { label: string; part: MousePart }> = {
   [MOUSE_DRAG]: { label: "Drag", part: "left" },
   [MOUSE_DOUBLE_CLICK]: { label: "Double-click", part: "left" },
   [MOUSE_RIGHT_CLICK]: { label: "Right-click", part: "right" },
+  [MOUSE_HOLD]: { label: "Hold", part: "left" },
 };
 
 function MouseGlyph({ part }: { part: MousePart }) {
@@ -79,7 +84,7 @@ function MouseGlyph({ part }: { part: MousePart }) {
   );
 }
 
-export function HotkeyKeycaps({ labels }: { labels: readonly string[] }) {
+function HotkeyKeycaps({ labels }: { labels: readonly string[] }) {
   return (
     <span className="flex items-center gap-1">
       {labels.map((label, i) => {
@@ -164,6 +169,13 @@ function useRecordingKeys(target: RecordTarget | null): string[] {
         return;
       }
       const before = snapshotHotkeyOverrides();
+      const fixedOwner = findHotkeyConflicts(chord, target.id, before).find(
+        (other) => !isHotkeyRebindable(other),
+      );
+      if (fixedOwner) {
+        notify(`${formatChord(chord)} already does ${hotkeyActionLabel(fixedOwner)}. Pick another key.`, "warning");
+        return;
+      }
       const stolen = assignHotkey(target.id, target.slot, chord);
       stop();
       if (stolen.length > 0) {

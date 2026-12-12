@@ -1,12 +1,14 @@
 import { convertFileSrc } from "@tauri-apps/api/core";
+import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 
-import { primaryArtist, rawArtistFromFile } from "@/components/music/musicArtist";
+import { activeMainPlaybackBridge } from "@/lib/activityIslandResolve";
 import { noteIslandSkipDir } from "@/lib/islandSkipDirection";
 import {
   getMainPlaybackBridge,
   subscribeMainPlaybackBridge,
 } from "@/lib/mainPlaybackBridge";
-import { bestCoverPath, isAudioOnlyPath } from "@/mediaKind";
+import { createNativeMediaSync, nowPlayingMeta } from "@/lib/nativeMediaControls";
+import { isWindowsTauri } from "@/platformPaths";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 
 function canUseMediaSession(): boolean {
@@ -42,8 +44,47 @@ function applyTransport(action: "play" | "pause" | "prev" | "next"): void {
   }
 }
 
+/** Windows: the Rust-owned media session, so the flyout and media keys say RuForge. */
+function setupNativeMediaTransport(): () => void {
+  if (getCurrentWebviewWindow().label !== "main") return () => undefined;
+
+  const sync = createNativeMediaSync((action) => {
+    if (action.type === "seek") {
+      getMainPlaybackBridge()?.seek?.(action.seconds);
+      return;
+    }
+    applyTransport(action.type === "stop" ? "pause" : action.type);
+  });
+
+  const refresh = () => {
+    const st = useRuforgeStore.getState();
+    const file = st.playingFile;
+    const bridge = activeMainPlaybackBridge(st.activityOwner, file);
+    if (!file || !bridge) {
+      sync.push(null);
+      return;
+    }
+    sync.push({
+      ...nowPlayingMeta(file),
+      playing: !bridge.paused,
+      position: Math.max(0, bridge.currentTime),
+      duration: bridge.duration,
+      canPrev: Boolean(bridge.skipPrev ?? bridge.seek),
+      canNext: Boolean(bridge.skipNext) && (bridge.hasNextInQueue ?? true),
+    });
+  };
+
+  refresh();
+  const unsubBridge = subscribeMainPlaybackBridge(refresh);
+  const unsubStore = useRuforgeStore.subscribe(refresh);
+  return () => {
+    unsubBridge();
+    unsubStore();
+    sync.dispose();
+  };
+}
+
 function syncMediaSessionPlaybackState(): void {
-  if (!canUseMediaSession()) return;
   const bridge = getMainPlaybackBridge();
   const file = useRuforgeStore.getState().playingFile;
   if (!bridge || !file) {
@@ -54,32 +95,20 @@ function syncMediaSessionPlaybackState(): void {
 }
 
 function syncMediaSessionMetadata(): void {
-  if (!canUseMediaSession()) return;
   const file = useRuforgeStore.getState().playingFile;
   if (!file) {
     navigator.mediaSession.metadata = null;
     return;
   }
-
-  const title = file.name || "RuForge";
-  const artist = isAudioOnlyPath(file.path)
-    ? primaryArtist(rawArtistFromFile(file)) || ""
-    : "";
-  const artwork: MediaImage[] = [];
-  const coverPath = bestCoverPath(file) ?? file.thumbnailPath ?? file.ruforgePosterPath ?? null;
-  if (coverPath) {
-    artwork.push({ src: convertFileSrc(coverPath) });
-  }
-
+  const { title, artist, coverPath } = nowPlayingMeta(file);
   navigator.mediaSession.metadata = new MediaMetadata({
     title,
     artist,
-    artwork,
+    artwork: coverPath ? [{ src: convertFileSrc(coverPath) }] : [],
   });
 }
 
 function syncMediaSessionPosition(): void {
-  if (!canUseMediaSession()) return;
   const bridge = getMainPlaybackBridge();
   if (!bridge || !(bridge.duration > 0)) return;
   try {
@@ -94,10 +123,11 @@ function syncMediaSessionPosition(): void {
 }
 
 /**
- * OS / keyboard media keys: play-pause often works via the media element alone.
+ * OS / keyboard media keys. Windows goes through the native session; elsewhere
  * nexttrack / previoustrack need Media Session handlers on the main webview.
  */
 export function setupMediaSessionTransport(): () => void {
+  if (isWindowsTauri()) return setupNativeMediaTransport();
   if (!canUseMediaSession()) {
     return () => undefined;
   }

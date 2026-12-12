@@ -3,20 +3,16 @@ import { listen } from "@tauri-apps/api/event";
 
 import { primaryArtist } from "@/components/music/musicArtist";
 import { musicTrackIdentityKey } from "@/components/music/musicShelfDedup";
-import {
-  bridgeOwnerMatchesRenderState,
-} from "@/lib/activityIslandResolve";
-import type { ActivityOwner } from "@/lib/activityTypes";
+import { activeMainPlaybackBridge } from "@/lib/activityIslandResolve";
 import { noteIslandSkipDir } from "@/lib/islandSkipDirection";
 import {
   getMainPlaybackBridge,
-  getMainPlaybackBridgeOwner,
   subscribeMainPlaybackBridge,
 } from "@/lib/mainPlaybackBridge";
 import { getPlaybackMediaElement } from "@/lib/playbackMediaElement";
 import { isAudioOnlyPath } from "@/mediaKind";
+import { isWindowsTauri } from "@/platformPaths";
 import { useRuforgeStore } from "@/store/ruforgeStore";
-import type { MediaFile } from "@/types";
 
 type TaskbarTransportAction = "prev" | "play_pause" | "next" | "like";
 
@@ -24,24 +20,6 @@ const LIKE_ANIM_FRAMES = 9;
 const LIKE_ANIM_MS = 40;
 
 let likeAnimToken = 0;
-
-function isWindowsTauri(): boolean {
-  if (typeof window === "undefined") return false;
-  if (!("__TAURI_INTERNALS__" in window)) return false;
-  return /Windows/i.test(navigator.userAgent);
-}
-
-function resolveRenderState(
-  activityOwner: ActivityOwner | null,
-  playingFile: MediaFile | null,
-): "idle" | "mini-owned" | "main-music" | "main-video" {
-  if (activityOwner === "video-mini" || activityOwner === "music-mini") {
-    return "mini-owned";
-  }
-  if (!playingFile) return "idle";
-  if (isAudioOnlyPath(playingFile.path)) return "main-music";
-  return "main-video";
-}
 
 type SyncPayload = {
   likeAnimFrame?: number;
@@ -57,13 +35,10 @@ function pushTaskbarTransportSync(payload: SyncPayload = {}): void {
   if (!isWindowsTauri()) return;
 
   const st = useRuforgeStore.getState();
-  const renderState = resolveRenderState(st.activityOwner, st.playingFile);
-  const bridge = getMainPlaybackBridge();
-  const owner = getMainPlaybackBridgeOwner();
-  const active =
-    bridge !== null && bridgeOwnerMatchesRenderState(owner, renderState);
   const file = st.playingFile;
-  const likeAvailable = renderState === "main-music" && active && file !== null;
+  const bridge = activeMainPlaybackBridge(st.activityOwner, file);
+  const active = bridge !== null;
+  const likeAvailable = active && file !== null && isAudioOnlyPath(file.path);
   const liked =
     likeAvailable &&
     file !== null &&

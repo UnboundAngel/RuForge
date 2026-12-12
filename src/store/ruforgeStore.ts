@@ -56,10 +56,8 @@ import {
   type YoutubeSessionStatus,
 } from "./types";
 import { hydrateYoutubeProfileSession } from "../lib/youtubeProfileSession";
-import {
-  createRuforgePersistStorage,
-  type RuforgePersistedSubset,
-} from "./ruforgePersistStorage";
+import { createRuforgePersistStorage, type RuforgePersistedSubset } from "./ruforgePersistStorage";
+import { keepAcrossHmr } from "./keepAcrossHmr";
 import { loadInitialDownloadQueueState } from "../downloadQueue";
 import {
   createDownloadQueueSlice,
@@ -130,7 +128,7 @@ import {
 } from "../lib/musicHandoffQueue";
 import type { ExportBundleProgressPayload, ExportOutcome, ExportPanelPreset } from "../lib/exportTypes";
 import { removeRecordForDelete, stampAndSyncSavedPlaylists } from "../lib/downloadedMusicPlaylists";
-import type { ActivityHandoffSnapshot, ActivityOwner } from "../lib/activityTypes";
+import type { ActivityHandoffSnapshot, ActivityHandoffState, ActivityOwner, MiniSurface } from "../lib/activityTypes";
 import {
   WATCH_LATER_ID,
   addPathsToRecord,
@@ -257,7 +255,7 @@ export interface RuforgeStore extends DownloadQueueSlice {
   playingFile: MediaFile | null;
   /** Set when playback hands off to a mini webview; drives activity island stub state. */
   activityOwner: ActivityOwner | null;
-  activityHandoff: ActivityHandoffSnapshot | null;
+  activityHandoff: ActivityHandoffState | null;
   folderAudioPlaylist: MediaFile[];
   /**
    * True after endless autoplay has extended `folderAudioPlaylist`.
@@ -323,7 +321,7 @@ export interface RuforgeStore extends DownloadQueueSlice {
   setPlayingFile: (file: MediaFile | null) => void;
   setActivityHandoff: (owner: ActivityOwner, snapshot: ActivityHandoffSnapshot) => void;
   syncActivityHandoff: (
-    surface: "video-mini" | "music-mini",
+    surface: MiniSurface,
     snapshot: ActivityHandoffSnapshot,
   ) => void;
   clearActivityHandoff: () => void;
@@ -715,7 +713,7 @@ const playerInitLoopMode = readInitialPlayerLoopModeFromLs();
 const playerInitMusicShuffle = readMusicShuffleOnFromLs();
 const initialDownloadQueue = loadInitialDownloadQueueState();
 
-export const useRuforgeStore = create<RuforgeStore>()(
+export const useRuforgeStore = keepAcrossHmr(import.meta.hot, () => create<RuforgeStore>()(
   persist(
     (set, get, store) => ({
       ...createDownloadQueueSlice(set, get, store),
@@ -882,11 +880,11 @@ export const useRuforgeStore = create<RuforgeStore>()(
         }
       },
       setActivityHandoff: (owner, snapshot) => {
-        set({ activityOwner: owner, activityHandoff: snapshot });
+        set({ activityOwner: owner, activityHandoff: { ...snapshot, syncedAt: Date.now() } });
       },
       syncActivityHandoff: (surface, snapshot) => {
         if (get().activityOwner !== surface) return;
-        set({ activityHandoff: snapshot });
+        set({ activityHandoff: { ...snapshot, syncedAt: Date.now() } });
       },
       clearActivityHandoff: () => {
         set({ activityOwner: null, activityHandoff: null });
@@ -2064,4 +2062,4 @@ export const useRuforgeStore = create<RuforgeStore>()(
       },
     },
   ),
-);
+));

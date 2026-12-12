@@ -1,14 +1,8 @@
 import React from "react";
 import { Icon } from "@iconify/react";
 
-/** At or below this length (chars), description is always visible and no info icon. */
-export const SETTINGS_DESCRIPTION_ALWAYS_SHOW_MAX = 88;
-
-export function isLongSettingsDescription(text: string): boolean {
-  const t = text.trim();
-  if (!t) return false;
-  return t.length > SETTINGS_DESCRIPTION_ALWAYS_SHOW_MAX;
-}
+/** Longer descriptions fold into a More info tooltip. */
+const ALWAYS_SHOW_MAX = 88;
 
 type SettingsDescriptionProps = {
   description: string;
@@ -25,14 +19,8 @@ export const SettingsDescription: React.FC<SettingsDescriptionProps> = ({
   const trimmed = description.trim();
   if (!trimmed) return null;
 
-  if (!isLongSettingsDescription(trimmed)) {
-    return (
-      <p
-        className={`text-[12px] text-stone-500 leading-snug max-w-md ${className}`}
-      >
-        {trimmed}
-      </p>
-    );
+  if (trimmed.length <= ALWAYS_SHOW_MAX) {
+    return <p className={`text-[12px] text-stone-500 leading-snug max-w-md ${className}`}>{trimmed}</p>;
   }
 
   return (

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useAutoClear } from "@/hooks/useAutoClear";
 import { motion, AnimatePresence } from "framer-motion";
 import { Heart } from "lucide-react";
 import type { MediaFile } from "@/types";
@@ -39,11 +40,7 @@ export function MusicLikeButton({ file, className, size = 17 }: Props) {
   const toggleMusicLike = useRuforgeStore((s) => s.toggleMusicLike);
   const [burst, setBurst] = useState(false);
 
-  useEffect(() => {
-    if (!burst) return;
-    const t = window.setTimeout(() => setBurst(false), 720);
-    return () => window.clearTimeout(t);
-  }, [burst]);
+  useAutoClear(burst, setBurst, false, 720);
 
   return (
     <button

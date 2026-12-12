@@ -10,7 +10,8 @@ import {
   closeVideoMiniFromMini,
   emitVideoMiniTeardown,
 } from "./lib/mainPlaybackClaim";
-import { emitActivityHandoffSync } from "./lib/activityHandoffSync";
+import { useActivityHandoffSync } from "./hooks/useActivityHandoffSync";
+import { useVideoMiniExternalControls } from "./hooks/useVideoMiniExternalControls";
 import { registerVideoMiniHandoffSink } from "./lib/videoMiniHandoffBridge";
 import {
   runPlayerHotkeyAction,
@@ -20,8 +21,6 @@ import {
 import { installHotkeyStorageSync } from "./hooks/useHotkeys";
 import { useSystemShortcuts, type SystemShortcut } from "./hooks/useSystemShortcuts";
 import { formatChord, GHOST_PLAYBACK_ACTIONS, resolveBindings } from "./lib/hotkeys";
-import type { DesktopIslandControl } from "./lib/desktopIslandBridge";
-import { listenPrivateQueue } from "./lib/privateMailbox";
 import { useRuforgeStore } from "./store/ruforgeStore";
 import {
   PlayerCenterFeedback,
@@ -611,6 +610,7 @@ export default function MiniPlayer() {
   const { flash: skipFlash, showSkip } = useSkipFlash();
   const mediaRef = useRef<HTMLMediaElement>(null);
   useVolumeLeveler(mediaRef);
+  useActivityHandoffSync("video-mini", mediaRef, playingFile);
   /** Tracks which file path the mounted media element belongs to (after layout). */
   const mediaPathRef = useRef<string | null>(null);
   /** When set, next `loadedmetadata` on the main media element uses this instead of `readResumeSeconds`. */
@@ -1764,29 +1764,6 @@ export default function MiniPlayer() {
     ghostOpacity,
   });
 
-  useEffect(() => {
-    const unlisten = listenPrivateQueue<DesktopIslandControl>(
-      "playback-surface-control",
-      "playback-surface-control",
-      (control) => {
-        if (!control || typeof control !== "object") return;
-        const handlers = playerHotkeyHandlersRef.current;
-        if (control.type === "togglePlay") {
-          runPlayerHotkeyAction("player.playPause", handlers);
-          return;
-        }
-        if (control.type === "skipNext") {
-          runPlayerHotkeyAction("player.nextChapter", handlers);
-          return;
-        }
-        if (control.type === "skipBy" && typeof control.delta === "number") {
-          handlers.skip(control.delta);
-        }
-      },
-    );
-    return () => void unlisten.then((u) => u());
-  }, []);
-
   ghostChapterPauseRef.current = {
     enabled: ghostMode && settings.ghostPauseAtChapterEnd && loopMode !== "one" && !playingAudioOnly,
     chapters,
@@ -1848,7 +1825,6 @@ export default function MiniPlayer() {
     setPlayingFile(file);
     incrementViewCount(file);
     setIsMediaSelectorOpen(false);
-    emitActivityHandoffSync("video-mini", file, 0, false);
     void emit("stop-playback", "mini-player");
   };
 
@@ -1896,9 +1872,10 @@ export default function MiniPlayer() {
     return pool[Math.floor(Math.random() * pool.length)] ?? null;
   };
 
+  const queuedNext = playingAudioOnly ? nextMini : nextVideoMini;
   const resolveNextTrack = (): MediaFile | null => {
     if (isShuffling) return pickShuffleNext();
-    return playingAudioOnly ? nextMini : nextVideoMini;
+    return queuedNext;
   };
 
   const handleVideoPlaybackEnded = () => {
@@ -2056,6 +2033,11 @@ export default function MiniPlayer() {
     const next = resolveNextTrack();
     if (next) handleSelectMedia(next);
   };
+
+  useVideoMiniExternalControls(playerHotkeyHandlersRef, mediaRef, playingFile, {
+    canNext: Boolean(queuedNext),
+    onNext: skipToNextTrack,
+  });
 
   const toggleShuffle = () => {
     const next = !isShuffling;
@@ -2391,7 +2373,7 @@ export default function MiniPlayer() {
                     ref={mediaRef}
                     className="absolute w-px h-px opacity-0 pointer-events-none"
                     preload="metadata"
-                    autoPlay
+                    autoPlay crossOrigin="anonymous"
                     src={convertFileSrc(playingFile.path)}
                     onPause={() => setIsPaused(true)}
                     onPlay={() => {
@@ -2476,7 +2458,7 @@ export default function MiniPlayer() {
                     ref={mediaRef as React.RefObject<HTMLVideoElement>}
                     autoPlay
                     playsInline
-                    preload="metadata"
+                    preload="metadata" crossOrigin="anonymous"
                     poster={coverArtSrc ? convertFileSrc(coverArtSrc) : undefined}
                     data-zoom={freezeZoom.dataZoom}
                     className={`${!isLargeMode ? "hidden" : "h-full w-full object-contain"} freeze-zoom-media cursor-pointer pointer-events-auto`}
@@ -3238,7 +3220,7 @@ export default function MiniPlayer() {
                                 className="w-7 h-7 flex items-center justify-center text-stone-400 hover:text-white transition-all duration-300 active:scale-90 disabled:opacity-30"
                                 data-tooltip="Next track"
                                 aria-label="Next track"
-                                disabled={!(playingAudioOnly ? nextMini : nextVideoMini)}
+                                disabled={!queuedNext}
                               >
                                 <Icon icon="tabler:player-skip-forward-filled" width={14} height={14} />
                               </button>

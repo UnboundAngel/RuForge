@@ -1,8 +1,11 @@
 import { motion, useReducedMotion } from "motion/react";
 
 import { cn } from "@/lib/utils";
+import "@/styles/switch.css";
 
 type Size = "md" | "sm";
+/** Paints the switch in the look its setting turns on; palettes live in switch.css. */
+type Tone = "legacy";
 
 const SIZES: Record<Size, { track: string; knob: string; off: number; on: number }> = {
   md: { track: "h-6 w-12", knob: "h-4 w-4", off: 4, on: 28 },
@@ -20,6 +23,7 @@ type Props = {
   /** Preference is stored but has no effect in the current mode. */
   muted?: boolean;
   tooltip?: string;
+  tone?: Tone;
 };
 
 export function Switch({
@@ -30,6 +34,7 @@ export function Switch({
   disabled = false,
   muted = false,
   tooltip,
+  tone,
 }: Props) {
   const reduceMotion = useReducedMotion();
   const s = SIZES[size];
@@ -41,6 +46,7 @@ export function Switch({
       aria-label={label}
       data-tooltip={tooltip}
       data-checked={checked ? "true" : undefined}
+      data-tone={tone}
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(

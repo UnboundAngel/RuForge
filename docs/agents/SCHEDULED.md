@@ -25,9 +25,9 @@ node scripts/scheduled.mjs add <id> --unlock YYYY-MM-DD [--rust] [--title "..."]
 
 1. **Core never imports a feature.** Core renders `<ScheduledSlot name="..." />` (`src/components/scheduled/ScheduledSlot.tsx`); the feature's `index.tsx` fills slots. A direct import breaks the public build and fails `src/scheduledBoundary.test.ts`. Need a new mount point: add a generic slot name to `ScheduledSlots`.
 2. **Rust goes through one command.** The feature's `mod.rs` exports `dispatch(app, method, args)`; the frontend calls `invokeScheduled(id, method, args)` (`src/lib/scheduled/status.ts`). Rust refuses while locked. Never add a scheduled command to `generate_handler!`; build.rs generates the dispatcher.
-3. **No traces outside the folder.** The id, its snake_case form, and every `leakTerms` entry must not appear in any public file: no Shortcuts rows, changelog or `shipped.jsonl` lines, roadmap entries, website copy, comments or docs outside the folder. `publish-snapshot.mjs` refuses to publish if they do; `node scripts/scheduled.mjs check` shows it early (pre-push warns). Add names a user would recognise to `leakTerms`.
+3. **No traces outside the folder.** The id, its snake_case form, and every `leakTerms` entry must not appear in any public file: no Shortcuts rows, change files, roadmap entries, website copy, comments or docs outside the folder. `publish-snapshot.mjs` refuses to publish if they do; `node scripts/scheduled.mjs check` shows it early (pre-push warns). Add names a user would recognise to `leakTerms`.
 4. **Settings and shortcuts.** There is no slot in Settings or the Shortcuts registry yet. If a scheduled feature needs one, add a generic slot for it first; never put the row in public code.
-5. **Do not log it** in `shipped.jsonl` until `release`.
+5. **Do not log it** until `release`: commit its work with `--none "scheduled feature"` (never its name) and write its change file only on release day.
 6. **Index file has no side effects.** It is loaded lazily, only after unlock.
 
 ## Unlocking
@@ -42,7 +42,7 @@ node scripts/scheduled.mjs add <id> --unlock YYYY-MM-DD [--rust] [--title "..."]
 
 1. Build any time on `sync` like normal work.
 2. Make sure it is inside a signed release users have before the date (any normal release does it; the code is in the binary, just dark).
-3. On or after the date: `node scripts/scheduled.mjs release <id>`, log it in `shipped.jsonl`, commit and push. The next snapshot publishes the source.
+3. On or after the date: `node scripts/scheduled.mjs release <id>`, write its change file under `docs/agents/release/changes/`, commit and push. The next snapshot publishes the source.
 4. Later, optional: move the code out of `src/scheduled/` into its normal home and drop the slot.
 
 `node scripts/scheduled.mjs list` shows every feature, its date and server state.

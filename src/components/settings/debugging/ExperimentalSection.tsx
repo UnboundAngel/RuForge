@@ -7,7 +7,7 @@ export function ExperimentalSection() {
   const updateSetting = useRuforgeStore((s) => s.updateSetting);
 
   return (
-    <SettingsSection variant="group" title="Experimental" keywords="experimental toggles flags behavior">
+    <SettingsSection title="Experimental" keywords="experimental toggles flags behavior">
       <SettingItem
         title="Hide songs from main library"
         description="Keep audio downloads and music playlists in Music mode only. The main Video Library shows movies and videos."

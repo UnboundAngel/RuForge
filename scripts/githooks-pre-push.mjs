@@ -6,15 +6,13 @@
  * argv: remote-name, remote-url
  */
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createInterface } from 'node:readline';
 import { findGamesLeaks, readGamesPatterns } from './games-leak.mjs';
-import { scheduledPrivatePathsForRef } from './scheduled-lib.mjs';
+import { isUnder, readPrivateOnlyPaths, scheduledPrivatePathsForRef } from './scheduled-lib.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const listPath = join(root, 'scripts/private-only-paths.txt');
 const PUBLIC_NORM = 'https://github.com/unboundangel/ruforge';
 const ZERO = '0000000000000000000000000000000000000000';
 
@@ -35,22 +33,9 @@ function normalizeGithub(url) {
     .toLowerCase();
 }
 
-function privatePaths() {
-  return readFileSync(listPath, 'utf8')
-    .split(/\r?\n/)
-    .map((l) => l.replace(/#.*$/, '').trim())
-    .filter(Boolean)
-    .map((p) => p.replace(/\/$/, ''));
-}
-
 function commitHasPrivatePath(sha, paths) {
   const files = run(['ls-tree', '-r', '--name-only', sha]).split(/\r?\n/).filter(Boolean);
-  for (const file of files) {
-    for (const p of paths) {
-      if (file === p || file.startsWith(`${p}/`)) return file;
-    }
-  }
-  return null;
+  return files.find((file) => isUnder(file, paths)) ?? null;
 }
 
 function commitGamesLeaks(sha) {
@@ -73,7 +58,7 @@ function newCommits(localSha, remoteSha) {
 const remoteName = process.argv[2] || '';
 const remoteUrl = process.argv[3] || '';
 const isPublic = normalizeGithub(remoteUrl) === PUBLIC_NORM;
-const paths = privatePaths();
+const paths = readPrivateOnlyPaths();
 
 if (isPublic && process.env.RUFORGE_PUBLISH !== '1') {
   console.error(
@@ -119,13 +104,18 @@ if (!isPublic) {
         continue;
       }
     }
-    try {
-      execFileSync('node', [join(root, 'scripts/file-size-check.mjs'), '--rev', u.localSha, '--since', base], {
-        cwd: root,
-        stdio: ['ignore', 'inherit', 'inherit'],
-      });
-    } catch {
-      process.exit(1);
+    const rev = ['--rev', u.localSha, '--since', base];
+    // knip reads the whole tree: the export a change orphans sits in a file it never touched.
+    const checks = [['file-size-check.mjs', ...rev], ['dup-check.mjs', ...rev], ['text-check.mjs', ...rev], ['lint-check.mjs', ...rev], ['complexity-check.mjs', ...rev], ['knip-check.mjs']];
+    for (const [check, ...args] of checks) {
+      try {
+        execFileSync('node', [join(root, 'scripts', check), ...args], {
+          cwd: root,
+          stdio: ['ignore', 'inherit', 'inherit'],
+        });
+      } catch {
+        process.exit(1);
+      }
     }
   }
   // Warn only: a leak on sync is harmless until publish-snapshot, which hard-fails on it.

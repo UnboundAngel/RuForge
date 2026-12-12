@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useAutoClear } from "@/hooks/useAutoClear";
 import { createPortal } from "react-dom";
 import { useReducedMotion } from "motion/react";
 import { GripVertical, Play } from "lucide-react";
@@ -38,11 +39,7 @@ export function RowDragGhost({ ghost, file }: { ghost: GhostView; file: MediaFil
     setShownCover(cover);
     setMorphing(true);
   }
-  useEffect(() => {
-    if (!morphing) return;
-    const t = window.setTimeout(() => setMorphing(false), MS);
-    return () => window.clearTimeout(t);
-  }, [morphing, cover]);
+  useAutoClear(morphing, setMorphing, false, MS, cover);
 
   const width = cover ? COVER_W : rect.width;
   const height = cover ? COVER_H : rect.height;

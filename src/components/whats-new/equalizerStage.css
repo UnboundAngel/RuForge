@@ -1,0 +1,18 @@
+/* Equalizer stage in the promo's world: near-black with a red lean, ridges filled in the same base so nearer lines hide farther ones. */
+.rf-wn-eq {
+  background: #060405;
+}
+
+.rf-wn-eq-ridge-fill {
+  fill: #060405;
+}
+
+/* The well floats over the ridges, so it carries the one functional shadow. */
+.rf-wn-eq-well {
+  background: #181818;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.55);
+}
+
+.rf-wn-eq-cursor {
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.5));
+}

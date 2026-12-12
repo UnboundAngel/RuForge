@@ -1,0 +1,358 @@
+/* Album, artist and collection pages: the album hero, the action row, track rows and the album footer. */
+
+/* Own stacking context so the backdrop can sit under the content but above the page fill. */
+.ph-detail--album {
+  position: relative;
+  isolation: isolate;
+}
+
+.ph-ahero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(env(safe-area-inset-top) + 64px) max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left));
+  text-align: center;
+}
+
+/* Starts well above the page so a pull uncovers more art, not a black gap, and runs past the hero into the rows. */
+.ph-ahero-back {
+  --pull-room: 240px;
+  position: absolute;
+  z-index: -1;
+  top: calc(-1 * var(--pull-room));
+  left: 50%;
+  width: 100vw;
+  height: calc(100% + var(--pull-room) + 240px);
+  margin-left: -50vw;
+  overflow: hidden;
+  pointer-events: none;
+  transform-origin: 50% 60%;
+  will-change: transform;
+  /* Fading the layer itself, not painting to a page color, leaves no seam over whatever fill sits beneath. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+}
+
+.ph-ahero-blur {
+  position: absolute;
+  inset: -12%;
+  background: var(--page-tint, var(--ph-surface-2));
+  /* Pale covers would wash out the white title and red artist line, so the backdrop is dimmed. */
+  filter: blur(44px) saturate(1.35) brightness(0.72);
+}
+
+/* Only the picture belongs in the backdrop: no loading sweep, no fallback note. */
+.ph-ahero-blur > :not(img) {
+  display: none;
+}
+
+.ph-ahero-back::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgb(10 10 10 / 0.3) 0%,
+    rgb(10 10 10 / 0.5) 40%,
+    rgb(10 10 10 / 0.84) 62%,
+    var(--ph-bg) 100%
+  );
+}
+
+.ph-ahero-cover {
+  width: min(76%, 320px);
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+}
+
+/* The one shadow on the page: the cover floats over its own blurred copy. */
+.ph-ahero-art {
+  aspect-ratio: 1;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--ph-cover-bg);
+  color: var(--ph-text-3);
+  box-shadow: 0 22px 50px rgb(0 0 0 / 0.5);
+}
+
+.ph-ahero-title {
+  max-width: 100%;
+  margin: 26px 0 0;
+  font-family: "Cabinet Grotesk", -apple-system, system-ui, sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--ph-text);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.ph-ahero-artist {
+  max-width: 100%;
+  margin-top: 8px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ph-accent);
+  overflow-wrap: anywhere;
+  transition: opacity 150ms var(--ph-ease);
+}
+
+.ph-ahero-artist:active {
+  opacity: 0.6;
+}
+
+.ph-ahero-meta {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--ph-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Action row. Albums center it under the centered title; artists and lists put play on the right. */
+
+.ph-dactions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 4px;
+}
+
+.ph-dactions .ph-bigplay {
+  order: 2;
+  margin-left: auto;
+}
+
+.ph-detail--album .ph-dactions {
+  justify-content: center;
+  gap: 36px;
+  margin-top: 22px;
+}
+
+.ph-detail--album .ph-dactions .ph-bigplay {
+  order: 0;
+  margin-left: 0;
+}
+
+.ph-bigplay {
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 999px;
+  background: var(--ph-accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ph-bigplay:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.ph-dicon {
+  position: relative;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgb(255 255 255 / 0.86);
+  transition: transform 150ms var(--ph-ease), color 150ms, background-color 150ms;
+}
+
+.ph-dicon:active:not(:disabled) {
+  transform: scale(0.9);
+  color: #fff;
+}
+
+.ph-dicon:disabled {
+  opacity: 0.4;
+}
+
+.ph-psave--saving {
+  color: var(--ph-accent);
+}
+
+/* A saved page cannot be saved again, but its state is the point, so it is not dimmed. */
+.ph-psave--saved:disabled {
+  opacity: 1;
+}
+
+.ph-psave-done {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--ph-accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ph-psave--armed {
+  background: var(--ph-text);
+  color: var(--ph-bg);
+}
+
+.ph-psave-ask {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ph-text);
+}
+
+.ph-psave-ring {
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  transition: stroke-dashoffset 250ms linear;
+}
+
+/* Track rows */
+
+.ph-dtracks {
+  margin-top: 14px;
+}
+
+.ph-dlist {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 -10px;
+}
+
+.ph-drow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 68px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  text-align: left;
+  transition: transform 150ms var(--ph-ease), background-color 150ms;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 68px;
+}
+
+.ph-drow:active:not(.ph-drow--off) {
+  transform: scale(0.98);
+  background: var(--ph-surface-2);
+}
+
+.ph-drow--active {
+  background: var(--ph-surface-2);
+}
+
+.ph-drow--off {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.ph-drow-art {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--ph-cover-bg);
+  color: var(--ph-text-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ph-drow-art--wide {
+  width: 92px;
+}
+
+.ph-drow-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ph-drow-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ph-text);
+}
+
+.ph-drow--active .ph-drow-title {
+  color: var(--ph-accent);
+}
+
+.ph-drow-credit {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  color: var(--ph-text-2);
+}
+
+.ph-drow-saved {
+  flex-shrink: 0;
+  color: var(--ph-text-3);
+}
+
+.ph-drow-save {
+  width: 30px;
+  height: 30px;
+}
+
+.ph-drow-dur {
+  flex-shrink: 0;
+  min-width: 34px;
+  text-align: right;
+  font-size: 13px;
+  color: var(--ph-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Album footer */
+
+.ph-afoot {
+  margin-top: 26px;
+}
+
+.ph-afoot-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--ph-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.ph-afoot-more {
+  margin-top: 36px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-ahero-artist,
+  .ph-dicon,
+  .ph-drow,
+  .ph-psave-ring {
+    transition: none;
+  }
+}

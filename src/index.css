@@ -4,6 +4,24 @@
 @source not "../scripts";
 @source not "../**/*.{md,mdc,txt,jsonl}";
 
+@theme {
+  --shadow-float: 0 10px 28px rgb(0 0 0 / 0.45);
+  --shadow-dialog: 0 16px 48px rgb(0 0 0 / 0.45);
+}
+
+/* App dialog bezel: a lighter rim around a darker well. In the components layer so utilities can still override. */
+@layer components {
+  .rf-dialog-rim {
+    border-radius: 24px;
+    background-color: var(--rf-surface);
+    padding: 7px;
+  }
+  .rf-dialog-well {
+    border-radius: 18px;
+    background-color: var(--rf-surface-deep);
+  }
+}
+
 @font-face {
   font-family: "Patrick Hand";
   src: url("/fonts/patrick-hand-latin-400-normal.woff2") format("woff2");
@@ -232,6 +250,7 @@ html[data-rf-density="compact"] {
   --rf-popover-raised: rgb(255 255 255 / 0.08);
   /* Synced from RuForge settings (see `accentCss.ts`); defaults to sand gold */
   --accent: #EDCF9B;
+  --accent-rgb: 237, 207, 155;
   --accent-glow: rgba(237, 207, 155, 0.28);
   --text: #fafaf9;
   --text-muted: #a3a3a3;
@@ -477,29 +496,6 @@ html[data-rf-window-rounded="1"] #rf-boot {
   }
 }
 
-/* SponsorBlock skip button: anchor above player chrome, settle modestly when controls hide. */
-.rf-sb-skip-btn {
-  bottom: max(6.75rem, env(safe-area-inset-bottom, 0px));
-  transition:
-    background-color 0.3s,
-    transform 0.3s,
-    bottom 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.controls-hidden .rf-sb-skip-btn {
-  bottom: max(5rem, env(safe-area-inset-bottom, 0px));
-}
-
-@media (min-width: 640px) {
-  .rf-sb-skip-btn {
-    bottom: max(7.25rem, env(safe-area-inset-bottom, 0px));
-  }
-
-  .controls-hidden .rf-sb-skip-btn {
-    bottom: max(5.25rem, env(safe-area-inset-bottom, 0px));
-  }
-}
-
 @media (max-width: 450px) {
   .subtitle-overlay-host {
     padding-bottom: max(4.5rem, env(safe-area-inset-bottom, 0px));
@@ -601,42 +597,6 @@ html.ruforge-island-root #root {
   color: var(--text);
 }
 
-.rf-settings-dialog {
-  --rf-set-rim: #181818;
-  --rf-set-well: #121212;
-  --rf-set-field: #242424;
-  --rf-set-tabbar: #1a1a1a;
-  --rf-set-tab-active: #2a2a2a;
-  --rf-set-hover: #2a2a2a;
-  --rf-set-on-accent: #0a0a0a;
-}
-
-html[data-rf-video-palette="legacy"] .rf-settings-dialog {
-  --rf-set-rim: #271C18;
-  --rf-set-well: #1D1613;
-  --rf-set-field: #261d18;
-  --rf-set-tabbar: #221a16;
-  --rf-set-tab-active: #2c241f;
-  --rf-set-hover: #292524;
-  --rf-set-on-accent: #1D1613;
-}
-
-/* Opened over Music: Spotify-style neutral blacks, and the Music red stands in for the Library accent. */
-[data-music-mode="true"] .rf-settings-dialog {
-  --accent: var(--music-accent);
-  --rf-set-rim: #181818;
-  --rf-set-well: #121212;
-  --rf-set-field: #242424;
-  --rf-set-tabbar: #1a1a1a;
-  --rf-set-tab-active: #2a2a2a;
-  --rf-set-hover: #2a2a2a;
-  --rf-set-on-accent: #ffffff;
-}
-
-.rf-settings-shell {
-  background-color: var(--rf-set-well);
-}
-
 .rf-settings-section + .rf-settings-section {
   margin-top: 2.5rem;
 }
@@ -655,11 +615,6 @@ html[data-rf-video-palette="legacy"] .rf-settings-dialog {
   letter-spacing: -0.01em;
   color: rgb(231 229 228);
   margin: 0 0 1rem;
-}
-
-.rf-settings-row.rf-settings-row--block {
-  display: block;
-  padding: 0;
 }
 
 .rf-settings-search-input {
@@ -717,193 +672,6 @@ html[data-rf-video-palette="legacy"] .rf-settings-dialog {
 .rf-settings-row-control {
   flex-shrink: 0;
   align-self: center;
-}
-
-.rf-hotkey-control {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.5rem;
-}
-
-.rf-hotkey-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  min-height: 2rem;
-  padding: 0.25rem;
-  border-radius: 0.625rem;
-  background-color: var(--rf-set-tabbar);
-  color: rgb(168 162 158);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease,
-    opacity 0.15s ease,
-    transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-button.rf-hotkey-chip:hover {
-  background-color: var(--rf-set-hover);
-  color: rgb(231 229 228);
-}
-
-button.rf-hotkey-chip:active {
-  transform: scale(0.97);
-}
-
-.rf-hotkey-chip:focus-visible,
-.rf-hotkey-reset:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent), transparent 45%);
-}
-
-.rf-hotkey-chip--static {
-  opacity: 0.7;
-}
-
-.rf-hotkey-chip--add {
-  justify-content: center;
-  min-width: 2rem;
-  padding: 0.25rem 0.5rem;
-  background-color: transparent;
-  opacity: 0;
-}
-
-.rf-settings-row:hover .rf-hotkey-chip--add,
-.rf-hotkey-chip--add:focus-visible,
-.rf-hotkey-chip--unset {
-  opacity: 1;
-}
-
-.rf-hotkey-chip--unset {
-  color: rgb(120 113 108);
-  font-weight: 500;
-}
-
-.rf-hotkey-chip--recording {
-  padding-right: 0.625rem;
-  background-color: var(--rf-set-tab-active);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent), transparent 55%);
-}
-
-.rf-hotkey-recording-hint {
-  padding-left: 0.25rem;
-  color: var(--accent);
-  animation: rf-hotkey-recording-pulse 1.2s ease-in-out infinite;
-}
-
-@keyframes rf-hotkey-recording-pulse {
-  50% {
-    opacity: 0.45;
-  }
-}
-
-.rf-hotkey-cap {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.5rem;
-  height: 1.5rem;
-  padding: 0 0.4375rem;
-  border-radius: 0.4375rem;
-  background-color: var(--rf-set-field);
-  color: rgb(231 229 228);
-  font-family: inherit;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 1;
-}
-
-.rf-hotkey-cap--mouse {
-  gap: 0.3125rem;
-  padding-left: 0.375rem;
-}
-
-.rf-hotkey-mouse {
-  width: 0.5625rem;
-  height: 0.75rem;
-  flex-shrink: 0;
-}
-
-.rf-hotkey-mouse-body {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.25;
-  opacity: 0.55;
-}
-
-.rf-hotkey-mouse-hit {
-  fill: currentColor;
-}
-
-.rf-hotkey-reset-slot {
-  display: inline-flex;
-  width: 1.75rem;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.rf-hotkey-reset {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 999px;
-  color: rgb(120 113 108);
-  transition: color 0.15s ease, background-color 0.15s ease;
-}
-
-.rf-hotkey-reset:hover {
-  color: var(--accent);
-  background-color: var(--rf-set-hover);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rf-hotkey-recording-hint {
-    animation: none;
-  }
-}
-
-.rf-settings-tree-children {
-  position: relative;
-  overflow: hidden;
-  margin-left: 0.75rem;
-  padding-left: 1.25rem;
-}
-
-.rf-settings-tree-line {
-  position: absolute;
-  top: 0.75rem;
-  bottom: 0.75rem;
-  left: 0;
-  width: 1px;
-  background: rgb(255 255 255 / 0.1);
-  pointer-events: none;
-}
-
-.rf-settings-tree-children .rf-settings-row {
-  align-items: flex-start;
-  position: relative;
-}
-
-.rf-settings-tree-children .rf-settings-row::before {
-  content: "";
-  position: absolute;
-  left: -1.25rem;
-  top: 1.15rem;
-  width: 0.75rem;
-  height: 1px;
-  background: rgb(255 255 255 / 0.1);
-  pointer-events: none;
-}
-
-.rf-settings-tree-children .rf-settings-row-control {
-  align-self: flex-start;
-  padding-top: 0.125rem;
 }
 
 /* ── Sidebar nav (Claude-like flat list) ─────────────────────────────── */
@@ -1464,38 +1232,6 @@ button.rf-hotkey-chip:active {
   .rf-ghost-edge-fill {
     transition: none;
   }
-}
-
-/* Tonal fills only (no engraving). Library: accent tint + accent knob. Music: Spotify's solid red track, white knob. */
-.rf-switch {
-  background: rgb(255 255 255 / 0.1);
-  transition: background-color 200ms;
-}
-
-.rf-switch[data-checked="true"] {
-  background: color-mix(in srgb, var(--accent), transparent 78%);
-}
-
-.rf-switch-knob {
-  background: #78716c;
-  transition: background-color 200ms;
-}
-
-.rf-switch[data-checked="true"] .rf-switch-knob {
-  background: var(--accent);
-}
-
-[data-music-mode="true"] .rf-switch {
-  background: rgb(255 255 255 / 0.16);
-}
-
-[data-music-mode="true"] .rf-switch[data-checked="true"] {
-  background: var(--music-accent);
-}
-
-[data-music-mode="true"] .rf-switch-knob,
-[data-music-mode="true"] .rf-switch[data-checked="true"] .rf-switch-knob {
-  background: #fff;
 }
 
 .rf-squish-scroll-clip {

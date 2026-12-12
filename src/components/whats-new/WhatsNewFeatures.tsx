@@ -126,7 +126,7 @@ function Feature({ tile, onGo, onPreview, inline, center, big }: { tile: WhatsNe
   );
 }
 
-/** Most tiles that sit beside the achievements stage; the rest run full width below it. */
+/** Most tiles that sit beside the release stage; the rest run full width below it. */
 export const BESIDE_STAGE = 4;
 
 // Column count that leaves no half-empty row: 3 as one strip, 4 as two pairs.

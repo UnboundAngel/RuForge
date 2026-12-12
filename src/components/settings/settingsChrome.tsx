@@ -14,7 +14,7 @@ const SettingsSearchContext = createContext<SettingsSearchCtx>({
   forceShow: false,
 });
 
-export function settingsTextMatches(query: string, ...parts: string[]): boolean {
+function settingsTextMatches(query: string, ...parts: string[]): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;
   return parts.some((part) => part.toLowerCase().includes(q));
@@ -42,8 +42,6 @@ export const SettingsSection: React.FC<{
   title: string;
   keywords?: string;
   icon?: React.ReactNode;
-  /** Kept so existing call sites compile; every section now shares one header style. */
-  variant?: "group";
   /** Short text under the header, outside the panel. */
   intro?: React.ReactNode;
   children: React.ReactNode;

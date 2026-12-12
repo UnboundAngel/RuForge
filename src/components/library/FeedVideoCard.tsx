@@ -6,6 +6,7 @@ import { FallbackImg } from "@/components/ui/FallbackImg";
 import { formatDuration } from "@/components/downloader/downloaderFormat";
 import { useOutsideDownloadPercent } from "@/components/music/useMusicOutsideRecommendations";
 import { useRuforgeStore } from "@/store/ruforgeStore";
+import { usePreviewOutput } from "@/playback/loudness/usePreviewOutput";
 import { openUrlInExplorer } from "@/watchlist/watchlistActions";
 import { downloadFeedVideo } from "./downloadFeedVideo";
 import { FeedVideoMenu } from "./FeedVideoMenu";
@@ -36,6 +37,8 @@ export function FeedPreviewVideo({ videoId, status }: { videoId: string; status:
   const ref = useRef<HTMLVideoElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const [visible, setVisible] = useState(false);
+  usePreviewOutput(audioRef, !!src && !!audioSrc);
+  usePreviewOutput(ref, !!src && !audioSrc);
 
   const followVideo = (play: boolean) => {
     const video = ref.current;

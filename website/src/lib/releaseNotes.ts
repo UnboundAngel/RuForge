@@ -11,9 +11,9 @@ const AREA_KEYWORDS: [RoadmapArea, string[]][] = [
   ['Browser', ['youtube', 'explore', 'browser', 'discord', 'channel', 'webview']],
   ['Downloads', ['download', 'queue', 'yt-dlp', 'ffmpeg']],
   ['Library', ['library', 'playlist', 'liked', 'delete', 'media', 'gallery', 'thumbnail', 'storage', 'cleanup', 'export']],
-  ['Player', ['player', 'playback', 'music', 'equalizer', 'lyric', 'chapter', 'subtitle', 'sponsor', 'volume', 'island', 'audio', 'crossfade', 'scrub', 'comment', 'listen']],
+  ['Player', ['player', 'playback', 'music', 'lyric', 'chapter', 'subtitle', 'sponsor', 'volume', 'island', 'audio', 'crossfade', 'scrub', 'comment', 'listen']],
   ['Performance', ['perf', 'update', 'install', 'startup', 'cache', 'crash', 'debug', 'telemetry', 'boot', 'splash']],
-  ['Settings', ['setting', 'shortcut', 'appearance', 'accent', 'chrome', 'window', 'radial', 'navigation', 'title', 'notification', 'tip', 'onboarding']],
+  ['Settings', ['setting', 'appearance', 'accent', 'chrome', 'window', 'radial', 'navigation', 'title', 'notification', 'tip', 'onboarding']],
 ];
 
 function areaGroup(area: string): RoadmapArea | null {
@@ -28,19 +28,47 @@ export function splitReleaseNote(line: string): ReleaseNoteLine {
   return { area: match[1], group: areaGroup(match[1]), text: match[2] };
 }
 
-const SETTINGS_PATH = /\bSettings(?: > [A-Z][A-Za-z]*(?: [A-Z][A-Za-z]*)*)+/g;
+export const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/** Splits out `Settings > Page > Section` so the place to look can stand apart from the sentence. */
-export function splitSettingsPaths(text: string): { text: string; steps?: string[] }[] {
-  const parts: { text: string; steps?: string[] }[] = [];
-  let last = 0;
-  for (const match of text.matchAll(SETTINGS_PATH)) {
-    if (match.index > last) parts.push({ text: text.slice(last, match.index) });
-    parts.push({ text: match[0], steps: match[0].split(' > ') });
-    last = match.index + match[0].length;
+const SETTINGS_PATH =/Settings(?: &gt; [A-Z][\w/]*(?: [A-Z][\w/]*)*)+/g;
+
+/** Escaped HTML with every "Settings > Page > Section" path in bold, so readers spot where to look. */
+export function releaseTextHtml(text: string): string {
+  return escapeHtml(text).replace(SETTINGS_PATH, (path) => `<strong class="release-path">${path}</strong>`);
+}
+
+export interface ReleaseChange extends ReleaseNoteLine {
+  kind: 'add' | 'fix';
+}
+
+export interface ReleaseAreaGroup {
+  area: string | null;
+  group: RoadmapArea | null;
+  changes: ReleaseChange[];
+}
+
+/** Additions and fixes merged per area, biggest area first; lines with no area stay on their own. */
+export function groupChangesByArea(additions: string[], fixes: string[]): ReleaseAreaGroup[] {
+  const changes: ReleaseChange[] = [
+    ...additions.map((line) => ({ ...splitReleaseNote(line), kind: 'add' as const })),
+    ...fixes.map((line) => ({ ...splitReleaseNote(line), kind: 'fix' as const })),
+  ];
+  const byArea = new Map<string, ReleaseAreaGroup>();
+  const groups: ReleaseAreaGroup[] = [];
+  for (const change of changes) {
+    const existing = change.area ? byArea.get(change.area) : undefined;
+    if (existing) {
+      existing.changes.push(change);
+      continue;
+    }
+    const created = { area: change.area, group: change.group, changes: [change] };
+    if (change.area) byArea.set(change.area, created);
+    groups.push(created);
   }
-  if (last < text.length) parts.push({ text: text.slice(last) });
-  return parts;
+  return groups
+    .map((group, order) => ({ group, order }))
+    .sort((a, b) => b.group.changes.length - a.group.changes.length || a.order - b.order)
+    .map(({ group }) => group);
 }
 
 export function releaseAnchor(version: string): string {

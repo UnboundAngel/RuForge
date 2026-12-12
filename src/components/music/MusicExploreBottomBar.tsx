@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Download, ListMusic, RefreshCw, Link2, Copy, X, ArrowRight, Loader2, CloudDownload, Check, CheckCheck } from "lucide-react";
+import { useCallback, useRef, useState } from "react";
+import { Download, ListMusic, RefreshCw, Link2, Copy, Loader2, CloudDownload, Check, CheckCheck } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRuforgeStore } from "@/store/ruforgeStore";
+import { useAutoClear } from "@/hooks/useAutoClear";
 import {
   buildDownloadJobOptions,
   patchDownloadJobOptionsForAudio,
@@ -11,12 +12,12 @@ import {
   sanitizePlaylistFolderName,
   canonicalMusicYouTubeUrl,
   resolveMusicExplorePasteUrl,
-  isMusicExplorePasteUrl,
   isMusicYouTubePlaylistUrl,
   extractYouTubePlaylistId,
 } from "@/youtubeUrl";
 import { invoke } from "@tauri-apps/api/core";
 import { cn } from "@/lib/utils";
+import { RippleBtn } from "./MusicRippleButton";
 import { playlistFolderTitle, type MusicPlaylistPage, type MusicTrackInfo } from "@/lib/musicExploreTracks";
 import {
   kickoffPlaylistDownloadSidecar,
@@ -39,7 +40,7 @@ import {
 } from "@/lib/musicExploreTracklistHarvest";
 import type { MusicExplorePageContext } from "@/lib/musicExplorePageContext";
 import { debugLog } from "@/debug/debugLog";
-import { readSystemClipboardText } from "@/downloaderClipboardYoutube";
+import { EXPLORE_BAR_BTN, ExploreBarFrame, ExploreBarPasteForm } from "@/components/ui/ExploreBar";
 
 type Props = {
   shellBlack?: boolean;
@@ -66,76 +67,6 @@ function pageKindLabel(kind: MusicExplorePageContext["kind"]): string {
     case "channel": return "Channel";
     default: return "Explore";
   }
-}
-
-// ---------------------------------------------------------------------------
-// Ripple button
-// ---------------------------------------------------------------------------
-
-type RippleDot = { id: number; x: number; y: number; r: number };
-
-function RippleBtn({
-  className,
-  style,
-  children,
-  onMouseDown,
-  ...rest
-}: React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  const [ripples, setRipples] = useState<RippleDot[]>([]);
-
-  const handleMouseDown = useCallback(
-    (e: React.MouseEvent<HTMLButtonElement>) => {
-      const rect = e.currentTarget.getBoundingClientRect();
-      const r = Math.hypot(rect.width, rect.height);
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      const id = performance.now() + Math.random();
-      setRipples((prev) => [...prev, { id, x, y, r }]);
-      setTimeout(() => setRipples((prev) => prev.filter((rp) => rp.id !== id)), 780);
-      (onMouseDown as React.MouseEventHandler<HTMLButtonElement> | undefined)?.(e);
-    },
-    [onMouseDown],
-  );
-
-  return (
-    <button
-      className={cn("relative overflow-hidden", className)}
-      style={style}
-      onMouseDown={handleMouseDown}
-      {...rest}
-    >
-      {/* Ripple layers — rendered first so content paints above via relative z-10 */}
-      {ripples.map((rp) => (
-        <motion.span
-          key={rp.id}
-          aria-hidden
-          initial={{ scale: 0, opacity: 0 }}
-          animate={{ scale: [0, 0.92, 1.18], opacity: [0.48, 0.34, 0] }}
-          transition={{
-            duration: 0.72,
-            ease: [0.22, 1, 0.36, 1],
-            times: [0, 0.32, 1],
-          }}
-          style={{
-            position: "absolute",
-            left: rp.x - rp.r,
-            top: rp.y - rp.r,
-            width: rp.r * 2,
-            height: rp.r * 2,
-            borderRadius: "50%",
-            background: "rgba(255,255,255,0.32)",
-            boxShadow: "0 0 0 1px rgba(255,255,255,0.06)",
-            pointerEvents: "none",
-            zIndex: 0,
-            willChange: "transform, opacity",
-          }}
-        />
-      ))}
-      <span className="relative z-10 flex items-center gap-1.5">
-        {children}
-      </span>
-    </button>
-  );
 }
 
 // ---------------------------------------------------------------------------
@@ -166,11 +97,9 @@ export function MusicExploreBottomBar({
     (j) => j.status === "queued" || j.status === "downloading" || j.status === "paused",
   ).length;
 
-  const [pasteInputValue, setPasteInputValue] = useState("");
-  const [pasteChecking, setPasteChecking] = useState(false);
   const [downloadingPlaylist, setDownloadingPlaylist] = useState(false);
   const [copied, setCopied] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
+  useAutoClear(copied, setCopied, false, 1600);
 
   // Track which playlist URLs were queued this session + folder name for queue matching.
   const downloadedUrlsRef = useRef(new Set<string>());
@@ -205,40 +134,6 @@ export function MusicExploreBottomBar({
   const isPlaylistDownloading = downloadingPlaylist || isPlaylistDownloadingInQueue;
   const isPlaylistInLibrary =
     (isPlaylistQueued || isPlaylistCompleteOnDisk) && !isPlaylistDownloading;
-
-  const submitPasteUrl = useCallback((raw?: string) => {
-    const resolved = resolveMusicExplorePasteUrl((raw ?? pasteInputValue).trim());
-    if (!resolved) return;
-    onPasteUrlReady(resolved);
-    setPasteInputValue("");
-  }, [onPasteUrlReady, pasteInputValue]);
-
-  useEffect(() => {
-    if (!pasteMode) {
-      setPasteInputValue("");
-      setPasteChecking(false);
-      return;
-    }
-    setPasteInputValue("");
-    setPasteChecking(true);
-    let cancelled = false;
-    const run = async () => {
-      const text = await readSystemClipboardText();
-      if (cancelled) return;
-      const resolved = resolveMusicExplorePasteUrl(text.trim());
-      if (resolved) {
-        onPasteUrlReady(resolved);
-        setPasteInputValue("");
-        return;
-      }
-      if (!cancelled) {
-        setPasteChecking(false);
-        inputRef.current?.focus();
-      }
-    };
-    void run();
-    return () => { cancelled = true; };
-  }, [pasteMode, onPasteUrlReady]);
 
   const downloadPlaylist = useCallback(async (targetUrl: string) => {
     const listId = extractYouTubePlaylistId(targetUrl);
@@ -408,12 +303,10 @@ export function MusicExploreBottomBar({
     try {
       await navigator.clipboard.writeText(currentUrl);
       setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
     } catch { /* ok */ }
   };
 
-  const btn =
-    "h-8 px-2.5 flex items-center justify-center gap-1.5 rounded-lg text-xs font-medium transition-colors hover:bg-white/8 shrink-0 select-none";
+  const btn = EXPLORE_BAR_BTN;
 
   const showDownloadPlaylist =
     pageContext.kind === "playlist" || pageContext.canDownloadPlaylist;
@@ -424,250 +317,156 @@ export function MusicExploreBottomBar({
     : pageKindLabel(pageContext.kind);
 
   return (
-    <div
-      className="flex w-full min-w-0 flex-col shrink-0"
-      style={{
-        background: shellBlack ? "var(--music-bg)" : "transparent",
-      }}
+    <ExploreBarFrame
+      theme="music"
+      label={contextLabel}
+      className={shellBlack ? "bg-[color:var(--music-bg)]" : undefined}
+      paste={
+        pasteMode ? (
+          <ExploreBarPasteForm
+            theme="music"
+            placeholder="music.youtube.com URL"
+            resolve={resolveMusicExplorePasteUrl}
+            onResolved={onPasteUrlReady}
+            onCancel={onDeactivatePaste}
+          />
+        ) : null
+      }
     >
-      {!pasteMode && (
-        <div
-          className="flex min-w-0 items-center gap-2 px-3 pt-1.5 pb-0.5"
-          style={{ color: "var(--music-text-secondary)" }}
+      {showDownloadPlaylist && (
+        <RippleBtn
+          type="button"
+          onClick={handleDownloadPlaylist}
+          disabled={isPlaylistDownloading}
+          className={cn(btn, "rf-music-tooltip-anchor")}
+          data-tooltip={
+            isPlaylistDownloading
+              ? "Downloading tracks from this playlist"
+              : isPlaylistInLibrary
+                ? "Re-download this playlist"
+                : pageContext.canDownloadPlaylist
+                  ? "Download every track in this playlist"
+                  : "Open the download panel for this playlist"
+          }
+          style={{
+            color: isPlaylistInLibrary
+              ? "var(--music-text-secondary)"
+              : "var(--music-text-primary)",
+          }}
         >
-          <span
-            className="text-[10px] font-medium truncate min-w-0"
-            style={{ color: "var(--music-accent)" }}
-          >
-            {contextLabel}
+          {isPlaylistDownloading ? (
+            <Loader2 size={15} className="animate-spin" style={{ color: "var(--music-accent)" }} />
+          ) : isPlaylistInLibrary ? (
+            <CheckCheck size={15} style={{ color: "var(--music-accent)" }} />
+          ) : (
+            <Download size={15} style={{ color: "var(--music-accent)" }} />
+          )}
+          <span>
+            {isPlaylistDownloading
+              ? "Playlist downloading"
+              : isPlaylistInLibrary
+                ? "Playlist in library"
+                : `Download playlist${queueActive > 0 ? ` (${queueActive})` : ""}`}
           </span>
-        </div>
+        </RippleBtn>
       )}
 
-      <div
-        className="flex w-full min-w-0 items-center gap-0.5 px-2 overflow-x-auto shrink-0"
-        style={{
-          height: "var(--music-explore-bar-height)",
-          color: "var(--music-text-secondary)",
-        }}
+      {showPickTracks && (
+        <RippleBtn
+          type="button"
+          onClick={onPickTracks}
+          className={cn(btn, "rf-music-tooltip-anchor")}
+          data-tooltip="Browse and pick tracks to download"
+        >
+          <ListMusic size={15} />
+          <span>Pick tracks</span>
+        </RippleBtn>
+      )}
+
+      {pageContext.kind === "playlist" && pageContext.canDownloadPlaylist && (
+        <RippleBtn
+          type="button"
+          onClick={onPickTracks}
+          className={cn(btn, "rf-music-tooltip-anchor")}
+          data-tooltip="Choose individual tracks"
+        >
+          <ListMusic size={15} />
+          <span>Pick individual</span>
+        </RippleBtn>
+      )}
+
+      <RippleBtn
+        type="button"
+        onClick={onActivatePaste}
+        className={cn(btn, "rf-music-tooltip-anchor")}
+        data-tooltip="Paste link"
       >
-        <AnimatePresence mode="wait">
-          {pasteMode ? (
-            <motion.div
-              key="paste-input"
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 4 }}
-              transition={{ duration: 0.15, ease: "easeOut" }}
-              className="flex flex-1 min-w-0 items-center gap-2"
-            >
-              <button
-                type="button"
-                onClick={onDeactivatePaste}
-                className={cn(btn, "gap-1 rf-music-tooltip-anchor")}
-                data-tooltip="Cancel"
-              >
-                <X size={14} />
-                <span>Cancel</span>
-              </button>
+        <Link2 size={15} />
+        <span>Paste link</span>
+      </RippleBtn>
 
-              <form
-                className="flex flex-1 min-w-0 items-center gap-1.5"
-                onSubmit={(e) => { e.preventDefault(); submitPasteUrl(); }}
-              >
-                <div
-                  className="relative flex-1 min-w-0 flex items-center"
-                  style={{
-                    background: "rgba(255,255,255,0.07)",
-                    borderRadius: 8,
-                    border: "1px solid rgba(255,255,255,0.1)",
-                  }}
+      <RippleBtn
+        type="button"
+        onClick={onReload}
+        className={cn(btn, "rf-music-tooltip-anchor")}
+        data-tooltip="Reload page"
+      >
+        <RefreshCw size={15} />
+        <span>Reload</span>
+      </RippleBtn>
+
+      <div className="ml-auto flex items-center gap-0.5">
+        <RippleBtn
+          type="button"
+          onClick={() => void updateSetting("autoDownloadPlayingSongs", settings.autoDownloadPlayingSongs === false)}
+          className={cn(btn, "rf-music-tooltip-anchor gap-1.5")}
+          data-tooltip={settings.autoDownloadPlayingSongs !== false ? "Auto-save on — click to disable" : "Auto-save off — click to enable"}
+          style={{
+            color: settings.autoDownloadPlayingSongs !== false
+              ? "var(--music-accent)"
+              : "var(--music-text-secondary)",
+          }}
+        >
+          <CloudDownload size={15} />
+          <span>Auto-save</span>
+        </RippleBtn>
+
+        {currentUrl && (
+          <RippleBtn
+            type="button"
+            onClick={() => void copyUrl()}
+            className={cn(btn, "rf-music-tooltip-anchor")}
+            data-tooltip={copied ? "Copied!" : "Copy page URL"}
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              {copied ? (
+                <motion.span
+                  key="check"
+                  initial={{ scale: 0.6, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.6, opacity: 0 }}
+                  transition={{ duration: 0.13 }}
+                  style={{ display: "flex", color: "var(--music-accent)" }}
                 >
-                  {pasteChecking ? (
-                    <Loader2
-                      size={13}
-                      className="absolute left-2.5 shrink-0 animate-spin"
-                      style={{ color: "var(--music-accent)" }}
-                    />
-                  ) : (
-                    <Link2
-                      size={13}
-                      className="absolute left-2.5 shrink-0"
-                      style={{ color: "var(--music-accent)" }}
-                    />
-                  )}
-                  <input
-                    ref={inputRef}
-                    type="url"
-                    value={pasteInputValue}
-                    onChange={(e) => setPasteInputValue(e.target.value)}
-                    placeholder="music.youtube.com URL"
-                    className="w-full bg-transparent text-xs outline-none pl-8 pr-2 py-1.5 truncate"
-                    style={{ color: "var(--music-text-primary)" }}
-                    autoComplete="off"
-                    spellCheck={false}
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={!isMusicExplorePasteUrl(pasteInputValue.trim())}
-                  className={cn(
-                    btn,
-                    "disabled:opacity-40 disabled:cursor-default",
-                  )}
-                  style={{ color: "var(--music-accent)" }}
+                  <Check size={15} />
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="copy"
+                  initial={{ scale: 0.6, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.6, opacity: 0 }}
+                  transition={{ duration: 0.13 }}
+                  style={{ display: "flex" }}
                 >
-                  <ArrowRight size={15} />
-                </button>
-              </form>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="normal-buttons"
-              initial={{ opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.15, ease: "easeOut" }}
-              className="flex flex-1 min-w-0 items-center gap-0.5"
-            >
-              {showDownloadPlaylist && (
-                <RippleBtn
-                  type="button"
-                  onClick={handleDownloadPlaylist}
-                  disabled={isPlaylistDownloading}
-                  className={cn(btn, "rf-music-tooltip-anchor")}
-                  data-tooltip={
-                    isPlaylistDownloading
-                      ? "Downloading tracks from this playlist"
-                      : isPlaylistInLibrary
-                        ? "Re-download this playlist"
-                        : pageContext.canDownloadPlaylist
-                          ? "Download every track in this playlist"
-                          : "Open the download panel for this playlist"
-                  }
-                  style={{
-                    color: isPlaylistInLibrary
-                      ? "var(--music-text-secondary)"
-                      : "var(--music-text-primary)",
-                  }}
-                >
-                  {isPlaylistDownloading ? (
-                    <Loader2 size={15} className="animate-spin" style={{ color: "var(--music-accent)" }} />
-                  ) : isPlaylistInLibrary ? (
-                    <CheckCheck size={15} style={{ color: "var(--music-accent)" }} />
-                  ) : (
-                    <Download size={15} style={{ color: "var(--music-accent)" }} />
-                  )}
-                  <span>
-                    {isPlaylistDownloading
-                      ? "Playlist downloading"
-                      : isPlaylistInLibrary
-                        ? "Playlist in library"
-                        : `Download playlist${queueActive > 0 ? ` (${queueActive})` : ""}`}
-                  </span>
-                </RippleBtn>
+                  <Copy size={15} />
+                </motion.span>
               )}
-
-              {showPickTracks && (
-                <RippleBtn
-                  type="button"
-                  onClick={onPickTracks}
-                  className={cn(btn, "rf-music-tooltip-anchor")}
-                  data-tooltip="Browse and pick tracks to download"
-                >
-                  <ListMusic size={15} />
-                  <span>Pick tracks</span>
-                </RippleBtn>
-              )}
-
-              {pageContext.kind === "playlist" && pageContext.canDownloadPlaylist && (
-                <RippleBtn
-                  type="button"
-                  onClick={onPickTracks}
-                  className={cn(btn, "rf-music-tooltip-anchor")}
-                  data-tooltip="Choose individual tracks"
-                >
-                  <ListMusic size={15} />
-                  <span>Pick individual</span>
-                </RippleBtn>
-              )}
-
-              <RippleBtn
-                type="button"
-                onClick={onActivatePaste}
-                className={cn(btn, "rf-music-tooltip-anchor")}
-                data-tooltip="Paste link"
-              >
-                <Link2 size={15} />
-                <span>Paste link</span>
-              </RippleBtn>
-
-              <RippleBtn
-                type="button"
-                onClick={onReload}
-                className={cn(btn, "rf-music-tooltip-anchor")}
-                data-tooltip="Reload page"
-              >
-                <RefreshCw size={15} />
-                <span>Reload</span>
-              </RippleBtn>
-
-              <div className="ml-auto flex items-center gap-0.5">
-                <RippleBtn
-                  type="button"
-                  onClick={() => void updateSetting("autoDownloadPlayingSongs", settings.autoDownloadPlayingSongs === false)}
-                  className={cn(btn, "rf-music-tooltip-anchor gap-1.5")}
-                  data-tooltip={settings.autoDownloadPlayingSongs !== false ? "Auto-save on — click to disable" : "Auto-save off — click to enable"}
-                  style={{
-                    color: settings.autoDownloadPlayingSongs !== false
-                      ? "var(--music-accent)"
-                      : "var(--music-text-secondary)",
-                  }}
-                >
-                  <CloudDownload size={15} />
-                  <span>Auto-save</span>
-                </RippleBtn>
-
-                {currentUrl && (
-                  <RippleBtn
-                    type="button"
-                    onClick={() => void copyUrl()}
-                    className={cn(btn, "rf-music-tooltip-anchor")}
-                    data-tooltip={copied ? "Copied!" : "Copy page URL"}
-                  >
-                    <AnimatePresence mode="wait" initial={false}>
-                      {copied ? (
-                        <motion.span
-                          key="check"
-                          initial={{ scale: 0.6, opacity: 0 }}
-                          animate={{ scale: 1, opacity: 1 }}
-                          exit={{ scale: 0.6, opacity: 0 }}
-                          transition={{ duration: 0.13 }}
-                          style={{ display: "flex", color: "var(--music-accent)" }}
-                        >
-                          <Check size={15} />
-                        </motion.span>
-                      ) : (
-                        <motion.span
-                          key="copy"
-                          initial={{ scale: 0.6, opacity: 0 }}
-                          animate={{ scale: 1, opacity: 1 }}
-                          exit={{ scale: 0.6, opacity: 0 }}
-                          transition={{ duration: 0.13 }}
-                          style={{ display: "flex" }}
-                        >
-                          <Copy size={15} />
-                        </motion.span>
-                      )}
-                    </AnimatePresence>
-                    <span>{copied ? "Copied" : "Copy URL"}</span>
-                  </RippleBtn>
-                )}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+            </AnimatePresence>
+            <span>{copied ? "Copied" : "Copy URL"}</span>
+          </RippleBtn>
+        )}
       </div>
-    </div>
+    </ExploreBarFrame>
   );
 }

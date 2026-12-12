@@ -1,5 +1,5 @@
-import { invoke } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { readLiveExplorerUrl } from "@/components/navigation/explorerDownload";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { explorerChannelRef } from "@/watchlist/channelUrl";
 import { errorText } from "@/watchlist/channelManage";
@@ -50,13 +50,7 @@ export function useExplorerFollow(onHint: (hint: FollowHint) => void) {
 
   const toggle = useCallback(async () => {
     if (pendingRef.current) return;
-    let pageUrl = lastExplorerUrl;
-    try {
-      pageUrl = await invoke<string>("get_embedded_explorer_webview_url");
-      useRuforgeStore.getState().setLastExplorerUrl(pageUrl);
-    } catch {
-      pageUrl = lastExplorerUrl;
-    }
+    const pageUrl = await readLiveExplorerUrl();
     const liveRef = explorerChannelRef(pageUrl);
     if (!liveRef) return;
     pendingRef.current = true;
@@ -83,7 +77,7 @@ export function useExplorerFollow(onHint: (hint: FollowHint) => void) {
       pendingRef.current = false;
       setPending(false);
     }
-  }, [lastExplorerUrl, onHint]);
+  }, [onHint]);
 
   return { visible: ref != null, following: followed != null, channelName, pending, toggle };
 }

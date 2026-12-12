@@ -2,6 +2,7 @@ import type { DuplicateDownloadChoice } from "./components/DuplicateDownloadDial
 import { clearPlaybackStateForDeletedPaths } from "./cleanupCandidates";
 import { deleteMediaAtPath } from "./deleteMedia";
 import { findLibraryDuplicate } from "./duplicateDownload";
+import { forgetLoudnessProfiles } from "./playback/loudness/loudnessProfiles";
 import { releasePlaybackBeforeDelete } from "./releasePlaybackBeforeDelete";
 import { useRuforgeStore } from "./store/ruforgeStore";
 
@@ -10,6 +11,7 @@ export async function deleteLibraryFileForReplace(path: string): Promise<void> {
   await releasePlaybackBeforeDelete([path]);
   await deleteMediaAtPath(path);
   clearPlaybackStateForDeletedPaths([path]);
+  forgetLoudnessProfiles([path]);
   await useRuforgeStore.getState().fetchEntries({ manageLoadingStart: false });
   void useRuforgeStore.getState().refreshStorageStats();
 }

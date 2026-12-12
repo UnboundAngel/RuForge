@@ -58,7 +58,7 @@ export function NotificationPrimaryAction({ item, onAction }: Omit<Props, "onMar
   );
 }
 
-const sideButtonClass =
+export const sideButtonClass =
   "flex h-7 w-7 items-center justify-center rounded-full text-stone-500 transition-colors duration-150 hover:bg-white/[0.07] hover:text-stone-100 focus-visible:bg-white/[0.07] focus-visible:text-stone-100 focus-visible:outline-none";
 
 /** Everything else, in a slim column that fades in with the row's hover. */

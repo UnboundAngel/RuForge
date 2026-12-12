@@ -7,6 +7,7 @@ import {
   formatChord,
   hotkeyAction,
   HOTKEY_MAX_BINDINGS,
+  isHotkeyRebindable,
   resolveBindings,
   type HotkeyActionId,
   type HotkeyChord,
@@ -103,7 +104,7 @@ export function assignHotkey(
 ): HotkeyActionId[] {
   const current = overrides();
   const next: HotkeyOverrides = { ...current };
-  const stolen = findHotkeyConflicts(chord, id, current);
+  const stolen = findHotkeyConflicts(chord, id, current).filter(isHotkeyRebindable);
   for (const other of stolen) {
     next[other] = resolveBindings(other, current).filter((c) => c !== chord);
   }

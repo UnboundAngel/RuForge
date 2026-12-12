@@ -1,0 +1,11 @@
+/* The frame of a pushed page: it moves and rounds; the .ph-scroll inside it scrolls. */
+.ph-layer--page {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 10;
+  background: var(--ph-bg);
+  box-shadow: -16px 0 40px rgba(0, 0, 0, 0.5);
+  /* Sideways moves stay with the page so it can be swiped back from anywhere. */
+  touch-action: pan-y;
+}

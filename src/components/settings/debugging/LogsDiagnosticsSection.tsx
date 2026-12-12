@@ -6,7 +6,6 @@ export function LogsDiagnosticsSection({ showDevTools }: { showDevTools: boolean
   return (
     <>
       <SettingsSection
-        variant="group"
         title="Logs and diagnostics"
         keywords="log category verbose rust debug diagnostics"
         intro={DEBUG_LOG_INTRO}

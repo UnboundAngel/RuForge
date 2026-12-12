@@ -1,0 +1,151 @@
+/* Tab bar: measured off YouTube's iOS bar. A black capsule of icons; the active tab sits on a gray capsule that slides between slots.
+   With something loaded (.ph-dock[data-docked]) it morphs into a full-width solid bar under the mini player. Only transform and
+   opacity move: the pill fill fades out stretching wide while the plate fades in from the pill's size, so nothing reflows. */
+
+.ph-dock {
+  --dock-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --dock-ms: 360ms;
+}
+
+.ph-tabbar {
+  --tabs: 3;
+  --pad: 5px;
+  /* 328pt pill on a 402pt screen: 37pt clear of each edge once the dock's 8px is counted. */
+  --inset: 29px;
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  display: grid;
+  grid-template-columns: repeat(var(--tabs), 1fr);
+  width: 100%;
+  max-width: calc(400px + 2 * var(--inset));
+  padding: var(--pad) calc(var(--inset) + var(--pad));
+}
+
+.ph-tabbar::before {
+  content: "";
+  position: absolute;
+  inset: 0 var(--inset);
+  border-radius: 999px;
+  background: #000;
+  transform-origin: center top;
+  transition: transform var(--dock-ms) var(--dock-ease), opacity var(--dock-ms) var(--dock-ease);
+}
+
+.ph-tabbar-btn {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  height: 39px;
+  /* Opaque on purpose: a translucent stroke color darkens where an icon's own strokes cross (the search handle meeting its ring). */
+  color: #f1f1f1;
+  transition: transform var(--dock-ms) var(--dock-ease), scale 150ms var(--ph-ease);
+}
+
+.ph-tabbar-btn:active {
+  scale: 0.92;
+}
+
+.ph-tabbar-icon {
+  display: grid;
+  place-items: center;
+  transition: transform var(--dock-ms) var(--dock-ease), opacity var(--dock-ms) var(--dock-ease);
+}
+
+.ph-tabbar-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 12px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: transform var(--dock-ms) var(--dock-ease), opacity var(--dock-ms) var(--dock-ease);
+}
+
+/* One slot wide so translateX by 100% moves exactly one tab. */
+.ph-tabbar-slide {
+  position: absolute;
+  top: var(--pad);
+  bottom: var(--pad);
+  left: calc(var(--inset) + var(--pad));
+  width: calc((100% - 2 * (var(--inset) + var(--pad))) / var(--tabs));
+  border-radius: 999px;
+  background: #1d1d1d;
+  transform: translateX(calc(var(--tab-i, 0) * 100%));
+  transition: transform 320ms var(--ph-ease), opacity var(--dock-ms) var(--dock-ease);
+}
+
+/* Solid fill from the bar's top (button plus padding) to the screen's bottom edge, behind the docked tabs. */
+.ph-dock > span.ph-dock-plate {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(39px + 2 * 5px + var(--dock-pad-b));
+  background: #000;
+  opacity: 0;
+  transform: scale(0.82, 0.7);
+  transform-origin: center top;
+  pointer-events: none;
+  transition: transform var(--dock-ms) var(--dock-ease), opacity var(--dock-ms) var(--dock-ease);
+}
+
+.ph-dock[data-docked] > span.ph-dock-plate {
+  opacity: 1;
+  transform: none;
+}
+
+.ph-dock[data-docked] .ph-tabbar::before {
+  opacity: 0;
+  transform: scale(1.2, 1.4);
+}
+
+.ph-dock[data-docked] .ph-tabbar-slide {
+  opacity: 0;
+}
+
+/* Pill slots sit inside the inset and the dock's 8px sides; moving the outer tabs by that slack over --tabs spaces all three evenly across the screen. */
+.ph-dock[data-docked] .ph-tabbar-btn:first-of-type {
+  transform: translateX(calc(-1 * (2 * (var(--inset) + var(--pad)) + 16px) / var(--tabs)));
+}
+
+.ph-dock[data-docked] .ph-tabbar-btn:last-of-type {
+  transform: translateX(calc((2 * (var(--inset) + var(--pad)) + 16px) / var(--tabs)));
+}
+
+/* The spread leaves gaps between tabs; a wider hit area keeps a tap anywhere on the bar landing on a tab. */
+.ph-dock[data-docked] .ph-tabbar-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px -14px calc(-1 * var(--dock-pad-b));
+}
+
+.ph-dock[data-docked] .ph-tabbar-icon {
+  transform: translateY(-7px) scale(0.92);
+}
+
+.ph-dock[data-docked] .ph-tabbar-label {
+  opacity: 1;
+  transform: none;
+}
+
+.ph-dock[data-docked] .ph-tabbar-btn:not(.ph-tabbar-btn--on) > * {
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-tabbar::before,
+  .ph-tabbar-btn,
+  .ph-tabbar-icon,
+  .ph-tabbar-label,
+  .ph-tabbar-slide,
+  .ph-dock > span.ph-dock-plate {
+    transition: none;
+  }
+}

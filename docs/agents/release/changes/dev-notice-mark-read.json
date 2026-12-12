@@ -1,0 +1,6 @@
+{
+  "bump": "patch",
+  "fixed": [
+    "Notifications: messages and polls from me get a Mark read check on hover, like every other bell row"
+  ]
+}

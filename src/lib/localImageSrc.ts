@@ -1,4 +1,5 @@
 import { convertFileSrc } from "@tauri-apps/api/core";
+import { lruSet } from "./lruMap";
 
 /**
  * Asset URLs for local images. The asset protocol marks image responses cacheable for a week when
@@ -24,19 +25,14 @@ function retainThumb(url: string): void {
   if (typeof Image === "undefined") return;
   const held = retainedThumbs.get(url);
   if (held) {
-    retainedThumbs.delete(url);
-    retainedThumbs.set(url, held);
+    lruSet(retainedThumbs, url, held, RETAIN_THUMBS);
     return;
   }
   const img = new Image();
   img.decoding = "async";
   img.onerror = () => retainedThumbs.delete(url);
   img.src = url;
-  retainedThumbs.set(url, img);
-  if (retainedThumbs.size > RETAIN_THUMBS) {
-    const oldest = retainedThumbs.keys().next().value;
-    if (oldest !== undefined) retainedThumbs.delete(oldest);
-  }
+  lruSet(retainedThumbs, url, img, RETAIN_THUMBS);
 }
 
 export function bumpLocalImageGeneration(): void {

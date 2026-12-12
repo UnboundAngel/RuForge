@@ -1,0 +1,482 @@
+/* Your Library, Apple Music style: a root of big category rows and recent art, each category pushed as its own page. */
+
+/* Root: category rows */
+
+/* Above the collapsed bar's fill so the glyphs stay visible while they fly up into it. */
+.ph-lib-cats {
+  position: relative;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 2px;
+}
+
+.ph-lib-cat {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  height: 52px;
+  padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+  text-align: left;
+  transition: transform 150ms var(--ph-ease);
+}
+
+.ph-lib-cat:active {
+  transform: scale(0.97);
+}
+
+.ph-lib-cat-glyph {
+  flex-shrink: 0;
+  display: flex;
+  color: var(--ph-accent);
+  will-change: transform;
+}
+
+.ph-lib-cat-rest {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.ph-lib-cat-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ph-text);
+}
+
+.ph-lib-cat-count {
+  font-size: 16px;
+  color: var(--ph-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.ph-lib-cat-chev {
+  flex-shrink: 0;
+  margin-left: -8px;
+  color: var(--ph-text-3);
+}
+
+/* Root: recently added art */
+
+.ph-lib-recent {
+  margin-top: 36px;
+}
+
+.ph-lib-recent-title {
+  margin: 0 0 16px;
+  font-family: "Cabinet Grotesk", -apple-system, system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ph-text);
+}
+
+/* Pushed category page */
+
+.ph-libpage {
+  max-width: calc(var(--ph-column) + 48px);
+  margin: 0 auto;
+  padding-bottom: calc(var(--dock-h, 140px) + 24px);
+}
+
+/* Title row and sort line are one block: the sort line hangs right under the title, the list starts a beat later. */
+.ph-lsh {
+  padding-top: 4px;
+  padding-bottom: 10px;
+}
+
+.ph-lsh-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+}
+
+.ph-lsh-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+}
+
+.ph-lsh-title {
+  margin: 0;
+  font-family: "Cabinet Grotesk", -apple-system, system-ui, sans-serif;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--ph-text);
+  overflow-wrap: anywhere;
+}
+
+.ph-lsh-count {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ph-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.ph-lsh-play {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: -4px;
+}
+
+.ph-lsh-shuffle {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ph-text-2);
+  transition: transform 150ms var(--ph-ease), color 150ms;
+}
+
+.ph-lsh-shuffle:active {
+  transform: scale(0.97);
+  color: var(--ph-text);
+}
+
+.ph-lsh-bigplay {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ph-accent);
+  color: #fff;
+}
+
+/* The triangle's weight sits left of its box; nudge it so it reads centered in the circle. */
+.ph-lsh-bigplay svg {
+  margin-left: 3px;
+}
+
+.ph-lsh-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 36px;
+  margin-top: 2px;
+}
+
+.ph-lib-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ph-text-2);
+  transition: transform 150ms var(--ph-ease);
+}
+
+.ph-lib-sort:active {
+  transform: scale(0.97);
+}
+
+.ph-lib-sort-label {
+  animation: ph-lib-swap 200ms var(--ph-ease) both;
+}
+
+@keyframes ph-lib-swap {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* Quiet on purpose: a text action at the end of the sort line, never a second primary button. */
+.ph-lib-saveall {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  margin-right: -10px;
+  padding: 0 10px;
+  border-radius: 999px;
+  color: var(--ph-text-2);
+  font-size: 14px;
+  font-weight: 600;
+  transition: transform 150ms var(--ph-ease), background-color 150ms, color 150ms;
+}
+
+.ph-lib-saveall:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.ph-lib-save-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 24px;
+  border-radius: 12px;
+  background: var(--ph-accent);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  transition: transform 150ms var(--ph-ease), background-color 150ms, color 150ms;
+}
+
+.ph-lib-save-cta:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Entries, list view: room to read on an iPhone, separated by space alone. */
+
+.ph-lib-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: max(8px, calc(env(safe-area-inset-left) - 8px));
+  padding-right: max(8px, calc(env(safe-area-inset-right) - 8px));
+}
+
+.ph-le {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  border-radius: 12px;
+  text-align: left;
+  transition: transform 150ms var(--ph-ease), background-color 150ms;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 80px;
+}
+
+.ph-le:active:not(.ph-le--off) {
+  transform: scale(0.97);
+  background: var(--pair-1);
+}
+
+.ph-le--off {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.ph-le-art {
+  position: relative;
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ph-cover-bg);
+  color: var(--ph-text-3);
+}
+
+.ph-le-art--round {
+  border-radius: 999px;
+  background: var(--pair-2);
+}
+
+.ph-le-art--wide {
+  width: 114px;
+}
+
+.ph-le-initial {
+  font-family: "Cabinet Grotesk", -apple-system, system-ui, sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--ph-text-2);
+}
+
+.ph-le-time {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 0.75);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ph-le-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Two lines before the cut: most downloads carry the channel and a bracketed tag in the title. */
+.ph-le-title {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ph-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.ph-le--active .ph-le-title {
+  color: var(--ph-accent);
+}
+
+.ph-le-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--ph-text-2);
+}
+
+.ph-le-saved {
+  flex-shrink: 0;
+  color: var(--ph-accent);
+}
+
+.ph-le-sub-text {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ph-le-end {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+/* Entries, grid view: two columns of art that fill their cell, round for people. */
+
+.ph-lib-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 14px;
+  padding-top: 4px;
+}
+
+.ph-lib-grid .ph-le {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 0;
+  border-radius: 0;
+  contain-intrinsic-size: auto 240px;
+}
+
+.ph-lib-grid .ph-le:active:not(.ph-le--off) {
+  background: none;
+}
+
+.ph-lib-grid .ph-le-art {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 12px;
+}
+
+.ph-lib-grid .ph-le-art--round {
+  border-radius: 999px;
+}
+
+.ph-lib-grid .ph-le-initial {
+  font-size: 48px;
+}
+
+.ph-lib-grid .ph-le-text {
+  gap: 3px;
+}
+
+.ph-lib-grid .ph-le--round .ph-le-text {
+  align-items: center;
+  text-align: center;
+}
+
+.ph-lib-grid .ph-le-title {
+  font-size: 15px;
+}
+
+.ph-lib-grid .ph-le-sub {
+  font-size: 13px;
+}
+
+.ph-lib-grid .ph-le-end {
+  display: none;
+}
+
+/* Video grid: one column of full-width 16:9 frames, duration bottom right where every player puts it. */
+
+.ph-lib-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  padding-top: 4px;
+}
+
+.ph-lib-feed .ph-le {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding: 0;
+  border-radius: 0;
+  contain-intrinsic-size: auto 290px;
+}
+
+.ph-lib-feed .ph-le:active:not(.ph-le--off) {
+  background: none;
+}
+
+.ph-lib-feed .ph-le-art {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+}
+
+.ph-lib-feed .ph-le-time {
+  right: 10px;
+  bottom: 10px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.ph-lib-feed .ph-le-end {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-lib-cat,
+  .ph-lsh-shuffle,
+  .ph-lib-sort,
+  .ph-lib-saveall,
+  .ph-lib-save-cta,
+  .ph-le {
+    transition: none;
+  }
+
+  .ph-lib-sort-label {
+    animation: none;
+  }
+}

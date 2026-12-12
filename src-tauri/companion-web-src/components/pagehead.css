@@ -1,0 +1,133 @@
+/* Tab header shared by Search and Library: a title row that scrolls away, with the field or chips pinned under it. */
+
+/* Negative top equal to the title row: the row scrolls off and what sits under it docks at the safe area. */
+.ph-sh {
+  --sh-row: 60px;
+  position: sticky;
+  top: calc(-1 * var(--sh-row));
+  z-index: 5;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: 14px;
+  background: var(--ph-bg);
+}
+
+.ph-sh-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--sh-row);
+}
+
+.ph-sh-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  object-fit: cover;
+  background: var(--ph-surface-2);
+  -webkit-user-drag: none;
+}
+
+.ph-sh-title {
+  margin: 0;
+  font-family: "Cabinet Grotesk", -apple-system, system-ui, sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ph-text);
+  white-space: nowrap;
+}
+
+/* The negative margin lines the icon glyphs, not their tap areas, up with the page edge. */
+.ph-sh-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  margin-right: -8px;
+}
+
+.ph-sh-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ph-text);
+  transition: transform 150ms var(--ph-ease), background-color 150ms;
+}
+
+.ph-sh-btn:active {
+  transform: scale(0.94);
+  background: var(--pair-2);
+}
+
+/* Spotify's filter row, with an X to drop every filter at once. */
+.ph-fc {
+  display: flex;
+  gap: 8px;
+  padding: 12px max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+  overflow-x: auto;
+  scrollbar-width: none;
+  animation: ph-fc-in 220ms var(--ph-ease) both;
+}
+
+.ph-fc::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes ph-fc-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.ph-fc-chip {
+  flex-shrink: 0;
+  height: 34px;
+  padding: 0 15px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--pair-2);
+  color: var(--ph-text);
+  font-size: 14px;
+  font-weight: 600;
+  transition: transform 150ms var(--ph-ease), background-color 150ms, color 150ms;
+}
+
+.ph-fc-chip:active {
+  transform: scale(0.95);
+}
+
+.ph-fc-chip--on {
+  background: var(--ph-accent);
+  color: #fff;
+}
+
+.ph-fc-x {
+  width: 34px;
+  padding: 0;
+  animation: ph-fc-x-in 180ms var(--ph-ease) both;
+}
+
+@keyframes ph-fc-x-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-sh-btn,
+  .ph-fc-chip {
+    transition: none;
+  }
+
+  .ph-fc,
+  .ph-fc-x {
+    animation: none;
+  }
+}

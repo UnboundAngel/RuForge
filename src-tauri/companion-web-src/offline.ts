@@ -86,14 +86,6 @@ async function removeBlob(id: string, backend: Backend) {
   } catch {}
 }
 
-export async function isOffline(id: string): Promise<boolean> {
-  try {
-    return !!(await getRecord(id));
-  } catch {
-    return false;
-  }
-}
-
 export async function listOffline(): Promise<OfflineEntry[]> {
   try {
     const all = await getAll();

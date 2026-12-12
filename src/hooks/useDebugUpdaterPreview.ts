@@ -8,6 +8,7 @@ import {
   type DraftRelease,
 } from "@/lib/releaseNotesPreview";
 import { useRuforgeStore } from "@/store/ruforgeStore";
+import { useUpdateAvailableStore } from "@/store/updateAvailableStore";
 import {
   buildPostInstallPayload,
   teaserNotesFromUpdaterBody,
@@ -25,9 +26,12 @@ type Setters = {
 
 const debugOn = () => useRuforgeStore.getState().settings.showDebuggingSettings === true;
 
+const postInstallOf = (d: DraftRelease | null) =>
+  buildPostInstallPayload(d?.version ?? MOCK_POST_INSTALL_VERSION, d?.body ?? MOCK_POST_INSTALL_JSON);
+
 /**
- * Settings > Debugging updater and What's New previews. The draft rows load
- * `docs/agents/release/notes-*.json` and exist in DEV only. Returns the draft's teaser while the
+ * Settings > Debugging updater and What's New previews. In DEV they use the newest
+ * `docs/agents/release/notes-*.json` draft. Returns the draft's teaser while the
  * debug cycle sits on the available phase.
  */
 export function useDebugUpdaterPreview(s: Setters): string | null {
@@ -47,6 +51,7 @@ export function useDebugUpdaterPreview(s: Setters): string | null {
           x.setUpdaterVersion(v);
           setDraftNotes(draft ? teaserNotesFromUpdaterBody(draft.body) : null);
           x.setUpdaterNotes("### Mock Release Notes\n- Polished UI & Transitions\n- Enhanced accent color integration\n- Fixed subtitle ghosting bug\n- Improved MiniPlayer sizing logic");
+          useUpdateAvailableStore.setState({ previewVersion: v });
           return "available";
         }
         if (current === "available") {
@@ -56,30 +61,21 @@ export function useDebugUpdaterPreview(s: Setters): string | null {
         }
         if (current === "downloading") return "installing";
         if (current === "installing") {
-          const d = draftRef.current;
-          x.setPostInstall(buildPostInstallPayload(d?.version ?? MOCK_POST_INSTALL_VERSION, d?.body ?? MOCK_POST_INSTALL_JSON));
+          x.setPostInstall(postInstallOf(draftRef.current));
           setDraftNotes(null);
         }
+        useUpdateAvailableStore.setState({ previewVersion: null });
         return "idle";
       });
     };
+    // Both rows prefer the newest notes draft (DEV only) and fall back to the sample notes.
     const unlisteners = [
       listen("debug-preview-whats-new", () => {
         if (!debugOn()) return;
-        setters.current.setPostInstall(buildPostInstallPayload(MOCK_POST_INSTALL_VERSION, MOCK_POST_INSTALL_JSON));
+        void loadDraftRelease().then((d) => setters.current.setPostInstall(postInstallOf(d)));
       }),
-      listen("debug-cycle-updater", () => cycleUpdater(null)),
-      listen("debug-preview-draft-whats-new", () => {
-        if (!import.meta.env.DEV || !debugOn()) return;
-        void loadDraftRelease().then((d) => {
-          if (d) setters.current.setPostInstall(buildPostInstallPayload(d.version, d.body));
-        });
-      }),
-      listen("debug-cycle-updater-draft", () => {
-        if (!import.meta.env.DEV) return;
-        void loadDraftRelease().then((d) => {
-          if (d) cycleUpdater(d);
-        });
+      listen("debug-cycle-updater", () => {
+        void loadDraftRelease().then(cycleUpdater);
       }),
     ];
     return () => unlisteners.forEach((u) => void u.then((f) => f()));

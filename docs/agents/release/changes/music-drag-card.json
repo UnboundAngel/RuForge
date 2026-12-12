@@ -1,0 +1,7 @@
+{
+  "bump": "patch",
+  "added": [
+    "Music: the card that follows your cursor when you drag songs is smaller and matches the dark Music menus"
+  ],
+  "fixed": []
+}

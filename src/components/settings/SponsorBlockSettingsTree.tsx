@@ -20,6 +20,7 @@ import { SponsorBlockIcon } from "../icons/SponsorBlockIcon";
 import { overlayPanelTransition } from "../../lib/overlayMotion";
 import { SponsorBlockMiniScrubber } from "../player/SponsorBlockMiniScrubber";
 import { Switch } from "../ui/Switch";
+import { SettingsButton } from "./SettingsButton";
 import { SettingsDescription } from "./settingsDescription";
 import { SponsorBlockCategoryModeSelect } from "./SponsorBlockCategoryModeSelect";
 
@@ -81,13 +82,7 @@ function SponsorBlockCategoryRow({ cat, settings, onModeChange, onResetLearning 
       </div>
       <div className="rf-settings-row-control flex items-center gap-3">
         {hasLearning ? (
-          <button
-            type="button"
-            onClick={onResetLearning}
-            className="text-[11px] font-medium text-stone-500 transition-colors hover:text-stone-200"
-          >
-            Reset learning
-          </button>
+          <SettingsButton onClick={() => onResetLearning()}>Reset learning</SettingsButton>
         ) : null}
         <SponsorBlockCategoryModeSelect
           value={settings.sponsorBlockCategoryModes[cat]}

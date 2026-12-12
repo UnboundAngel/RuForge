@@ -17,7 +17,7 @@ Agent-facing map of where companion LAN architecture, competitor research, and r
 | Parabolic, imsyy, ytdlp-interface, dsymbol, yt-dlp GUI comparison, downloader-only competitor, feature matrix | **`docs/ruforge/research/ruforge-competitive-audit.md`** | Not for companion LAN |
 | 4K Video Downloader, winget competitors, SEO rivals, "alternative to", marketing competitors | **`docs/ruforge/research/google-seo-and-domain-strategy.md`** §7 | **`docs/ruforge/research/ruforge-competitive-audit.md`** for product features |
 | public roadmap status for browser companion | **`website/src/content/roadmap.json`** (search `Browser companion`) | **`STATE.md`** for in-tree reality |
-| companion UI polish, loading screen, pairing modal, QR styling | **`src-tauri/companion-web/index.html`**, **`CompanionPairingModal.tsx`**, **`companionQr.ts`** | Design taste: **`.cursor/rules/design-style.mdc`** |
+| companion UI polish, loading screen, pairing modal, QR styling | **`src-tauri/companion-web/index.html`**, **`CompanionPairingModal.tsx`**, **`companionQr.ts`** | Design taste: **`.claude/rules/design-style.md`** |
 | companion dev gate, debugging settings | **`CompanionSettingsSection.tsx`**, `showDebuggingSettings` in store | Companion is dev-gated only until released |
 
 ---
@@ -197,7 +197,7 @@ Dev-gated behind `showDebuggingSettings` until released. **`STATE.md`** describe
 | Path | Use |
 |------|-----|
 | `website/src/content/roadmap.json` | Public row: **"Browser companion support for phone, desktop, and TV"** (`appArea`: Browser, `roadmapStatus`: progress) |
-| `node scripts/shipped.mjs list` | Per-change companion lines for the current cycle |
+| `node scripts/changes.mjs find companion` | Companion lines for the current cycle and past releases |
 | `docs/ruforge/RuForge.md` | Historical roadmap archive (may lag companion detail; trust code + this index) |
 
 ---

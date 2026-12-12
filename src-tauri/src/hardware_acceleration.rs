@@ -4,12 +4,16 @@ use tauri::{AppHandle, Manager};
 const HW_ACCEL_PREF_FILE: &str = "hardware-acceleration.json";
 
 /// wry's Windows defaults, plus native-occlusion off so a fully visible window
-/// on a non-foreground monitor is not treated as a background tab.
+/// on a non-foreground monitor is not treated as a background tab. Media keys stay off in
+/// app and Explorer webviews: Chromium would show them under "Microsoft Edge WebView2", so
+/// `media_controls` owns the Windows media session as RuForge instead. Every webview on the
+/// Explorer data folder must use the same set, or WebView2 refuses the second environment.
 #[cfg(target_os = "windows")]
 const WRY_WIN_DEFAULT_FEATURES: &str =
-    "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,CalculateNativeWinOcclusion";
+    "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,CalculateNativeWinOcclusion,HardwareMediaKeyHandling";
 
-/// The same minus `msSmartScreenProtection`, for webviews that load arbitrary sites.
+/// For webviews that load arbitrary sites: SmartScreen stays on, and so do Chromium's media
+/// keys, since no bridge reports those pages to `media_controls`.
 #[cfg(target_os = "windows")]
 const WRY_WIN_THIRD_PARTY_FEATURES: &str = "--disable-features=msWebOOUI,msPdfOOUI,CalculateNativeWinOcclusion";
 
@@ -126,6 +130,9 @@ mod tests {
             let b = off.webview_additional_browser_args().expect("hw-off args");
             assert!(b.contains("--disable-gpu"));
             assert!(b.contains("CalculateNativeWinOcclusion"));
+            assert!(a.contains("HardwareMediaKeyHandling"));
+            let third_party = on.third_party_browser_args().expect("third-party args");
+            assert!(!third_party.contains("HardwareMediaKeyHandling"));
         }
         #[cfg(not(target_os = "windows"))]
         {

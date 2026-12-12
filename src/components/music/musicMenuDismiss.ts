@@ -9,7 +9,10 @@ export function useMusicMenuEscape(open: boolean, onClose: () => void) {
   useEffect(() => {
     if (!open) return;
     const handle = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key !== "Escape") return;
+      // An open menu owns Escape, so it does not also close the dialog or page under it.
+      e.stopPropagation();
+      onClose();
     };
     document.addEventListener("keydown", handle);
     return () => document.removeEventListener("keydown", handle);

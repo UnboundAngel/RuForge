@@ -22,6 +22,7 @@ import {
 import { useNotificationItems } from "@/notifications/selectors";
 import type { NotificationActionId, NotificationItem } from "@/notifications/types";
 import { useRuforgeStore } from "@/store/ruforgeStore";
+import { useIslandCanHostNotifications } from "@/components/island/useIslandNotifications";
 import { clearChannelFollowMessage, useChannelsUiStore } from "@/watchlist/channelManage";
 import { openNotificationSettings } from "@/watchlist/watchlistSettings";
 import { useWatchlistStore } from "@/watchlist/watchlistStore";
@@ -58,7 +59,7 @@ export function NotificationCenterPopover() {
   const activeTab = useRuforgeStore((s) => s.activeTab);
   const settingsOpen = useRuforgeStore((s) => s.settingsOpen);
   const downloaderOpen = useRuforgeStore((s) => s.downloaderOpen);
-  const inIsland = useRuforgeStore((s) => s.settings.notificationsInIsland === true);
+  const inIsland = useIslandCanHostNotifications();
   const reduceMotion = useReducedMotion();
   const panelRef = useRef<HTMLDivElement | null>(null);
   const [anchor, setAnchor] = useState<Anchor | null>(null);

@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useAutoClear } from "@/hooks/useAutoClear";
 import {
   useCallback,
-  useEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -365,11 +365,7 @@ export function DynamicIsland({
     setPrevState(effectiveState);
     setSqueezing(!reduceMotion && isPillSwap(prevState, effectiveState));
   }
-  useEffect(() => {
-    if (!squeezing) return;
-    const timer = window.setTimeout(() => setSqueezing(false), ISLAND_SWAP_SQUEEZE_MS);
-    return () => window.clearTimeout(timer);
-  }, [squeezing, effectiveState]);
+  useAutoClear(squeezing, setSqueezing, false, ISLAND_SWAP_SQUEEZE_MS, effectiveState);
 
   const baseDims = ISLAND_DIMENSIONS[effectiveState];
   const restingDims =

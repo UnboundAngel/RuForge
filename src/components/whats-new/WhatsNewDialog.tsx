@@ -11,7 +11,7 @@ import { BESIDE_STAGE, FeatureList, LeadFeature, splitLead } from "./WhatsNewFea
 import { WhatsNewPreview } from "./WhatsNewPreview";
 import { openAchievementCard } from "../achievements/openAchievements";
 import { AchievementsBanner } from "./AchievementsBanner";
-import { AchievementsStage } from "./WhatsNewSneakPeek";
+import { EqualizerStage } from "./EqualizerStage";
 import { WhatsNewSnow } from "./WhatsNewSnow";
 
 // The Christmas special dresses up its own notes only; later releases open plain.
@@ -188,7 +188,7 @@ export function WhatsNewDialog({ open, version, notes, onDismiss, onOpenChangelo
               <>
                 <div className="flex flex-col gap-3 sm:h-[252px] sm:flex-row">
                   <LeadFeature tile={lead} onPreview={openPreview} />
-                  <AchievementsStage />
+                  <EqualizerStage />
                 </div>
                 {rest.length > 0 ? (
                   <>
@@ -204,7 +204,7 @@ export function WhatsNewDialog({ open, version, notes, onDismiss, onOpenChangelo
                     <FeatureList tiles={rest.slice(0, BESIDE_STAGE)} onGo={go} onPreview={openPreview} beside />
                   </div>
                   <div className="flex">
-                    <AchievementsStage />
+                    <EqualizerStage />
                   </div>
                 </div>
                 {rest.length > BESIDE_STAGE ? (

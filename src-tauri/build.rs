@@ -14,7 +14,27 @@ fn main() {
         println!("cargo:rustc-cfg=ruforge_games");
     }
     scheduled::generate();
-    tauri_build::build()
+    check_companion_web();
+    // The Explorer's media bridge is a plugin so a remote capability can grant its one command.
+    let attrs = tauri_build::Attributes::new()
+        .plugin("explorer-media", tauri_build::InlinedPlugin::new().commands(&["report"]));
+    tauri_build::try_build(attrs).expect("failed to run tauri-build");
+}
+
+/// Release builds embed `companion-web/`; a `companion:build` running at the same moment empties
+/// it first, and the installed app then answers the phone with a bare "not found". Fail the
+/// build instead of shipping that.
+fn check_companion_web() {
+    println!("cargo:rerun-if-changed=companion-web");
+    let index = std::fs::read_to_string("companion-web/index.html")
+        .unwrap_or_else(|_| panic!("companion-web/index.html is missing: run `npm run companion:build` and build again"));
+    for part in index.split("\"/assets/").skip(1) {
+        let name = part.split('"').next().unwrap_or_default();
+        let path = format!("companion-web/assets/{name}");
+        if !std::path::Path::new(&path).exists() {
+            panic!("{path} is referenced by companion-web/index.html but missing: run `npm run companion:build` and build again");
+        }
+    }
 }
 
 const GAMES_CAPABILITY_FILES: &[&str] = &["glance-popout.json", "games-windows.json", "games-system-hotkeys.json"];

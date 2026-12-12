@@ -15,6 +15,7 @@ import {
 import { formatStorageSize } from "../formatStorageSize";
 import { isDirInLibraryScanList } from "../libraryScanDirs";
 import { useRuforgeStore } from "../store/ruforgeStore";
+import { ProgressBar } from "./ui/ProgressBar";
 import {
   SettingsModalBtnGhost,
   SettingsModalBtnPrimary,
@@ -154,12 +155,7 @@ function ExportRunningBody({
           ) : null}
         </div>
       </div>
-      <div className="h-1 overflow-hidden rounded-full bg-[color:var(--rf-field)]">
-        <div
-          className="h-full bg-[color:var(--accent)] transition-[width] duration-300"
-          style={{ width: `${barPct}%` }}
-        />
-      </div>
+      <ProgressBar percent={barPct} track="field" />
       <div className="flex justify-between text-[11px] text-stone-500">
         <span>
           {fileTotal > 0 ? `${fileIndex} / ${fileTotal} files` : "Scanning…"}

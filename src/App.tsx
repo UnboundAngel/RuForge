@@ -97,7 +97,12 @@ import { navShellFadeTransition, pageFadeTransition } from "./lib/overlayMotion"
 import type { NavMode } from "./store/types";
 import type { HotkeyActionId } from "./lib/hotkeys";
 import { matchHotkeyEvent } from "./hooks/useHotkeys";
-import { filterTrustedMediaPaths, resolveTrustedMediaFile } from "./lib/trustedMediaFile";
+import { listenPrivateState } from "./lib/privateMailbox";
+import {
+  applyActivityHandoffSync,
+  filterTrustedMediaPaths,
+  resolveTrustedMediaFile,
+} from "./lib/trustedMediaFile";
 import { isTrustedExplorerUrl } from "./lib/trustedMediaPath";
 
 function miniKindFromWindowLabel(label: string): "video" | "music" | null {
@@ -1308,18 +1313,10 @@ function App() {
       },
     );
 
-    const unlistenHandoffSync = listen<ActivityHandoffSyncPayload>(
+    const unlistenHandoffSync = listenPrivateState<ActivityHandoffSyncPayload | null>(
+      "activity-handoff",
       "activity-handoff-sync",
-      (event) => {
-        const { surface, file: rawFile, startTime, paused } = event.payload;
-        const file = resolveTrustedMediaFile(rawFile);
-        if (!file) return;
-        useRuforgeStore.getState().syncActivityHandoff(surface, {
-          file,
-          startTime,
-          paused,
-        });
-      },
+      applyActivityHandoffSync,
     );
 
     const unlistenManualUpdaterCheck = listen("ruforge-check-updater", () => {
@@ -2190,8 +2187,8 @@ function App() {
         {activeTab === "explorer" ? (
           <ExplorerBottomBar
             url={lastExplorerUrl}
+            storageBlocksNewDownloads={storageBlocksNewDownloads}
             onNavigate={(url) => void onExplorerNavigate(url)}
-            onReload={() => void onExplorerReload()}
           />
         ) : null}
         </div>

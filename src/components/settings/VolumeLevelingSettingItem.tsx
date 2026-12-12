@@ -3,12 +3,13 @@ import { motionDuration, overlayPanelTransition } from "@/lib/overlayMotion";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import type { VolumeLevelingMode } from "@/store/types";
 import { SettingItem } from "./settingsChrome";
+import { SettingsSegmented, type SegmentedOption } from "./SettingsSegmented";
 import { VolumeLevelingMeasurePopover } from "./VolumeLevelingMeasurePopover";
 
-const MODES: { id: VolumeLevelingMode; label: string }[] = [
-  { id: "off", label: "OFF" },
-  { id: "file", label: "PER FILE" },
-  { id: "dynamic", label: "SMOOTH" },
+const MODES: SegmentedOption<VolumeLevelingMode>[] = [
+  { value: "off", label: "Off" },
+  { value: "file", label: "Per file" },
+  { value: "dynamic", label: "Smooth" },
 ];
 
 const DESCRIPTIONS: Record<VolumeLevelingMode, string> = {
@@ -29,26 +30,12 @@ export function VolumeLevelingSettingItem() {
       description={DESCRIPTIONS[mode]}
       active={mode !== "off"}
       control={
-        <div className="flex p-1.5 bg-[color:var(--rf-set-well)] rounded-2xl shadow-[inset_0_2px_8px_rgba(0,0,0,0.6)] border border-white/5">
-          {MODES.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => updateSetting("volumeLeveling", m.id)}
-              className={`relative px-4 py-2 rounded-xl text-[10px] font-black tracking-widest whitespace-nowrap transition-colors duration-300 ${
-                mode === m.id ? "text-[color:var(--rf-set-on-accent)]" : "text-stone-600 hover:text-stone-400"
-              }`}
-            >
-              {mode === m.id && (
-                <motion.div
-                  layoutId="activeVolumeLeveling"
-                  className="absolute inset-0 bg-[color:var(--accent)] rounded-xl z-0"
-                  transition={{ type: "spring", stiffness: 500, damping: 35 }}
-                />
-              )}
-              <span className="relative z-10">{m.label}</span>
-            </button>
-          ))}
+        <SettingsSegmented
+          value={mode}
+          options={MODES}
+          onChange={(next) => updateSetting("volumeLeveling", next)}
+          ariaLabel="Volume leveling"
+        >
           <AnimatePresence initial={false}>
             {mode !== "off" ? (
               <motion.div
@@ -64,7 +51,7 @@ export function VolumeLevelingSettingItem() {
               </motion.div>
             ) : null}
           </AnimatePresence>
-        </div>
+        </SettingsSegmented>
       }
     />
   );

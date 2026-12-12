@@ -2,6 +2,7 @@ import { motion } from "motion/react";
 import { Volume1, Volume2, VolumeX } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Slider } from "@/components/ui/Slider";
+import { clamp01 } from "@/lib/clamp";
 
 const ICON_W_PX = 28;
 const SLIDER_W_PX = 52;
@@ -16,9 +17,6 @@ type Props = {
   onMuted: (m: boolean) => void;
 };
 
-function clamp01(n: number) {
-  return Math.max(0, Math.min(1, n));
-}
 
 export function IslandVolumeControl({ volume, isMuted, onVolume, onMuted }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);

@@ -127,7 +127,7 @@ export function ActivityIsland() {
     () => (latest ? { id: latest.id, message: latest.message, type: latest.type ?? "info" } : null),
     [latest],
   );
-  const notificationsInIsland = useRuforgeStore((s) => s.settings.notificationsInIsland === true);  const islandNotifications = useIslandNotifications(notificationsInIsland && !devCaptureIsland);
+  const { enabled: notificationsInIsland, panel: islandNotifications } = useIslandNotifications(devCaptureIsland);
   const notificationsOpen = islandNotifications != null;
 
   // Never collapse something the user opened on purpose.

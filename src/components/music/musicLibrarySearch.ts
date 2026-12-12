@@ -1,3 +1,4 @@
+import { mediaPathKey } from "@/lib/mediaPathMatch";
 import { bestCoverPath } from "@/mediaKind";
 import type { MediaFile } from "@/types";
 import type { VirtualPlaylistRecord } from "@/virtualPlaylists";
@@ -34,8 +35,7 @@ export function searchMusicLibrary(
 ): LibraryHit[] {
   const needle = query.trim().toLowerCase();
   if (!needle) return [];
-  const pathKey = (p: string) => p.replace(/\//g, "\\").toLowerCase();
-  const byPath = new Map(tracks.map((t) => [pathKey(t.path), t]));
+  const byPath = new Map(tracks.map((t) => [mediaPathKey(t.path), t]));
 
   const songs: LibraryHit[] = [];
   const artists = new Map<string, LibraryHit>();
@@ -75,7 +75,7 @@ export function searchMusicLibrary(
   for (const p of playlists) {
     const s = matchScore(p.title, needle);
     if (s === 0) continue;
-    const listTracks = p.items.flatMap((i) => byPath.get(pathKey(i.path)) ?? []);
+    const listTracks = p.items.flatMap((i) => byPath.get(mediaPathKey(i.path)) ?? []);
     const cover = playlistCoverFile(p, listTracks) ?? listTracks[0];
     lists.push({
       kind: "playlist",

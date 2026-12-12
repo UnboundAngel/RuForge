@@ -1,0 +1,157 @@
+---
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import ReleaseChangeCard from './ReleaseChangeCard.astro';
+import Table from './ui/Table.astro';
+import { releaseAreaIcon } from '../lib/releaseAreaIcons';
+import { escapeHtml, groupChangesByArea, releaseTextHtml, type ReleaseChange } from '../lib/releaseNotes';
+
+interface Props {
+  additions: string[];
+  fixes: string[];
+  compact?: boolean;
+}
+
+const { additions, fixes, compact = false } = Astro.props;
+const groups = groupChangesByArea(additions, fixes);
+
+function areaHeader(area: string, count: number): string {
+  const icon = renderToStaticMarkup(createElement(releaseAreaIcon(area), { size: 12, strokeWidth: 2.4, 'aria-hidden': true }));
+  return `<span class="release-table__area">${icon}${escapeHtml(area)}<span class="release-table__count">${count}</span></span>`;
+}
+
+const kindCell = (kind: ReleaseChange['kind']) =>
+  `<span class="release-table__kind ${kind === 'add' ? 'text-rf-add' : 'text-rf-fix'}">${kind === 'add' ? 'new' : 'fixed'}</span>`;
+
+const tableRows = (changes: ReleaseChange[]) => changes.map((change) => [releaseTextHtml(change.text), kindCell(change.kind)]);
+---
+
+<section class="space-y-4">
+  <h3 class="release-changes__label">
+    changes
+    <span class="release-changes__count">{additions.length + fixes.length}</span>
+    {additions.length > 0 && <span class="text-rf-add">{additions.length} new</span>}
+    {fixes.length > 0 && <span class="text-rf-fix">{fixes.length} fixed</span>}
+  </h3>
+  <ul class:list={['release-changes', compact && 'release-changes--compact']}>
+    {
+      groups.map((group) =>
+        group.area && group.changes.length > 1 ? (
+          <li class:list={['release-table', group.group ? `rf-roadmap-ready--${group.group.toLowerCase()}` : 'release-table--plain']}>
+            <Table headers={[areaHeader(group.area, group.changes.length), '']} rows={tableRows(group.changes)} caption={group.area} />
+          </li>
+        ) : (
+          group.changes.map((change) => <ReleaseChangeCard line={change} kind={change.kind} />)
+        ),
+      )
+    }
+  </ul>
+</section>
+
+<style>
+  .release-changes__label {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 0.625rem;
+    font-weight: 900;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-rf-text-muted);
+  }
+
+  .release-changes__count {
+    margin-right: 0.5rem;
+    color: rgb(201 184 122 / 0.45);
+  }
+
+  /* Columns instead of a grid so tall area tables and short cards pack without row gaps. */
+  .release-changes {
+    columns: 2;
+    column-gap: 0.625rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .release-changes > :global(*) {
+    break-inside: avoid;
+    margin-bottom: 0.625rem;
+  }
+
+  .release-changes--compact {
+    columns: 1;
+  }
+
+  /* The house table, tinted per area: a soft area band instead of the gold header. */
+  .release-table {
+    --color-rf-accent: color-mix(in srgb, var(--rf-chip) 15%, #2b211c);
+    --color-rf-surface: #2b211c;
+  }
+
+  .release-table--plain {
+    --rf-chip: #c9b87a;
+  }
+
+  .release-table :global(.rf-table-wrap) {
+    border-radius: 14px;
+  }
+
+  .release-table :global(.release-table__area) {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.625rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    line-height: 1;
+    color: var(--rf-chip);
+  }
+
+  .release-table :global(.release-table__count) {
+    color: color-mix(in srgb, var(--rf-chip) 55%, transparent);
+  }
+
+  /* Same band height, inset and text weight as the single-line cards beside them. */
+  .release-table :global(.rf-table-wrap .rf-table thead th) {
+    padding: 0.625rem 1.125rem;
+    line-height: 1;
+  }
+
+  .release-table :global(.rf-table-wrap .rf-table tbody td) {
+    padding: 0.75rem 1.125rem;
+  }
+
+  .release-table :global(.rf-table-wrap .rf-table tbody td:first-child) {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .release-changes :global(.release-path) {
+    font-weight: 700;
+    color: var(--color-rf-text);
+  }
+
+  /* Fixes read one step quieter than additions, so new things lead the eye. */
+  .release-table :global(.rf-table-wrap .rf-table tbody tr:has(.text-rf-fix) td:first-child) {
+    color: var(--color-rf-text-muted);
+  }
+
+  .release-table :global(.release-table__kind) {
+    display: block;
+    padding-top: 0.2rem;
+    text-align: right;
+    font-size: 0.6875rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 767px) {
+    .release-changes {
+      columns: 1;
+    }
+  }
+</style>

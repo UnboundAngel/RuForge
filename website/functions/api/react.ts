@@ -6,6 +6,7 @@ import type { Env, PagesHandler } from "../_shared/types";
 // table only ever holds these rows. Mirrored in src-tauri/src/announcements/react.rs.
 const PEEKS: Record<string, readonly string[]> = {
   achievements: ["fire", "starstruck", "eyes"],
+  equalizer: ["fire", "starstruck", "eyes"],
 };
 
 const CHANGES_PER_IP_PER_DAY = 30;

@@ -1,0 +1,153 @@
+/* Key chips for Settings > Shortcuts rows (HotkeyBindingControl, FixedHotkeyKeys). */
+
+.rf-hotkey-control {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.rf-hotkey-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  padding: 0.25rem;
+  border-radius: 0.625rem;
+  background-color: var(--rf-set-tabbar);
+  color: rgb(168 162 158);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    opacity 0.15s ease,
+    transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+button.rf-hotkey-chip:hover {
+  background-color: var(--rf-set-hover);
+  color: rgb(231 229 228);
+}
+
+button.rf-hotkey-chip:active {
+  transform: scale(0.97);
+}
+
+.rf-hotkey-chip:focus-visible,
+.rf-hotkey-reset:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent), transparent 45%);
+}
+
+.rf-hotkey-chip--static {
+  opacity: 0.7;
+}
+
+/* Add and reset sit left of the keys, so the last key lands on the row edge whether or not they show. */
+.rf-hotkey-chip--add {
+  order: -1;
+  justify-content: center;
+  min-width: 2rem;
+  padding: 0.25rem 0.5rem;
+  background-color: transparent;
+  opacity: 0;
+}
+
+.rf-settings-row:hover .rf-hotkey-chip--add,
+.rf-hotkey-chip--add:focus-visible,
+.rf-hotkey-chip--unset {
+  opacity: 1;
+}
+
+.rf-hotkey-chip--unset {
+  color: rgb(120 113 108);
+  font-weight: 500;
+}
+
+.rf-hotkey-chip--recording {
+  padding-right: 0.625rem;
+  background-color: var(--rf-set-tab-active);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent), transparent 55%);
+}
+
+.rf-hotkey-recording-hint {
+  padding-left: 0.25rem;
+  color: var(--accent);
+  animation: rf-hotkey-recording-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes rf-hotkey-recording-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.rf-hotkey-cap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.4375rem;
+  border-radius: 0.4375rem;
+  background-color: var(--rf-set-field);
+  color: rgb(231 229 228);
+  font-family: inherit;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.rf-hotkey-cap--mouse {
+  gap: 0.3125rem;
+  padding-left: 0.375rem;
+}
+
+.rf-hotkey-mouse {
+  width: 0.5625rem;
+  height: 0.75rem;
+  flex-shrink: 0;
+}
+
+.rf-hotkey-mouse-body {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  opacity: 0.55;
+}
+
+.rf-hotkey-mouse-hit {
+  fill: currentColor;
+}
+
+.rf-hotkey-reset-slot {
+  order: -2;
+  display: inline-flex;
+  width: 1.75rem;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rf-hotkey-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  color: rgb(120 113 108);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.rf-hotkey-reset:hover {
+  color: var(--accent);
+  background-color: var(--rf-set-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-hotkey-recording-hint {
+    animation: none;
+  }
+}

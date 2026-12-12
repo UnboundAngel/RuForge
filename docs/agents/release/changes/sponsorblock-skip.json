@@ -1,0 +1,7 @@
+{
+  "bump": "patch",
+  "fixed": [
+    "SponsorBlock: Unskip intro only shows for an intro that actually got skipped",
+    "SponsorBlock: opening a video waits until it has loaded before skipping, and a skip your resume position overrides gets tried again"
+  ]
+}

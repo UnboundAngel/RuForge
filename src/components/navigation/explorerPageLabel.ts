@@ -1,4 +1,21 @@
-import { extractYouTubePlaylistId, extractYouTubeVideoId } from "@/youtubeUrl";
+import {
+  canonicalYouTubePlaylistUrl,
+  canonicalYouTubeWatchUrl,
+  extractYouTubePlaylistId,
+  extractYouTubeVideoId,
+  isYouTubeDotComWatchPageUrl,
+} from "@/youtubeUrl";
+
+/** What the Explorer page offers to download: its video (watch pages only, never Shorts) and its playlist. */
+export function explorerDownloadTargets(url: string): { video: string | null; playlist: string | null } {
+  // Mixes (RD), Liked (LL, LM) and Watch later (WL) are not playlists the downloader can fetch.
+  const listId = extractYouTubePlaylistId(url);
+  const downloadable = listId && !/^(RD|LL|LM|WL)/.test(listId);
+  return {
+    video: isYouTubeDotComWatchPageUrl(url) ? canonicalYouTubeWatchUrl(url) : null,
+    playlist: downloadable ? canonicalYouTubePlaylistUrl(url) : null,
+  };
+}
 
 /** "Home", "Video", "Search · lofi" and so on for the Explorer bottom bar. */
 export function explorerPageLabel(url: string): string {

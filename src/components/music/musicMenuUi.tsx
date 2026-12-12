@@ -28,9 +28,7 @@ const ROW_HOVER: Record<MusicMenuRowVariant, string> = {
     "hover:text-[color:var(--rf-menu-danger,var(--music-accent))] hover:bg-[color-mix(in_srgb,var(--rf-menu-danger,var(--music-accent))_14%,transparent)] [&:hover_.rf-menu-row-icon]:!text-[color:var(--rf-menu-danger,var(--music-accent))]",
 };
 
-export const MUSIC_MENU_WIDTH = 208;
 export const MUSIC_MENU_ICON_SIZE = 13;
-const MUSIC_MENU_EDGE_PAD = 10;
 
 /** Plain menu: gray icons; the accent marks only the active row. */
 const NEUTRAL_TONE: MusicMenuTone = {
@@ -47,37 +45,21 @@ export const MUSIC_MENU_TONES = {
   file: NEUTRAL_TONE,
 } satisfies Record<string, MusicMenuTone>;
 
-/**
- * `anchor` flips above when there is no room below, so a menu hanging off a button never covers it.
- * `cursor` slides up just enough to fit, like Spotify's right-click menu, so it stays beside the pointer.
- */
-export type MusicMenuPlacement = "anchor" | "cursor";
-
-/** Where an open menu sits: under its trigger (`anchor`) or at the right-click point (`cursor`). */
-export type MenuAt = { x: number; y: number; placement: MusicMenuPlacement };
-
-export function placeMusicFloatingMenu(
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  placement: MusicMenuPlacement = "anchor",
-): { left: number; top: number } {
-  let left = x;
-  let top = y;
-  if (left + width > window.innerWidth - MUSIC_MENU_EDGE_PAD) {
-    left = Math.max(MUSIC_MENU_EDGE_PAD, window.innerWidth - width - MUSIC_MENU_EDGE_PAD);
-  }
-  if (left < MUSIC_MENU_EDGE_PAD) left = MUSIC_MENU_EDGE_PAD;
-  if (top + height > window.innerHeight - MUSIC_MENU_EDGE_PAD) {
-    top =
-      placement === "cursor"
-        ? Math.max(MUSIC_MENU_EDGE_PAD, window.innerHeight - height - MUSIC_MENU_EDGE_PAD)
-        : Math.max(MUSIC_MENU_EDGE_PAD, y - height);
-  }
-  if (top < MUSIC_MENU_EDGE_PAD) top = MUSIC_MENU_EDGE_PAD;
-  return { left, top };
-}
+import {
+  MUSIC_MENU_EDGE_PAD,
+  MUSIC_MENU_WIDTH,
+  menuAccentStyle,
+  placeMusicFloatingMenu,
+  type MusicMenuPlacement,
+} from "./musicMenuPlacement";
+export {
+  MUSIC_MENU_WIDTH,
+  menuAccentOf,
+  menuAnchorPoint,
+  placeMusicFloatingMenu,
+  type MenuAt,
+  type MusicMenuPlacement,
+} from "./musicMenuPlacement";
 
 import { dismissMusicMenuPointer, useMusicMenuEscape } from "./musicMenuDismiss";
 export { dismissMusicMenuPointer, useMusicMenuEscape, useMusicMenuOutsideDismiss } from "./musicMenuDismiss";
@@ -89,13 +71,16 @@ const PANEL_BASE =
  * Floating menus portal to body, outside `[data-music-mode]`, so `music` redeclares its palette.
  * `library` reads the mode tokens, so a panel rendered in place (notification center) follows the mode it sits in.
  */
+/** Fill and edge of a Music menu, for other floating Music chrome that should read as the same kit. */
+export const MUSIC_MENU_SURFACE = "[--music-menu-fill:#0f0f0f] bg-[color:var(--music-menu-fill)] border-white/[0.1]";
+
 const PANEL_THEME: Record<MenuTheme, string> = {
-  music: "[--music-accent:#ff0033] bg-[#0f0f0f] border-white/[0.1]",
+  music: `[--music-accent:#ff0033] ${MUSIC_MENU_SURFACE}`,
   library:
     "[--rf-menu-accent:var(--accent)] [--rf-menu-danger:#f87171] [--rf-menu-icon:#a3a3a3] bg-[color:var(--rf-popover-bg)] border-white/[0.06]",
 };
 
-function panelClass(theme: MenuTheme) {
+export function panelClass(theme: MenuTheme) {
   return cn(PANEL_BASE, PANEL_THEME[theme]);
 }
 
@@ -144,7 +129,8 @@ export function MusicMenuRow({
   onMouseEnter,
   expanded,
 }: {
-  icon: ReactNode;
+  /** Leave out for plain pick lists so labels start at the row padding. */
+  icon?: ReactNode;
   label: string;
   onClick?: () => void;
   disabled?: boolean;
@@ -165,9 +151,11 @@ export function MusicMenuRow({
         className="flex items-center gap-2 w-full px-2 h-7 rounded-md text-[12px] text-white/28 cursor-default"
         aria-disabled="true"
       >
-        <span className="shrink-0" style={{ color: iconColor, opacity: 0.45 }}>
-          {icon}
-        </span>
+        {icon != null ? (
+          <span className="shrink-0" style={{ color: iconColor, opacity: 0.45 }}>
+            {icon}
+          </span>
+        ) : null}
         <span className="min-w-0 flex-1 truncate">{label}</span>
         {trailing}
       </div>
@@ -189,9 +177,11 @@ export function MusicMenuRow({
       aria-haspopup={expanded === undefined ? undefined : "menu"}
       aria-expanded={expanded}
     >
-      <span className="rf-menu-row-icon shrink-0 transition-colors duration-100" style={{ color: iconColor }}>
-        {icon}
-      </span>
+      {icon != null ? (
+        <span className="rf-menu-row-icon shrink-0 transition-colors duration-100" style={{ color: iconColor }}>
+          {icon}
+        </span>
+      ) : null}
       <span className="min-w-0 flex-1">
         <HoverMarqueeText text={label} slow />
       </span>
@@ -238,12 +228,19 @@ type FloatingMenuProps = {
   measureKey?: string | number | boolean;
   placement?: MusicMenuPlacement;
   theme?: MenuTheme;
+  /** From `menuAccentOf(trigger)`, when the trigger sits in a scope that overrides the accent. */
+  accent?: string;
+  /** `fit` sizes the panel to its rows, never narrower than `minWidth`. */
+  width?: number | "fit";
+  minWidth?: number;
+  /** `end` treats `x` as the panel's right edge, for menus sized to their content. */
+  anchorEdge?: "start" | "end";
   children: ReactNode;
 };
 
-const FLYOUT_ATTR = "data-music-menu-flyout";
-const PANEL_ATTR = "data-music-menu-panel";
-const FLYOUT_GAP = 4;
+const FIT_MAX_WIDTH = 280;
+export const FLYOUT_ATTR = "data-music-menu-flyout";
+export const PANEL_ATTR = "data-music-menu-panel";
 
 export function MusicFloatingMenu({
   open,
@@ -254,6 +251,10 @@ export function MusicFloatingMenu({
   measureKey,
   placement = "anchor",
   theme = "music",
+  accent,
+  width = MUSIC_MENU_WIDTH,
+  minWidth,
+  anchorEdge = "start",
   children,
 }: FloatingMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null);
@@ -267,9 +268,10 @@ export function MusicFloatingMenu({
     }
     // offset sizes ignore the entrance scale; the bounding rect would read the menu ~4% short.
     const { offsetWidth, offsetHeight } = menuRef.current;
-    setPos(placeMusicFloatingMenu(x, y, offsetWidth, offsetHeight, placement));
+    const left = anchorEdge === "end" ? x - offsetWidth : x;
+    setPos(placeMusicFloatingMenu(left, y, offsetWidth, offsetHeight, placement));
     setPlaced(true);
-  }, [open, x, y, measureKey, placement]);
+  }, [open, x, y, measureKey, placement, anchorEdge]);
 
   useMusicMenuEscape(open, onClose);
 
@@ -307,11 +309,14 @@ export function MusicFloatingMenu({
         exit={{ opacity: 0, scale: 0.96 }}
         transition={{ duration: 0.1, ease: "easeOut" }}
         style={{
+          ...menuAccentStyle(accent),
           position: "fixed",
           left: pos.left,
           top: pos.top,
           zIndex: 9999,
-          width: MUSIC_MENU_WIDTH,
+          width: width === "fit" ? "max-content" : width,
+          minWidth,
+          maxWidth: width === "fit" ? FIT_MAX_WIDTH : undefined,
           maxHeight: `calc(100vh - ${MUSIC_MENU_EDGE_PAD * 2}px)`,
         }}
         className={panelClass(theme)}
@@ -327,168 +332,3 @@ export function MusicFloatingMenu({
   );
 }
 
-/**
- * Submenu beside the menu that owns `anchor` (a row): opens to the right, flips left when there
- * is no room, top-aligned with the row and slid up to stay on screen.
- */
-function MusicMenuFlyout({
-  anchor,
-  ariaLabel,
-  measureKey,
-  width = MUSIC_MENU_WIDTH,
-  onMouseEnter,
-  children,
-}: {
-  anchor: HTMLElement;
-  ariaLabel: string;
-  measureKey?: string | number;
-  width?: number;
-  onMouseEnter?: () => void;
-  children: ReactNode;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
-  const [theme, setTheme] = useState<MenuTheme>("music");
-
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const panel = anchor.closest(`[${PANEL_ATTR}]`)?.getBoundingClientRect() ?? anchor.getBoundingClientRect();
-    const owner = anchor.closest(`[${PANEL_ATTR}]`)?.getAttribute(PANEL_ATTR);
-    setTheme(owner === "library" ? "library" : "music");
-    const row = anchor.getBoundingClientRect();
-    const width = el.offsetWidth;
-    const height = el.offsetHeight;
-    let left = panel.right + FLYOUT_GAP;
-    if (left + width > window.innerWidth - MUSIC_MENU_EDGE_PAD) left = panel.left - width - FLYOUT_GAP;
-    left = Math.max(MUSIC_MENU_EDGE_PAD, left);
-    // Offset by the panel's own padding so the flyout's first row lines up with this one.
-    let top = row.top - 5;
-    top = Math.min(top, window.innerHeight - height - MUSIC_MENU_EDGE_PAD);
-    top = Math.max(MUSIC_MENU_EDGE_PAD, top);
-    setPos({ left, top });
-  }, [anchor, measureKey]);
-
-  return createPortal(
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: pos ? 1 : 0 }}
-      transition={{ duration: 0.1, ease: "easeOut" }}
-      style={{
-        position: "fixed",
-        left: pos?.left ?? 0,
-        top: pos?.top ?? 0,
-        zIndex: 10000,
-        width,
-        maxHeight: `calc(100vh - ${MUSIC_MENU_EDGE_PAD * 2}px)`,
-      }}
-      className={panelClass(theme)}
-      role="menu"
-      aria-label={ariaLabel}
-      {...{ [FLYOUT_ATTR]: "" }}
-      onMouseEnter={onMouseEnter}
-      onMouseDown={(e) => e.stopPropagation()}
-      onClick={(e) => e.stopPropagation()}
-    >
-      {children}
-    </motion.div>,
-    document.body,
-  );
-}
-
-const FLYOUT_OPEN_DELAY_MS = 120;
-/** Grace for cutting diagonally across a neighbouring row on the way into the flyout. */
-const FLYOUT_CLOSE_DELAY_MS = 250;
-
-/** Row that opens a submenu beside the menu on hover (or click), like Spotify's submenus. */
-export function MusicMenuFlyoutRow({
-  icon,
-  label,
-  tone,
-  ariaLabel,
-  disabled = false,
-  flyoutWidth,
-  renderFlyout,
-}: {
-  icon: ReactNode;
-  label: string;
-  tone: MusicMenuTone;
-  ariaLabel: string;
-  disabled?: boolean;
-  /** Narrower submenus for short pick lists; defaults to the menu width. */
-  flyoutWidth?: number;
-  /** `openedByClick` lets the flyout focus its first control only when the user clicked in. */
-  renderFlyout: (openedByClick: boolean) => ReactNode;
-}) {
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const [openedByClick, setOpenedByClick] = useState(false);
-  const rowRef = useRef<HTMLElement | null>(null);
-  const timer = useRef<number | undefined>(undefined);
-
-  const later = (fn: () => void, ms: number) => {
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(fn, ms);
-  };
-  const cancel = () => window.clearTimeout(timer.current);
-
-  const open = anchor != null;
-  useEffect(() => {
-    // Always on, so brushing past the row also cancels a pending open.
-    const onMove = (e: MouseEvent) => {
-      if (!isPointerOnSiblingMenuRow(e.target, rowRef.current)) return;
-      if (open) later(() => setAnchor(null), FLYOUT_CLOSE_DELAY_MS);
-      else cancel();
-    };
-    document.addEventListener("mousemove", onMove);
-    return () => document.removeEventListener("mousemove", onMove);
-  }, [open]);
-
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  return (
-    <>
-      <MusicMenuRow
-        tone={tone}
-        label={label}
-        icon={icon}
-        expanded={disabled ? undefined : open}
-        onMouseEnter={(e) => {
-          const el = e.currentTarget;
-          rowRef.current = el;
-          if (anchor) cancel();
-          else later(() => setAnchor(el), FLYOUT_OPEN_DELAY_MS);
-        }}
-        onClick={
-          disabled
-            ? undefined
-            : () => {
-                cancel();
-                setOpenedByClick(true);
-                if (rowRef.current) setAnchor(rowRef.current);
-              }
-        }
-        trailing={<ChevronRight size={12} className="shrink-0 text-white/35" aria-hidden />}
-      />
-      {anchor && !disabled && (
-        <MusicMenuFlyout anchor={anchor} ariaLabel={ariaLabel} width={flyoutWidth} onMouseEnter={cancel}>
-          {renderFlyout(openedByClick)}
-        </MusicMenuFlyout>
-      )}
-    </>
-  );
-}
-
-/** Where a menu hanging off `el` should open: under it, right edges aligned for `end`. */
-export function menuAnchorPoint(el: HTMLElement, align: "start" | "end" = "end"): { x: number; y: number } {
-  const r = el.getBoundingClientRect();
-  return { x: align === "end" ? r.right - MUSIC_MENU_WIDTH : r.left, y: r.bottom + 6 };
-}
-
-/** Pointer over the owning menu but off this row and its flyout: the flyout should close. */
-function isPointerOnSiblingMenuRow(target: EventTarget | null, row: HTMLElement | null): boolean {
-  const el = target as Element | null;
-  if (!el?.closest || !row) return false;
-  if (row.contains(el) || el.closest(`[${FLYOUT_ATTR}]`)) return false;
-  return el.closest(`[${PANEL_ATTR}]`) === row.closest(`[${PANEL_ATTR}]`);
-}

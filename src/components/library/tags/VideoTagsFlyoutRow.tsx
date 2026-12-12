@@ -3,10 +3,10 @@ import { Tag, WandSparkles } from "lucide-react";
 import {
   MUSIC_MENU_ICON_SIZE,
   MUSIC_MENU_TONES,
-  MusicMenuFlyoutRow,
   MusicMenuRow,
   MusicMenuSection,
 } from "@/components/music/musicMenuUi";
+import { MusicMenuFlyoutRow } from "@/components/music/musicMenuFlyout";
 import { createTag, tagVideo, untagVideo } from "@/lib/libraryTagsStore";
 import type { MediaFile } from "@/types";
 import { openTag } from "./openTag";

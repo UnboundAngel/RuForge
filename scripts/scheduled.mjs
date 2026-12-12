@@ -16,9 +16,11 @@ import {
   TS_ROOT,
   UNLOCKS_FILE,
   findContentLeaks,
+  isUnder,
   leakTerms,
   localToday,
   readFeaturesFromDisk,
+  readPrivateOnlyPaths,
   readUnlocks,
   root,
   scheduledPrivatePathsOnDisk,
@@ -132,10 +134,9 @@ function check() {
       console.warn(`${f.id}: unlock date ${f.unlockAt} has passed; run \`node scripts/scheduled.mjs release ${f.id}\` once it is live`);
     }
   }
-  const hidden = scheduledPrivatePathsOnDisk();
-  const leaks = findContentLeaks(null, leakTerms(features)).filter(
-    (p) => !hidden.some((h) => p === h || p.startsWith(`${h}/`)),
-  );
+  // Private-only files never publish (publish-snapshot drops them), so they may name a feature.
+  const hidden = [...scheduledPrivatePathsOnDisk(), ...readPrivateOnlyPaths()];
+  const leaks = findContentLeaks(null, leakTerms(features)).filter((p) => !isUnder(p, hidden));
   if (leaks.length) {
     console.error('these files would publish and name an unreleased scheduled feature:');
     for (const p of leaks) console.error(`  ${p}`);
@@ -177,7 +178,7 @@ function release(args) {
     writeFileSync(join(root, UNLOCKS_FILE), `${JSON.stringify(data, null, 2)}\n`);
   }
   console.log(`${id} released: its source publishes with the next snapshot and the gate is always open.`);
-  console.log('Now: log it with node scripts/shipped.mjs add, flip any roadmap entry, then commit and push.');
+  console.log('Now: write its change file in docs/agents/release/changes/, flip any roadmap entry, then commit and push.');
 }
 
 const [cmd, ...rest] = process.argv.slice(2);

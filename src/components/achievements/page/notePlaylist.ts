@@ -3,6 +3,7 @@ import { collectLikedCoverPaths } from "@/components/music/LikedSongsCover";
 import { playlistCoverFile, resolveMusicPlaylistTracks } from "@/components/music/musicPlaylists";
 import { useMusicLibraryTracks, useMusicPlaylistRecords } from "@/components/music/useMusicPlaylists";
 import { bestCoverPath } from "@/mediaKind";
+import { clipText } from "@/lib/clipText";
 import { localImageSrc } from "@/lib/localImageSrc";
 import { splitAlbumTitle } from "@/lib/playlistDisplayTitle";
 import { extractProminentColor, extractProminentColorFromPath } from "@/prominentColor";
@@ -19,7 +20,7 @@ export async function sampleImageColor(path: string): Promise<string | null> {
   return (await extractProminentColorFromPath(path)) ?? (await extractProminentColor(localImageSrc(path, { thumb: true })));
 }
 
-export const clipNoteName = (name: string, max = MAX_NAME) => (name.length > max ? `${name.slice(0, max - 1).trimEnd()}…` : name);
+export const clipNoteName = (name: string, max = MAX_NAME) => clipText(name, max);
 
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const distance = (a: string, b: string) => {

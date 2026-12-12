@@ -19,6 +19,17 @@ const LEAK_SCAN_EXEMPT = new Set([UNLOCKS_FILE]);
 
 export const snake = (id) => id.replace(/-/g, '_');
 
+/** scripts/private-only-paths.txt, dirs without their trailing slash. */
+export function readPrivateOnlyPaths() {
+  return readFileSync(join(root, 'scripts/private-only-paths.txt'), 'utf8')
+    .split(/\r?\n/)
+    .map((l) => l.replace(/#.*$/, '').trim())
+    .filter(Boolean)
+    .map((p) => p.replace(/\/$/, ''));
+}
+
+export const isUnder = (path, dirs) => dirs.some((d) => path === d || path.startsWith(`${d}/`));
+
 function git(args) {
   return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 }
@@ -76,7 +87,7 @@ export function readFeaturesFromTree(ref) {
  * Paths to drop from a public tree. Rust folders with no released TS twin are dropped too,
  * so a stray or misnamed folder fails closed.
  */
-export function scheduledPrivatePaths(features, rustDirs) {
+function scheduledPrivatePaths(features, rustDirs) {
   const released = new Set(features.filter((f) => f.released).map((f) => snake(f.id)));
   const out = [];
   for (const f of features) {

@@ -1,0 +1,9 @@
+{
+  "bump": "patch",
+  "added": [
+    "Music: Crossfade under ⋯ on the player bar opens a small panel with an on/off switch, the length, and when the next song fades in"
+  ],
+  "fixed": [
+    "Music: the Crossfade menu no longer shows Off next to the length while crossfade is on; there's a real on/off switch now"
+  ]
+}

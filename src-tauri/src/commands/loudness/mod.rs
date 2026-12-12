@@ -1,19 +1,28 @@
 //! Per-file loudness profile for volume leveling: EBU R128 integrated loudness, true peak and a
-//! short-term loudness curve, measured once with ffmpeg and cached on disk by path, size and mtime.
-//! Playback asks for a profile on demand; `queue` measures new and existing library files ahead of time.
+//! short-term loudness curve, measured once with ffmpeg and cached on disk by file content (see `cache`).
+//! Playback asks for a profile on demand; `queue` measures library files ahead of time.
 
+mod cache;
+mod flight;
 mod parse;
 pub mod queue;
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::OnceLock;
-use std::time::UNIX_EPOCH;
-use tauri::{AppHandle, Manager};
+use tauri::AppHandle;
 use tokio::sync::Semaphore;
 
+use cache::{cache_dir, cache_stem, lookup, store, Cached};
+
 pub(crate) const PROFILE_VERSION: u8 = 1;
+/// What `get_loudness_profile` returns when the file could not be measured right now: not cached,
+/// so the caller keeps its unmeasured gain and asks again later.
+const ERR_UNAVAILABLE: &str = "unavailable";
+/// A newer play request replaced this one before it started decoding.
+const ERR_SUPERSEDED: &str = "superseded";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -33,13 +42,6 @@ pub struct LoudnessProfile {
     pub momentary_max: Vec<i16>,
 }
 
-pub(crate) enum Cached {
-    Profile(LoudnessProfile),
-    /// Measured before and found no audio stream, so a library pass does not retry it forever.
-    NoAudio,
-    Miss,
-}
-
 pub(crate) enum Measured {
     Profile(LoudnessProfile),
     NoAudio,
@@ -47,57 +49,20 @@ pub(crate) enum Measured {
     Unreadable,
 }
 
-pub(crate) fn cache_dir(app: &AppHandle) -> Option<PathBuf> {
-    let dir = app.path().app_cache_dir().ok()?.join("loudness");
-    std::fs::create_dir_all(&dir).ok()?;
-    Some(dir)
-}
-
-/// Cache path without the `.json` / `.none` extension.
-pub(crate) fn cache_stem(dir: &Path, media: &Path) -> Option<PathBuf> {
-    let meta = std::fs::metadata(media).ok()?;
-    let mtime = meta.modified().ok()?.duration_since(UNIX_EPOCH).ok()?.as_secs();
+/// Stable across builds (unlike `DefaultHasher`), since digests are persisted. Case-insensitive.
+pub(crate) fn path_digest(path: &str, tail: &[u8]) -> [u8; 32] {
     let mut h = Sha256::new();
-    h.update(media.to_string_lossy().to_lowercase().as_bytes());
-    h.update(meta.len().to_le_bytes());
-    h.update(mtime.to_le_bytes());
-    let key: String = h.finalize().iter().take(12).map(|b| format!("{b:02x}")).collect();
-    Some(dir.join(key))
+    h.update(path.to_lowercase().as_bytes());
+    h.update(tail);
+    h.finalize().into()
 }
 
-pub(crate) fn lookup(stem: Option<&Path>) -> Cached {
-    let Some(stem) = stem else { return Cached::Miss };
-    if let Ok(bytes) = std::fs::read(stem.with_extension("json")) {
-        if let Ok(p) = serde_json::from_slice::<LoudnessProfile>(&bytes) {
-            if p.v == PROFILE_VERSION {
-                return Cached::Profile(p);
-            }
-        }
-    }
-    if stem.with_extension("none").is_file() {
-        return Cached::NoAudio;
-    }
-    Cached::Miss
-}
-
-pub(crate) fn is_cached(stem: Option<&Path>) -> bool {
-    !matches!(lookup(stem), Cached::Miss)
-}
-
-fn store(stem: Option<&Path>, m: &Measured) {
-    let Some(stem) = stem else { return };
-    let write = |ext: &str, bytes: &[u8]| {
-        let _ = crate::library::snapshot_cache::write_atomic(&stem.with_extension(ext), bytes);
-    };
-    match m {
-        Measured::Profile(p) => {
-            if let Ok(bytes) = serde_json::to_vec(p) {
-                write("json", &bytes);
-            }
-        }
-        Measured::NoAudio => write("none", b""),
-        Measured::Unreadable => {}
-    }
+#[derive(Clone, Copy)]
+pub(crate) enum Lane {
+    /// The queue's own single worker.
+    Background,
+    /// A playback request, tagged with the play generation it was issued in.
+    Demand(u64),
 }
 
 // One on-demand decode at a time: a burst of plays (queue skipping) should not stack ffmpeg runs.
@@ -106,6 +71,9 @@ fn gate() -> &'static Semaphore {
     static GATE: OnceLock<Semaphore> = OnceLock::new();
     GATE.get_or_init(|| Semaphore::new(1))
 }
+
+/// Bumped by every real play request. A request tagged with an older value has been skipped past.
+static PLAY_GEN: AtomicU64 = AtomicU64::new(0);
 
 pub(crate) async fn measure(app: &AppHandle, media: &str, background: bool) -> Result<Measured, String> {
     let mut args: Vec<&str> = vec!["-hide_banner", "-nostats", "-v", "info", "-vn", "-sn", "-dn"];
@@ -141,32 +109,71 @@ pub(crate) async fn measure(app: &AppHandle, media: &str, background: bool) -> R
     })
 }
 
-/// Measures `media` unless a cached result exists, caching what it finds.
-pub(crate) async fn measure_cached(app: &AppHandle, media: &str, background: bool) -> Result<Measured, String> {
-    let stem = cache_dir(app).and_then(|d| cache_stem(&d, Path::new(media)));
-    match lookup(stem.as_deref()) {
-        Cached::Profile(p) => return Ok(Measured::Profile(p)),
-        Cached::NoAudio => return Ok(Measured::NoAudio),
-        Cached::Miss => {}
+fn from_cache(c: Cached) -> Option<Measured> {
+    match c {
+        Cached::Profile(p) => Some(Measured::Profile(p)),
+        Cached::NoAudio => Some(Measured::NoAudio),
+        Cached::Miss => None,
     }
-    let m = measure(app, media, background).await?;
+}
+
+async fn stem_of(dir: Option<PathBuf>, media: &str) -> Option<PathBuf> {
+    let dir = dir?;
+    let media = PathBuf::from(media);
+    tauri::async_runtime::spawn_blocking(move || cache_stem(&dir, &media)).await.ok().flatten()
+}
+
+/// Measures `media` unless a cached result exists, caching what it finds. Concurrent requests for the
+/// same file share one measurement.
+pub(crate) async fn measure_cached(app: &AppHandle, media: &str, lane: Lane) -> Result<Measured, String> {
+    let superseded = |lane: Lane| matches!(lane, Lane::Demand(g) if g != PLAY_GEN.load(Ordering::Relaxed));
+    let stem = stem_of(cache_dir(app), media).await;
+    if let Some(m) = from_cache(lookup(stem.as_deref())) {
+        return Ok(m);
+    }
+    if superseded(lane) {
+        return Err(ERR_SUPERSEDED.into());
+    }
+    let _flight = flight::enter(media).await;
+    let _permit = match lane {
+        Lane::Demand(_) => Some(gate().acquire().await.map_err(|e| e.to_string())?),
+        Lane::Background => None,
+    };
+    // Another request may have measured this file while we waited.
+    if let Some(m) = from_cache(lookup(stem.as_deref())) {
+        return Ok(m);
+    }
+    if superseded(lane) {
+        return Err(ERR_SUPERSEDED.into());
+    }
+    let m = measure(app, media, matches!(lane, Lane::Background)).await?;
     store(stem.as_deref(), &m);
     Ok(m)
 }
 
-/// `None` when the file has no audio or ffmpeg cannot read it; the player then leaves volume alone.
+/// `Some` is a profile, `None` is a file with no audio stream (cached). `Err("unavailable")` means
+/// it could not be measured now (tool missing, locked or unreadable file, ffmpeg error) and nothing
+/// was cached. `Err("superseded")` means a newer play request replaced this one before decoding began.
+/// `prefetch` marks a look-ahead for the next track: it never supersedes the track being played.
 #[tauri::command]
-pub async fn get_loudness_profile(app: AppHandle, path: String) -> Result<Option<LoudnessProfile>, String> {
-    let stem = cache_dir(&app).and_then(|d| cache_stem(&d, Path::new(&path)));
-    match lookup(stem.as_deref()) {
-        Cached::Profile(p) => return Ok(Some(p)),
-        Cached::NoAudio => return Ok(None),
-        Cached::Miss => {}
+pub async fn get_loudness_profile(
+    app: AppHandle,
+    path: String,
+    prefetch: Option<bool>,
+) -> Result<Option<LoudnessProfile>, String> {
+    let generation = if prefetch.unwrap_or(false) {
+        PLAY_GEN.load(Ordering::Relaxed)
+    } else {
+        PLAY_GEN.fetch_add(1, Ordering::Relaxed) + 1
+    };
+    match measure_cached(&app, &path, Lane::Demand(generation)).await {
+        Ok(Measured::Profile(p)) => Ok(Some(p)),
+        Ok(Measured::NoAudio) => Ok(None),
+        Ok(Measured::Unreadable) => Err(ERR_UNAVAILABLE.into()),
+        Err(e) if e == ERR_SUPERSEDED => Err(e),
+        Err(e) => {
+            crate::rf_log!("loudness", log::Level::Debug, "profile unavailable: {e}");
+            Err(ERR_UNAVAILABLE.into())
+        }
     }
-    let _permit = gate().acquire().await.map_err(|e| e.to_string())?;
-    // Another call may have measured this file while we waited for the gate.
-    Ok(match measure_cached(&app, &path, false).await? {
-        Measured::Profile(p) => Some(p),
-        _ => None,
-    })
 }

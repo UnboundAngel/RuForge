@@ -2,9 +2,10 @@ import { useRef, type RefObject } from "react";
 import { AnimatePresence, m, type PanInfo } from "motion/react";
 import { Art } from "./Cards";
 import { PlayPauseMorphIcon } from "./icons";
-import { PRESS_SPRING, overlayPanelTransition, pageTransition } from "../motion";
+import { DOCK_TRANSITION, PRESS_SPRING, pageTransition } from "../motion";
 import { useClock } from "../playbackClock";
 import { itemMediaType, type CompanionItem } from "../types";
+import "./miniplayer.css";
 
 const SWIPE_PX = 56;
 const SWIPE_VELOCITY = 400;
@@ -36,10 +37,10 @@ export function NowPlayingBar({ item, paused, duration, hasNext, direction, onOp
     <m.div
       ref={cardRef}
       className="ph-mini"
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 12 }}
-      transition={overlayPanelTransition}
+      exit={{ opacity: 0, y: 24 }}
+      transition={DOCK_TRANSITION}
     >
       <m.button
         type="button"

@@ -34,7 +34,7 @@ export function MusicPlaylistMissing({ paths, onRemove }: Props) {
       {paths.slice(0, SHOWN).map((path) => {
         const { name, folder } = splitPath(path);
         return (
-          <div key={path} className="flex items-center gap-3 rounded-md px-4 py-2 opacity-40" title={path}>
+          <div key={path} className="flex items-center gap-3 rounded-md px-4 py-2 opacity-40" data-tooltip={path}>
             <FileQuestion size={16} className="shrink-0 text-white/70" />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm text-white">{name}</span>

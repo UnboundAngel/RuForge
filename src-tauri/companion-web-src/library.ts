@@ -1,6 +1,6 @@
-import { itemMediaType, type ArtistSort, type CompanionItem } from "./types";
+import { itemMediaType, type ArtistSort, type CompanionItem, type LibrarySection } from "./types";
 
-export type GroupKind = "album" | "artist" | "collection";
+type GroupKind = "album" | "artist" | "collection";
 
 export type Group = {
   key: string;
@@ -12,13 +12,16 @@ export type Group = {
   year?: number | null;
 };
 
+/** One layer of the pushed page stack: an album, artist or collection, or a Library category. */
+export type StackPage = Group | LibrarySection;
+
 const LONG_MIX_SECS = 20 * 60;
 
 export const isAudio = (i: CompanionItem) => itemMediaType(i) === "audio";
 export const isVideo = (i: CompanionItem) => itemMediaType(i) === "video";
 
 /** First credited artist from a multi-artist tag; same split as desktop `primaryArtist`. */
-export function primaryArtist(raw: string): string {
+function primaryArtist(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return "";
   return trimmed.split(/,|&|\s+feat\.?\s+|\s+ft\.?\s+|\s+x\s+/i)[0]?.trim() ?? trimmed;

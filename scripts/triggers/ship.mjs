@@ -3,7 +3,7 @@
  * Ship trigger. Two steps so public never moves without Angel's explicit yes:
  *   node scripts/triggers/ship.mjs [message]        dry-run, prints files + message, waits
  *   node scripts/triggers/ship.mjs --yes [message]  publishes the same snapshot
- * Release prep (version bump, updater.json, sync push) comes first: .cursor/skills/ruforge-release/SKILL.md
+ * Release prep (version bump, updater.json, sync push) comes first: .claude/skills/release/SKILL.md
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';

@@ -3,16 +3,18 @@ import { Lock } from "lucide-react";
 import { formatAge } from "@/components/library/youtubeFeed";
 import { isPollPick, type NotificationActionId, type NotificationItem } from "@/notifications/types";
 import { PollOptionRow } from "./PollOptionRow";
+import { DevMarkReadButton } from "./DevMarkReadButton";
 import { ROW_ENTER, tone } from "./devCardStyle";
 
 type Props = {
   item: NotificationItem;
   onAction: (item: NotificationItem, action: NotificationActionId) => void;
+  onMarkRead: (item: NotificationItem) => void;
   onContextMenu: (item: NotificationItem, e: React.MouseEvent) => void;
 };
 
 /** Only the question and the options. Percentages appear only after a vote or at close. */
-export function DevPollCard({ item, onAction, onContextMenu }: Props) {
+export function DevPollCard({ item, onAction, onMarkRead, onContextMenu }: Props) {
   const { primary, muted } = tone(item.read);
   const options = item.ref.devOptions ?? [];
   const vote = item.ref.devVote;
@@ -25,7 +27,7 @@ export function DevPollCard({ item, onAction, onContextMenu }: Props) {
       layout="position"
       variants={ROW_ENTER}
       onContextMenu={(e) => onContextMenu(item, e)}
-      className={`rounded-2xl px-3 py-2.5 ${item.read ? "" : "bg-white/[0.035]"}`}
+      className={`group rounded-2xl px-3 py-2.5 ${item.read ? "" : "bg-white/[0.035]"}`}
     >
       <div className="flex items-baseline gap-2">
         <p className={`min-w-0 flex-1 text-[13px] font-semibold leading-snug ${primary}`}>{item.title}</p>
@@ -37,6 +39,7 @@ export function DevPollCard({ item, onAction, onContextMenu }: Props) {
         ) : (
           <span className={`shrink-0 text-[12px] ${muted}`}>{formatAge(item.createdAt / 1000)}</span>
         )}
+        <DevMarkReadButton item={item} onMarkRead={onMarkRead} />
       </div>
       <div className="mt-2 flex flex-col gap-1">
         {options.map((o, i) => {

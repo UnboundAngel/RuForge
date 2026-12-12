@@ -7,8 +7,8 @@ type Reactions = { counts: Record<string, number>; picked: string | null };
 
 const REACTIONS = [
   { id: "fire", emoji: "🔥", label: "Let's go" },
-  { id: "starstruck", emoji: "🤩", label: "Can't wait" },
-  { id: "eyes", emoji: "👀", label: "Watching this" },
+  { id: "starstruck", emoji: "🤩", label: "Love it" },
+  { id: "eyes", emoji: "👀", label: "Checking it out" },
 ] as const;
 
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });

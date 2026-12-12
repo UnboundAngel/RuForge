@@ -1,0 +1,32 @@
+/* One height for every tab so opening on a short tab matches the filled ones. */
+.rf-settings-dialog {
+  height: min(88vh, 840px);
+  padding: 7px;
+  --rf-set-rim: #181818;
+  --rf-set-well: #121212;
+  --rf-set-field: #242424;
+  --rf-set-tabbar: #1a1a1a;
+  --rf-set-tab-active: #2a2a2a;
+  --rf-set-hover: #2a2a2a;
+  --rf-set-on-accent: #0a0a0a;
+}
+
+html[data-rf-video-palette="legacy"] .rf-settings-dialog {
+  --rf-set-rim: #271C18;
+  --rf-set-well: #1D1613;
+  --rf-set-field: #261d18;
+  --rf-set-tabbar: #221a16;
+  --rf-set-tab-active: #2c241f;
+  --rf-set-hover: #292524;
+  --rf-set-on-accent: #1D1613;
+}
+
+/* Opened over Music: the default neutral blacks stay, and the Music red stands in for the Library accent. */
+[data-music-mode="true"] .rf-settings-dialog {
+  --accent: var(--music-accent);
+  --rf-set-on-accent: #ffffff;
+}
+
+.rf-settings-shell {
+  background-color: var(--rf-set-well);
+}

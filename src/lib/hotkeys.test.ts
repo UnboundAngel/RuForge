@@ -9,6 +9,7 @@ import {
   hotkeyAction,
   HOTKEY_ACTIONS,
   isBindingCustomized,
+  isHotkeyRebindable,
   normalizeChord,
   normalizeHotkeyOverrides,
   registerGamesHotkeyDefs,
@@ -79,19 +80,33 @@ describe("normalize", () => {
 
   it("keeps orphan action ids, dedupes and caps at two", () => {
     const out = normalizeHotkeyOverrides({
-      "player.mute": ["KeyM", "KeyM", "KeyN", "KeyO"],
+      "ghost.loop": ["Mod+KeyM", "Mod+KeyM", "Mod+KeyN", "Mod+KeyO"],
       "nope.action": ["KeyX"],
-      "player.loop": "KeyL",
+      "ghost.playPause": "Mod+KeyL",
     });
     expect(out).toEqual({
-      "player.mute": ["KeyM", "KeyN"],
+      "ghost.loop": ["Mod+KeyM", "Mod+KeyN"],
       "nope.action": ["KeyX"],
     });
   });
 
   it("keeps an explicitly cleared action as empty", () => {
-    expect(normalizeHotkeyOverrides({ "player.mute": [] })).toEqual({ "player.mute": [] });
-    expect(resolveBindings("player.mute", { "player.mute": [] })).toEqual([]);
+    expect(normalizeHotkeyOverrides({ "ghost.loop": [] })).toEqual({ "ghost.loop": [] });
+    expect(resolveBindings("ghost.loop", { "ghost.loop": [] })).toEqual([]);
+  });
+
+  it("drops and ignores overrides on built-in keys", () => {
+    expect(isHotkeyRebindable("player.mute")).toBe(false);
+    expect(normalizeHotkeyOverrides({ "player.mute": ["KeyN"] })).toEqual({});
+    expect(resolveBindings("player.mute", { "player.mute": ["KeyN"] })).toEqual(["KeyM"]);
+    expect(isBindingCustomized("player.mute", { "player.mute": ["KeyN"] })).toBe(false);
+  });
+
+  it("keeps system-wide keys and the marked app keys rebindable", () => {
+    expect(isHotkeyRebindable("player.ghostMode")).toBe(true);
+    expect(isHotkeyRebindable("overlay.toggle")).toBe(true);
+    expect(isHotkeyRebindable("library.toggleDownloader")).toBe(true);
+    expect(isHotkeyRebindable("library.goGames")).toBe(false);
   });
 });
 
@@ -128,10 +143,8 @@ describe("conflicts", () => {
 
 describe("customized", () => {
   it("is false when overrides match defaults", () => {
-    expect(isBindingCustomized("player.playPause", { "player.playPause": ["Space", "KeyK"] })).toBe(
-      false,
-    );
-    expect(isBindingCustomized("player.playPause", { "player.playPause": ["Space"] })).toBe(true);
+    expect(isBindingCustomized("app.openSettings", { "app.openSettings": ["Mod+Comma"] })).toBe(false);
+    expect(isBindingCustomized("app.openSettings", { "app.openSettings": [] })).toBe(true);
   });
 });
 

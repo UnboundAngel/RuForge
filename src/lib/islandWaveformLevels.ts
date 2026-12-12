@@ -1,5 +1,7 @@
+import { createBandRanges } from "@/lib/islandBandRange";
 import {
   acquireAnalyserGraph,
+  ISLAND_BAND_COUNT,
   readIslandBandLevels,
   releaseAnalyserGraph,
   type AnalyserGraph,
@@ -26,6 +28,7 @@ const SPRING_DT = 1 / 60;
 const levels: number[] = Array.from({ length: ISLAND_WAVEFORM_BAR_COUNT }, () => IDLE_LEVEL);
 const velocities: number[] = Array.from({ length: ISLAND_WAVEFORM_BAR_COUNT }, () => 0);
 const bandScratch: number[] = Array.from({ length: ISLAND_WAVEFORM_BAR_COUNT }, () => 0);
+const bandRanges = createBandRanges(ISLAND_BAND_COUNT);
 const listeners = new Set<() => void>();
 
 /**
@@ -129,7 +132,7 @@ function tickOnce(): boolean {
 
   const volGain = el.muted ? 0 : el.volume;
   const gain = (0.95 + volGain * 0.45) * (el.muted ? 0.15 : 1);
-  readIslandBandLevels(graph, bandScratch, gain);
+  readIslandBandLevels(graph, bandRanges, bandScratch, gain);
 
   let changed = false;
   for (let i = 0; i < ISLAND_WAVEFORM_BAR_COUNT; i++) {

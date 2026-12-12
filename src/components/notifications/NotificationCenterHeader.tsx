@@ -1,7 +1,6 @@
 import { Icon } from "@iconify/react";
 import { ChevronLeft, X } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { OVERLAY_EASE } from "@/lib/overlayMotion";
+import { PageSwap } from "@/components/motion/PageSwap";
 import type { NotificationCenterTab } from "@/notifications/types";
 
 const iconButtonBase =
@@ -31,7 +30,6 @@ function copyFor(tab: NotificationCenterTab, channelCount: number) {
 }
 
 export function NotificationCenterHeader({ tab, channelCount, onTab, onClose, compact = false }: Props) {
-  const reduceMotion = useReducedMotion();
   const nested = tab !== "feed";
   const { title, subtitle } = copyFor(tab, channelCount);
   const iconButtonClass = compact ? compactIconButtonClass : fullIconButtonClass;
@@ -52,15 +50,7 @@ export function NotificationCenterHeader({ tab, channelCount, onTab, onClose, co
           <ChevronLeft size={compact ? 17 : 20} />
         </button>
       ) : null}
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={tab}
-          initial={{ opacity: 0, y: 4 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -4 }}
-          transition={reduceMotion ? { duration: 0 } : { duration: 0.16, ease: OVERLAY_EASE }}
-          className="min-w-0 flex-1"
-        >
+      <PageSwap swapKey={tab} className="min-w-0 flex-1">
           {compact ? (
             <p className="flex min-w-0 items-baseline gap-2">
               <span className="rf-settings-page-title shrink-0 text-[1.25rem] leading-tight">
@@ -74,8 +64,7 @@ export function NotificationCenterHeader({ tab, channelCount, onTab, onClose, co
               {subtitle ? <p className="mt-0.5 truncate text-[13px] font-medium text-stone-500">{subtitle}</p> : null}
             </>
           )}
-        </motion.div>
-      </AnimatePresence>
+      </PageSwap>
       <div className="-mr-2 flex shrink-0 items-center">
         {tab === "feed" ? (
           <>

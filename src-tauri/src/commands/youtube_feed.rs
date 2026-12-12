@@ -8,6 +8,7 @@ use super::downloader::{
 };
 use super::explorer_cookies::RuforgeCookieExport;
 use super::music_preview::{most_replayed_start, MusicPreviewStream};
+use crate::youtube_id::is_video_id;
 
 /// The signed-in home feed; yt-dlp maps it to youtube.com/feed/recommended.
 const FEED_URL: &str = ":ytrec";
@@ -36,10 +37,6 @@ pub struct YoutubeFeedItem {
 pub struct YoutubeFeedPage {
     pub items: Vec<YoutubeFeedItem>,
     pub has_more: bool,
-}
-
-pub(crate) fn is_video_id(id: &str) -> bool {
-    id.len() == 11 && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
 }
 
 /// Keeps single videos only: RuForge does not support Shorts, playlists and mixes have no single file

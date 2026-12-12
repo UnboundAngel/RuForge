@@ -1,7 +1,6 @@
 import { useRef } from "react";
+import { clamp01 } from "@/lib/clamp";
 import { cn } from "@/lib/utils";
-
-const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
 
 /**
  * The one slider (Music player bar look): 4px track, white fill, 12px square thumb with a
@@ -17,6 +16,7 @@ export function Slider({
   onMiddleClick,
   thumbFill,
   className,
+  stops,
 }: {
   /** 0 to 1; pass 0 while muted. */
   level: number;
@@ -31,13 +31,18 @@ export function Slider({
   thumbFill: string;
   /** Sizes the hit area; the track is centered in it. */
   className?: string;
+  /** Evenly spaced positions to snap to, ends included; notches mark the ones ahead of the thumb. */
+  stops?: number;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const pct = clamp01(level) * 100;
+  const gaps = stops && stops > 1 ? stops - 1 : 0;
+  const snap = (l: number) => (gaps ? Math.round(l * gaps) / gaps : l);
+  const keyStep = gaps ? 1 / gaps : step;
 
   const levelAt = (clientX: number) => {
     const rect = trackRef.current?.getBoundingClientRect();
-    return rect && rect.width > 0 ? clamp01((clientX - rect.left) / rect.width) : level;
+    return rect && rect.width > 0 ? snap(clamp01((clientX - rect.left) / rect.width)) : level;
   };
 
   const onMouseDown = (e: React.MouseEvent) => {
@@ -66,9 +71,9 @@ export function Slider({
   const onKeyDown = (e: React.KeyboardEvent) => {
     const next =
       e.key === "ArrowRight" || e.key === "ArrowUp"
-        ? level + step
+        ? level + keyStep
         : e.key === "ArrowLeft" || e.key === "ArrowDown"
-          ? level - step
+          ? level - keyStep
           : e.key === "Home"
             ? 0
             : e.key === "End"
@@ -77,8 +82,11 @@ export function Slider({
     if (next == null) return;
     e.preventDefault();
     e.stopPropagation();
-    onChange(clamp01(next));
+    onChange(snap(clamp01(next)));
   };
+
+  // Snapping sliders glide to the stop they land on; free ones follow the pointer exactly.
+  const glide = gaps ? "transition-transform duration-150 ease-out" : "";
 
   return (
     <div
@@ -95,14 +103,25 @@ export function Slider({
       aria-label={label}
     >
       <div className="absolute top-1/2 h-1 w-full -translate-y-1/2 rounded-sm bg-white/[0.18]" />
-      <div
-        className="pointer-events-none absolute top-1/2 h-1 -translate-y-1/2 rounded-sm bg-white"
-        style={{ width: `${pct}%` }}
-      />
-      <div
-        className="pointer-events-none absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-sm border-2 border-white"
-        style={{ left: `${pct}%`, background: thumbFill }}
-      />
+      {Array.from({ length: gaps ? gaps + 1 : 0 }, (_, i) => (i / gaps) * 100)
+        .filter((at) => at > pct && at < 100)
+        .map((at) => (
+          <div
+            key={at}
+            className="pointer-events-none absolute top-1/2 h-2 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/40"
+            style={{ left: `${at}%` }}
+          />
+        ))}
+      {/* Positioned by transform, not width/left, so a snap can animate without layout. */}
+      <div className="pointer-events-none absolute top-1/2 h-1 w-full -translate-y-1/2 overflow-hidden rounded-sm">
+        <div className={cn("h-full w-full origin-left bg-white", glide)} style={{ transform: `scaleX(${pct / 100})` }} />
+      </div>
+      <div className={cn("pointer-events-none absolute inset-0", glide)} style={{ transform: `translateX(${pct}%)` }}>
+        <div
+          className="absolute left-0 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-sm border-2 border-white"
+          style={{ background: thumbFill }}
+        />
+      </div>
     </div>
   );
 }

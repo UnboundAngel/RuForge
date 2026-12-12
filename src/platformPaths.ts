@@ -6,6 +6,10 @@ export function isWindowsPlatform(): boolean {
   return /Windows/i.test(navigator.userAgent);
 }
 
+export function isWindowsTauri(): boolean {
+  return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window && isWindowsPlatform();
+}
+
 export let DEFAULT_OUTPUT_DIR = isWindowsPlatform() ? "C:\\Downloads" : "";
 
 export let RUFORGE_INTERNAL_DIR = isWindowsPlatform() ? "C:\\RuForge\\Media" : "";

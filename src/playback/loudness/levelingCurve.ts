@@ -1,3 +1,5 @@
+import { clamp } from "@/lib/clamp";
+
 /** Mirrors `LoudnessProfile` in src-tauri/src/commands/loudness/mod.rs. */
 export type LoudnessProfile = {
   v: number;
@@ -37,7 +39,6 @@ const LOUDNESS_WINDOW_SEC = 3;
 const CUT_LOOKAHEAD_SEC = 1.5;
 const SMOOTH_SEC = 1.5;
 
-const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 /** Static gain that brings the whole file to target, holding boosts under the true-peak ceiling. */
 export function fileGainDb(p: LoudnessProfile): number {

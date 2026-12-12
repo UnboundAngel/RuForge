@@ -1,0 +1,342 @@
+/* Home: one hero record, a numbered tracklist, then browse rows that each carry their own art treatment. */
+
+.ph-home .ph-shelf-title {
+  font-family: "Cabinet Grotesk", -apple-system, system-ui, sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* Hero */
+
+.ph-spot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+  padding: 18px;
+  border-radius: 24px;
+  overflow: hidden;
+  background:
+    radial-gradient(140% 120% at 100% 0%, rgb(255 0 51 / 0.26), transparent 55%),
+    radial-gradient(100% 120% at 0% 100%, rgb(110 8 30 / 0.55), transparent 70%),
+    var(--pair-1);
+}
+
+.ph-spot-sleeve {
+  position: relative;
+  flex-shrink: 0;
+  width: 168px;
+  height: 132px;
+  transition: transform 150ms var(--ph-ease);
+}
+
+.ph-spot-sleeve:active {
+  transform: scale(0.97);
+}
+
+.ph-spot-art {
+  position: relative;
+  z-index: 1;
+  width: 132px;
+  height: 132px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--ph-cover-bg);
+  box-shadow: 6px 0 16px rgb(0 0 0 / 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ph-text-3);
+}
+
+.ph-spot-disc {
+  position: absolute;
+  top: 8px;
+  left: 52px;
+  width: 116px;
+  height: 116px;
+  border-radius: 999px;
+  animation: ph-spot-disc-out 900ms var(--pair-ease) 180ms both;
+}
+
+/* Sheen stays put while the vinyl turns under it. */
+.ph-spot-disc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--ph-sheen);
+}
+
+.ph-spot-vinyl {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle, var(--pair-1) 0 3px, transparent 3.5px),
+    radial-gradient(circle, var(--music-accent) 0 22px, transparent 22.5px),
+    var(--ph-grooves);
+  box-shadow: inset 0 0 0 1.5px #3e2e2e;
+}
+
+/* A tick on the label is the only asymmetric mark, so the spin reads. */
+.ph-spot-vinyl::after {
+  content: "";
+  position: absolute;
+  top: 40px;
+  left: 57px;
+  width: 2px;
+  height: 8px;
+  border-radius: 1px;
+  background: rgb(255 255 255 / 0.85);
+}
+
+/* Pausing holds the record where it stopped instead of snapping it back. */
+.ph-spot--loaded .ph-spot-vinyl {
+  animation: ph-spin 3.2s linear infinite paused;
+}
+
+.ph-spot--on .ph-spot-vinyl {
+  animation-play-state: running;
+}
+
+@keyframes ph-spot-disc-out {
+  from { transform: translateX(-52px); }
+  to { transform: translateX(0); }
+}
+
+@keyframes ph-spin {
+  to { transform: rotate(360deg); }
+}
+
+.ph-spot-text {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+
+.ph-spot-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pair-text-muted);
+}
+
+.ph-spot--loaded .ph-spot-label {
+  color: var(--music-accent-hover);
+}
+
+.ph-spot-title {
+  margin-top: 8px;
+  font-family: "Cabinet Grotesk", -apple-system, system-ui, sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--pair-text-strong);
+}
+
+.ph-spot-artist {
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--pair-text);
+}
+
+.ph-spot-play {
+  margin-top: auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--music-accent);
+  color: #fff;
+  transition: transform 150ms var(--ph-ease);
+}
+
+.ph-spot-play:active {
+  transform: scale(0.92);
+}
+
+/* A video hero stacks: full-width 16:9 frame, then the text with the play button beside it. */
+
+.ph-spot--video {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 12px;
+}
+
+.ph-spot--video .ph-spot-sleeve {
+  width: 100%;
+  height: auto;
+}
+
+.ph-spot--video .ph-spot-art {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  box-shadow: none;
+}
+
+.ph-spot--video .ph-spot-text {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  padding: 0 6px 6px;
+}
+
+.ph-spot--video .ph-spot-text > :not(.ph-spot-play) {
+  grid-column: 1;
+}
+
+.ph-spot--video .ph-spot-play {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: center;
+  margin-top: 0;
+}
+
+.ph-spot--video .ph-spot-title {
+  font-size: 22px;
+}
+
+/* Quick tiles under the hero: two columns, art flush to the tile's left edge. */
+
+.ph-qgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: -16px;
+}
+
+.ph-qtile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 56px;
+  padding-right: 10px;
+  border-radius: 8px;
+  overflow: hidden;
+  text-align: left;
+  background: var(--pair-1);
+  color: var(--ph-text);
+  transition: transform 150ms var(--ph-ease), background-color 150ms;
+}
+
+.ph-qtile:active {
+  transform: scale(0.97);
+  background: var(--pair-2);
+}
+
+.ph-qtile--on {
+  background: var(--pair-2);
+}
+
+.ph-qtile-art {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  background: var(--ph-cover-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgb(255 255 255 / 0.5);
+}
+
+.ph-qtile-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.ph-qtile--on .ph-qtile-title {
+  color: var(--music-accent-hover);
+}
+
+/* Recently added: the newest downloads get the biggest covers on the page. */
+
+.ph-shelf--big .ph-cover-card,
+.ph-shelf--big .ph-cover-card-art {
+  width: 164px;
+}
+
+.ph-shelf--big .ph-cover-card-art {
+  height: 164px;
+  border-radius: 16px;
+}
+
+/* Artists */
+
+.ph-acircle {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 80px;
+  min-width: 0;
+  text-align: center;
+}
+
+.ph-shelf--stories .ph-squish-row {
+  gap: 12px;
+}
+
+.ph-acircle-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--ph-surface-2);
+  transition: transform 150ms var(--ph-ease);
+}
+
+.ph-acircle:active .ph-acircle-art {
+  transform: scale(0.96);
+}
+
+.ph-acircle-initial {
+  font-family: "Cabinet Grotesk", -apple-system, system-ui, sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--ph-text-2);
+}
+
+.ph-acircle-name {
+  width: 100%;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ph-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-spot-disc,
+  .ph-spot--loaded .ph-spot-vinyl {
+    animation: none;
+  }
+
+  .ph-spot-sleeve,
+  .ph-spot-play,
+  .ph-qtile,
+  .ph-acircle-art {
+    transition: none;
+  }
+}

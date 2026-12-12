@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-05",
-  "version": "0.11.1",
+  "updated": "2026-12-12",
+  "version": "0.12.0",
   "areas": [
     {
       "id": "downloading",
@@ -89,7 +89,9 @@
         { "name": "Audio file player", "what": "Full player for songs with an equalizer and waveform bars.", "since": "0.1.7" },
         { "name": "Captions", "what": "Shows captions, with auto captions in complete phrases." },
         { "name": "Volume leveling", "what": "Videos and songs play at the same volume, Smooth or Per file, in Settings > Playback.", "since": "0.11.0" },
-        { "name": "Leveling in the background", "what": "New downloads are leveled on their own, and existing files get leveled in the background.", "since": "0.11.0" }
+        { "name": "Leveling in the background", "what": "New downloads are leveled on their own, and existing files get leveled in the background.", "since": "0.11.0" },
+        { "name": "Equalizer", "what": "Pick a sound style like Bass Booster or Night Mode, or drag the curve into your own, in Settings > Playback. It changes every song and video.", "since": "0.12.0" },
+        { "name": "Compare with the original", "what": "Hold Compare to hear the song without the equalizer at the same loudness.", "since": "0.12.0" }
       ]
     },
     {
@@ -102,7 +104,8 @@
         { "name": "Song info", "what": "Fills in correct titles, cover art, and genres for your songs.", "since": "0.1.9" },
         { "name": "Synced lyrics", "what": "Lyrics that follow the song when they are available.", "since": "0.4.0" },
         { "name": "Now Playing panel", "what": "Side panel with lyrics, related songs, credits, and what plays next.", "since": "0.4.0" },
-        { "name": "Crossfade", "what": "Blends one song into the next, from 0 to 12 seconds, off by default.", "since": "0.3.0" },
+        { "name": "Crossfade", "what": "Blends one song into the next, from 0 to 12 seconds, off by default. Set it from the player bar under ⋯.", "since": "0.3.0" },
+        { "name": "Equalizer in the player bar", "what": "Open the equalizer from the player bar under ⋯ and slide its strength from Subtle to Max.", "since": "0.12.0" },
         { "name": "Loop and autoplay", "what": "Loop off, all, or one, with autoplay that plans ahead.", "since": "0.3.0" },
         { "name": "Listening stats", "what": "Play counts, top 10 lists, and a smart shuffle based on your plays.", "since": "0.1.9" },
         { "name": "Liked Songs", "what": "Heart songs to build a Liked Songs list that shapes your picks.", "since": "0.1.9" },
@@ -139,7 +142,7 @@
       "features": [
         { "name": "Browse YouTube", "what": "Browse YouTube inside RuForge without opening a browser." },
         { "name": "Back, forward, and reload", "what": "Title bar buttons to go back, forward, or reload the page.", "since": "0.1.6" },
-        { "name": "Bottom address bar", "what": "Bottom bar shows the current page URL, with paste and copy buttons.", "since": "0.5.0" },
+        { "name": "Download from the bar", "what": "The bar under YouTube downloads the video you are watching, shows its progress or that it is in your library, and grabs playlists.", "since": "0.12.0" },
         { "name": "Follow from Explorer", "what": "Follow a channel straight from the page you are viewing.", "since": "0.5.0" },
         { "name": "YouTube profile", "what": "Your avatar and handle show in the title bar, or a Log in button.", "since": "0.1.10" },
         { "name": "Full-window Explorer", "what": "Explorer fills the window under the title bar.", "since": "0.2.0" }
@@ -159,6 +162,7 @@
         { "name": "Playlist check notices", "what": "A bell notice when a downloaded playlist has new videos.", "since": "0.8.0" },
         { "name": "Storage full badge", "what": "A storage badge on the download row when storage is full.", "since": "0.6.0" },
         { "name": "From the dev", "what": "Announcements and polls in the bell, with voting, live results and a mute toggle.", "since": "0.10.0" },
+        { "name": "Notifications in the island", "what": "The bell opens your notifications right in the island, or switch back in Settings > Appearance.", "since": "0.12.0" },
         { "name": "Island over other apps", "what": "Choose Always, When active or Off for the island in Settings > Appearance.", "since": "0.10.0" }
       ]
     },
@@ -181,12 +185,12 @@
       "id": "shortcuts",
       "title": "Shortcuts",
       "features": [
-        { "name": "Shortcuts tab", "what": "Ctrl+/ opens a tab that lists every shortcut, and each can be rebound.", "since": "0.7.0" },
+        { "name": "Shortcuts tab", "what": "Ctrl+/ opens a tab that lists every shortcut, and the ones worth changing can be rebound.", "since": "0.7.0" },
         { "name": "Player keys", "what": "C for captions, M for mute, K to play or pause, and arrows to seek.", "since": "0.5.0" },
         { "name": "Paste-link shortcut", "what": "Ctrl+D opens the paste-link downloader.", "since": "0.5.0" },
         { "name": "Alt quick menu", "what": "Hold Alt for a quick menu that switches between modes, including Music.", "since": "0.1.9" },
         { "name": "New playlist shortcut", "what": "Ctrl+N starts a new playlist.", "since": "0.5.0" },
-        { "name": "Media keys", "what": "Keyboard media keys play, pause, and skip tracks.", "since": "0.3.0" },
+        { "name": "Media keys", "what": "Keyboard media keys play, pause, and skip tracks, and the Windows media flyout shows RuForge with the cover.", "since": "0.3.0" },
         { "name": "Add to last playlist", "what": "Ctrl+Shift+A adds the playing song to the playlist you used last.", "since": "0.11.0" }
       ]
     },
@@ -202,6 +206,7 @@
         { "name": "No usage tracking", "what": "RuForge sends no usage stats or crash reports.", "since": "0.6.1" },
         { "name": "Private activity log", "what": "Keeps a private activity log on your computer. Nothing is uploaded.", "since": "0.7.0" },
         { "name": "Discord activity", "what": "Optionally shares what you watch or download on Discord, off by default.", "since": "0.4.0" },
+        { "name": "Discord covers and titles", "what": "Your Discord status can show the cover, the artist and a Watch on YouTube button, like Spotify.", "since": "0.12.0" },
         { "name": "Website install", "what": "ruforge.app shows the latest version and installs straight from the site.", "since": "0.1.10" },
         { "name": "License notices", "what": "License notices for the download tools RuForge uses.", "since": "0.5.0" }
       ]

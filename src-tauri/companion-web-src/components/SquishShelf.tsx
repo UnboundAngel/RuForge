@@ -74,13 +74,16 @@ function SquishRow({ children }: { children: ReactNode }) {
   );
 }
 
-export function Shelf({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+/** Without a title the row stands bare, like a stories strip under a top bar. */
+export function Shelf({ title, action, className, children }: { title?: string; action?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <section className="ph-shelf">
-      <div className="ph-shelf-head">
-        <h2 className="ph-shelf-title">{title}</h2>
-        {action}
-      </div>
+    <section className={className ? `ph-shelf ${className}` : "ph-shelf"}>
+      {title ? (
+        <div className="ph-shelf-head">
+          <h2 className="ph-shelf-title">{title}</h2>
+          {action}
+        </div>
+      ) : null}
       <SquishRow>{children}</SquishRow>
     </section>
   );

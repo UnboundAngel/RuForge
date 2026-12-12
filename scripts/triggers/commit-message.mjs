@@ -1,8 +1,6 @@
 const SUBJECT_MAX = 72;
 
-export const SHIPPED_LOG = 'docs/agents/release/shipped.jsonl';
-
-const BOOKKEEPING = new Set([SHIPPED_LOG, 'STATE.md', '.shipped-entry.txt']);
+const isBookkeeping = (file) => file === 'STATE.md' || file.startsWith('docs/agents/release/changes/');
 
 function clip(text, max = SUBJECT_MAX) {
   const flat = text.replace(/\s+/g, ' ').trim().replace(/\.$/, '');
@@ -10,21 +8,6 @@ function clip(text, max = SUBJECT_MAX) {
   const cut = flat.slice(0, max - 3);
   const space = cut.lastIndexOf(' ');
   return `${space > max / 2 ? cut.slice(0, space) : cut}...`;
-}
-
-/** Entries added to shipped.jsonl in this diff, from `git diff --cached -U0 -- <log>`. */
-export function shippedEntriesAdded(diff) {
-  const entries = [];
-  for (const line of diff.split(/\r?\n/)) {
-    if (!line.startsWith('+{')) continue;
-    try {
-      const e = JSON.parse(line.slice(1));
-      if (e && typeof e.text === 'string' && e.text.trim()) entries.push(e);
-    } catch {
-      // half a JSON line is not an entry
-    }
-  }
-  return entries;
 }
 
 /** `git diff --cached --numstat` rows as { file, changed }. Binary rows count as one line. */
@@ -43,15 +26,14 @@ function basename(file) {
   return file.replace(/^.*\//, '');
 }
 
-export function deriveCommitMessage({ numstat = [], shipped = [], stat = '' }) {
+/** `lines` are the `Area: text` lines this commit's change files add; the first leads the subject. */
+export function deriveCommitMessage({ numstat = [], lines = [], stat = '' }) {
   if (!numstat.length) return null;
   let subject;
-  if (shipped.length) {
-    const [first] = shipped;
-    const lead = first.area ? `${first.area}: ${first.text}` : first.text;
-    subject = clip(lead);
+  if (lines.length) {
+    subject = clip(lines[0]);
   } else {
-    const real = numstat.filter((r) => !BOOKKEEPING.has(r.file));
+    const real = numstat.filter((r) => !isBookkeeping(r.file));
     const pool = real.length ? real : numstat;
     const ranked = [...pool].sort((a, b) => b.changed - a.changed).map((r) => basename(r.file));
     const phrase = (n) => {
@@ -63,9 +45,7 @@ export function deriveCommitMessage({ numstat = [], shipped = [], stat = '' }) {
     subject = clip(phrase(n));
   }
   const body = [];
-  if (shipped.length > 1) {
-    body.push(...shipped.map((e) => `- ${e.area ? `${e.area}: ` : ''}${e.text.trim()}`), '');
-  }
+  if (lines.length > 1) body.push(...lines.map((l) => `- ${l.trim()}`), '');
   if (stat) body.push(stat);
   return (body.length ? `${subject}\n\n${body.join('\n')}` : subject).slice(0, 2000);
 }

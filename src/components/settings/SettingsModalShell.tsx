@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { X, type LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { OVERLAY_Z_CLASS } from "../../lib/overlayZIndex";
 import {
   overlayFadeTransition,
@@ -10,6 +10,7 @@ import {
   motionDuration,
 } from "../../lib/overlayMotion";
 import { cn } from "../../lib/utils";
+import { SettingsCloseButton } from "./SettingsButton";
 
 type SettingsModalShellProps = {
   open: boolean;
@@ -45,10 +46,10 @@ type SettingsModalShellProps = {
 
 const SHELL_THEME = {
   app: {
-    panel: "bg-[color:var(--rf-surface-deep)] rounded-[var(--radius-modal)]",
+    panel: "rf-dialog-rim",
     title: "text-stone-100",
     muted: "text-stone-500",
-    close: "text-stone-500 hover:text-stone-200",
+    close: "",
   },
   music: {
     panel: "bg-[#181818] rounded-2xl",
@@ -128,10 +129,10 @@ export function SettingsModalShell({
             aria-labelledby={titleId}
             data-music-mode={theme === "music" ? "true" : undefined}
             className={cn(
-              "relative flex w-full flex-col overflow-hidden shadow-[0_16px_48px_rgba(0,0,0,0.45)]",
+              "relative flex w-full flex-col overflow-hidden shadow-dialog",
               maxWidthClass,
               maxHeightClass,
-              rim ? "rounded-[24px] bg-[color:var(--rf-surface)] p-[7px]" : t.panel,
+              t.panel,
             )}
             onClick={(e) => e.stopPropagation()}
             initial={entrance === "rise" ? { opacity: 0, y: 12, scale: 0.98 } : { opacity: 0 }}
@@ -142,7 +143,7 @@ export function SettingsModalShell({
             <div
               className={cn(
                 "flex min-h-0 flex-1 flex-col",
-                rim && "overflow-hidden rounded-[18px] bg-[color:var(--rf-surface-deep)]",
+                rim && "rf-dialog-well overflow-hidden",
                 decor != null && "relative isolate",
               )}
             >
@@ -173,15 +174,11 @@ export function SettingsModalShell({
                       {title}
                     </h2>
                   </div>
-                  <button
-                    type="button"
+                  <SettingsCloseButton
                     onClick={tryClose}
                     disabled={disableDismiss}
-                    className={cn("shrink-0 rounded-lg p-1.5 transition-colors disabled:invisible", t.close)}
-                    aria-label="Close"
-                  >
-                    <X size={18} />
-                  </button>
+                    className={cn("shrink-0 disabled:invisible", t.close)}
+                  />
                 </div>
                 {description ? (
                   <p className={cn("max-w-prose leading-relaxed", theme === "music" ? "text-[13px]" : "text-[12px]", t.muted)}>

@@ -1,0 +1,22 @@
+/* Anchors above the player chrome and settles modestly when the controls hide. */
+.rf-sb-skip-btn {
+  bottom: max(6.75rem, env(safe-area-inset-bottom, 0px));
+  transition:
+    background-color 0.3s,
+    transform 0.3s,
+    bottom 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.controls-hidden .rf-sb-skip-btn {
+  bottom: max(5rem, env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 640px) {
+  .rf-sb-skip-btn {
+    bottom: max(7.25rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .controls-hidden .rf-sb-skip-btn {
+    bottom: max(5.25rem, env(safe-area-inset-bottom, 0px));
+  }
+}

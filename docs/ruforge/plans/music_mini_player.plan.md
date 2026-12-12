@@ -320,7 +320,7 @@ Future: deprecate music branches in `MiniPlayer.tsx` only after music mini ships
 
 ### M6: Visual polish (Jim)
 
-- Jim prompt: style against `.cursor/rules/design-style.mdc` + ruforge music tokens; no logic/prop contract changes.
+- Jim prompt: style against `.claude/rules/design-style.md` + ruforge music tokens; no logic/prop contract changes.
 - Reference compact cover treatment from shipped [`MiniPlayer.tsx`](src/MiniPlayer.tsx) music cover CSS only as visual reference, do not merge files.
 
 ---
@@ -356,7 +356,7 @@ Main music queue state lives in Zustand on **main** only. Options:
 
 Copy-paste for Gemini visual pass:
 
-> Style `src/components/music-mini/*` only. Music mini: black/red token shell, cover-forward, 8-dot drag header, pin + back + close (no library icon). Three resize tiers per `docs/ruforge/plans/music_mini_player.plan.md`. Do not change props, events, or store. Do not edit `MiniPlayer.tsx`. Follow `design-style.mdc`: no divider lines, no glow shadows, cover not letterbox, `--music-accent` for active states.
+> Style `src/components/music-mini/*` only. Music mini: black/red token shell, cover-forward, 8-dot drag header, pin + back + close (no library icon). Three resize tiers per `docs/ruforge/plans/music_mini_player.plan.md`. Do not change props, events, or store. Do not edit `MiniPlayer.tsx`. Follow `design-style.md`: no divider lines, no glow shadows, cover not letterbox, `--music-accent` for active states.
 
 ---
 
@@ -365,4 +365,4 @@ Copy-paste for Gemini visual pass:
 - Video mini (frozen): [`src/MiniPlayer.tsx`](src/MiniPlayer.tsx), [`src-tauri/src/commands/player.rs`](src-tauri/src/commands/player.rs) `open_mini_player`
 - Music main playback: [`src/components/music/useMusicPlayback.ts`](src/components/music/useMusicPlayback.ts), [`src/components/music/MusicShell.tsx`](src/components/music/MusicShell.tsx)
 - Cross-window patterns: [`AGENTS.md`](AGENTS.md) Zustand / emit section
-- Design: [`.cursor/rules/design-style.mdc`](.cursor/rules/design-style.mdc), ruforge music tokens in [`src/index.css`](src/index.css)
+- Design: [`.claude/rules/design-style.md`](../../../.claude/rules/design-style.md), ruforge music tokens in [`src/index.css`](src/index.css)

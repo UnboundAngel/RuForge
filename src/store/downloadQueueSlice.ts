@@ -83,7 +83,7 @@ import { updatePlaylistDownloadSidecarFromJob } from "../lib/playlistDownloadSid
 import { mediaFileFromDownloadFinish } from "../galleryEntries";
 import { isAudioOnlyPath } from "../mediaKind";
 import { announceLibraryArrival } from "../components/library/libraryArrivals";
-import { announcePlaylistArrival, jobThumbnailUrl } from "../lib/playlistFlyTargets";
+import { announcePlaylistArrival, jobDisplayTitle, jobThumbnailUrl } from "../lib/playlistFlyTargets";
 import { runTagRules, tagTargetFromFile, tagVideo } from "../lib/libraryTagsStore";
 import { gameTagId } from "../lib/libraryTags";
 import { addPendingGameTag, takePendingGameTag } from "@games";
@@ -1718,7 +1718,7 @@ export const createDownloadQueueSlice: StateCreator<
             announceLibraryArrival(
               upserted.path,
               jobThumbnailUrl(finishedJobBefore),
-              finishedJobBefore.metadata?.title?.trim() || finishedJobBefore.title?.trim() || null,
+              jobDisplayTitle(finishedJobBefore),
             );
           }
         } else {

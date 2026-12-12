@@ -32,7 +32,7 @@ static BRANDING_THREAD_STARTED: AtomicBool = AtomicBool::new(false);
 /// Debug builds use a distinct AppUserModelID so Windows does not reuse the
 /// installed app's cached taskbar icon while `target/debug/ruforge.exe` runs.
 pub fn process_app_user_model_id(base: &str) -> String {
-    if cfg!(debug_assertions) {
+    if cfg!(debug_assertions) && !base.ends_with(".dev") {
         format!("{base}.dev")
     } else {
         base.to_string()

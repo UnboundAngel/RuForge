@@ -1,5 +1,10 @@
 import { openCreatorFromNotifications } from "@/notifications/openCreator";
-import { useMemo } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
+
+import {
+  getOnboardingIslandOccupied,
+  subscribeOnboardingIslandOccupiedChange,
+} from "@/lib/onboardingRadialBridge";
 
 import { mainChannelHandlers, mainPrefsHandlers } from "@/components/notifications/mainPanelHandlers";
 import type { NotificationCenterPanelProps } from "@/components/notifications/NotificationCenterPanel";
@@ -16,11 +21,52 @@ import { useChannelsUiStore } from "@/watchlist/channelManage";
 import type { WatchedChannel } from "@/watchlist/types";
 import { openNotificationSettings } from "@/watchlist/watchlistSettings";
 import { useWatchlistStore } from "@/watchlist/watchlistStore";
+import { useRuforgeStore } from "@/store/ruforgeStore";
 
 const NO_CHANNELS: WatchedChannel[] = [];
 
-/** Panel props while the notification center is open inside the island, else null. */
-export function useIslandNotifications(enabled: boolean): NotificationCenterPanelProps | null {
+/** Settings > Appearance > Notifications in island; on unless turned off. */
+function useIslandNotificationsSetting(): boolean {
+  return useRuforgeStore((s) => s.settings.islandNotifications !== false);
+}
+
+// Whether a mounted ActivityIsland can show the panel (not shell-blocked, not dev capture).
+let islandMounted = false;
+const mountListeners = new Set<() => void>();
+function setIslandMounted(next: boolean) {
+  if (islandMounted === next) return;
+  islandMounted = next;
+  mountListeners.forEach((l) => l());
+}
+function subscribeIslandMounted(l: () => void) {
+  mountListeners.add(l);
+  return () => void mountListeners.delete(l);
+}
+const getIslandMounted = () => islandMounted;
+
+/** True when the bell's panel really renders in the island; else the popover must host it. */
+export function useIslandCanHostNotifications(): boolean {
+  const enabled = useIslandNotificationsSetting();
+  const mounted = useSyncExternalStore(subscribeIslandMounted, getIslandMounted, getIslandMounted);
+  const onboardingOccupied = useSyncExternalStore(
+    subscribeOnboardingIslandOccupiedChange,
+    getOnboardingIslandOccupied,
+    getOnboardingIslandOccupied,
+  );
+  return enabled && mounted && !onboardingOccupied;
+}
+
+/** Whether the bell uses the island, plus panel props while the center is open there (else null). */
+export function useIslandNotifications(blocked: boolean): {
+  enabled: boolean;
+  panel: NotificationCenterPanelProps | null;
+} {
+  const enabled = useIslandNotificationsSetting();
+  const showPanel = enabled && !blocked;
+  useEffect(() => {
+    setIslandMounted(!blocked);
+    return () => setIslandMounted(false);
+  }, [blocked]);
   const open = useNotificationCenterStore((s) => s.popoverOpen);
   const tab = useNotificationCenterStore((s) => s.tab);
   const items = useNotificationItems();
@@ -28,9 +74,9 @@ export function useIslandNotifications(enabled: boolean): NotificationCenterPane
   const channelsUi = useChannelsUiStore();
   const prefs = useNotificationPrefs();
 
-  return useMemo(
+  const panel = useMemo<NotificationCenterPanelProps | null>(
     () =>
-      enabled && open
+      showPanel && open
         ? {
             items,
             channels,
@@ -48,6 +94,7 @@ export function useIslandNotifications(enabled: boolean): NotificationCenterPane
             onClose: closeNotificationPopover,
           }
         : null,
-    [enabled, open, items, channels, channelsUi, prefs, tab],
+    [showPanel, open, items, channels, channelsUi, prefs, tab],
   );
+  return { enabled, panel };
 }

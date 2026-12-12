@@ -1,3 +1,4 @@
+import { lruSet } from "@/lib/lruMap";
 import type { AchievementLook } from "./achievementCatalog";
 
 /** Canvas textures behind every achievement face. Same engine and numbers as the Christmas promo art. */
@@ -291,8 +292,7 @@ export function paintAchievementTexture(target: HTMLCanvasElement, look: Achieve
     const x = surface(w, h, dpr);
     LOOKS[look](x, w, h, dpr);
     bitmap = x.canvas;
-    if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value!);
-    cache.set(key, bitmap);
+    lruSet(cache, key, bitmap, CACHE_MAX);
   }
   target.width = bitmap.width;
   target.height = bitmap.height;

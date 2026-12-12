@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { Music } from "lucide-react";
 import { backfillMusicMeta } from "../lib/musicMeta";
+import { ProgressBar } from "./ui/ProgressBar";
 import { cn } from "@/lib/utils";
 import {
   SettingsModalBtnGhost,
@@ -167,12 +168,7 @@ export const MusicMetaBackfillModal = ({ open, onClose, roots }: Props) => {
             ) : null}
           </div>
           {progress && progress.total > 0 && (
-            <div className="h-1 w-full overflow-hidden rounded-full bg-[color:var(--rf-field)]">
-              <div
-                className="h-full rounded-full bg-[color:var(--accent)] transition-[width] duration-300"
-                style={{ width: `${pct}%` }}
-              />
-            </div>
+            <ProgressBar percent={pct} track="field" />
           )}
           {progress?.currentTitle ? (
             <p className="truncate text-[11px] text-stone-500">{progress.currentTitle}</p>

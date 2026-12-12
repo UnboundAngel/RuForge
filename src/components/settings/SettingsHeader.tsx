@@ -5,8 +5,9 @@ import type { SettingsTab } from "../../store/types";
 import { cn } from "../../lib/utils";
 import { MORPH_SPRING } from "../ui/Morph";
 import { useRowInnerWidth } from "./useRowInnerWidth";
+import { SettingsCloseButton } from "./SettingsButton";
 
-export type SettingsNavItem = {
+type SettingsNavItem = {
   id: SettingsTab;
   label: string;
   icon: LucideIcon;
@@ -21,11 +22,54 @@ const ICON_BOX_PX = 32;
 const EXPAND_EASE = [0.22, 1, 0.36, 1] as const;
 const EXPAND_MS = 0.22;
 
-const SEARCH_INPUT_CLASS =
-  "rf-settings-search-input h-8 w-full rounded-lg bg-[color:var(--rf-set-field)] py-1.5 pl-8 pr-8 text-[13px] text-stone-200 outline-none placeholder:text-stone-600 focus:ring-1 focus:ring-[color-mix(in_srgb,var(--accent),transparent_55%)]";
+type SearchFieldProps = {
+  inputRef?: RefObject<HTMLInputElement | null>;
+  query: string;
+  clearable: boolean;
+  focusable: boolean;
+  onQueryChange: (query: string) => void;
+  onBlur?: () => void;
+};
+
+/** Icon, input and clear button; sits inside a relatively positioned label. */
+function SearchField({ inputRef, query, clearable, focusable, onQueryChange, onBlur }: SearchFieldProps) {
+  const tabIndex = focusable ? 0 : -1;
+  return (
+    <>
+      <Search
+        size={14}
+        className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-500"
+        aria-hidden
+      />
+      <input
+        ref={inputRef}
+        type="text"
+        role="searchbox"
+        value={query}
+        onChange={(e) => onQueryChange(e.target.value)}
+        onBlur={onBlur}
+        placeholder="Search settings"
+        autoComplete="off"
+        spellCheck={false}
+        tabIndex={tabIndex}
+        className="rf-settings-search-input h-8 w-full rounded-lg bg-[color:var(--rf-set-field)] py-1.5 pl-8 pr-8 text-[13px] text-stone-200 outline-none placeholder:text-stone-600 focus:ring-1 focus:ring-[color-mix(in_srgb,var(--accent),transparent_55%)]"
+      />
+      {clearable ? (
+        <button
+          type="button"
+          onClick={() => onQueryChange("")}
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1 text-stone-500 hover:text-stone-200"
+          aria-label="Clear search"
+          tabIndex={tabIndex}
+        >
+          <X size={14} />
+        </button>
+      ) : null}
+    </>
+  );
+}
 
 type SettingsHeaderProps = {
-  measureRef: RefObject<HTMLDivElement | null>;
   titleInnerRef: RefObject<HTMLDivElement | null>;
   searchInputRef: RefObject<HTMLInputElement | null>;
   titleBlockHeight: MotionValue<number>;
@@ -45,7 +89,6 @@ type SettingsHeaderProps = {
 };
 
 export function SettingsHeader({
-  measureRef,
   titleInnerRef,
   searchInputRef,
   titleBlockHeight,
@@ -76,37 +119,13 @@ export function SettingsHeader({
     const free = groups.getBoundingClientRect().left - row.getBoundingClientRect().left - 8;
     setFreePx(Math.max(ICON_BOX_PX + 40, Math.min(free, 288)));
   }, [compact, rowWidth, fieldOpen]);
-  const expandedPx = freePx;
   const expandTransition = reduceMotion
     ? { duration: 0 }
     : { duration: EXPAND_MS, ease: EXPAND_EASE };
 
-  const renderClear = (hidden: boolean, right: string) =>
-    isSearching ? (
-      <button
-        type="button"
-        onClick={() => onQueryChange("")}
-        className={cn(
-          "absolute top-1/2 -translate-y-1/2 rounded-lg p-1 text-stone-500 hover:text-stone-200",
-          right,
-        )}
-        aria-label="Clear search"
-        tabIndex={hidden ? -1 : 0}
-      >
-        <X size={14} />
-      </button>
-    ) : null;
-
   return (
-    <div ref={measureRef} className="relative shrink-0 px-5 pb-2.5 pt-2.5 sm:px-7">
-      <button
-        type="button"
-        onClick={onClose}
-        className="absolute right-5 top-2.5 z-30 rounded-lg p-1.5 text-stone-500 transition-colors hover:text-stone-200 sm:right-7"
-        aria-label="Close"
-      >
-        <X size={18} />
-      </button>
+    <div className="relative shrink-0 px-5 pb-2.5 pt-2.5 sm:px-7">
+      <SettingsCloseButton onClick={onClose} className="absolute right-5 top-2.5 z-30 sm:right-7" />
 
       <motion.div
         style={{ height: titleBlockHeight, opacity: titleBlockOpacity }}
@@ -120,24 +139,13 @@ export function SettingsHeader({
           </h2>
 
           <label className="relative block w-64 shrink-0">
-            <Search
-              size={14}
-              className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-500"
-              aria-hidden
+            <SearchField
+              inputRef={compact ? undefined : searchInputRef}
+              query={searchQuery}
+              clearable={isSearching}
+              focusable={!compact}
+              onQueryChange={onQueryChange}
             />
-            <input
-              ref={compact ? undefined : searchInputRef}
-              type="text"
-              role="searchbox"
-              value={searchQuery}
-              onChange={(e) => onQueryChange(e.target.value)}
-              placeholder="Search settings"
-              autoComplete="off"
-              spellCheck={false}
-              tabIndex={compact ? -1 : 0}
-              className={SEARCH_INPUT_CLASS}
-            />
-            {renderClear(compact, "right-2")}
           </label>
         </div>
         </div>
@@ -161,7 +169,7 @@ export function SettingsHeader({
             !compact && "pointer-events-none",
           )}
           initial={false}
-          animate={{ width: fieldOpen ? expandedPx : ICON_BOX_PX }}
+          animate={{ width: fieldOpen ? freePx : ICON_BOX_PX }}
           transition={expandTransition}
           aria-hidden={!compact}
         >
@@ -184,30 +192,19 @@ export function SettingsHeader({
 
           <motion.label
             className={cn("absolute inset-y-0 left-0 block", !fieldOpen && "pointer-events-none")}
-            style={{ width: expandedPx }}
+            style={{ width: freePx }}
             initial={false}
             animate={{ opacity: fieldOpen ? 1 : 0 }}
             transition={reduceMotion ? { duration: 0 } : { duration: 0.16, delay: fieldOpen ? 0.06 : 0 }}
           >
-            <Search
-              size={14}
-              className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-500"
-              aria-hidden
-            />
-            <input
-              ref={compact ? searchInputRef : undefined}
-              type="text"
-              role="searchbox"
-              value={searchQuery}
-              onChange={(e) => onQueryChange(e.target.value)}
+            <SearchField
+              inputRef={compact ? searchInputRef : undefined}
+              query={searchQuery}
+              clearable={isSearching}
+              focusable={fieldOpen}
+              onQueryChange={onQueryChange}
               onBlur={onSearchBlur}
-              placeholder="Search settings"
-              autoComplete="off"
-              spellCheck={false}
-              tabIndex={fieldOpen ? 0 : -1}
-              className={SEARCH_INPUT_CLASS}
             />
-            {renderClear(!fieldOpen, "right-2")}
           </motion.label>
         </motion.div>
 

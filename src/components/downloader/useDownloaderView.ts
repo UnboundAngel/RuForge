@@ -10,6 +10,7 @@ import { arrayMove } from "@dnd-kit/sortable";
 import { fetchVideoInfoWithTimeout } from "../../downloadVideoInfoFetch";
 import { cookieContextFromSettings } from "../../downloadQueue";
 import { useYtdlpUpdate } from "../../hooks/useYtdlpUpdate";
+import { useAutoClear } from "../../hooks/useAutoClear";
 import { open } from "@tauri-apps/plugin-dialog";
 import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { useRuforgeStore } from "../../store/ruforgeStore";
@@ -710,11 +711,7 @@ export function useDownloaderView({
     setReplaceDialogMatch(null);
   }, [url]);
 
-  useEffect(() => {
-    if (!quickEnqueueHint) return;
-    const t = setTimeout(() => setQuickEnqueueHint(null), 2600);
-    return () => clearTimeout(t);
-  }, [quickEnqueueHint]);
+  useAutoClear(quickEnqueueHint, setQuickEnqueueHint, null, 2600);
 
   useEffect(() => {
     if (!url.startsWith("http")) return;

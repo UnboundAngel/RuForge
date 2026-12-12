@@ -1,0 +1,7 @@
+{
+  "bump": "patch",
+  "added": [],
+  "fixed": [
+    "Windows: the media flyout, media keys and apps that show what's playing now say RuForge with the track's cover instead of Microsoft Edge WebView2, videos playing in the Explorer included"
+  ]
+}

@@ -1,6 +1,10 @@
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { create } from "zustand";
-import { applyMediaOutputState, uiVolumeToGain } from "@/applyMediaOutputState";
+import { leveledOutputGain } from "@/applyMediaOutputState";
+import { clamp01 } from "@/lib/clamp";
+import { lruSet } from "@/lib/lruMap";
+import { disposeStyledOutput, ensureStyledOutput } from "@/playback/equalizer/styledOutput";
+import { levelingGainNow, prefetchLoudnessProfile } from "@/playback/loudness/loudnessProfiles";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import type { MediaFile } from "@/types";
 import type { OutsideTrack } from "./musicOutsideRecommend";
@@ -34,18 +38,11 @@ const localHooks = new Map<string, number | null>();
 /** Enough for a browsing session's worth of back and forth; older entries are cheap to resolve again. */
 const CACHE_LIMIT = 32;
 
-/** Maps keep insertion order, so the first key is the oldest. */
-function remember<V>(map: Map<string, V>, key: string, value: V) {
-  map.delete(key);
-  map.set(key, value);
-  while (map.size > CACHE_LIMIT) map.delete(map.keys().next().value as string);
-}
-
 /** A missing or unreadable sidecar just means the guessed start. */
 async function localHookStart(path: string): Promise<number | null> {
   if (localHooks.has(path)) return localHooks.get(path) ?? null;
   const hook = await invoke<number | null>("music_preview_local_hook", { path }).catch(() => null);
-  remember(localHooks, path, hook);
+  lruSet(localHooks, path, hook, CACHE_LIMIT);
   return hook;
 }
 
@@ -67,7 +64,7 @@ async function resolveStream(track: OutsideTrack): Promise<PreviewStream> {
     cookieFile: settings.cookieFile || null,
     preferOpus: ensureAudio().canPlayType('audio/mp4; codecs="mp4a.40.2"') === "",
   });
-  remember(cache, track.videoId, { stream, at: nowSec() });
+  lruSet(cache, track.videoId, { stream, at: nowSec() }, CACHE_LIMIT);
   return stream;
 }
 
@@ -89,8 +86,9 @@ const FADE_OUT_SEC = 2;
 /** Pause, stop and switching songs: long enough to kill the click, short enough to feel immediate. */
 const FADE_QUICK_MS = 300;
 
-const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
 let ramp = { from: 0, to: 0, at: 0, ms: 0 };
+/** Library file behind the current preview, for its leveling gain. */
+let levelPath: string | null = null;
 let frame = 0;
 
 function rampGain(now: number): number {
@@ -113,8 +111,11 @@ function tailGain(el: HTMLAudioElement): number {
 
 function applyOutput(el: HTMLAudioElement, now = performance.now()) {
   const { volume, isMuted } = useRuforgeStore.getState();
-  applyMediaOutputState(el, volume, isMuted);
-  el.volume = uiVolumeToGain(volume) * rampGain(now) * tailGain(el);
+  el.muted = isMuted;
+  ensureStyledOutput(el);
+  // Library previews follow volume leveling like the main player; streams have no profile.
+  const level = levelPath ? levelingGainNow(levelPath, el.currentTime) : 1;
+  el.volume = leveledOutputGain(volume, level) * rampGain(now) * tailGain(el);
 }
 
 // Per frame because timeupdate lands only about four times a second, which makes fades step audibly.
@@ -141,6 +142,7 @@ function fadeOutAndDrop(el: HTMLAudioElement) {
     el.pause();
     el.removeAttribute("src");
     el.load();
+    disposeStyledOutput(el);
   };
   if (el.paused || el.volume === 0) {
     drop();
@@ -252,6 +254,8 @@ export async function toggleMusicPreview(source: PreviewSource): Promise<void> {
     pausedMain = true;
   }
   useMusicPreview.setState({ id, status: "loading", progress: 0 });
+  levelPath = source.kind === "local" ? source.file.path : null;
+  prefetchLoudnessProfile(levelPath);
   try {
     const { src, hookStart } = await resolveSrc(source);
     if (mine !== generation) return;
@@ -266,6 +270,9 @@ export async function toggleMusicPreview(source: PreviewSource): Promise<void> {
       },
       { once: true },
     );
+    // Each preview gets a fresh element, so it has one source kind for life: only local files ask
+    // for CORS (and so can be styled); a stream element must never get it or never be routed.
+    if (source.kind === "local") el.crossOrigin = "anonymous";
     el.src = src;
     // A stream that never starts would otherwise leave the spinner up forever.
     window.setTimeout(() => {

@@ -32,7 +32,10 @@ pub async fn install_tools(app: AppHandle) -> Result<(), String> {
     tauri::async_runtime::spawn(async move {
         let _guard = RunGuard;
         match run(&app).await {
-            Ok(()) => fetch::emit_done(&app),
+            Ok(()) => {
+                fetch::emit_done(&app);
+                crate::commands::loudness::queue::requeue_uncached(&app);
+            }
             Err(e) => {
                 crate::rf_log!("tools.install", log::Level::Warn, "tools install failed: {}", e);
                 fetch::emit_error(&app, e);

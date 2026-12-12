@@ -1,4 +1,4 @@
-/* Shortcuts tab: table-like rows (label left, one aligned key column right) with pinned group titles. */
+/* Shortcuts tab: label left, keys flush right with pinned group titles. */
 
 /* Type comes from settingsGroup.css; the extra .rf-settings-shell wins the margin and padding tie. */
 .rf-settings-shell .rf-shortcuts-tab .rf-settings-section-header {
@@ -17,22 +17,9 @@
   padding-block: 0.625rem;
 }
 
-.rf-shortcuts-tab .rf-settings-row-control {
-  width: 23rem;
-}
-
+/* Alternates read as one group, not as separate columns. */
 .rf-shortcuts-tab .rf-hotkey-control {
-  justify-content: flex-start;
-}
-
-.rf-shortcuts-tab .rf-hotkey-reset-slot {
-  margin-left: auto;
-}
-
-/* Equal-width chips so single-key rows line up with chord rows. */
-.rf-shortcuts-tab .rf-hotkey-chip:not(.rf-hotkey-chip--add) {
-  min-width: 5rem;
-  justify-content: center;
+  gap: 0.375rem;
 }
 
 .rf-shortcuts-tab .rf-settings-section + .rf-settings-section {

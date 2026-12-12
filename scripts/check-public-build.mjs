@@ -14,7 +14,6 @@ import {
   existsSync,
   lstatSync,
   mkdtempSync,
-  readFileSync,
   rmSync,
   symlinkSync,
   unlinkSync,
@@ -22,9 +21,9 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readPrivateOnlyPaths } from './scheduled-lib.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const listPath = join(root, 'scripts/private-only-paths.txt');
 function run(args, opts = {}) {
   return execFileSync('git', args, {
     cwd: root,
@@ -34,14 +33,7 @@ function run(args, opts = {}) {
   }).trim();
 }
 
-function privatePaths() {
-  return readFileSync(listPath, 'utf8')
-    .split(/\r?\n/)
-    .map((l) => l.replace(/#.*$/, '').trim())
-    .filter(Boolean);
-}
-
-const paths = privatePaths();
+const paths = readPrivateOnlyPaths();
 if (!paths.length) {
   console.error('private-only path list is empty');
   process.exit(1);

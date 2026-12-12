@@ -1,0 +1,424 @@
+/* Search: the shared page header with a solid white field pinned under it, then either the resting page or sorted results. */
+
+.ph-sf {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-top: 4px;
+}
+
+.ph-sf-field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 4px 0 14px;
+  border-radius: 10px;
+  background: var(--ph-text);
+  color: #121212;
+}
+
+.ph-sf .ph-sf-input {
+  color: #121212;
+  font-weight: 600;
+}
+
+.ph-sf .ph-sf-input::placeholder {
+  color: #535353;
+  font-weight: 600;
+}
+
+/* 16px keeps iOS from zooming the page on focus. */
+.ph-sf-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ph-text);
+  font: inherit;
+  font-size: 16px;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.ph-sf-input::placeholder {
+  color: var(--ph-text-3);
+}
+
+.ph-sf-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.ph-sf-clear {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #535353;
+}
+
+.ph-sf-cancel {
+  flex-shrink: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ph-text);
+  animation: ph-sf-in 200ms var(--ph-ease) both;
+}
+
+@keyframes ph-sf-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+
+/* Results and resting sections */
+
+.ph-find-sec {
+  margin-bottom: 26px;
+}
+
+.ph-find-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.ph-find-title {
+  margin: 0;
+  font-family: "Cabinet Grotesk", -apple-system, system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ph-text);
+}
+
+.ph-find-sum {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 28px;
+  margin-bottom: 18px;
+  font-size: 13px;
+  color: var(--ph-text-3);
+}
+
+.ph-find-shelf {
+  margin-top: 8px;
+}
+
+/* Round art says person, the same cue Spotify gives artists everywhere. */
+.ph-find-artists .ph-cover-card-art {
+  border-radius: 999px;
+}
+
+.ph-find-artists .ph-cover-card-title {
+  text-align: center;
+}
+
+.ph-find-shelf .ph-shelf-title {
+  font-family: "Cabinet Grotesk", -apple-system, system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.ph-find-term {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ph-find-term-go {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 46px;
+  padding: 0 8px;
+  border-radius: 10px;
+  text-align: left;
+  color: var(--ph-text);
+  transition: transform 150ms var(--ph-ease), background-color 150ms;
+}
+
+.ph-find-term-go:active {
+  transform: scale(0.98);
+  background: var(--pair-2);
+}
+
+.ph-find-term-go svg {
+  flex-shrink: 0;
+  color: var(--ph-text-3);
+}
+
+.ph-find-term-text {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 16px;
+}
+
+.ph-find-term-x {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ph-text-3);
+  transition: transform 150ms var(--ph-ease);
+}
+
+.ph-find-term-x:active {
+  transform: scale(0.9);
+}
+
+/* Browse: each part of the library wears its newest art edge to edge; Songs leads at full width because it is the bulk of most libraries. */
+
+.ph-browse-head {
+  margin-bottom: 12px;
+}
+
+.ph-browse-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.ph-btile {
+  position: relative;
+  height: 108px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--pair-1);
+  text-align: left;
+  transition: transform 150ms var(--ph-ease);
+}
+
+.ph-btile:active {
+  transform: scale(0.97);
+}
+
+.ph-btile--songs {
+  grid-column: 1 / -1;
+  height: 150px;
+}
+
+/* After the full-width Songs tile, a last tile left alone on its row takes the whole row. */
+.ph-btile--songs ~ .ph-btile:last-child:nth-child(even) {
+  grid-column: 1 / -1;
+}
+
+/* The tile takes its color from its own cover: blurred full bleed, so a small square cover never shows soft, and darkened so white text always reads. */
+.ph-btile-bg {
+  position: absolute;
+  inset: -20%;
+  filter: blur(22px) saturate(1.5) brightness(0.62);
+  transform: scale(1.1);
+}
+
+/* Spotify's tilted cover in the corner: the sharp art, lifted off its own blurred backdrop. */
+.ph-btile-art {
+  position: absolute;
+  right: -10px;
+  bottom: -8px;
+  width: 74px;
+  height: 74px;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ph-text-3);
+  background: var(--pair-2);
+  transform: rotate(22deg);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
+}
+
+.ph-btile--songs .ph-btile-art {
+  width: 116px;
+  height: 116px;
+  right: 18px;
+  bottom: -14px;
+  transform: rotate(16deg);
+}
+
+.ph-btile-text {
+  position: absolute;
+  left: 14px;
+  right: 60px;
+  top: 12px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ph-btile--songs .ph-btile-text {
+  left: 18px;
+  top: 16px;
+}
+
+.ph-btile-label {
+  font-family: "Cabinet Grotesk", -apple-system, system-ui, sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  color: var(--ph-text);
+}
+
+.ph-btile--songs .ph-btile-label {
+  font-size: 26px;
+}
+
+.ph-btile-count {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.78);
+}
+
+/* Matched text: the title sits muted, the match is full white and heavier. */
+.ph-row-title--q {
+  color: var(--ph-text-2);
+}
+
+.ph-hit {
+  font-weight: 800;
+  color: var(--ph-text);
+}
+
+.ph-row--active .ph-row-title--q,
+.ph-row--active .ph-hit {
+  color: var(--ph-accent);
+}
+
+/* Top result */
+
+.ph-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--pair-1);
+  text-align: left;
+  transition: transform 150ms var(--ph-ease), background-color 150ms;
+}
+
+.ph-top:active {
+  transform: scale(0.98);
+  background: var(--pair-2);
+}
+
+.ph-top-art {
+  flex-shrink: 0;
+  width: 84px;
+  height: 84px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--ph-cover-bg);
+  color: var(--ph-text-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ph-top-art--round {
+  border-radius: 999px;
+}
+
+.ph-top-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ph-top-title {
+  font-family: "Cabinet Grotesk", -apple-system, system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  color: var(--ph-text);
+}
+
+.ph-top-meta {
+  font-size: 13px;
+  color: var(--ph-text-2);
+}
+
+/* Nothing found */
+
+.ph-find-none {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 56px;
+  text-align: center;
+}
+
+.ph-find-none-title {
+  margin: 0;
+  font-family: "Cabinet Grotesk", -apple-system, system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--ph-text);
+  overflow-wrap: anywhere;
+}
+
+.ph-find-none-sub {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ph-text-3);
+}
+
+.ph-find-none-btn {
+  margin-top: 12px;
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--ph-text);
+  color: var(--ph-bg);
+  font-size: 14px;
+  font-weight: 700;
+  transition: transform 150ms var(--ph-ease);
+}
+
+.ph-find-none-btn:active {
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-find-term-go,
+  .ph-find-term-x,
+  .ph-btile,
+  .ph-top,
+  .ph-find-none-btn {
+    transition: none;
+  }
+
+  .ph-sf-cancel {
+    animation: none;
+  }
+}

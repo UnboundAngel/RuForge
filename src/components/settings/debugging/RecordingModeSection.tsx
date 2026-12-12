@@ -5,7 +5,7 @@ import { SettingItem, SettingsSection } from "../settingsChrome";
 export function RecordingModeSection() {
   const on = useRecordingMode();
   return (
-    <SettingsSection variant="group" title="Recording" keywords="recording demo clip capture cursor smooth scroll">
+    <SettingsSection title="Recording" keywords="recording demo clip capture cursor smooth scroll">
       <SettingItem
         title="Recording mode"
         description="Hides the system cursor and draws a gliding one, and eases mouse wheel scrolling, for screen captures. Resets on restart."

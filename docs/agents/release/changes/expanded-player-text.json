@@ -1,0 +1,6 @@
+{
+  "bump": "patch",
+  "fixed": [
+    "Music: the expanded player no longer leaves an old song's artist and album stuck at the top after a track change"
+  ]
+}

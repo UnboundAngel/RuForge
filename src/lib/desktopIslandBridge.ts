@@ -8,7 +8,10 @@ import type { IslandNotice } from "@/components/island/IslandNoticeContent";
 import type { IslandWatchlist } from "@/components/island/IslandWatchlistContent";
 import type { IslandSkipDir } from "@/components/island/islandSkipMotion";
 import type { ActivityRenderState } from "@/lib/activityTypes";
-import { navigateToActivityOwningSurface } from "@/lib/activityIslandResolve";
+import {
+  navigateToActivityOwningSurface,
+  resolveActivityRenderState,
+} from "@/lib/activityIslandResolve";
 import { startIslandDownload } from "@/lib/islandDownload";
 import { noteIslandSkipDir } from "@/lib/islandSkipDirection";
 import {
@@ -18,7 +21,6 @@ import {
   pushPrivateRecord,
 } from "@/lib/privateMailbox";
 import { getMainPlaybackBridge } from "@/lib/mainPlaybackBridge";
-import { isAudioOnlyPath } from "@/mediaKind";
 import { readPlaybackSpeed } from "@/playbackSpeedStorage";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import {
@@ -154,14 +156,7 @@ export function applyDesktopIslandControl(control: DesktopIslandControl): void {
       return;
     case "openPlayer": {
       const file = st.playingFile;
-      const renderState: ActivityRenderState =
-        st.activityOwner === "video-mini" || st.activityOwner === "music-mini"
-          ? "mini-owned"
-          : !file
-            ? "idle"
-            : isAudioOnlyPath(file.path)
-              ? "main-music"
-              : "main-video";
+      const renderState = resolveActivityRenderState(st.activityOwner, file);
       navigateToActivityOwningSurface(renderState, file?.path, {
         setNavMode: st.setNavMode,
         setActiveTab: st.setActiveTab,

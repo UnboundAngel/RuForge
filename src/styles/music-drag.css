@@ -1,4 +1,4 @@
-/* Song drag preview: follows the cursor on the menus' raised surface. */
+/* Song drag preview: follows the cursor in the Music menus' fill and edge, so a drag reads as the same kit. */
 .rf-music-drag-ghost {
   position: fixed;
   top: 0;
@@ -7,14 +7,14 @@
   pointer-events: none;
   display: flex;
   align-items: center;
-  gap: 10px;
-  max-width: 300px;
-  padding: 6px 16px 6px 6px;
-  border-radius: 12px;
-  background: #282828;
-  border: 1px solid rgb(255 255 255 / 0.12);
-  box-shadow: 0 16px 40px rgb(0 0 0 / 0.6), 0 2px 8px rgb(0 0 0 / 0.4);
-  color: #fff;
+  gap: 9px;
+  max-width: 236px;
+  padding: 4px 12px 4px 4px;
+  border-radius: 10px;
+  background: #0f0f0f;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.5);
+  color: #f5f5f4;
   line-height: 1.25;
   will-change: transform;
 }
@@ -34,12 +34,12 @@ html.rf-music-pointer-dragging * {
   }
 }
 .rf-music-drag-ghost-cover {
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
   border-radius: 6px;
   object-fit: cover;
-  background: #3a3a3a;
+  background: #1c1c1c;
 }
 .rf-music-drag-ghost-covers {
   position: relative;
@@ -47,14 +47,14 @@ html.rf-music-pointer-dragging * {
   display: grid;
 }
 .rf-music-drag-ghost-covers:has(.rf-music-drag-ghost-stacked) {
-  margin: 8px 10px 0 0;
+  margin: 6px 8px 0 0;
 }
 .rf-music-drag-ghost-covers > * {
   grid-area: 1 / 1;
 }
 /* Several songs: earlier covers peek out up and to the right, dimmer the further back. */
 .rf-music-drag-ghost-stacked {
-  translate: calc(var(--depth) * 5px) calc(var(--depth) * -5px);
+  translate: calc(var(--depth) * 4px) calc(var(--depth) * -4px);
   scale: calc(1 - var(--depth) * 0.06);
   filter: brightness(calc(1 - var(--depth) * 0.22));
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.5);
@@ -63,7 +63,7 @@ html.rf-music-pointer-dragging * {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 }
 .rf-music-drag-ghost-title,
 .rf-music-drag-ghost-artist {
@@ -72,12 +72,13 @@ html.rf-music-pointer-dragging * {
   text-overflow: ellipsis;
 }
 .rf-music-drag-ghost-title {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
 }
 .rf-music-drag-ghost-artist {
-  font-size: 12px;
-  color: rgb(255 255 255 / 0.6);
+  font-size: 11.5px;
+  color: #a8a29e;
+  transition: color 120ms ease-out;
 }
 .rf-music-drag-ghost-artist.rf-music-drag-ghost-hint {
   color: var(--music-accent, #ff0033);

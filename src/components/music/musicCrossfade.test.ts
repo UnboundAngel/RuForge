@@ -5,6 +5,7 @@ import {
   musicCrossfadeArmWindowBlown,
   musicCrossfadeEffectiveSec,
   musicCrossfadeEligible,
+  musicCrossfadePlan,
 } from "./musicCrossfade";
 import {
   clampMusicCrossfadeSec,
@@ -46,6 +47,23 @@ describe("musicCrossfadeEligible", () => {
     expect(musicCrossfadeEligible(180, 0, false)).toBe(false);
     expect(musicCrossfadeEligible(MUSIC_CROSSFADE_MIN_SOLO_SEC, 10, false)).toBe(false);
     expect(musicCrossfadeEligible(MUSIC_CROSSFADE_MIN_SOLO_SEC + 0.01, 10, false)).toBe(true);
+  });
+});
+
+describe("musicCrossfadePlan", () => {
+  it("names why a song will not fade, ahead of everything else when off", () => {
+    expect(musicCrossfadePlan(180, 0, true)).toEqual({ kind: "off" });
+    expect(musicCrossfadePlan(180, 10, true)).toEqual({ kind: "loop-one" });
+    expect(musicCrossfadePlan(0, 10, false)).toEqual({ kind: "unknown" });
+    expect(musicCrossfadePlan(MUSIC_CROSSFADE_MIN_SOLO_SEC, 10, false)).toEqual({ kind: "too-short" });
+  });
+
+  it("starts the fade that many seconds before the end, later when the song is short", () => {
+    expect(musicCrossfadePlan(200, 10, false)).toEqual({ kind: "fades", startAt: 190 });
+    expect(musicCrossfadePlan(MUSIC_CROSSFADE_MIN_SOLO_SEC + 4, 10, false)).toEqual({
+      kind: "fades",
+      startAt: MUSIC_CROSSFADE_MIN_SOLO_SEC,
+    });
   });
 });
 

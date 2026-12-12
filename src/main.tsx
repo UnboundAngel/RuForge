@@ -29,9 +29,11 @@ import {
 import { syncMainWindowTransparentFrame } from "./lib/mainWindowFrame";
 import { syncRuforgeAccentCss } from "./accentCss";
 import { loadMergedSettings } from "./store/types";
+import { startEqualizerSync } from "./playback/equalizer/eqSync";
 import "./index.css";
 
 installMotionFrameGuard();
+startEqualizerSync();
 window.addEventListener("beforeunload", clearRuforgeNotificationDismissTimers);
 
 // No native webview menu; surfaces that want one render a house menu. Text fields keep

@@ -1,18 +1,23 @@
-import { useRef } from "react";
-import { Home, Library, Search } from "./icons";
+import { useRef, type CSSProperties } from "react";
+import { Home, Library, RfIcon, Search, type IconifyName } from "./icons";
 import type { Tab } from "../types";
+import "./tabbar.css";
 
-const TABS = [
-  { id: "home", label: "Home", Icon: Home },
+const TABS: readonly { id: Tab; label: string; Icon: typeof Home; filled?: IconifyName }[] = [
+  { id: "home", label: "Home", Icon: Home, filled: "homeFilled" },
   { id: "search", label: "Search", Icon: Search },
   { id: "library", label: "Library", Icon: Library },
-] as const;
+];
 
-/** Compact header pill from desktop Music home, reused as the tab switcher: the active tab carries its label. Drag a finger across it to slide between tabs. */
+/**
+ * Floating icon pill while nothing is loaded; the dock's data-docked turns it into a full-width bar with labels (tabbar.css).
+ * Drag a finger across the bar to slide between tabs.
+ */
 export function TabBar({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
   const dragging = useRef(false);
   const last = useRef<Tab>(tab);
   last.current = tab;
+  const index = Math.max(0, TABS.findIndex((t) => t.id === tab));
 
   const tabAt = (x: number, y: number): Tab | null => {
     const hit = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-tab]");
@@ -23,6 +28,7 @@ export function TabBar({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
     <nav
       className="ph-tabbar"
       aria-label="Sections"
+      style={{ "--tab-i": index } as CSSProperties}
       onPointerDown={(e) => {
         dragging.current = true;
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -35,10 +41,16 @@ export function TabBar({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
           onTab(next);
         }
       }}
-      onPointerUp={() => { dragging.current = false; }}
+      onPointerUp={(e) => {
+        dragging.current = false;
+        // Pointer capture retargets the click to the nav, so a plain tap is resolved here instead of by the button.
+        const hit = tabAt(e.clientX, e.clientY);
+        if (hit && hit !== last.current) onTab(hit);
+      }}
       onPointerCancel={() => { dragging.current = false; }}
     >
-      {TABS.map(({ id, label, Icon }) => {
+      <span className="ph-tabbar-slide" aria-hidden />
+      {TABS.map(({ id, label, Icon, filled }) => {
         const active = tab === id;
         return (
           <button
@@ -51,13 +63,9 @@ export function TabBar({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
             aria-label={label}
           >
             <span className="ph-tabbar-icon">
-              <Icon size={20} strokeWidth={2.25} />
+              {active && filled ? <RfIcon name={filled} size={26} /> : <Icon size={24} strokeWidth={active ? 2.4 : 2} />}
             </span>
-            <span className={`ph-reveal${active ? " ph-reveal--on" : ""}`} aria-hidden>
-              <span className="ph-reveal-clip">
-                <span className="ph-tabbar-label ph-cap">{label}</span>
-              </span>
-            </span>
+            <span className="ph-tabbar-label" aria-hidden>{label}</span>
           </button>
         );
       })}

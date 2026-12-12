@@ -1,0 +1,8 @@
+{
+  "bump": "patch",
+  "added": [
+    "Settings: click anywhere on a setting's row to flip its switch, not just the switch itself",
+    "Settings: every tab uses the same toggles, pickers and dropdowns, and dropdowns size to fit their options",
+    "Settings: the Legacy colors switch previews the look it turns on"
+  ]
+}

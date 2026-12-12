@@ -159,11 +159,7 @@ pub(crate) fn normalize_youtube_id(raw: &str) -> Option<String> {
     if trimmed.is_empty() {
         return None;
     }
-    if trimmed.len() == 11
-        && trimmed
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
-    {
+    if crate::youtube_id::is_video_id(trimmed) {
         return Some(trimmed.to_string());
     }
     let lower = trimmed.to_ascii_lowercase();

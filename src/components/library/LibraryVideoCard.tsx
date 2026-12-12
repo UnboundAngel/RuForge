@@ -10,18 +10,19 @@ import type { MediaFile } from "@/types";
 import { formatStorageSize } from "@/formatStorageSize";
 import { openInFileManager } from "@/openInFileManager";
 import { useRuforgeStore } from "@/store/ruforgeStore";
+import { usePreviewOutput } from "@/playback/loudness/usePreviewOutput";
 import { formatDuration } from "@/components/downloader/downloaderFormat";
 import { useGalleryScrubExtracting } from "@/scrubSpriteGallerySync";
 import {
   MUSIC_MENU_ICON_SIZE,
   MUSIC_MENU_TONES,
   MusicFloatingMenu,
-  MusicMenuFlyoutRow,
   MusicMenuRow,
   MusicMenuSection,
   menuAnchorPoint,
   type MenuAt,
 } from "@/components/music/musicMenuUi";
+import { MusicMenuFlyoutRow } from "@/components/music/musicMenuFlyout";
 import { useChannelFollow } from "@/components/watchlist/useChannelFollow";
 import { cn } from "@/lib/utils";
 import { formatAge, formatViewCount } from "./youtubeFeed";
@@ -87,6 +88,7 @@ export const VideoCard = memo(function VideoCard({
   const previewTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stillPoster = file.thumbnailPath ?? file.ruforgePosterPath;
   const isAudioItem = isAudioOnlyPath(file.path);
+  usePreviewOutput(videoRef, previewActive && !isAudioItem && !menuOpen);
   const title = mediaDisplayTitle(file);
   const youtube = file.youtube;
   const shellOpen = isHovered || menuOpen;
@@ -222,7 +224,7 @@ export const VideoCard = memo(function VideoCard({
 
           {previewActive && !isAudioItem && !menuOpen && (
             <video
-              ref={videoRef}
+              ref={videoRef} crossOrigin="anonymous"
               src={`${convertFileSrc(file.path)}#t=0.1`}
               preload="metadata"
               muted={previewMuted}

@@ -30,7 +30,7 @@ Copy the layout of the big apps, then add a small amount of RuForge.
 - RuForge taste, applied sparingly: tonal flat layers (#121212 panel, #1a1a1a card, #262626 chip, #333 pill), one red accent, art colors sampled into the player backdrop, fast physical motion (transform and opacity only), plain-spoken copy.
 - Do not copy their branding, green, or wording.
 
-Design rules from `.cursor/rules/design-style*.mdc` apply in full: no dividers, no glows, shadows only as a signal, tiered radii (cards 14-16, media 16-20, pills 999, primary CTA 12-14), no letterboxed media, no accent-bar section labels, no decorative color, no bezels or frames around illustrations. Mint (the main agent) does all visual work; never hand styling to a subagent.
+Design rules from `.claude/rules/design-style*.md` apply in full: no dividers, no glows, shadows only as a signal, tiered radii (cards 14-16, media 16-20, pills 999, primary CTA 12-14), no letterboxed media, no accent-bar section labels, no decorative color, no bezels or frames around illustrations. Mint (the main agent) does all visual work; never hand styling to a subagent.
 
 ## Onboarding drawers (`intro.ts`, `components/IntroSheet.tsx`, `IntroArt.tsx`, `intro.css`)
 

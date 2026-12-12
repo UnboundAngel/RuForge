@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { X } from "lucide-react";
 import { DownloaderView } from "../DownloaderView";
+import { SettingsCloseButton } from "../settings/SettingsButton";
 import {
   DownloaderCloseMorph,
   measureDownloaderCloseMorph,
@@ -132,22 +132,18 @@ export function DownloaderOverlay({
               animate={open ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 8, scale: 0.98 }}
               exit={{ opacity: 0, y: 8, scale: 0.98 }}
               transition={motionDuration(reduceMotion, overlayPanelTransition)}
-              className="relative flex h-[min(88vh,52rem)] w-full max-w-[min(90vw,72rem)] flex-col overflow-hidden rounded-[24px] bg-[color:var(--rf-surface)] shadow-[0_16px_48px_rgba(0,0,0,0.45)]"
-              style={{ padding: 7 }}
+              className="rf-dialog-rim relative flex h-[min(88vh,52rem)] w-full max-w-[min(90vw,72rem)] flex-col overflow-hidden shadow-dialog"
               onClick={(e) => e.stopPropagation()}
             >
               <h2 id="rf-downloader-dialog-title" className="sr-only">
                 Downloads
               </h2>
-              <button
-                type="button"
+              <SettingsCloseButton
                 onClick={requestClose}
-                className="absolute right-5 top-5 z-30 rounded-lg p-1.5 text-stone-500 transition-colors hover:text-stone-200 sm:right-7 sm:top-6"
                 aria-label="Minimize downloads"
-              >
-                <X size={18} />
-              </button>
-              <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[18px] bg-[color:var(--rf-surface-deep)]">
+                className="absolute right-5 top-5 z-30 sm:right-7 sm:top-6"
+              />
+              <div className="rf-dialog-well relative flex min-h-0 flex-1 flex-col overflow-hidden">
                 <DownloaderView internalDir={internalDir} storageFull={storageFull} />
               </div>
             </motion.div>

@@ -22,10 +22,6 @@ export function checkIntervalLabel(minutes: number): string {
   return minutes % 60 === 0 ? `Every ${minutes / 60} hours` : `Every ${minutes} minutes`;
 }
 
-export function checkIntervalFromLabel(label: string): number | null {
-  return CHECK_INTERVAL_OPTIONS.find((o) => o.label === label)?.minutes ?? null;
-}
-
 export function setWatchlistAlerts(enabled: boolean): void {
   void useRuforgeStore.getState().updateSetting("watchlistAlerts", enabled);
 }

@@ -152,19 +152,20 @@ export function MusicTopBar({
   const exploreActive = activeView === "explore";
 
   return (
-    <div className="absolute inset-x-0 top-0 z-[60] h-[var(--rf-titlebar-h)] pointer-events-none">
+    // Drag region too: App.tsx's strips stop short of the centered group, so its gaps and the logo margins drag from here.
+    <div className="absolute inset-x-0 top-0 z-[60] h-[var(--rf-titlebar-h)]" data-tauri-drag-region>
       <div className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-auto">
         <span className="rf-music-tooltip-anchor inline-flex" data-tooltip="RuForge Music">
           <RuForgeCaptureTrigger screenLabel={captureScreenLabel} imgClassName="h-7 w-7 rounded-md object-cover" />
         </span>
       </div>
 
-      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-2 pointer-events-auto">
+      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-2 pointer-events-none">
         <button
           type="button"
           onClick={() => onSelect("home")}
           className={cn(
-            "rf-music-tooltip-anchor rf-music-press h-[var(--rf-titlebar-ctl-h)] w-[var(--rf-titlebar-ctl-h)] shrink-0 flex items-center justify-center rounded-full bg-white/[0.08] transition-colors duration-200",
+            "rf-music-tooltip-anchor rf-music-press pointer-events-auto h-[var(--rf-titlebar-ctl-h)] w-[var(--rf-titlebar-ctl-h)] shrink-0 flex items-center justify-center rounded-full bg-white/[0.08] transition-colors duration-200",
             homeActive
               ? "text-[color:var(--music-accent)]"
               : cn("text-white/60 hover:text-white", MUSIC_RED_HOVER),
@@ -176,7 +177,7 @@ export function MusicTopBar({
           <Home size={18} strokeWidth={homeActive ? 2.5 : 2} />
         </button>
 
-        <div className="relative h-[var(--rf-titlebar-ctl-h)] w-[var(--rf-music-search-w)]">
+        <div className="pointer-events-auto relative h-[var(--rf-titlebar-ctl-h)] w-[var(--rf-music-search-w)]">
           <AnimatePresence>
             {open && (
               <MusicSearchSuggestions

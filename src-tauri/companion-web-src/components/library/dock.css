@@ -1,0 +1,88 @@
+/* Library root's compact bar. Opacity and pointer events below are only the resting state; useCategoryCollapse drives them on scroll. */
+
+.ph-lib-dockbg,
+.ph-lib-dock {
+  position: sticky;
+  top: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* Fill under the category rows (z 7), title and icons over them. */
+.ph-lib-dockbg {
+  z-index: 6;
+}
+
+.ph-lib-dock {
+  z-index: 8;
+}
+
+.ph-lib-dock-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(env(safe-area-inset-top) + 96px);
+  background: var(--ph-bg);
+  opacity: 0;
+}
+
+/* Content scrolling under the bar eases out of view instead of meeting a hard edge. */
+.ph-lib-dock-fill::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 18px;
+  background: linear-gradient(var(--ph-bg), transparent);
+}
+
+.ph-lib-dock-title {
+  position: absolute;
+  top: env(safe-area-inset-top);
+  left: 0;
+  right: 0;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ph-text);
+  opacity: 0;
+}
+
+.ph-lib-dock-icons {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 44px);
+  left: 0;
+  right: 0;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 0 max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
+}
+
+.ph-lib-dock-btn {
+  width: 52px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ph-accent);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 150ms var(--ph-ease);
+}
+
+.ph-lib-dock-btn:active {
+  transform: scale(0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-lib-dock-btn {
+    transition: none;
+  }
+}

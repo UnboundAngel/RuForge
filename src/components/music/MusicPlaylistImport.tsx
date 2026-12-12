@@ -4,6 +4,7 @@ import { useShallow } from "zustand/react/shallow";
 import { noteOnboardingEvent } from "@/lib/onboardingConditions";
 import { OVERLAY_Z_CLASS } from "@/lib/overlayZIndex";
 import { cn } from "@/lib/utils";
+import { useAutoClear } from "@/hooks/useAutoClear";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import type { MediaFile } from "@/types";
 import { IMPORT_PROMPT, importPromptFor } from "@/playlistImport/importPrompt";
@@ -69,6 +70,7 @@ function PasteStep() {
   const targetTitle = useImportTargetTitle();
   const library = useMusicLibraryTracks();
   const [copied, setCopied] = useState(false);
+  useAutoClear(copied, setCopied, false, 1800);
   const areaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -81,7 +83,6 @@ function PasteStep() {
       await navigator.clipboard.writeText(targetId ? importPromptFor(importTargetSongs(targetId)) : IMPORT_PROMPT);
       noteOnboardingEvent("import-prompt-copied");
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
     } catch {
       useRuforgeStore.getState().notify("Couldn't copy the prompt", "error");
     }

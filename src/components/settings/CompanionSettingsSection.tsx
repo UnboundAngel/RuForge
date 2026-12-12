@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { SettingsDescription } from "./settingsDescription";
 import { SettingItem, SettingsSection } from "./settingsChrome";
+import { SettingsActionRow, SettingsButtonGroup } from "./SettingsButton";
 import { invoke } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useRuforgeStore } from "../../store/ruforgeStore";
@@ -34,8 +35,7 @@ export const CompanionSettingsSection: React.FC<{ active: boolean }> = ({ active
 
   const refreshStatus = useCallback(async () => {
     try {
-      const next = await invoke<CompanionStatus>("companion_status");
-      setStatus(next);
+      setStatus(await invoke<CompanionStatus>("companion_status"));
     } catch {
       setStatus(null);
     }
@@ -44,34 +44,9 @@ export const CompanionSettingsSection: React.FC<{ active: boolean }> = ({ active
   useEffect(() => {
     if (!active) return;
     void refreshStatus();
-    const id = window.setInterval(() => {
-      void refreshStatus();
-    }, 5000);
+    const id = window.setInterval(() => void refreshStatus(), 5000);
     return () => window.clearInterval(id);
   }, [active, refreshStatus]);
-
-  const handleAcknowledge = () => {
-    void updateSetting("companionServerDisclosureAcknowledged", true);
-  };
-
-  const handleToggle = async () => {
-    if (!settings.companionServerDisclosureAcknowledged) return;
-    setBusy(true);
-    try {
-      if (status?.running) {
-        await invoke("companion_stop");
-        setPairing(null);
-        setQrOpen(false);
-      } else {
-        await invoke("companion_start");
-      }
-      await refreshStatus();
-    } catch (e) {
-      notify(typeof e === "string" ? e : "Companion server request failed.");
-    } finally {
-      setBusy(false);
-    }
-  };
 
   const mintPairing = useCallback(async () => {
     const payload = await invoke<CompanionQrPayload>("companion_qr_payload");
@@ -79,73 +54,57 @@ export const CompanionSettingsSection: React.FC<{ active: boolean }> = ({ active
     return payload;
   }, []);
 
-  const handleRefreshPairing = async () => {
+  /** Runs one server request with the controls disabled; a string error from Rust is shown as is. */
+  const runBusy = (fallback: string, work: () => Promise<unknown>) => () => {
     setBusy(true);
-    try {
-      await mintPairing();
-      notify("Pairing link refreshed.");
-    } catch (e) {
-      notify(typeof e === "string" ? e : "Could not mint pairing link.");
-    } finally {
-      setBusy(false);
-    }
+    void work()
+      .catch((e) => notify(typeof e === "string" ? e : fallback))
+      .finally(() => setBusy(false));
   };
 
-  const handleCopyUrl = async () => {
-    if (!pairing?.url) return;
-    try {
-      await navigator.clipboard.writeText(pairing.url);
-      notify("Pairing link copied.");
-    } catch {
-      notify("Could not copy pairing link.");
+  const handleToggle = runBusy("Companion server request failed.", async () => {
+    if (status?.running) {
+      await invoke("companion_stop");
+      setPairing(null);
+      setQrOpen(false);
+    } else {
+      await invoke("companion_start");
     }
-  };
+    await refreshStatus();
+  });
+
+  const handleRefreshPairing = runBusy("Could not mint pairing link.", async () => {
+    await mintPairing();
+    notify("Pairing link refreshed.");
+  });
 
   // Links work once, so every copy mints a fresh one rather than reusing one Open in web spent.
-  const handleCopyFreshLink = async () => {
-    setBusy(true);
-    try {
-      const payload = await mintPairing();
-      await navigator.clipboard.writeText(payload.url);
-      notify("Pairing link copied. It works once, for 2 minutes.");
-    } catch (e) {
-      notify(typeof e === "string" ? e : "Could not copy pairing link.");
-    } finally {
-      setBusy(false);
-    }
-  };
+  const handleCopyFreshLink = runBusy("Could not copy pairing link.", async () => {
+    const payload = await mintPairing();
+    await navigator.clipboard.writeText(payload.url);
+    notify("Pairing link copied. It works once, for 2 minutes.");
+  });
 
-  const handleOpenWeb = async () => {
-    setBusy(true);
-    try {
-      const payload = pairing ?? (await mintPairing());
-      await openUrl(payload.url);
-    } catch (e) {
-      notify(typeof e === "string" ? e : "Could not open companion link.");
-    } finally {
-      setBusy(false);
-    }
-  };
+  const handleOpenWeb = runBusy("Could not open companion link.", async () => {
+    await openUrl((pairing ?? (await mintPairing())).url);
+  });
 
-  const handleShowQr = async () => {
-    setBusy(true);
-    try {
-      await mintPairing();
-      setQrOpen(true);
-    } catch (e) {
-      notify(typeof e === "string" ? e : "Could not show pairing QR.");
-    } finally {
-      setBusy(false);
-    }
-  };
+  const handleShowQr = runBusy("Could not show pairing QR.", async () => {
+    await mintPairing();
+    setQrOpen(true);
+  });
 
-  const handleOpenLocal = async () => {
+  const handleCopyUrl = () => {
     if (!pairing?.url) return;
-    try {
-      await openUrl(pairing.url);
-    } catch {
-      notify("Could not open companion link.");
-    }
+    navigator.clipboard.writeText(pairing.url).then(
+      () => notify("Pairing link copied."),
+      () => notify("Could not copy pairing link."),
+    );
+  };
+
+  const handleOpenLocal = () => {
+    if (!pairing?.url) return;
+    openUrl(pairing.url).catch(() => notify("Could not open companion link."));
   };
 
   const running = status?.running === true;
@@ -161,7 +120,6 @@ export const CompanionSettingsSection: React.FC<{ active: boolean }> = ({ active
 
   return (
     <SettingsSection
-      variant="group"
       title="Browser companion"
       keywords={KEYWORDS}
       intro={
@@ -172,15 +130,12 @@ export const CompanionSettingsSection: React.FC<{ active: boolean }> = ({ active
       }
     >
       {!acked ? (
-        <SettingItem
+        <SettingsActionRow
           title="Companion server"
           description="Read the note above, then show the controls."
           keywords={KEYWORDS}
-          control={
-            <button type="button" onClick={handleAcknowledge} className="rf-settings-btn">
-              I understand
-            </button>
-          }
+          action="I understand"
+          onAction={() => void updateSetting("companionServerDisclosureAcknowledged", true)}
         />
       ) : (
         <>
@@ -192,7 +147,7 @@ export const CompanionSettingsSection: React.FC<{ active: boolean }> = ({ active
               <Switch
                 checked={running}
                 disabled={busy}
-                onChange={() => void handleToggle()}
+                onChange={handleToggle}
                 label={running ? "Stop companion server" : "Start companion server"}
               />
             }
@@ -204,14 +159,13 @@ export const CompanionSettingsSection: React.FC<{ active: boolean }> = ({ active
                 description="Open the companion in your browser or copy a fresh link."
                 keywords={KEYWORDS}
                 control={
-                  <div className="flex items-center gap-2">
-                    <button type="button" disabled={busy} onClick={() => void handleOpenWeb()} className="rf-settings-btn">
-                      Open in web
-                    </button>
-                    <button type="button" disabled={busy} onClick={() => void handleCopyFreshLink()} className="rf-settings-btn">
-                      Copy link
-                    </button>
-                  </div>
+                  <SettingsButtonGroup
+                    disabled={busy}
+                    actions={[
+                      ["Open in web", handleOpenWeb],
+                      ["Copy link", handleCopyFreshLink],
+                    ]}
+                  />
                 }
               />
               <SettingItem
@@ -219,14 +173,13 @@ export const CompanionSettingsSection: React.FC<{ active: boolean }> = ({ active
                 description={phoneLine}
                 keywords={KEYWORDS}
                 control={
-                  <div className="flex items-center gap-2">
-                    <button type="button" disabled={busy} onClick={() => void handleShowQr()} className="rf-settings-btn">
-                      Pair a phone
-                    </button>
-                    <button type="button" disabled={busy} onClick={() => void handleRefreshPairing()} className="rf-settings-btn">
-                      Refresh link
-                    </button>
-                  </div>
+                  <SettingsButtonGroup
+                    disabled={busy}
+                    actions={[
+                      ["Pair a phone", handleShowQr],
+                      ["Refresh link", handleRefreshPairing],
+                    ]}
+                  />
                 }
               />
             </>
@@ -238,9 +191,9 @@ export const CompanionSettingsSection: React.FC<{ active: boolean }> = ({ active
         onClose={() => setQrOpen(false)}
         pairing={pairing}
         busy={busy}
-        onRefresh={() => void handleRefreshPairing()}
-        onCopyLink={() => void handleCopyUrl()}
-        onOpenLocal={() => void handleOpenLocal()}
+        onRefresh={handleRefreshPairing}
+        onCopyLink={handleCopyUrl}
+        onOpenLocal={handleOpenLocal}
       />
     </SettingsSection>
   );

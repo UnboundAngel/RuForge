@@ -87,6 +87,16 @@ try {
         $companion = Start-Process -FilePath $npm -ArgumentList 'run', 'companion:dev' `
             -WorkingDirectory $repoRoot -NoNewWindow -PassThru
         Set-Content -Path $pidFile -Value $companion.Id -Encoding ASCII
+        # The watcher empties companion-web before its first build, and build.rs panics if
+        # cargo checks during that gap, so tauri starts only once the first build has landed.
+        $companionIndex = Join-Path $repoRoot 'src-tauri/companion-web/index.html'
+        $watchStart = Get-Date
+        $deadline = $watchStart.AddSeconds(90)
+        while ((Get-Date) -lt $deadline -and -not $companion.HasExited) {
+            $index = Get-Item $companionIndex -ErrorAction SilentlyContinue
+            if ($index -and $index.LastWriteTime -ge $watchStart) { break }
+            Start-Sleep -Milliseconds 250
+        }
     }
 
     Write-Host '[dev:app] starting tauri dev' -ForegroundColor Cyan

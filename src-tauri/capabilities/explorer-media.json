@@ -1,0 +1,18 @@
+{
+  "identifier": "explorer-media",
+  "description": "Lets the Explorer's YouTube and YouTube Music pages report what is playing to the Windows media session. One command; Rust checks the webview, host and every field again.",
+  "local": false,
+  "remote": {
+    "urls": [
+      "https://www.youtube.com/**",
+      "https://music.youtube.com/**"
+    ]
+  },
+  "webviews": [
+    "explorer-view",
+    "music-explore-view"
+  ],
+  "permissions": [
+    "explorer-media:allow-report"
+  ]
+}

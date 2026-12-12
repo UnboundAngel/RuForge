@@ -13,6 +13,7 @@ mod tests {
             include_str!("../capabilities/music-explore-webview.json"),
         ),
         ("mini-ghost.json", include_str!("../capabilities/mini-ghost.json")),
+        ("explorer-media.json", include_str!("../capabilities/explorer-media.json")),
         #[cfg(ruforge_games)]
         ("glance-popout.json", include_str!("../capabilities/glance-popout.json")),
         #[cfg(ruforge_games)]

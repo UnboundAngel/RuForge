@@ -2,7 +2,7 @@
 // Only the shell is handled here; API and stream requests go straight to the network; covers use the rf-art cache.
 importScripts("/art-cache.js");
 
-const SHELL = "rf-shell-60943ca45d";
+const SHELL = "rf-shell-b95eb30cf7";
 const ART = "rf-art";
 const ART_PINS = "/__art-pins";
 const ART_MAX_COUNT = 4000;

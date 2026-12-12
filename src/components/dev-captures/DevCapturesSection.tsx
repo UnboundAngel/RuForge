@@ -7,7 +7,6 @@ export function DevCapturesSettingsSection() {
 
   return (
     <SettingsSection
-      variant="group"
       title="Dev captures"
       keywords="screenshot capture annotate diagnostics"
       intro={

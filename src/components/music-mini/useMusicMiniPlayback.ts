@@ -5,7 +5,7 @@ import { emit, listen } from "@tauri-apps/api/event";
 import { applyMediaOutputState } from "@/applyMediaOutputState";
 import { bestCoverPath } from "@/mediaKind";
 import type { MediaFile } from "@/types";
-import { emitActivityHandoffSync } from "@/lib/activityHandoffSync";
+import { useActivityHandoffSync } from "@/hooks/useActivityHandoffSync";
 import { isLocalAbsoluteMediaPath, isLocalMediaFilePayload } from "@/lib/trustedMediaPath";
 import type { PlayInMusicMiniPayload } from "@/playerHandoff";
 import { loopModeFromHandoff } from "@/playerHandoff";
@@ -134,6 +134,7 @@ function beginAtTime(
 export function useMusicMiniPlayback() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [playingFile, setPlayingFile] = useState<MediaFile | null>(null);
+  useActivityHandoffSync("music-mini", audioRef, playingFile);
   const [effectivePlaylist, setEffectivePlaylist] = useState<MediaFile[]>([]);
   const [playlistIndex, setPlaylistIndex] = useState(0);
   const [manualQueue, setManualQueue] = useState<string[]>([]);
@@ -214,7 +215,6 @@ export function useMusicMiniPlayback() {
 
       const path = file.path;
       const needsLoad = loadedPathRef.current !== path;
-      emitActivityHandoffSync("music-mini", file, startTime, shouldPause);
       if (needsLoad) {
         el.pause();
         el.src = convertFileSrc(path);

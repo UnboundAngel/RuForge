@@ -6,7 +6,6 @@ import {
   startTransition,
   useState,
   type CSSProperties,
-  type RefObject,
   type SyntheticEvent,
 } from "react";
 import "./styles.css";
@@ -26,25 +25,26 @@ import {
   writeSidecar,
 } from "./sideData";
 import { isSaved, isSaving, onNotice, runSaveQueue, setReachable, startSave, useOfflineState } from "./offlineStore";
-import { ago, askPersistentStorage, wipeCachedData } from "./storage";
-import { openIntro } from "./intro";
+import { askPersistentStorage, wipeCachedData } from "./storage";
 import { readSettings } from "./settings";
 import { HomeTab } from "./components/HomeTab";
-import { LibraryTab } from "./components/LibraryTab";
-import { SearchView } from "./components/SearchView";
+import { LibraryTab } from "./components/library/LibraryTab";
+import { SearchView } from "./components/search/SearchView";
 import { AnimatePresence, m } from "motion/react";
-import { DetailLayer, DetailPage } from "./components/DetailPage";
+import { PageStack } from "./components/PageStack";
 import { pageFadeTransition } from "./motion";
+import { DockNotes } from "./components/DockNotes";
 import { NowPlayingBar } from "./components/NowPlayingBar";
 import { PlayerSheet } from "./components/PlayerSheet";
 import { QueueSheet } from "./components/QueueSheet";
 import { TabBar } from "./components/TabBar";
 import { PullRing, usePullToRefresh } from "./components/PullToRefresh";
-import { useAppViewport } from "./viewport";
+import { useElementHeight } from "./viewport";
 import { artUrl } from "./components/LazyThumb";
 import { useArtTint } from "./artColor";
 import { pushRecent, readRecent } from "./history";
-import { artistGroups, artistKeyOf, isAudio, type Group } from "./library";
+import { reloadIfNewBuild, useOnResume } from "./shellUpdate";
+import { artistGroups, artistKeyOf, isAudio, type StackPage } from "./library";
 import {
   checkHealth,
   fetchLibrary,
@@ -56,11 +56,11 @@ import {
   postProgress,
 } from "./api";
 import { playsHere } from "./playback";
+import { LIB_SORT_KEY, PLAYER_LOOP_KEY, PLAYER_SB_KEY, PLAYER_SPEED_KEY, readLS, readStoredLoop, readStoredSbEnabled, readStoredSpeed, writeLS } from "./playerPrefs";
 import {
   itemMediaType,
   type CompanionItem,
   type HomeChip,
-  type LibraryChip,
   type LibrarySort,
   type MediaMode,
   type SessionState,
@@ -78,20 +78,8 @@ const PLAYBACK_SPEEDS = [0.75, 1, 1.25, 1.5, 2] as const;
 
 const NOT_SAVED_OFFLINE = "Not saved on this phone. Save it next time you're connected.";
 
-const PLAYER_SPEED_KEY = "rf_companion_player_speed";
-const PLAYER_LOOP_KEY = "rf_companion_player_loop";
-const PLAYER_SB_KEY = "rf_companion_sb_enabled";
-const LIB_SORT_KEY = "rf_companion_lib_sort";
-
 const SESSION_ERRORS = new Set(["no_session", "invalid_session", "session_revoked", "expired"]);
 const SESSION_GATE_CODES = new Set(["session-lost", "expired", "unpaired"]);
-
-function readLS(key: string, fallback: string): string {
-  try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
-}
-function writeLS(key: string, val: string) {
-  try { localStorage.setItem(key, val); } catch {}
-}
 
 function readPairingCode(): string | null {
   try {
@@ -108,19 +96,6 @@ function sessionStateForAuthCode(code: string): SessionState {
   if (code === "expired" || code === "invalid_pairing_code") return "expired";
   if (SESSION_GATE_CODES.has(code)) return code as SessionState;
   return "session-lost";
-}
-
-function readStoredSpeed() {
-  const v = parseFloat(readLS(PLAYER_SPEED_KEY, "1"));
-  return Number.isFinite(v) && v > 0 ? v : 1;
-}
-function readStoredLoop() {
-  const r = readLS(PLAYER_LOOP_KEY, "false");
-  return r === "1" || r === "true";
-}
-function readStoredSbEnabled() {
-  const r = readLS(PLAYER_SB_KEY, "1");
-  return r !== "0" && r !== "false";
 }
 
 function shuffled<T>(list: T[]): T[] {
@@ -147,12 +122,11 @@ export default function App() {
   }, []);
   const [tab, setTab] = useState<Tab>("home");
   const [homeChip, setHomeChip] = useState<HomeChip>("all");
-  const [libChip, setLibChip] = useState<LibraryChip>("songs");
   const [libSort, setLibSortState] = useState<LibrarySort>(() => {
     const v = readLS(LIB_SORT_KEY, "recent");
     return v === "title" || v === "artist" ? v : "recent";
   });
-  const [stack, setStack] = useState<Group[]>([]);
+  const [stack, setStack] = useState<StackPage[]>([]);
   const [recentIds, setRecentIds] = useState<string[]>(readRecent);
   const [query, setQuery] = useState("");
   const [playerOpen, setPlayerOpen] = useState(false);
@@ -380,22 +354,18 @@ export default function App() {
     await loadLibrary(true);
     // The offline flag lands on the next render.
     await new Promise((r) => window.setTimeout(r, 60));
-    flash(offlineModeRef.current ? "Still can't reach your PC." : "Connected to your PC.");
+    // The spinner easing away already says it worked; only a failure needs words.
+    if (offlineModeRef.current) flash("Still can't reach your PC.");
+    else void reloadIfNewBuild();
   }, [loadLibrary, flash]);
   const pull = usePullToRefresh({
-    scrollers: scrollRefs as RefObject<Record<string, HTMLElement | null>>,
     enabled: session === "paired",
     onRefresh: pullRefresh,
   });
 
-  // Home screen apps resume from a frozen state; RuForge may have restarted meanwhile.
-  useEffect(() => {
-    const onVisible = () => {
-      if (document.visibilityState === "visible" && sessionRef.current === "paired") void loadLibrary(true);
-    };
-    document.addEventListener("visibilitychange", onVisible);
-    return () => document.removeEventListener("visibilitychange", onVisible);
-  }, [loadLibrary]);
+  useOnResume(useCallback(() => {
+    if (sessionRef.current === "paired") void loadLibrary(true);
+  }, [loadLibrary]));
 
   useEffect(() => {
     if (session === "paired" && window.location.pathname !== "/paired") {
@@ -844,13 +814,8 @@ export default function App() {
     });
   };
 
-  const openGroup = useCallback((group: Group) => setStack((s) => [...s, group]), []);
+  const openPage = useCallback((page: StackPage) => setStack((s) => [...s, page]), []);
   const popPage = useCallback(() => setStack((s) => s.slice(0, -1)), []);
-  const browseChip = useCallback((chip: LibraryChip) => {
-    setLibChip(chip);
-    setStack([]);
-    setTab("library");
-  }, []);
   const changeLibSort = useCallback((s: LibrarySort) => {
     setLibSortState(s);
     writeLS(LIB_SORT_KEY, s);
@@ -863,22 +828,12 @@ export default function App() {
     (item: CompanionItem) => {
       const key = artistKeyOf(item);
       const group = artistGroups(items.filter((i) => isAudio(i) && playsHere(i))).find((g) => g.key === `artist:${key}`);
-      if (group) openGroup(group);
+      if (group) openPage(group);
     },
-    [items, openGroup],
+    [items, openPage],
   );
 
-  const dockRef = useRef<HTMLElement>(null);
-  const [dockH, setDockH] = useState(0);
-  useEffect(() => {
-    const el = dockRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => setDockH(el.offsetHeight));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [session]);
-
-  const appHeight = useAppViewport();
+  const [dockRef, dockH] = useElementHeight<HTMLElement>(session);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -929,9 +884,8 @@ export default function App() {
     transition: pageFadeTransition,
   });
 
-  const videoMode = (tab === "home" && homeChip === "videos") || (tab === "library" && libChip === "videos");
+  const videoMode = (tab === "home" && homeChip === "videos") || (tab === "library" && stack[stack.length - 1] === "videos");
   const shellStyle = {
-    "--app-h": appHeight ? `${appHeight}px` : undefined,
     "--dock-h": `${dockH}px`,
     ...(tint ? { "--art-deep": tint.deep, "--art-mini": tint.mini } : {}),
   } as CSSProperties;
@@ -947,81 +901,70 @@ export default function App() {
             recentIds={recentIds}
             chip={homeChip}
             activeId={activeId}
+            paused={paused}
             refreshing={refreshing}
             playsHere={playsHereCb}
             onChip={setHomeChip}
+            onSearch={openSearch}
             onPlay={playFrom}
-            onOpen={openGroup}
+            onToggle={togglePlay}
+            onOpen={openPage}
           />
         </m.div>
         <m.div {...view("search")}>
           <SearchView
             items={items}
             query={query}
+            recentIds={recentIds}
             activeId={activeId}
             playsHere={playsHereCb}
             onQuery={setQuery}
             onPlay={playFrom}
-            onOpen={openGroup}
-            onBrowse={browseChip}
+            onOpen={openPage}
           />
         </m.div>
         <m.div {...view("library")}>
           <LibraryTab
             items={items}
-            chip={libChip}
-            sort={libSort}
             activeId={activeId}
             playsHere={playsHereCb}
-            onChip={setLibChip}
-            onSort={changeLibSort}
             onSearch={openSearch}
             onPlay={playFrom}
-            onOpen={openGroup}
+            onOpen={openPage}
           />
         </m.div>
-        <AnimatePresence initial={false}>
-          {stack.map((group, depth) => (
-            <DetailLayer key={`${depth}:${group.key}`} onBack={popPage}>
-              <DetailPage
-                group={group}
-                allItems={items}
-                activeId={activeId}
-                paused={paused}
-                playsHere={playsHereCb}
-                onBack={popPage}
-                onOpen={openGroup}
-                onOpenArtist={openArtistOf}
-                onPlay={playFrom}
-                onShuffle={shuffleFrom}
-                onTogglePlay={togglePlay}
-              />
-            </DetailLayer>
-          ))}
-        </AnimatePresence>
+        <PageStack
+          stack={stack}
+          items={items}
+          activeId={activeId}
+          paused={paused}
+          libSort={libSort}
+          playsHere={playsHereCb}
+          onLibSort={changeLibSort}
+          onBack={popPage}
+          onOpen={openPage}
+          onOpenArtist={openArtistOf}
+          onPlay={playFrom}
+          onShuffle={shuffleFrom}
+          onTogglePlay={togglePlay}
+        />
       </main>
 
       <span className="ph-statusfade" aria-hidden />
       <PullRing ringRef={pull.ringRef} phase={pull.phase} />
       <span className="ph-scrim" aria-hidden />
 
-      <footer className="ph-dock" ref={dockRef}>
-        {offlineMode ? (
-          <button type="button" className="ph-offline-note" onClick={() => openIntro("offline")}>
-            Offline. {catalogAt ? `Library from ${ago(catalogAt)}. ` : ""}
-            {savedIds.size} saved.
-          </button>
-        ) : notice ? (
-          <p className="ph-offline-note" role="status">{notice}</p>
-        ) : null}
-        {pendingSaves > 0 || failedSaves.size > 0 ? (
-          <button type="button" className="ph-offline-note ph-dl-chip" onClick={() => openIntro("storage")}>
-            {pendingSaves > 0 ? `Downloading ${pendingSaves} ${pendingSaves === 1 ? "item" : "items"}` : `${failedSaves.size} failed`}
-          </button>
-        ) : null}
-        {playbackError && !playerOpen ? (
-          <p className="ph-dock-error" role="alert">{playbackError}</p>
-        ) : null}
+      <footer className="ph-dock" ref={dockRef} data-docked={activeItem ? "" : undefined}>
+        <span className="ph-dock-plate" aria-hidden />
+        <DockNotes
+          offline={offlineMode}
+          catalogAt={catalogAt}
+          savedCount={savedIds.size}
+          notice={notice}
+          pendingSaves={pendingSaves}
+          failedCount={failedSaves.size}
+          error={playerOpen ? null : playbackError}
+        />
         <AnimatePresence initial={false}>
           {activeItem ? (
             <NowPlayingBar

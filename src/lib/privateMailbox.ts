@@ -11,7 +11,8 @@ export type MailboxSlotKey =
   | "desktop-island-state"
   | "game-state"
   | "game-overlay-fg"
-  | "game-overlay-state";
+  | "game-overlay-state"
+  | "activity-handoff";
 export type MailboxQueueKey =
   | "notification-center-record"
   | "notify-overlay-action"

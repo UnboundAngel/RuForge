@@ -4,13 +4,23 @@ import { execFileSync } from 'node:child_process';
 import { loadRegistry, matchTrigger, root, normalizeUtterance } from './lib.mjs';
 
 const argv = process.argv.slice(2);
-const msgFlag = argv.findIndex((a) => a === '-m' || a === '--message');
-const commitMessage = msgFlag >= 0 ? (argv[msgFlag + 1] || '').trim() : '';
-if (msgFlag >= 0) argv.splice(msgFlag, 2);
+const env = { ...process.env };
+function takeFlag(names, envKey, hasValue = true) {
+  const at = argv.findIndex((a) => names.includes(a));
+  if (at < 0) return;
+  const value = hasValue ? (argv[at + 1] || '').trim() : '1';
+  argv.splice(at, hasValue ? 2 : 1);
+  if (value) env[envKey] = value;
+}
+takeFlag(['-m', '--message'], 'RUFORGE_COMMIT_MSG');
+takeFlag(['--none'], 'RUFORGE_CHANGELOG_NONE');
+takeFlag(['--fix-shipped'], 'RUFORGE_FIX_SHIPPED', false);
 
 const utterance = argv.join(' ').trim();
 if (!utterance) {
-  console.error('usage: node scripts/triggers/run.mjs "<utterance>" [-m "<commit message>"]');
+  console.error(
+    'usage: node scripts/triggers/run.mjs "<utterance>" [-m "<commit message>"] [--none "<why users notice nothing>"] [--fix-shipped]',
+  );
   process.exit(1);
 }
 
@@ -36,5 +46,5 @@ console.log(`matched ${trigger.id} (${trigger.script})`);
 execFileSync(process.execPath, [join(root, trigger.script)], {
   cwd: root,
   stdio: 'inherit',
-  env: commitMessage ? { ...process.env, RUFORGE_COMMIT_MSG: commitMessage } : process.env,
+  env,
 });

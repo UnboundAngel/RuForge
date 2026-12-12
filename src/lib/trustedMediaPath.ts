@@ -1,4 +1,4 @@
-import { mediaPathsMatch } from "@/lib/mediaPathMatch";
+import { findByPath, mediaPathKey, mediaPathsMatch } from "@/lib/mediaPathMatch";
 import type { GalleryEntry, MediaFile } from "@/types";
 
 /**
@@ -35,20 +35,39 @@ export function isLocalMediaFilePayload(file: unknown): file is MediaFile {
 export type KnownMediaSources = {
   entries: GalleryEntry[];
   files: Array<MediaFile | null | undefined>;
+  /** Whole playlists, looked up through the cached per-array path index. */
+  lists?: ReadonlyArray<readonly MediaFile[]>;
 };
+
+const entryIndexes = new WeakMap<readonly GalleryEntry[], Map<string, MediaFile>>();
+
+/** Library path -> file, built once per entries array (the store replaces it, never mutates). */
+function indexEntries(entries: readonly GalleryEntry[]): Map<string, MediaFile> {
+  let index = entryIndexes.get(entries);
+  if (!index) {
+    index = new Map();
+    for (const entry of entries) {
+      const items = entry.kind === "media" ? [entry] : entry.items;
+      for (const item of items) {
+        const key = mediaPathKey(item.path);
+        if (!index.has(key)) index.set(key, item);
+      }
+    }
+    entryIndexes.set(entries, index);
+  }
+  return index;
+}
 
 export function findKnownMediaFile(path: unknown, sources: KnownMediaSources): MediaFile | null {
   if (!isLocalAbsoluteMediaPath(path)) return null;
-  for (const entry of sources.entries) {
-    if (entry.kind === "media") {
-      if (mediaPathsMatch(entry.path, path)) return entry;
-      continue;
-    }
-    const hit = entry.items.find((item) => mediaPathsMatch(item.path, path));
-    if (hit) return hit;
-  }
+  const inLibrary = indexEntries(sources.entries).get(mediaPathKey(path));
+  if (inLibrary) return inLibrary;
   for (const file of sources.files) {
     if (file && mediaPathsMatch(file.path, path)) return file;
+  }
+  for (const list of sources.lists ?? []) {
+    const hit = findByPath(list, path);
+    if (hit) return hit;
   }
   return null;
 }

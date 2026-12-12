@@ -8,41 +8,24 @@ import {
   root,
   syncFetch,
 } from './lib.mjs';
-import {
-  SHIPPED_LOG,
-  deriveCommitMessage,
-  parseNumstat,
-  shippedEntriesAdded,
-} from './commit-message.mjs';
+import { deriveCommitMessage, parseNumstat } from './commit-message.mjs';
+import { gateStaged, stagedChangeLines } from './change-gate.mjs';
+import { publishUpcoming, refreshUpcoming } from './publish-upcoming.mjs';
 
-function sh(cmd, opts = {}) {
-  return execFileSync(cmd, {
-    cwd: root,
-    encoding: 'utf8',
-    shell: true,
-    stdio: opts.stdio || ['ignore', 'pipe', 'pipe'],
-  }).trim();
-}
-
-function commitMessageFromDiff() {
+function commitMessageFromDiff(trailer) {
   const numstat = parseNumstat(run(['diff', '--cached', '--numstat']));
   if (!numstat.length) return null;
   const args = process.argv.slice(2);
   if (args[0] === '-m' || args[0] === '--message') args.shift();
   const forced = process.env.RUFORGE_COMMIT_MSG || args.join(' ').trim();
-  if (forced) return forced;
-  const safe = (args) => {
-    try {
-      return run(args);
-    } catch {
-      return '';
-    }
-  };
-  return deriveCommitMessage({
-    numstat,
-    shipped: shippedEntriesAdded(safe(['diff', '--cached', '-U0', '--', SHIPPED_LOG])),
-    stat: safe(['diff', '--cached', '--stat']),
-  });
+  let stat = '';
+  try {
+    stat = run(['diff', '--cached', '--stat']);
+  } catch {
+    // the subject still stands without a stat
+  }
+  const msg = forced || deriveCommitMessage({ numstat, lines: stagedChangeLines(), stat });
+  return trailer ? `${msg}\n\n${trailer}` : msg;
 }
 
 ensureRemotes();
@@ -53,9 +36,20 @@ if (!branch) {
 }
 
 // Shrunk files lock in their new size so the baseline only ever goes down.
-execFileSync('node', ['scripts/file-size-check.mjs', '--tighten'], { cwd: root, stdio: 'inherit' });
+for (const check of ['file-size-check.mjs', 'dup-check.mjs', 'text-check.mjs', 'knip-check.mjs', 'lint-check.mjs', 'complexity-check.mjs']) {
+  execFileSync('node', [`scripts/${check}`, '--tighten'], { cwd: root, stdio: 'inherit' });
+}
+refreshUpcoming();
 run(['add', '-A']);
-const msg = commitMessageFromDiff();
+const gate = gateStaged({
+  none: process.env.RUFORGE_CHANGELOG_NONE || '',
+  fixShipped: process.env.RUFORGE_FIX_SHIPPED === '1',
+});
+if (!gate.ok && process.env.RUFORGE_WIP !== '1') {
+  console.error(`\nnot committed:\n${gate.message}`);
+  process.exit(1);
+}
+const msg = commitMessageFromDiff(gate.trailer);
 if (msg) {
   execFileSync('git', ['commit', '-m', msg], { cwd: root, stdio: 'inherit' });
 } else {
@@ -92,6 +86,7 @@ try {
 }
 
 console.log(`pushed ${branch} @ ${shortHash()}`);
+if (branch === 'main') publishUpcoming();
 
 // Other machines and cloud agents start from sync/main, so a branch push alone leaves them behind.
 if (branch !== 'main') {

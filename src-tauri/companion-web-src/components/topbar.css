@@ -1,0 +1,138 @@
+/* Home's top bar, shaped after the bars in Instagram, Claude and TikTok:
+   dark round buttons on the ends, a centered title, and plain-word tabs underneath. */
+
+.ph-tb {
+  --tb-row: 52px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding-top: env(safe-area-inset-top);
+  background: var(--ph-bg);
+  transition: transform 260ms var(--ph-ease);
+}
+
+.ph-tb--tucked {
+  transform: translateY(calc(-1 * var(--tb-row)));
+}
+
+.ph-tb-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: var(--tb-row);
+  padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+  transition: opacity 200ms var(--ph-ease);
+}
+
+.ph-tb--tucked .ph-tb-row {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ph-tb-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ph-tb-side--end {
+  justify-content: flex-end;
+}
+
+.ph-tb-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  object-fit: cover;
+  background: var(--ph-surface-2);
+  -webkit-user-drag: none;
+}
+
+.ph-tb-title {
+  margin: 0;
+  font-family: "Cabinet Grotesk", -apple-system, system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ph-text);
+  white-space: nowrap;
+}
+
+.ph-tb-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--pair-2);
+  color: var(--ph-text);
+  transition: transform 150ms var(--ph-ease), background-color 150ms;
+}
+
+.ph-tb-btn:active {
+  transform: scale(0.94);
+  background: var(--pair-3);
+}
+
+.ph-tb-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 22px;
+  height: 44px;
+  padding: 0 max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ph-tb-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.ph-tb-tab {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ph-text-3);
+  transition: color 200ms var(--ph-ease), transform 150ms var(--ph-ease);
+}
+
+.ph-tb-tab:active {
+  transform: scale(0.96);
+}
+
+.ph-tb-tab--on {
+  color: var(--ph-text);
+  font-weight: 700;
+}
+
+.ph-tb-tab::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 22px;
+  height: 3px;
+  margin-left: -11px;
+  border-radius: 999px;
+  background: var(--ph-text);
+  transform: scaleX(0);
+  transition: transform 220ms var(--ph-ease);
+}
+
+.ph-tb-tab--on::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-tb,
+  .ph-tb-row,
+  .ph-tb-btn,
+  .ph-tb-tab,
+  .ph-tb-tab::after {
+    transition: none;
+  }
+}

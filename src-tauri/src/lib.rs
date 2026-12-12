@@ -34,8 +34,11 @@ mod webview_permissions;
 mod file_drop;
 mod webview_trust;
 mod tools;
+mod youtube_id;
 mod ytdlp_binary;
 mod ytdlp_rate_limit;
+#[cfg(windows)]
+mod media_controls;
 #[cfg(windows)]
 mod taskbar_thumbbar;
 #[cfg(windows)]
@@ -51,8 +54,8 @@ use tauri::{Emitter, EventTarget, Listener, Manager};
 use crate::app_state::AppConfig;
 use crate::commands::deno_update::{download_deno, get_deno_status};
 use crate::commands::media_engine_cmd::{
-    media_engine_cancel_job, media_engine_get_job, media_engine_inspect,
-    media_engine_list_jobs, media_engine_runtime_status, media_engine_start_download,
+    media_engine_cancel_job, media_engine_get_job, media_engine_list_jobs,
+    media_engine_runtime_status,
 };
 use crate::commands::dev_captures::{
     capture_main_window_dev, delete_dev_captures, dev_captures_folder_path, list_dev_captures,
@@ -219,8 +222,6 @@ macro_rules! invoke_handler_with {
             start_download_job,
             pause_download_job,
             stop_all_active_download_jobs,
-            media_engine_inspect,
-            media_engine_start_download,
             media_engine_get_job,
             media_engine_cancel_job,
             media_engine_runtime_status,
@@ -379,6 +380,8 @@ macro_rules! invoke_handler_with {
             crate::discord_rpc::commands::discord_rpc_status,
             #[cfg(windows)]
             taskbar_thumbbar::sync_taskbar_transport,
+            #[cfg(windows)]
+            media_controls::media_controls_sync,
             $($games)*
         ]
     };
@@ -416,6 +419,11 @@ pub fn run() {
             // `tauri-plugin-single-instance` with the `deep-link` feature forwards argv to
             // `tauri-plugin-deep-link`, which emits `deep-link://new-url` on the running instance.
         }));
+    }
+
+    #[cfg(windows)]
+    {
+        builder = builder.plugin(media_controls::explorer::init());
     }
 
     builder = builder
@@ -464,6 +472,9 @@ pub fn run() {
         .setup(|app| {
             let setup_started = std::time::Instant::now();
             let handle = app.handle().clone();
+            handle
+                .state::<crate::discord_rpc::DiscordRpcState>()
+                .attach(handle.clone());
             crate::ytdlp_binary::start_userdata_ytdlp_reconcile(&handle);
 
             // Rust is the sole authority for library config + index. Seed/load
@@ -599,6 +610,10 @@ pub fn run() {
             if window.label() == "mini" && matches!(event, tauri::WindowEvent::Destroyed) {
                 use tauri_plugin_global_shortcut::GlobalShortcutExt;
                 let _ = window.app_handle().global_shortcut().unregister_all();
+            }
+            #[cfg(windows)]
+            if matches!(event, tauri::WindowEvent::Destroyed) {
+                media_controls::window_destroyed(window.label());
             }
             if window.label() == "main" {
                 match event {

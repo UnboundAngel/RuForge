@@ -6,6 +6,7 @@ import {
   peekAnalyserGraph,
   reconnectAnalyserPlaybackRoute,
   releaseAnalyserGraph,
+  setAnalyserFadeCompanion,
 } from "@/audioAnalyserGraph";
 import { applyAudioOutputSink } from "@/audioOutputDevices";
 import { applyMediaOutputState, mediaOutputGain } from "@/applyMediaOutputState";
@@ -17,6 +18,7 @@ import {
 } from "@/chapters";
 import { flattenGalleryScanToMediaFiles } from "@/galleryScan";
 import { noteIslandSkipDir } from "@/lib/islandSkipDirection";
+import { findByPath, indexOfPath } from "@/lib/mediaPathMatch";
 import { isAudioOnlyPath } from "@/mediaKind";
 import {
   writeMusicPlaybackSession,
@@ -30,7 +32,6 @@ import {
   musicAdvanceLoopOpts,
   resolveMusicNextTrack,
   resolveMusicPrevTrack,
-  type MusicAdvanceNextResult,
 } from "./musicAdvanceQueue";
 import {
   beginListenSession,
@@ -41,6 +42,7 @@ import {
   setPendingListenEndReason,
   takePendingListenEndReason,
 } from "@/lib/musicListenSession";
+import { prefetchLoudnessProfile, primeVolumeLeveling } from "@/playback/loudness/volumeLeveler";
 import { primaryArtist } from "./musicArtist";
 import { musicTrackIdentityKey } from "./musicShelfDedup";
 import {
@@ -55,6 +57,11 @@ import {
   musicCrossfadeArmWindowBlown,
   musicCrossfadeEffectiveSec,
   musicCrossfadeEligible,
+  OVERLAP_ABORTABLE,
+  unloadAudioEl,
+  type CrossfadeAbortReason,
+  type CrossfadePhase,
+  type PendingCrossfade,
 } from "./musicCrossfade";
 import {
   MUSIC_CROSSFADE_PRELOAD_LEAD_SEC,
@@ -64,37 +71,6 @@ import {
 
 const DUCK_OUT_SEC = 0.008;
 const DUCK_IN_SEC = 0.012;
-
-type CrossfadePhase = "idle" | "preloading" | "overlapping";
-
-type CrossfadeAbortReason =
-  | "user-skip"
-  | "user-seek"
-  | "stop"
-  | "handoff"
-  | "loop-one"
-  | "crossfade-off"
-  | "preload-cancel";
-
-const OVERLAP_ABORTABLE: ReadonlySet<CrossfadeAbortReason> = new Set([
-  "user-skip",
-  "user-seek",
-  "stop",
-  "handoff",
-  "loop-one",
-  "crossfade-off",
-]);
-
-type PendingCrossfade = {
-  generation: number;
-  file: MediaFile;
-  fadeSec: number;
-  fromResolve: MusicAdvanceNextResult | null;
-  fromEndless: {
-    folderAudioPlaylistAfter: MediaFile[];
-    endlessFromIndex: number;
-  } | null;
-};
 
 type PendingMusicResume = {
   currentTime: number;
@@ -319,10 +295,7 @@ export function useMusicPlayback(
   const clearSecondary = useCallback(() => {
     const sec = getSecondary();
     if (!sec) return;
-    sec.pause();
-    releaseAnalyserGraph(sec, true);
-    sec.removeAttribute("src");
-    sec.load();
+    unloadAudioEl(sec);
     secondaryReadyRef.current = false;
     secondaryGainRef.current = 0;
     applyElOutput(sec, 0);
@@ -342,12 +315,8 @@ export function useMusicPlayback(
     }
     const outgoing = outgoingElRef.current;
     outgoingElRef.current = null;
-    if (outgoing && outgoing !== getPrimary()) {
-      outgoing.pause();
-      releaseAnalyserGraph(outgoing, true);
-      outgoing.removeAttribute("src");
-      outgoing.load();
-    }
+    setAnalyserFadeCompanion(null);
+    if (outgoing && outgoing !== getPrimary()) unloadAudioEl(outgoing);
     clearSecondary();
     primaryGainRef.current = 1;
     applyPrimaryOutput();
@@ -379,20 +348,14 @@ export function useMusicPlayback(
 
   const effectivePlaylist = useMemo(() => {
     if (!playingFile) return [];
-    if (folderAudioPlaylist.some((f) => f.path === playingFile.path)) {
-      return folderAudioPlaylist;
-    }
-    if (libraryAudio.some((f) => f.path === playingFile.path)) {
-      return libraryAudio;
-    }
+    if (indexOfPath(folderAudioPlaylist, playingFile.path) >= 0) return folderAudioPlaylist;
+    if (indexOfPath(libraryAudio, playingFile.path) >= 0) return libraryAudio;
     return [playingFile];
   }, [playingFile, folderAudioPlaylist, libraryAudio]);
   const effectivePlaylistRef = useRef(effectivePlaylist);
   effectivePlaylistRef.current = effectivePlaylist;
 
-  const playlistIndex = playingFile
-    ? effectivePlaylist.findIndex((f) => f.path === playingFile.path)
-    : -1;
+  const playlistIndex = playingFile ? indexOfPath(effectivePlaylist, playingFile.path) : -1;
   const playlistIndexRef = useRef(playlistIndex);
   playlistIndexRef.current = playlistIndex;
 
@@ -433,10 +396,8 @@ export function useMusicPlayback(
 
   const finishOutgoingAfterRamp = useCallback((outgoing: HTMLAudioElement | null) => {
     if (!outgoing) return;
-    outgoing.pause();
-    releaseAnalyserGraph(outgoing, true);
-    outgoing.removeAttribute("src");
-    outgoing.load();
+    setAnalyserFadeCompanion(null);
+    unloadAudioEl(outgoing);
     applyElOutput(outgoing, 0);
     transitionFromPathRef.current = null;
   }, [applyElOutput]);
@@ -495,8 +456,7 @@ export function useMusicPlayback(
       playingFromManualQueue: playingFromManualQueueRef.current,
       manualQueueContextIndex: manualQueueContextIndexRef.current,
     };
-    const resolveFromPlaylist = (path: string): MediaFile | null =>
-      playlist.find((f) => f.path === path) ?? null;
+    const resolveFromPlaylist = (path: string) => findByPath(playlist, path);
     const resolved = resolveMusicNextTrack(
       advanceState,
       resolveFromPlaylist,
@@ -579,6 +539,7 @@ export function useMusicPlayback(
         }
 
         outgoingElRef.current = outgoing;
+        setAnalyserFadeCompanion(outgoing);
         primaryIsARef.current = !primaryIsARef.current;
         setPrimaryIsA(primaryIsARef.current);
         primaryPathRef.current = pending.file.path;
@@ -675,6 +636,7 @@ export function useMusicPlayback(
       sec.playbackRate = playbackSpeedRef.current;
       sec.load();
       void applyAudioOutputSink(sec);
+      primeVolumeLeveling(sec, pending.file.path);
       applyElOutput(sec, 0);
       const markReady = () => {
         if (pendingRef.current?.generation !== pending.generation) return;
@@ -780,8 +742,12 @@ export function useMusicPlayback(
       setCurrentTime(0);
       setDuration(0);
       void applyAudioOutputSink(el);
+      primeVolumeLeveling(el, path);
       applyElOutput(el, 1);
       setAudioEl(el);
+      // Skipping ahead then finds its profile cached and starts leveled from the first sample.
+      const upcoming = peekNextForCrossfade();
+      if (upcoming?.fromResolve) prefetchLoudnessProfile(upcoming.file.path);
     }
 
     el.loop = loopMode === "one";
@@ -830,6 +796,7 @@ export function useMusicPlayback(
     getPrimary,
     getSecondary,
     mediaEpoch,
+    peekNextForCrossfade,
     tryApplyPendingResume,
   ]);
 
@@ -1063,9 +1030,7 @@ export function useMusicPlayback(
       manualQueueContextIndex,
     };
 
-    const resolveFromLibrary = (path: string): MediaFile | null => {
-      return effectivePlaylist.find((f) => f.path === path) ?? null;
-    };
+    const resolveFromLibrary = (path: string) => findByPath(effectivePlaylist, path);
 
     const result = resolveMusicNextTrack(advanceState, resolveFromLibrary, advanceLoopOpts);
     if (!result) return;
@@ -1221,8 +1186,7 @@ export function useMusicPlayback(
       manualQueueContextIndex,
     };
 
-    const resolveFromPlaylist = (path: string): MediaFile | null =>
-      effectivePlaylist.find((f) => f.path === path) ?? null;
+    const resolveFromPlaylist = (path: string) => findByPath(effectivePlaylist, path);
     const result = resolveMusicNextTrack(advanceState, resolveFromPlaylist, advanceLoopOpts);
 
     if (result) {

@@ -1,0 +1,132 @@
+//! The Windows media session (volume flyout, media keys, apps that read "now playing").
+//!
+//! Chromium registers its own session from the WebView2 process, so Windows names it
+//! "msedgewebview2.exe". Every webview turns that off (`HardwareMediaKeyHandling` in
+//! `hardware_acceleration.rs`) and this one is registered on the main window instead, which
+//! carries RuForge's AppUserModelID and so resolves to the Start menu shortcut's name and icon.
+//! The players report through `media_controls_sync`, the Explorer through `explorer`.
+
+#![cfg(windows)]
+
+pub mod explorer;
+mod smtc;
+
+use std::sync::mpsc::Sender;
+use std::sync::{Mutex, OnceLock};
+
+use serde::{Deserialize, Serialize};
+use tauri::path::SafePathBuf;
+use tauri::{AppHandle, Manager, WebviewWindow};
+
+pub const MEDIA_CONTROL_EVENT: &str = "ruforge:media-control";
+
+/// Windows that play media themselves: main, the video mini and the music mini.
+const PLAYER_LABELS: &[&str] = &["main", "mini", "music-mini"];
+
+const COVER_EXTENSIONS: &[&str] = &["jpg", "jpeg", "png", "webp", "bmp", "gif"];
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NowPlaying {
+    pub title: String,
+    pub artist: String,
+    pub cover_path: Option<String>,
+    /// Only the Explorer bridge sets this, after checking the host.
+    #[serde(skip)]
+    pub cover_url: Option<String>,
+    pub playing: bool,
+    pub position: f64,
+    pub duration: f64,
+    pub can_prev: bool,
+    pub can_next: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(tag = "type", rename_all = "camelCase")]
+pub enum MediaControlAction {
+    Play,
+    Pause,
+    Stop,
+    Prev,
+    Next,
+    Seek { seconds: f64 },
+}
+
+struct Update {
+    label: String,
+    state: Option<NowPlaying>,
+}
+
+static WORKER: OnceLock<Mutex<Sender<Update>>> = OnceLock::new();
+
+/// One session for the whole app; the window that last reported playback owns it, and button
+/// presses go back to that window only.
+#[tauri::command]
+pub fn media_controls_sync(
+    app: AppHandle,
+    window: WebviewWindow,
+    state: Option<NowPlaying>,
+) -> Result<(), String> {
+    let label = window.label().to_string();
+    if !PLAYER_LABELS.contains(&label.as_str()) {
+        return Err("not a player window".into());
+    }
+    let state = state.map(|mut s| {
+        s.cover_path = s.cover_path.filter(|p| is_allowed_cover(&app, p));
+        s
+    });
+    submit(&app, label, state)
+}
+
+fn submit(app: &AppHandle, label: String, state: Option<NowPlaying>) -> Result<(), String> {
+    let sender = WORKER
+        .get_or_init(|| Mutex::new(smtc::spawn(app.clone())))
+        .lock()
+        .map_err(|_| "media controls lock poisoned")?;
+    sender
+        .send(Update { label, state })
+        .map_err(|_| "media controls stopped".into())
+}
+
+/// Drops the session when a window that may own it dies. Owner-checked in the worker, so any
+/// label is safe; nothing is started if no session was ever created.
+pub fn window_destroyed(label: &str) {
+    if !PLAYER_LABELS.contains(&label) && !explorer::is_explorer_label(label) {
+        return;
+    }
+    if let Some(sender) = WORKER.get().and_then(|w| w.lock().ok()) {
+        let _ = sender.send(Update { label: label.to_string(), state: None });
+    }
+}
+
+/// Only an image the asset protocol would already serve to the page reaches the shell.
+fn is_allowed_cover(app: &AppHandle, path: &str) -> bool {
+    let has_image_ext = std::path::Path::new(path)
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| COVER_EXTENSIONS.iter().any(|x| x.eq_ignore_ascii_case(e)));
+    has_image_ext
+        && SafePathBuf::new(path.into()).is_ok()
+        && app.asset_protocol_scope().is_allowed(path)
+        && std::path::Path::new(path).is_file()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn now_playing_reads_camel_case() {
+        let s: NowPlaying = serde_json::from_str(
+            r#"{"title":"t","artist":"a","coverPath":null,"playing":true,"position":1.5,"duration":10,"canPrev":false,"canNext":true}"#,
+        )
+        .unwrap();
+        assert!(s.playing && s.can_next && !s.can_prev);
+    }
+
+    #[test]
+    fn seek_action_is_tagged() {
+        let json = serde_json::to_string(&MediaControlAction::Seek { seconds: 2.0 }).unwrap();
+        assert_eq!(json, r#"{"type":"seek","seconds":2.0}"#);
+    }
+}

@@ -16,17 +16,27 @@ import {
   PictureInPicture2,
   Repeat,
   Settings2,
+  SlidersHorizontal,
   Sparkles,
   AppWindow,
   type LucideIcon,
 } from "lucide-react";
+import type { ComponentType } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { setNotificationPopoverOpen, setNotificationTab } from "@/notifications/notificationCenterStore";
 import { useRuforgeStore } from "@/store/ruforgeStore";
+import type { SettingsTab } from "@/store/types";
+import { BrandIcon } from "../icons/BrandIcon";
 import { revealAnchor } from "./revealAnchor";
 
 export type AreaClip = { src: string; poster: string };
-export type Area = { Icon: LucideIcon; go?: () => void; cta?: string; clip?: AreaClip };
+type AreaIcon = LucideIcon | ComponentType<{ size?: number; className?: string }>;
+export type Area = { Icon: AreaIcon; go?: () => void; cta?: string; clip?: AreaClip };
+
+// Filled marks read heavier than stroked ones, so the logo sits a touch smaller to match.
+const DiscordMark = ({ size = 16, className }: { size?: number; className?: string }) => (
+  <BrandIcon name="discord" size={Math.round(size * 0.9)} className={className} />
+);
 
 function toLibrary(): void {
   const s = useRuforgeStore.getState();
@@ -34,13 +44,24 @@ function toLibrary(): void {
   s.setActiveTab("media");
 }
 
+function toSettings(tab: SettingsTab, anchor?: string): void {
+  const s = useRuforgeStore.getState();
+  s.setSettingsTab(tab);
+  s.openSettings();
+  if (anchor) revealAnchor(anchor);
+}
+
 /** Starts the library pass and opens Settings > Playback, where the leveling row shows its progress. */
 function measureLibrary(): void {
   const s = useRuforgeStore.getState();
   if ((s.settings.volumeLeveling ?? "dynamic") !== "off") void invoke("loudness_measure_library").catch(() => {});
-  s.setSettingsTab("playback");
-  s.openSettings();
-  revealAnchor("volume-leveling");
+  toSettings("playback", "volume-leveling");
+}
+
+function toExplorer(): void {
+  const s = useRuforgeStore.getState();
+  s.setNavMode("default");
+  s.setActiveTab("explorer");
 }
 
 function toPlaylists(): void {
@@ -89,37 +110,16 @@ export const AREAS: Record<string, Area> = {
     },
     cta: "Open downloader",
   },
-  shortcuts: {
-    Icon: Keyboard,
-    go: () => {
-      const s = useRuforgeStore.getState();
-      s.setSettingsTab("shortcuts");
-      s.openSettings();
-    },
-    cta: "Open shortcuts",
-  },
-  appearance: {
-    Icon: Palette,
-    go: () => {
-      const s = useRuforgeStore.getState();
-      s.setSettingsTab("appearance");
-      s.openSettings();
-    },
-    cta: "Open Appearance",
-  },
+  shortcuts: { Icon: Keyboard, go: () => toSettings("shortcuts"), cta: "Open shortcuts" },
+  appearance: { Icon: Palette, go: () => toSettings("appearance"), cta: "Open Appearance" },
+  equalizer: { Icon: SlidersHorizontal, go: () => toSettings("playback", "equalizer"), cta: "Open Equalizer" },
+  discord: { Icon: DiscordMark, go: () => toSettings("general", "discord"), cta: "Open Discord settings" },
+  explorer: { Icon: Compass, go: toExplorer, cta: "Open YouTube" },
   "volume leveling": { Icon: AudioLines, go: measureLibrary, cta: "Even out older files" },
   "mini player": { Icon: PictureInPicture2 },
   window: { Icon: AppWindow },
   island: { Icon: PanelTop },
-  "dynamic island": {
-    Icon: PanelTop,
-    go: () => {
-      const s = useRuforgeStore.getState();
-      s.setSettingsTab("appearance");
-      s.openSettings();
-    },
-    cta: "Open Appearance",
-  },
+  "dynamic island": { Icon: PanelTop, go: () => toSettings("appearance"), cta: "Open Appearance" },
   games: { Icon: Gamepad2 },
   "from the dev": {
     Icon: Megaphone,

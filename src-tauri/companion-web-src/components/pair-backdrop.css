@@ -1,0 +1,121 @@
+/* Onboarding backdrop: a slow, tilted wall of cover-like tiles over a drifting red mesh.
+   It sits behind the pair column and gets darker where the content is, so text never fights it. */
+
+.pair-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--pair-0);
+}
+
+.pair-bg-mesh {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(40% 32% at 22% 18%, rgba(255, 0, 51, 0.32), transparent 70%),
+    radial-gradient(46% 36% at 82% 72%, rgba(150, 12, 70, 0.34), transparent 70%),
+    radial-gradient(38% 30% at 60% 40%, rgba(255, 110, 70, 0.14), transparent 70%);
+  animation: pair-bg-drift 22s ease-in-out infinite alternate;
+}
+
+.pair-bg-wall {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 170vmax;
+  height: 170vmax;
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  opacity: 0.62;
+  transform: translate(-50%, -50%) rotate(-16deg);
+  transition: opacity 600ms var(--pair-ease);
+}
+
+.pair-bg-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 112px;
+  flex-shrink: 0;
+  animation: pair-bg-scroll 60s linear infinite;
+  animation-delay: var(--pair-phase, 0s);
+}
+
+.pair-bg-col:nth-child(even) {
+  animation-direction: reverse;
+  margin-top: -60px;
+}
+
+.pair-bg-col:nth-child(3) { animation-duration: 75s; }
+
+.pair-bg-tile {
+  position: relative;
+  flex-shrink: 0;
+  aspect-ratio: 1;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+/* A record peeking out: reads as music without any real art. */
+.pair-bg-tile--disc::after {
+  content: "";
+  position: absolute;
+  width: 62%;
+  aspect-ratio: 1;
+  right: -14%;
+  bottom: -14%;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(0, 0, 0, 0.55) 0 14%, rgba(10, 6, 7, 0.85) 15% 100%);
+}
+
+.pair-bg-tile--bars::after {
+  content: "";
+  position: absolute;
+  left: 16%;
+  bottom: 18%;
+  width: 40%;
+  height: 34%;
+  background: rgba(255, 255, 255, 0.45);
+  clip-path: polygon(0 40%, 16% 40%, 16% 100%, 28% 100%, 28% 0, 44% 0, 44% 100%, 56% 100%, 56% 55%, 72% 55%, 72% 100%, 84% 100%, 84% 25%, 100% 25%, 100% 100%, 0 100%);
+}
+
+/* Dark where the icon, title and code sit; the wall shows through at the edges and below. */
+.pair-bg-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 52% at 50% 30%, rgba(14, 10, 10, 0.94) 0 38%, rgba(14, 10, 10, 0.7) 62%, rgba(14, 10, 10, 0.25) 100%),
+    linear-gradient(to bottom, rgba(14, 10, 10, 0.6), transparent 18%, transparent 82%, rgba(14, 10, 10, 0.7));
+  transition: opacity 600ms var(--pair-ease);
+}
+
+.pair-bg-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Paired: the wall comes up, as if the library just arrived. */
+.pair-bg--lit .pair-bg-wall { opacity: 0.85; }
+
+@keyframes pair-bg-scroll {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(-50% - 7px)); }
+}
+
+@keyframes pair-bg-drift {
+  from { transform: translate3d(-4%, -3%, 0) rotate(0deg); }
+  to { transform: translate3d(4%, 3%, 0) rotate(8deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pair-bg-col,
+  .pair-bg-mesh {
+    animation: none;
+  }
+}

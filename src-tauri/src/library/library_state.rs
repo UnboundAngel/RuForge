@@ -563,6 +563,7 @@ impl LibraryState {
             );
             let desktop_len = desktop_entries.len();
             *self.companion_ready.write().await = false;
+            let desktop_entries = gallery::retain_existing_media_entries(desktop_entries);
             self.publish_desktop(app, desktop_entries.clone()).await;
             crate::commands::loudness::queue::note_library_walk(app, &desktop_entries);
             on_desktop();

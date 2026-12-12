@@ -10,7 +10,7 @@ import { isAudioOnlyPath } from "@/mediaKind";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 
 import { shouldHostOwnBridge } from "./bridgeArbitration";
-import { useLevelingBacklogPrompt } from "./loudness/useLevelingBacklogPrompt";
+import { bindStyledOutput } from "./equalizer/styledOutput";
 import { startMainVolumeLeveler } from "./loudness/volumeLeveler";
 import { MainAudioPlaybackContext, MainAudioTimeContext } from "./mainAudioPlaybackContext";
 
@@ -33,11 +33,19 @@ export function MainPlaybackHost({ children }: { children: React.ReactNode }) {
   pausedRef.current = playback.paused;
 
   const bridgeActive = shouldHostOwnBridge(playingFile, activityOwner);
-  useLevelingBacklogPrompt();
 
   useLayoutEffect(() => {
     if (!audioARef.current || !audioBRef.current) return;
     setPairReady((n) => (n > 0 ? n : 1));
+  }, []);
+
+  // Both elements of the pair carry the same equalizer chain, so a crossfade keeps one tone.
+  useEffect(() => {
+    const a = audioARef.current;
+    const b = audioBRef.current;
+    if (!a || !b) return;
+    const unbind = [bindStyledOutput(a), bindStyledOutput(b)];
+    return () => unbind.forEach((fn) => fn());
   }, []);
 
   useEffect(() => {

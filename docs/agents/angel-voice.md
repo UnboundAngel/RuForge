@@ -36,7 +36,7 @@ When shipping his lines, only capitalize the first word, fix apostrophes and add
 - Ends by asking, so the user chooses. No pressure, no hype.
 - Plain words ("smoothed out", "jumping") over feature names or jargon.
 
-Shipped in the universal tip box (src/components/tips/, copy in src/playback/loudness/useLevelingBacklogPrompt.ts). The time comes first so it is read before anything else:
+Shipped in the universal tip box (src/components/tips/), retired 2026-12-07 when leveling started measuring the whole library on its own. The copy stays here as the example. The time comes first so it is read before anything else:
 
 > (card pointing at the volume control) Got about 25 min? I can smooth out the volume on **1,240** of your songs and videos in the background, so they stop jumping around.
 > [Later] [Go for it]
@@ -49,4 +49,4 @@ Lessons from his review:
 - Say each thing once. No title that restates the message, no button that repeats the question.
 - Tips sit in a corner (bottom-right), not centered over content.
 - Tips are personal: RuForge talks in first person ("I can..."), replies read like answers ("Go for it", "Later").
-- Keep it one box with the replies inside, nothing floating around it. The chat-bubble look (avatar, tail) and an accent border were tried and dropped; the house tip style is "Tips" in .cursor/skills/ruforge-design/restrictions.md (chat version on branch `stash/tip-chat-bubble`).
+- Keep it one box with the replies inside, nothing floating around it. The chat-bubble look (avatar, tail) and an accent border were tried and dropped; the house tip style is "Tips" in .claude/skills/design/restrictions.md (chat version on branch `stash/tip-chat-bubble`).

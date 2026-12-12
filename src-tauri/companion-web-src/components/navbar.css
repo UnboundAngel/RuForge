@@ -1,0 +1,117 @@
+/* Navigation bar of every pushed page: a round back button and the small title, centered on the screen. */
+
+/* Equal side columns so the title centers on the screen, not in the space the back button leaves. */
+.ph-nav {
+  --nav-h: 52px;
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 56px;
+  align-items: center;
+  height: calc(env(safe-area-inset-top) + var(--nav-h));
+  padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+}
+
+/* The fill fades by opacity so scrolling past the switch never repaints a background color. */
+.ph-nav::before,
+.ph-nav::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms var(--ph-ease);
+}
+
+.ph-nav::before {
+  top: 0;
+  bottom: 0;
+  background: var(--ph-bg);
+}
+
+/* Content scrolling under the bar eases out of view instead of meeting a hard edge. */
+.ph-nav::after {
+  top: 100%;
+  height: 16px;
+  background: linear-gradient(var(--ph-bg), transparent);
+}
+
+.ph-nav--solid::before,
+.ph-nav--solid::after {
+  opacity: 1;
+}
+
+.ph-nav--art {
+  margin-bottom: calc(-1 * (env(safe-area-inset-top) + var(--nav-h)));
+}
+
+.ph-nav--art::before {
+  background: var(--page-tint, var(--ph-surface));
+}
+
+.ph-nav--art::after {
+  background: linear-gradient(var(--page-tint, var(--ph-surface)), transparent);
+}
+
+.ph-back {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: #1f1f1f;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 150ms var(--ph-ease), background-color 150ms;
+}
+
+/* The chevron's weight sits right of its box; pull it so it reads centered in the circle. */
+.ph-back svg {
+  margin-left: -2px;
+}
+
+.ph-back:active {
+  transform: scale(0.92);
+  background: #2a2a2a;
+}
+
+/* Over cover art the circle has to read on any color, so it darkens the art instead of covering it. */
+.ph-nav--art .ph-back {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.ph-nav--art.ph-nav--solid .ph-back {
+  background: rgb(0 0 0 / 0.25);
+}
+
+.ph-nav-title {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ph-text);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 200ms var(--ph-ease), transform 200ms var(--ph-ease);
+}
+
+.ph-nav--solid .ph-nav-title {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-nav::before,
+  .ph-nav::after,
+  .ph-back,
+  .ph-nav-title {
+    transition: none;
+  }
+}

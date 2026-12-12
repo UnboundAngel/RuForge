@@ -68,7 +68,7 @@ Repo rules that bite (full list in `AGENTS.md`):
 - Hover labels via `data-tooltip` (`TooltipLayer`). Never the `title` attribute. Any new webview that renders `data-tooltip` mounts `AppTooltipLayer`.
 - Custom widgets, never native (`CustomSelect` in `SettingsView.tsx`, `Switch` in `src/components/ui/Switch.tsx`; `rf-scrollbar` class for scrollers).
 - Palette follows the mode. Library: `var(--accent)` (sand gold, user-pickable) on warm brown. Music: `[data-music-mode="true"]` redefines `--accent` to red and uses black surfaces. Anything portaled to `document.body` escapes that attribute, so it must set `data-music-mode="true"` itself in Music mode (pattern: `SettingsModalShell.tsx`, `musicMenuUi.tsx`). Never hardcode `#EDCF9B` or `#ff0033`.
-- Design: read `.cursor/rules/design-style-anti-patterns.mdc` and `.cursor/skills/ruforge-design/restrictions.md` (Tooltips, Popups, Scrollbars, Motion) before UI phases. No divider lines between rows, no glow, no accent-bar section labels, 16:9 thumbnails `object-cover` with no letterboxing.
+- Design: read `.claude/rules/design-style-anti-patterns.md` and `.claude/skills/design/restrictions.md` (Tooltips, Popups, Scrollbars, Motion) before UI phases. No divider lines between rows, no glow, no accent-bar section labels, 16:9 thumbnails `object-cover` with no letterboxing.
 - RuForge does not support Shorts. No Shorts anywhere in this feature.
 - Do not touch hero skins (`src/components/player/heroSkins/`) or radial nav code (`radialNavOverlayHost.ts`, `RadialNavOverlay*.tsx`, `radial_nav_bridge.*`).
 - No OS notification plugin. Background alerts go through the island.
@@ -472,7 +472,7 @@ Do not touch: `systemNotify.ts` behavior, toast copy.
 
 Goal: bell with unread badge in every mode; clicking opens the feed with per-row actions. Covers every surface except while a YouTube child webview is active (phase 7).
 
-Read first: restrictions.md Tooltips, Popups, Scrollbars, Motion; `design-style-anti-patterns.mdc`.
+Read first: restrictions.md Tooltips, Popups, Scrollbars, Motion; `design-style-anti-patterns.md`.
 
 Files:
 
@@ -625,7 +625,7 @@ Files:
   - "Check followed channels": `CustomSelect` "Every 15 minutes" / "Every 30 minutes" / "Every hour" / "Every 3 hours" mapped to 15 / 30 / 60 / 180, via `set_watchlist_check_interval`, value from the snapshot.
   - "Followed channels": button "Manage" that closes Settings and opens the popover on the Channels tab.
   If the block passes ~40 JSX lines, extract `src/components/settings/NotificationsSettingsSection.tsx` like `CompanionSettingsSection.tsx`.
-- Polish against `design-style-anti-patterns.mdc`: no dividers, no native `title`, 16:9 `object-cover`, no glow, reduced motion in both popover hosts and the island, Music mode red everywhere the bell and popover appear, no Shorts anywhere.
+- Polish against `design-style-anti-patterns.md`: no dividers, no native `title`, 16:9 `object-cover`, no glow, reduced motion in both popover hosts and the island, Music mode red everywhere the bell and popover appear, no Shorts anywhere.
 - Unreleased log, two entries. Write `.shipped-entry.txt` at the repo root with the file-write tool (not the shell):
   ```
   Explorer: Follow YouTube channels from Explorer, the library or a pasted link, see their new uploads and premieres on Library home and the desktop island, and optionally auto-download them.

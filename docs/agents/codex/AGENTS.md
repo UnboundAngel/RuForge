@@ -42,7 +42,7 @@ Use current repo paths by name:
 - Companion routing and code map: `docs/agents/COMPANION-AND-COMPETITOR-INDEX.md`
 - Companion architecture: `docs/ruforge/research/companion-architecture-extraction.md`
 - Website and SEO research: `docs/ruforge/research/`
-- Release process: `.cursor/skills/ruforge-release/SKILL.md` plus `docs/agents/release/`
+- Release process: `.claude/skills/release/SKILL.md` plus `docs/agents/release/`
 - Skills index: `docs/agents/skills/README.md`
 - Codex memory: `docs/agents/codex/MEMORY.md`
 
@@ -131,12 +131,12 @@ Include:
 - what files or areas are likely relevant
 - what not to touch
 - verification to run
-- when to write `.shipped-entry.txt` and run `node scripts/shipped.mjs add` (see root AGENTS.md; skip docs-only and never-shipped bugs)
+- which change file to write under `docs/agents/release/changes/`, or the `--none` reason (see root AGENTS.md **Change files**)
 
 Do not micromanage implementation details unless there is a real safety or
 architecture boundary. Constrain scope, not creativity.
 
-For UI work, apply `angel-design-style.skill` and `.cursor/rules/design-style*.mdc`.
+For UI work, apply `angel-design-style.skill` and `.claude/rules/design-style*.md`.
 Mint implements visuals in Cursor. Do not route Gemini.
 
 ## GitHub Hygiene

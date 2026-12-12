@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { clamp } from "@/lib/clamp";
 
 const THUMB_CLASS = "rf-scrollbar-thumb";
 const MIN_THUMB = 32;
@@ -16,9 +17,6 @@ type Bind = {
 const bound = new WeakMap<HTMLElement, Bind>();
 const boundEls = new Set<HTMLElement>();
 
-function clamp(n: number, min: number, max: number) {
-  return Math.min(max, Math.max(min, n));
-}
 
 function hideThumb(thumb: HTMLElement) {
   // Parked at the top so the next layout() has nothing to reset (and no style to invalidate).

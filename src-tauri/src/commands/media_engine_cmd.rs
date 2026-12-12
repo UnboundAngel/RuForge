@@ -1,35 +1,7 @@
 use tauri::State;
 
 use crate::media_engine_adapter::MediaEngineState;
-use media_engine::{
-    DownloadJob, DownloadRequest, DownloadStatus, InspectRequest, InspectionResult,
-    RuntimeSnapshot, ValidatedDownloadChoices,
-};
-
-#[tauri::command]
-pub async fn media_engine_inspect(
-    state: State<'_, MediaEngineState>,
-    request: InspectRequest,
-) -> Result<InspectionResult, String> {
-    state
-        .engine
-        .inspect(request)
-        .await
-        .map_err(|e| e.message)
-}
-
-#[tauri::command]
-pub async fn media_engine_start_download(
-    state: State<'_, MediaEngineState>,
-    job_id: String,
-    request: DownloadRequest,
-) -> Result<DownloadJob, String> {
-    state
-        .engine
-        .start_download(job_id, request)
-        .await
-        .map_err(|e| e.message)
-}
+use media_engine::{DownloadJob, DownloadStatus, RuntimeSnapshot, ValidatedDownloadChoices};
 
 #[tauri::command]
 pub fn media_engine_get_job(

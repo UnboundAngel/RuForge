@@ -46,11 +46,6 @@
   padding: 0.875rem 1rem;
 }
 
-/* Rows that live inside a wrapper (collapsible trees) stay flat in the panel. */
-.rf-settings-rows {
-  display: block;
-}
-
 .rf-settings-shell .rf-settings-subrows > .rf-settings-row {
   padding-left: 1.75rem;
 }
@@ -103,11 +98,30 @@
   font-weight: 500;
   line-height: 1.2;
   white-space: nowrap;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
 
 .rf-settings-btn:hover {
   background-color: rgb(255 255 255 / 0.1);
+}
+
+/* The player bar popovers (equalizer, crossfade) live outside the Settings dialog that defines the graph well. */
+.rf-music-quick {
+  --rf-set-well: var(--music-surface-raised);
+}
+
+/* Fine grain and a soft top light lift the well off the panel; no pattern, so the curve stays the only shape. */
+.rf-graph-well {
+  background-color: var(--rf-set-well);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(rgb(255 255 255 / 0.035), transparent 70%);
+}
+
+/* Held buttons (hold to compare) sink a little while held. */
+.rf-settings-btn[aria-pressed="true"] {
+  background-color: rgb(255 255 255 / 0.14);
+  transform: scale(0.97);
 }
 
 .rf-settings-btn:disabled {
@@ -121,4 +135,69 @@
 
 .rf-settings-btn--danger:hover {
   background-color: rgb(239 68 68 / 0.12);
+}
+
+/* Segmented choice: a sunken well with a sliding accent pill. Used by SettingsSegmented. */
+.rf-settings-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.375rem;
+  border-radius: 1rem;
+  background-color: var(--rf-set-well);
+  border: 1px solid rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.6);
+}
+
+.rf-settings-seg-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.75rem;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgb(87 83 78);
+  transition: color 0.3s ease;
+}
+
+.rf-settings-seg-item:hover {
+  color: rgb(168 162 158);
+}
+
+.rf-settings-seg-item[aria-checked="true"] {
+  color: var(--rf-set-on-accent);
+}
+
+.rf-settings-seg-item--icon {
+  padding: 0.5rem;
+}
+
+.rf-settings-seg-value {
+  min-width: 1.75rem;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: rgb(245 245 244);
+}
+
+.rf-settings-seg-item:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.rf-settings-seg-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.75rem;
+  background-color: var(--accent);
+}
+
+.rf-settings-seg-label {
+  position: relative;
 }

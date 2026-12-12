@@ -31,7 +31,7 @@ import { MusicStorageStrip } from "./MusicStorageStrip";
 import { readLyrics, sidecarHasLyrics } from "@/lib/lyrics";
 import { useMainAudioCurrentTime, useMainAudioPlayback } from "@/playback/mainAudioPlaybackContext";
 import { AudioHeroStage } from "@/components/player/AudioHeroStage";
-import { MarqueeText } from "@/components/downloader/DownloadJobQueuePanel";
+import { ExpandedTrackMeta } from "./ExpandedTrackMeta";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { bestCoverPath } from "@/mediaKind";
 import { type IslandSkipDir } from "@/components/island/islandSkipMotion";
@@ -175,15 +175,6 @@ function ExpandedOverlay({
   const artist = playingFile?.artist ?? playingFile?.albumArtist
     ?? (playingFile?.name.includes(" - ") ? playingFile.name.split(" - ")[0].trim() : "");
 
-  const metaTransition = reduceMotion
-    ? { duration: 0.18, ease: "easeOut" as const }
-    : { duration: 0.28, ease: "easeOut" as const };
-  const metaVariants = {
-    enter: { opacity: 0, y: skipDir * 8 },
-    center: { opacity: 1, y: 0 },
-    exit: { opacity: 0, y: skipDir * -6 },
-  };
-
   const surfaceTransition = reduceMotion
     ? { duration: 0 }
     : { duration: 0.2, ease: [0.4, 0, 0.2, 1] as const };
@@ -235,30 +226,13 @@ function ExpandedOverlay({
               onTogglePlay={onTogglePlay}
             />
             <div className="absolute bottom-6 left-0 right-0 z-20 px-6 max-w-lg mx-auto w-full overflow-hidden">
-              <AnimatePresence initial={false} custom={skipDir} mode="sync">
-                <motion.div
-                  key={trackKey || "empty-meta"}
-                  custom={skipDir}
-                  variants={metaVariants}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  transition={metaTransition}
-                  className="flex flex-col items-center gap-1 w-full"
-                >
-                  <MarqueeText
-                    text={playingFile?.name ?? ""}
-                    className="text-base font-semibold text-white/90 w-full"
-                    centered
-                  />
-                  {artist && (
-                    <div className="text-sm text-white/55 text-center w-full truncate">{artist}</div>
-                  )}
-                  {playingFile?.album && (
-                    <div className="text-xs text-white/35 text-center w-full truncate">{playingFile.album}</div>
-                  )}
-                </motion.div>
-              </AnimatePresence>
+              <ExpandedTrackMeta
+                trackKey={trackKey}
+                title={playingFile?.name ?? ""}
+                artist={artist}
+                album={playingFile?.album ?? null}
+                skipDir={skipDir}
+              />
             </div>
           </motion.div>
         )}
@@ -1575,7 +1549,6 @@ export function MusicShell({
                 showSegmentsTab={showSegmentsTab}
                 showNowPlaying={!!playingFile}
                 hintKey={rightPanelMiniHintKey}
-                shellFrame={shellBlack}
               />
             )}
           </div>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useAutoClear } from "./useAutoClear";
 import { invoke } from "@tauri-apps/api/core";
 import type { MediaFile } from "../types";
 import type { RuforgeSettings } from "../store/types";
@@ -80,9 +81,14 @@ export type SponsorBlockSkipPrompt = {
 };
 
 type UnskipTarget = { start: number; end: number; category: SponsorBlockSkipCategory };
+type PendingSkip = UnskipTarget & { key: string };
 
 /** How far past the skipped segment the unskip prompt survives before a seek elsewhere drops it. */
 const UNSKIP_TRAIL_SEC = 15;
+/** Playback this close to a skip's end counts as landed. */
+const LAND_SLACK_SEC = 0.5;
+/** How long after a skip finishes its seek may take to show up in `currentTime`. */
+const LAND_CHECK_MS = 1000;
 
 export function useSponsorBlockPlayback({
   file,
@@ -98,11 +104,16 @@ export function useSponsorBlockPlayback({
   const getMediaElementRef = useRef(getMediaElement);
   getMediaElementRef.current = getMediaElement;
   const sprintCancelRef = useRef<(() => void) | null>(null);
+  /** Auto-skip whose seek has not been seen landing yet; only a landed skip offers Unskip. */
+  const pendingSkipRef = useRef<PendingSkip | null>(null);
+  const currentTimeRef = useRef(currentTime);
+  currentTimeRef.current = currentTime;
   /** True while a skip plays through, so the skip button does not linger over its own animation. */
   const [sprinting, setSprinting] = useState(false);
   const cancelSprint = useCallback(() => {
     sprintCancelRef.current?.();
     sprintCancelRef.current = null;
+    pendingSkipRef.current = null;
     setSprinting(false);
   }, []);
   useEffect(() => cancelSprint, [cancelSprint]);
@@ -203,8 +214,24 @@ export function useSponsorBlockPlayback({
     }
   }, [currentTime, segmentsForCurrentFile, onDemoteUndo]);
 
+  const confirmSkip = useCallback((p: PendingSkip) => {
+    pendingSkipRef.current = null;
+    setUnskip({ start: p.start, end: p.end, category: p.category });
+    onVideoWatchSponsorSkip(Math.max(0, p.end - p.start));
+    // Armed only once playback lands, or the ramp's own in-between positions would read as a rewind.
+    lastAutoSkipRef.current = { end: p.end, at: performance.now(), category: p.category };
+  }, []);
+
   useEffect(() => {
-    if (!segmentsForCurrentFile) return;
+    const p = pendingSkipRef.current;
+    if (p && currentTime >= p.end - LAND_SLACK_SEC) confirmSkip(p);
+  }, [currentTime, confirmSkip]);
+
+  useEffect(() => {
+    if (!segmentsForCurrentFile || pendingSkipRef.current) return;
+    // Segments often arrive before the video loads, and a seek before metadata is dropped.
+    const el = getMediaElementRef.current?.();
+    if (el && el.readyState < HTMLMediaElement.HAVE_METADATA) return;
     for (const s of activeSkip) {
       if (!isSkipCategory(s.category)) continue;
       const action = s.actionType.trim().toLowerCase();
@@ -214,25 +241,27 @@ export function useSponsorBlockPlayback({
       if (!key || autoSkippedRef.current.has(key)) continue;
       const end = s.segment[1];
       if (currentTime >= end - 0.25) continue;
-      const category = s.category;
+      const pending: PendingSkip = { key, start: s.segment[0], end, category: s.category };
       autoSkippedRef.current.add(key);
       setAutoSkipTick((n) => n + 1);
-      setUnskip({ start: s.segment[0], end, category });
-      onVideoWatchSponsorSkip(Math.max(0, end - s.segment[0]));
-      // Armed only once playback lands, or the ramp's own in-between positions would read as a rewind.
-      const land = () => {
-        lastAutoSkipRef.current = { end, at: performance.now(), category };
-      };
-      sprintTo(currentTime, end, land);
+      sprintTo(currentTime, end, () => {
+        // A seek can still be dropped or overwritten by a resume restore: retry rather than claim the skip.
+        window.setTimeout(() => {
+          if (pendingSkipRef.current !== pending) return;
+          if (currentTimeRef.current >= end - LAND_SLACK_SEC) return confirmSkip(pending);
+          pendingSkipRef.current = null;
+          autoSkippedRef.current.delete(key);
+          setAutoSkipTick((n) => n + 1);
+        }, LAND_CHECK_MS);
+      });
+      // After sprintTo, whose cancel of any earlier sprint clears the pending slot.
+      pendingSkipRef.current = pending;
       return;
     }
-  }, [currentTime, activeSkip, segmentsForCurrentFile, settings, sprintTo]);
+    // autoSkipTick re-runs a failed skip's retry while paused, when currentTime does not move.
+  }, [currentTime, activeSkip, segmentsForCurrentFile, settings, sprintTo, confirmSkip, autoSkipTick]);
 
-  useEffect(() => {
-    if (!unskip) return;
-    const t = window.setTimeout(() => setUnskip(null), SB_UNSKIP_PROMPT_MS);
-    return () => window.clearTimeout(t);
-  }, [unskip]);
+  useAutoClear(unskip, setUnskip, null, SB_UNSKIP_PROMPT_MS);
 
   const skipPrompt = useMemo((): SponsorBlockSkipPrompt | null => {
     if (!segmentsForCurrentFile) return null;
@@ -296,22 +325,6 @@ export function useSponsorBlockPlayback({
     return null;
   }, [segments, currentTime, segmentsForCurrentFile]);
 
-  const poiMarkers = useMemo(() => {
-    if (!segmentsForCurrentFile) return [] as number[];
-    return segments
-      .filter((s) => s.category === "poi_highlight" && s.actionType === "poi")
-      .map((s) => s.segment[0])
-      .filter((t) => Number.isFinite(t) && t >= 0);
-  }, [segments, segmentsForCurrentFile]);
-
-  const chapterRanges = useMemo(() => {
-    if (!segmentsForCurrentFile) return [] as { start: number; end: number }[];
-    return segments
-      .filter((s) => s.category === "chapter" && s.actionType === "chapter")
-      .map((s) => ({ start: s.segment[0], end: s.segment[1] }))
-      .filter((r) => Number.isFinite(r.start) && Number.isFinite(r.end) && r.end > r.start);
-  }, [segments, segmentsForCurrentFile]);
-
   const scrubOverlay = useMemo(() => {
     if (!segmentsForCurrentFile) {
       return {
@@ -359,12 +372,9 @@ export function useSponsorBlockPlayback({
 
   return {
     segments: segmentsForCurrentFile ? segments : NO_SEGMENTS,
-    segmentsPath,
     skipPrompt,
     handleSkipPromptClick,
     sbChapterLabel,
-    poiMarkers,
-    chapterRanges,
     refreshSegments,
     scrubOverlay,
   };

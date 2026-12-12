@@ -2,7 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import Icon from './Icon.astro';
 import ReleaseArchiveItem from './ReleaseArchiveItem.astro';
-import ReleaseChangeGroup from './ReleaseChangeGroup.astro';
+import ReleaseChanges from './ReleaseChanges.astro';
 import { releaseAnchor } from '../lib/releaseNotes';
 import { SITE } from '../lib/site';
 import type { UpcomingRelease } from '../lib/upcomingRelease';
@@ -39,8 +39,7 @@ const formatDate = (date: Date) =>
         </header>
 
         <div class="release__body">
-          {upcoming.additions.length > 0 && <ReleaseChangeGroup kind="add" items={upcoming.additions} compact={compact} />}
-          {upcoming.fixes.length > 0 && <ReleaseChangeGroup kind="fix" items={upcoming.fixes} compact={compact} />}
+          <ReleaseChanges additions={upcoming.additions} fixes={upcoming.fixes} compact={compact} />
         </div>
       </article>
     )
@@ -81,8 +80,7 @@ const formatDate = (date: Date) =>
           </header>
 
           <div class="release__body">
-            {additions.length > 0 && <ReleaseChangeGroup kind="add" items={additions} compact={compact} />}
-            {fixes.length > 0 && <ReleaseChangeGroup kind="fix" items={fixes} compact={compact} />}
+            <ReleaseChanges additions={additions} fixes={fixes} compact={compact} />
           </div>
         </article>
       );

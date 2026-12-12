@@ -1,0 +1,91 @@
+/* Empty category: one block centered in the space between the page header and the dock. */
+
+.ph-void {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100dvh -var(--dock-h, 140px) - 200px);
+  padding: 0 36px 24px;
+  text-align: center;
+}
+
+.ph-void-icon {
+  width: 104px;
+  height: 104px;
+  margin-bottom: 26px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ph-surface-2);
+  color: var(--ph-text-2);
+}
+
+.ph-void-fan {
+  position: relative;
+  width: 220px;
+  height: 132px;
+  margin-bottom: 30px;
+}
+
+.ph-void-cover {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 116px;
+  height: 116px;
+  margin-left: -58px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--ph-cover-bg);
+}
+
+.ph-void-cover--0 {
+  z-index: 2;
+}
+
+.ph-void-cover--1 {
+  opacity: 0.45;
+  transform: translate3d(-62px, 10px, 0) rotate(-9deg) scale(0.88);
+}
+
+.ph-void-cover--2 {
+  opacity: 0.45;
+  transform: translate3d(62px, 10px, 0) rotate(9deg) scale(0.88);
+}
+
+/* A ring of page background cuts the mark out of the cover so it reads at any art color. */
+.ph-void-mark {
+  position: absolute;
+  z-index: 3;
+  left: calc(50% + 36px);
+  top: 92px;
+  box-sizing: content-box;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--ph-bg);
+  color: var(--ph-accent);
+}
+
+.ph-void-title {
+  margin: 0;
+  font-family: "Cabinet Grotesk", -apple-system, system-ui, sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ph-text);
+}
+
+.ph-void-line {
+  max-width: 300px;
+  margin: 8px 0 0;
+  text-wrap: balance;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ph-text-2);
+}
+
+.ph-void-action {
+  margin-top: 28px;
+}

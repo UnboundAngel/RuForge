@@ -5,6 +5,7 @@ import { applyExplorerLikeClick } from "../../lib/explorerLikeSelection";
 import { copyDevCapturePngToClipboard } from "../../lib/copyDevCapturePng";
 import { notifyDevCapturesChanged } from "../../lib/devCapturesEvents";
 import type { DevCaptureEntry } from "../../lib/devCapturesTypes";
+import { SettingsButton } from "../settings/SettingsButton";
 import { DevCaptureThumb } from "./DevCaptureThumb";
 import { DevCaptureAnnotateModal } from "./DevCaptureAnnotateModal";
 import {
@@ -169,17 +170,15 @@ export function DevCapturesGrid({ entries, onRefresh }: DevCapturesGridProps) {
         <span className="text-[12px] text-stone-500">
           {selected.size > 0 ? `${selected.size} selected` : `${entries.length} captures`}
         </span>
-        <button
-          type="button"
+        <SettingsButton
           disabled={selected.size !== 1}
           onClick={() => {
             const path = selectedPaths[0];
             if (path) openAnnotate(path);
           }}
-          className="rf-settings-btn"
         >
           Annotate
-        </button>
+        </SettingsButton>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">

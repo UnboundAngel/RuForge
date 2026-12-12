@@ -3,8 +3,11 @@ import { createPortal } from "react-dom";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { usePopoverDismiss } from "../../hooks/usePopoverDismiss";
 import { OVERLAY_Z_CLASS } from "../../lib/overlayZIndex";
 import { motionDuration, overlayPanelTransition } from "../../lib/overlayMotion";
+import { ProgressBar } from "../ui/ProgressBar";
+import { SettingsButton } from "./SettingsButton";
 
 type LibraryStatus = {
   total: number;
@@ -13,12 +16,11 @@ type LibraryStatus = {
   batchDone: number;
   batchTotal: number;
   secPerFile: number | null;
+  pauseSec: number;
 };
 
 const fmt = (n: number) => n.toLocaleString();
 const TITLE = "Even out older files";
-/** Matches the queue's pause between files. */
-const PAUSE_SEC = 0.15;
 
 function fmtDuration(sec: number): string {
   if (sec < 60) return "under a minute";
@@ -78,28 +80,10 @@ export function VolumeLevelingMeasurePopover() {
     setPlaced(true);
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      e.stopPropagation();
-      setOpen(false);
-    };
-    const onDown = (e: MouseEvent) => {
-      const t = e.target as Node;
-      if (panelRef.current?.contains(t) || triggerRef.current?.contains(t)) return;
-      setOpen(false);
-    };
-    document.addEventListener("keydown", onKey, true);
-    document.addEventListener("mousedown", onDown, true);
-    return () => {
-      document.removeEventListener("keydown", onKey, true);
-      document.removeEventListener("mousedown", onDown, true);
-    };
-  }, [open]);
+  usePopoverDismiss(open, () => setOpen(false), [panelRef, triggerRef]);
 
   const per = status?.secPerFile ?? null;
-  const eta = (files: number) => (per == null ? "" : `, about ${fmtDuration(files * (per + PAUSE_SEC))}`);
+  const eta = (files: number) => (per == null ? "" : `, about ${fmtDuration(files * (per + (status?.pauseSec ?? 0)))}`);
   const label = !status
     ? ""
     : running
@@ -158,19 +142,13 @@ export function VolumeLevelingMeasurePopover() {
                 exit={{ opacity: 0, y: -6, scale: 0.98 }}
                 transition={motionDuration(reduceMotion, overlayPanelTransition)}
                 style={{ left: pos.left, top: pos.top, ...(accent ? { "--accent": accent } : null) }}
-                className={`fixed w-[300px] rounded-[20px] bg-[color:var(--rf-surface)] p-4 shadow-[0_10px_28px_rgba(0,0,0,0.45)] ${OVERLAY_Z_CLASS.menus}`}
+                className={`fixed w-[300px] rounded-[20px] bg-[color:var(--rf-surface)] p-4 shadow-float ${OVERLAY_Z_CLASS.menus}`}
                 onMouseDown={(e) => e.stopPropagation()}
               >
                 <div className="flex items-center justify-between gap-3">
                   <p className="min-w-0 text-[13px] font-semibold text-stone-50">{TITLE}</p>
-                  {running ? (
-                    <button type="button" onClick={stop} className="rf-settings-btn">
-                      Stop
-                    </button>
-                  ) : remaining > 0 ? (
-                    <button type="button" onClick={start} className="rf-settings-btn">
-                      Start
-                    </button>
+                  {running || remaining > 0 ? (
+                    <SettingsButton onClick={running ? stop : start}>{running ? "Stop" : "Start"}</SettingsButton>
                   ) : null}
                 </div>
                 <p className="mt-2 text-[12px] leading-relaxed tabular-nums text-stone-400">{label}</p>
@@ -182,12 +160,9 @@ export function VolumeLevelingMeasurePopover() {
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
                       transition={motionDuration(reduceMotion, overlayPanelTransition)}
-                      className="mt-3 h-1 w-full overflow-hidden rounded-full bg-white/10"
+                      className="mt-3"
                     >
-                      <div
-                        className="h-full bg-[color:var(--accent)] transition-[width] duration-300"
-                        style={{ width: `${frac * 100}%` }}
-                      />
+                      <ProgressBar percent={frac * 100} />
                     </motion.div>
                   ) : null}
                 </AnimatePresence>

@@ -3,7 +3,8 @@ use tauri::AppHandle;
 
 use super::feed::{fetch_channel_feed, FeedError};
 use super::model::{is_channel_id, watch_url, ResolvedChannel};
-use crate::commands::youtube_feed::{fetch_player_response, is_video_id};
+use crate::commands::youtube_feed::fetch_player_response;
+use crate::youtube_id::is_video_id;
 
 const INVALID_INPUT: &str = "Paste a YouTube channel or video link.";
 const NOT_FOUND: &str = "Could not find that channel.";

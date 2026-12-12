@@ -105,7 +105,7 @@ import { sortNextUpItems } from "./player/nextUp/nextUpOrder";
 import { useExclusiveSidePanels } from "./player/sidePanel/useExclusiveSidePanels";
 import { useNextUpSort } from "./player/nextUp/useNextUpSort";
 import { PlayerSkipFlash, useSkipFlash } from "./player/PlayerSkipFlash";
-import { usePlayerKeyboardShortcuts } from "../hooks/usePlayerKeyboardShortcuts";
+import { PLAYER_PLAYBACK_SPEEDS, usePlayerKeyboardShortcuts } from "../hooks/usePlayerKeyboardShortcuts";
 import { useFreezeFrameZoom } from "../hooks/useFreezeFrameZoom";
 import { FreezeZoomPill } from "./player/FreezeZoomPill";
 import {
@@ -151,7 +151,6 @@ interface PlayerViewProps {
   onBack: () => void;
 }
 
-const PLAYBACK_SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
 /** Session memory for the side panel tab; the edge-hold gesture opens it without picking one. */
 let lastSidePanelTab: PlayerSidePanelTab = "comments";
@@ -2233,7 +2232,7 @@ const PlayerViewWithFile = forwardRef<PlayerViewHandle, PlayerViewProps & { file
                           transition={{ duration: 0.15 }}
                           className="absolute bottom-full mb-2 right-0 bg-[#282828] rounded-xl overflow-hidden shadow-2xl min-w-[120px] z-[110] py-1"
                         >
-                          {PLAYBACK_SPEEDS.map((speed) => (
+                          {PLAYER_PLAYBACK_SPEEDS.map((speed) => (
                             <button
                               key={speed}
                               type="button"

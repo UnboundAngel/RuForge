@@ -11,10 +11,10 @@ type Props = {
 };
 
 /** A signed dev announcement. Polls and notices have different shapes, so each gets its own card. */
-export function NotificationDevCard({ item, onAction, onContextMenu }: Props) {
+export function NotificationDevCard({ item, onAction, onMarkRead, onContextMenu }: Props) {
   return item.kind === "dev-poll" ? (
-    <DevPollCard item={item} onAction={onAction} onContextMenu={onContextMenu} />
+    <DevPollCard item={item} onAction={onAction} onMarkRead={onMarkRead} onContextMenu={onContextMenu} />
   ) : (
-    <DevNoticeCard item={item} onAction={onAction} onContextMenu={onContextMenu} />
+    <DevNoticeCard item={item} onAction={onAction} onMarkRead={onMarkRead} onContextMenu={onContextMenu} />
   );
 }

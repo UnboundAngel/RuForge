@@ -1,6 +1,8 @@
 /** Web Audio tap for audio-only LED visualizer (WebView-safe, MES reuse). */
 
-import { createBandRanges, stepBandRange, type BandRange } from "@/lib/islandBandRange";
+import { stepBandRange, type BandRange } from "@/lib/islandBandRange";
+import { createEqChain, isEqualizerEnabled, type EqChain } from "@/playback/equalizer/eqChain";
+import { isStyleSafeElement } from "@/playback/equalizer/eqSafeSource";
 
 export type AnalyserGraph = {
   ctx: AudioContext;
@@ -8,10 +10,10 @@ export type AnalyserGraph = {
   source: AudioNode;
   /** Sits between source and analyser; used to duck audio during scrub seeks without touching el.volume. */
   gain: GainNode;
+  /** Equalizer between gain and analyser, so visualizers see the styled sound. Null for capture taps, which cannot be processed. */
+  eq: EqChain | null;
   freqData: Uint8Array;
   tappedStream: boolean;
-  /** Island waveform per-band adaptive range, low-to-high band order. */
-  bandRanges: BandRange[];
 };
 
 const graphs = new WeakMap<HTMLMediaElement, AnalyserGraph>();
@@ -69,8 +71,14 @@ function wireGraph(
 ): AnalyserGraph {
   const gain = ctx.createGain();
   gain.gain.value = 1;
+  const eq = tappedStream ? null : createEqChain(ctx);
   source.connect(gain);
-  gain.connect(analyser);
+  if (eq) {
+    gain.connect(eq.input);
+    eq.output.connect(analyser);
+  } else {
+    gain.connect(analyser);
+  }
   if (!tappedStream) {
     analyser.connect(ctx.destination);
   }
@@ -79,25 +87,28 @@ function wireGraph(
     analyser,
     source,
     gain,
+    eq,
     freqData: new Uint8Array(analyser.frequencyBinCount),
     tappedStream,
-    bandRanges: createBandRanges(ISLAND_BAND_START.length),
   };
   graphs.set(el, graph);
   void ctx.resume();
   return graph;
 }
 
+/**
+ * connect() on an existing edge is a no-op, so this only fills in missing links. Tearing the
+ * chain down first cut the audio of a playing element for a moment: every visualizer mount,
+ * track swap and crossfade hand-off clicked on the track still sounding.
+ */
 function reconnectExistingGraph(g: AnalyserGraph): AnalyserGraph {
-  try {
-    g.source.disconnect();
-    g.gain.disconnect();
-    g.analyser.disconnect();
-  } catch {
-    /* already disconnected */
-  }
   g.source.connect(g.gain);
-  g.gain.connect(g.analyser);
+  if (g.eq) {
+    g.gain.connect(g.eq.input);
+    g.eq.output.connect(g.analyser);
+  } else {
+    g.gain.connect(g.analyser);
+  }
   if (!g.tappedStream) {
     g.analyser.connect(g.ctx.destination);
   }
@@ -105,17 +116,33 @@ function reconnectExistingGraph(g: AnalyserGraph): AnalyserGraph {
   return g;
 }
 
-function tryMediaElementGraph(el: HTMLMediaElement): AnalyserGraph | null {
+let styledCtx: AudioContext | null = null;
+
+/**
+ * One context for every element the equalizer styles (previews and hover cards come and go, and
+ * each context is a hardware-backed resource). Resumed whenever the system suspends it.
+ */
+export function getStyledContext(): AudioContext {
+  if (styledCtx && styledCtx.state !== "closed") return styledCtx;
+  const ctx = createAudioContext();
+  ctx.addEventListener("statechange", () => {
+    if (ctx.state === "suspended") void ctx.resume();
+  });
+  styledCtx = ctx;
+  return ctx;
+}
+
+function tryMediaElementGraph(el: HTMLMediaElement, sharedCtx?: AudioContext): AnalyserGraph | null {
   const existing = graphs.get(el);
   if (existing && existing.ctx.state !== "closed") {
     return reconnectExistingGraph(existing);
   }
 
   if (mesAlreadyAttached.has(el)) {
-    return null;
+    return rewireParkedSource(el);
   }
 
-  const ctx = createAudioContext();
+  const ctx = sharedCtx ?? createAudioContext();
   const analyser = buildAnalyser(ctx);
 
   try {
@@ -124,9 +151,59 @@ function tryMediaElementGraph(el: HTMLMediaElement): AnalyserGraph | null {
     mediaElementSources.set(el, source);
     return wireGraph(el, ctx, source, analyser, false);
   } catch {
-    void ctx.close();
+    if (!sharedCtx) void ctx.close();
     return null;
   }
+}
+
+/**
+ * Routes `el` through a MES graph on the shared context so the equalizer can style it. The caller
+ * has already checked the source is readable (`isStyleSafeElement`); a capture tap is replaced
+ * because it cannot be processed.
+ */
+export function acquireStyledGraph(el: HTMLMediaElement, ctx: AudioContext): AnalyserGraph | null {
+  const existing = graphs.get(el);
+  if (existing && existing.ctx.state !== "closed") {
+    if (!existing.tappedStream) return existing;
+    releaseAnalyserGraph(el, true);
+  }
+  return finishAcquire(el, tryMediaElementGraph(el, ctx));
+}
+
+/** A disposed element keeps its source, since createMediaElementSource works only once per element. */
+function rewireParkedSource(el: HTMLMediaElement): AnalyserGraph | null {
+  const source = mediaElementSources.get(el);
+  if (!source || source.context.state === "closed") return null;
+  const ctx = source.context as AudioContext;
+  return wireGraph(el, ctx, source, buildAnalyser(ctx), false);
+}
+
+/**
+ * For elements that are probably gone for good (a finished preview, a card that left the page).
+ * The nodes are freed but the source stays parked on the element, so if an owner plays it again
+ * the first play rebuilds a graph instead of leaving it silent forever. The only new reference is
+ * a listener on the element itself, so one that really is gone can still be collected.
+ */
+export function disposeMesGraph(el: HTMLMediaElement): void {
+  const g = graphs.get(el);
+  if (!g || g.tappedStream) return;
+  try {
+    g.source.disconnect();
+    g.gain.disconnect();
+    g.eq?.dispose();
+    g.analyser.disconnect();
+  } catch {
+    /* already disconnected */
+  }
+  graphs.delete(el);
+  // Closing would kill the parked source for good; a suspended context holds no audio device.
+  if (g.ctx !== styledCtx) void g.ctx.suspend().catch(() => {});
+  el.addEventListener("play", () => reviveParkedElement(el), { once: true });
+}
+
+function reviveParkedElement(el: HTMLMediaElement): void {
+  if (peekAnalyserGraph(el)) return;
+  finishAcquire(el, tryMediaElementGraph(el));
 }
 
 function tryCaptureStreamGraph(el: HTMLMediaElement): AnalyserGraph | null {
@@ -152,6 +229,16 @@ function finishAcquire(el: HTMLMediaElement, graph: AnalyserGraph | null): Analy
   return graph;
 }
 
+/**
+ * Video taps first (the element keeps playing directly), unless the equalizer is on and the source
+ * is readable: then it must run through the graph to be styled. An element with a parked source
+ * plays only through that source, so a tap would leave it silent.
+ */
+function routesThroughMes(el: HTMLMediaElement): boolean {
+  if (el instanceof HTMLAudioElement || mesAlreadyAttached.has(el)) return true;
+  return isEqualizerEnabled() && isStyleSafeElement(el);
+}
+
 /** Audio: media-element tap first. Keeps context open on soft release for MES reuse. */
 export function acquireAnalyserGraph(el: HTMLMediaElement): AnalyserGraph | null {
   const existing = graphs.get(el);
@@ -160,7 +247,7 @@ export function acquireAnalyserGraph(el: HTMLMediaElement): AnalyserGraph | null
   }
 
   try {
-    if (el instanceof HTMLAudioElement) {
+    if (routesThroughMes(el)) {
       const mes = tryMediaElementGraph(el);
       if (mes) return finishAcquire(el, mes);
       return finishAcquire(el, tryCaptureStreamGraph(el));
@@ -186,22 +273,21 @@ export function acquireAnalyserGraphCaptureStream(el: HTMLMediaElement): Analyse
 }
 
 /**
- * Soft release (default): disconnect nodes, keep context + MES for remount.
- * Hard release: close context (new file / teardown).
+ * Capture-stream graphs: soft release (default) disconnects the nodes, hard release closes the
+ * context (new file / teardown).
  *
- * MES-based graphs (`tappedStream === false`) are never hard-closed: once an
- * element is routed through `createMediaElementSource`, that routing is
- * permanent for the element's lifetime — closing the context would silence
- * the element forever and `createMediaElementSource` cannot be called again.
- * Hard release only applies to capture-stream graphs, whose source element
- * is unaffected by closing the context.
+ * MES-based graphs (`tappedStream === false`) are never torn down: once an element is routed
+ * through `createMediaElementSource`, that routing is permanent for the element's lifetime.
+ * Closing the context would silence the element forever and `createMediaElementSource` cannot
+ * be called again, so release only makes sure the chain still reaches the speakers.
  */
 export function releaseAnalyserGraph(el: HTMLMediaElement, closeContext = false): void {
   const g = graphs.get(el);
   if (!g) return;
 
-  if (closeContext && !g.tappedStream) {
-    void g.ctx.resume();
+  // The element outlives visualizer mounts and plays only through this chain, so it stays wired.
+  if (!g.tappedStream) {
+    reconnectExistingGraph(g);
     return;
   }
 
@@ -223,12 +309,6 @@ export function releaseAnalyserGraph(el: HTMLMediaElement, closeContext = false)
     } catch {
       /* already closed */
     }
-    return;
-  }
-
-  // MES soft-release must restore destination routing; the element outlives visualizer mounts.
-  if (!g.tappedStream) {
-    reconnectExistingGraph(g);
   }
 }
 
@@ -240,10 +320,35 @@ export function reconnectAnalyserPlaybackRoute(el: HTMLMediaElement): boolean {
   return true;
 }
 
-/** Bass-weighted loudness 0..1 from frequency bins (no silence gate). */
-export function readSmoothedLoudness(graph: AnalyserGraph, gain = 1): number {
+let fadeCompanion: HTMLMediaElement | null = null;
+
+/**
+ * The track still fading out under a crossfade. The live element starts that fade near silent,
+ * so visualizers that read only it dropped out at the hand-off and missed the tail entirely.
+ */
+export function setAnalyserFadeCompanion(el: HTMLMediaElement | null): void {
+  fadeCompanion = el;
+}
+
+/** The live spectrum, with the fading track folded in per bin while one is playing. */
+function readBins(graph: AnalyserGraph): Uint8Array {
   graph.analyser.getByteFrequencyData(graph.freqData);
   const bins = graph.freqData;
+  const companion = fadeCompanion;
+  if (!companion || companion.paused) return bins;
+  const other = peekAnalyserGraph(companion);
+  if (!other || other === graph || other.freqData.length !== bins.length) return bins;
+  other.analyser.getByteFrequencyData(other.freqData);
+  const extra = other.freqData;
+  for (let i = 0; i < bins.length; i++) {
+    if (extra[i] > bins[i]) bins[i] = extra[i];
+  }
+  return bins;
+}
+
+/** Bass-weighted loudness 0..1 from frequency bins (no silence gate). */
+export function readSmoothedLoudness(graph: AnalyserGraph, gain = 1): number {
+  const bins = readBins(graph);
   const n = bins.length;
   const cutoff = Math.floor(n * 0.7);
   if (cutoff < 1) return 0;
@@ -263,8 +368,7 @@ export function readLedBandLevels(
   out: number[],
   gain = 1,
 ): void {
-  graph.analyser.getByteFrequencyData(graph.freqData);
-  const bins = graph.freqData;
+  const bins = readBins(graph);
   const step = Math.max(1, Math.floor(bins.length / out.length));
 
   for (let i = 0; i < out.length; i++) {
@@ -293,17 +397,21 @@ export function readLedBandLevels(
 const ISLAND_BAND_START = [1, 5, 14, 40, 100] as const;
 const ISLAND_BAND_END = [5, 14, 40, 100, 280] as const;
 
+export const ISLAND_BAND_COUNT = ISLAND_BAND_START.length;
+
 /**
  * `gain` only scales the result down (mute, low volume); it never boosts, so loud tracks cannot
  * push every bar to the ceiling. Range normalization per band happens in `stepBandRange`.
+ * `ranges` belong to the caller, not the graph, so they carry across an element swap: a
+ * crossfade switching elements used to snap the bars to the other element's stale ranges.
  */
 export function readIslandBandLevels(
   graph: AnalyserGraph,
+  ranges: BandRange[],
   out: number[],
   gain = 1,
 ): void {
-  graph.analyser.getByteFrequencyData(graph.freqData);
-  const bins = graph.freqData;
+  const bins = readBins(graph);
   const count = Math.min(out.length, ISLAND_BAND_START.length);
   const scale = Math.min(1, Math.max(0, gain));
 
@@ -321,7 +429,7 @@ export function readIslandBandLevels(
     }
     // Mostly average: the peak bin alone sits near max on most mixes and pins the bar.
     const raw = (sum / n) * 0.65 + peak * 0.35;
-    norm.push(stepBandRange(graph.bandRanges[i]!, raw));
+    norm.push(stepBandRange(ranges[i]!, raw));
   }
 
   // Light neighbor blend keeps motion coherent without forcing a permanent

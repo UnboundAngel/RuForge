@@ -17,6 +17,7 @@ import {
   type HitTarget,
 } from "./devCaptureAnnotateHit";
 import { measureTextLabel } from "./devCaptureTextBounds";
+import { useAutoClear } from "@/hooks/useAutoClear";
 import type {
   DevCaptureAnnotation,
   DevCaptureAnnotateTool,
@@ -205,11 +206,7 @@ export function DevCaptureAnnotateModal({
     requestAnimationFrame(() => textInputRef.current?.focus());
   }, [textDraft]);
 
-  useEffect(() => {
-    if (!copiedName) return;
-    const t = window.setTimeout(() => setCopiedName(false), 1500);
-    return () => window.clearTimeout(t);
-  }, [copiedName]);
+  useAutoClear(copiedName, setCopiedName, false, 1500);
 
   const commitSegment = (seg: DevCaptureSegment) => {
     if (tool === "line") {

@@ -2,11 +2,11 @@
 
 > Live cursor. Mint reads this FIRST, then `AGENTS.md`. Update LAST after user-visible app behavior that will ship. If this file and the code disagree, the code wins: fix this file forward. Never git-restore a dirty tree to match it.
 
-Shipping version: 0.11.2 (unreleased)
+Shipping version: 0.12.0 (unreleased)
 
 Last shipped to users: 0.11.1
 
-Last updated: 2026-12-05 (0.11.1 released)
+Last updated: 2026-12-08
 
 Status: 0.11.1 live on GitHub and updater.json (release https://github.com/UnboundAngel/RuForge/releases/tag/v0.11.1, tag on public snapshot `a14f8a3`). Version files read 0.11.1. 0.11.0 only checked for updates at launch, so tray users on it see 0.11.1 after a restart or a manual check (bell notice `update-check-fix` tells them); 0.11.1 onward rechecks hourly. WinGet `UnboundAngel.RuForge` is live (`winget install UnboundAngel.RuForge`). Installers carry no tools: yt-dlp and ffmpeg download on first launch. Public installers are built with `npm run build:signed` (Games included by default; `-NoGames` strips it), so Games ships free in the binary while its source stays private. From 0.6.0 on, the app checks `ruforge.app/updater.json` (Cloudflare Pages 302 to the GitHub raw file) with GitHub as the fallback; daily launch counts are in Cloudflare zone analytics filtered by path `/updater.json`. Companion still developer-gated on localhost. Local Vite binds 1430 (HMR 1431) so it does not collide with Finch on 1420. Website Astro is pinned to 4321.
 
@@ -14,22 +14,11 @@ Closed release notes for 0.7.0 and earlier: `docs/agents/release/versions/`. Do 
 
 ## Unreleased
 
-Do not paste bullets here. Log: `docs/agents/release/shipped.jsonl`.
-
-Write `.shipped-entry.txt` (line 1: `Area: sentence.` then optional file lines), then:
-
-```
-node scripts/shipped.mjs add
-node scripts/shipped.mjs amend
-node scripts/shipped.mjs find keyword
-node scripts/shipped.mjs list
-```
-
-Rules: root `AGENTS.md` → **How to log Unreleased**.
+Do not paste bullets here. One file per change in `docs/agents/release/changes/`; read them with `node scripts/changes.mjs list`. Rules: root `AGENTS.md` **Change files**.
 
 ## Now
 
-Nothing in flight for 0.11.2 yet. Follow-ups from 0.11.1: clicking a bell achievement banner to open the Achievements page (not built; bell rows also render in the island webview), and the WinGet manifest bump for 0.11.1.
+0.11.2 target: Saturday 2026-12-12, fallback Christmas. Theme: small Achievements additions (roadmap row "more achievements, and more ways to show them off" and its 6 parts: worldwide unlock counts, profile shelf picks, closest to unlocking, secret and seasonal achievements, share a card). Secret and seasonal ones are one-off badges, not threshold ladders: `achievementCatalog.ts` only knows six families of tiers (`FAMILY_ORDER`) and the profile shelf shows one card per family, so add a one-off achievement kind and a place for it on the page and shelf before adding any. Worldwide counts must be opt-in and anonymous and need PRIVACY.md updated in the same release (findings from the 2026-12-05 vetting: PRIVACY.md already misses `/api/poll` and `/api/react`). Other follow-up from 0.11.1: the WinGet manifest bump.
 
 0.11.1 shipped (Christmas update, 2026-12-05): Achievements (33 tiers with card, banner and emblem art; bell banners, Music profile shelf, full page with card backs), background update checks (hourly, after failures, on network return and window focus), From the dev feed every 15 min, tray quit and startup fixes, desktop island focus, rewritten settings tooltips, bug-report batch. Drained into `docs/agents/release/versions/version-0.11.1.json`; roadmap flipped "real art for every achievement you unlock in the bell" to Finished.
 

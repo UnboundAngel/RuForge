@@ -34,7 +34,6 @@ export default defineConfig(async () => ({
         "**/src-tauri/**",
         "**/website/**",
         "**/*.md",
-        "**/*.mdc",
         "**/*.txt",
         "**/*.jsonl",
         // Release note drafts stay watched so the Debugging draft preview shows edits on reload.
@@ -44,7 +43,7 @@ export default defineConfig(async () => ({
           return !/^(agents|agents\/release|agents\/release\/notes-[^/]+\.json)$/.test(rel);
         },
         "**/scripts/**",
-        "**/.cursor/**",
+        "**/.claude/**",
         "**/.screenshots/**",
       ],
     },

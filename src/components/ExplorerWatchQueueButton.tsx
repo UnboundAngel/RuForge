@@ -1,23 +1,21 @@
 import { Icon } from "@iconify/react";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { invoke } from "@tauri-apps/api/core";
-import {
-  buildDownloadJobOptions,
-  type DownloadJob,
-} from "../downloadQueue";
 import { findLibraryDuplicate } from "../duplicateDownload";
 import { useRuforgeStore } from "../store/ruforgeStore";
 import {
   canonicalYouTubeWatchUrl,
   isYouTubeDotComWatchPageUrl,
-  youtubeUrlsMatch,
 } from "../youtubeUrl";
 import { WarningPlaylistIcon } from "./icons/WarningPlaylistIcon";
 import { titlebarIconButtonClass } from "./TitlebarHoverButton";
-import { deliverUserNotification } from "../systemNotify";
-import { STORAGE_FULL_NOTIFY } from "../lib/storageBlocks";
-import { recordStorageFullRefusal } from "../notifications/sources/downloadItems";
+import {
+  enqueueExplorerWatch,
+  openInDownloader,
+  pickActiveExplorerJob,
+  readLiveExplorerUrl,
+  refuseFullStorageDownload,
+} from "./navigation/explorerDownload";
 
 const STORAGE_FULL_REASON = "Your storage is full";
 
@@ -39,19 +37,6 @@ function explorerQueueTooltip(
   return "Add this watch page to the download queue";
 }
 
-function pickActiveQueueJob(
-  jobs: DownloadJob[],
-  watchCanonical: string,
-): DownloadJob | undefined {
-  return jobs.find(
-    (j) =>
-      youtubeUrlsMatch(j.url, watchCanonical) &&
-      (j.status === "queued" ||
-        j.status === "paused" ||
-        j.status === "downloading"),
-  );
-}
-
 type ExplorerWatchQueueButtonProps = {
   storageBlocksNewDownloads: boolean;
 };
@@ -64,15 +49,10 @@ export function ExplorerWatchQueueButton({
 }: ExplorerWatchQueueButtonProps) {
   const lastExplorerUrl = useRuforgeStore((s) => s.lastExplorerUrl);
   const downloadJobs = useRuforgeStore((s) => s.downloadJobs);
-  const settings = useRuforgeStore((s) => s.settings);
-  const outputDir = useRuforgeStore((s) => s.outputDir);
-  const saveToInternal = useRuforgeStore((s) => s.saveToInternal);
-  const internalVault = useRuforgeStore((s) => s.internalVault);
+  const skipDuplicates = useRuforgeStore((s) => s.settings.skipDuplicatesAutomatically);
   const entries = useRuforgeStore((s) => s.entries);
   const notify = useRuforgeStore((s) => s.notify);
-  const enqueueDownload = useRuforgeStore((s) => s.enqueueDownload);
   const removeDownloadJob = useRuforgeStore((s) => s.removeDownloadJob);
-  const setLastExplorerUrl = useRuforgeStore((s) => s.setLastExplorerUrl);
 
   const [hovering, setHovering] = useState(false);
   const [leftHint, setLeftHint] = useState<keyof typeof LEFT_HINT_LABEL | null>(
@@ -107,7 +87,7 @@ export function ExplorerWatchQueueButton({
   const activeJob = useMemo(
     () =>
       watchCanonical
-        ? pickActiveQueueJob(downloadJobs, watchCanonical)
+        ? pickActiveExplorerJob(downloadJobs, watchCanonical)
         : undefined,
     [downloadJobs, watchCanonical],
   );
@@ -120,19 +100,13 @@ export function ExplorerWatchQueueButton({
   );
 
   const handleClick = useCallback(async () => {
-    let pageUrl = lastExplorerUrl;
-    try {
-      pageUrl = await invoke<string>("get_embedded_explorer_webview_url");
-      setLastExplorerUrl(pageUrl);
-    } catch {
-      pageUrl = lastExplorerUrl;
-    }
+    const pageUrl = await readLiveExplorerUrl();
     if (!isYouTubeDotComWatchPageUrl(pageUrl)) return;
     const canon = canonicalYouTubeWatchUrl(pageUrl);
     if (!canon) return;
 
     const jobs = useRuforgeStore.getState().downloadJobs;
-    const job = pickActiveQueueJob(jobs, canon);
+    const job = pickActiveExplorerJob(jobs, canon);
     if (job) {
       void removeDownloadJob(job.id);
       setHovering(false);
@@ -141,56 +115,30 @@ export function ExplorerWatchQueueButton({
     }
     if (storageBlocksNewDownloads) {
       flashLeftHint("storage");
-      void deliverUserNotification(
-        { dedupeKey: "storage-full", body: STORAGE_FULL_NOTIFY, kind: "warning" },
-        notify,
-      );
-      recordStorageFullRefusal({ url: canon });
+      refuseFullStorageDownload(canon);
       return;
     }
-    if (settings.skipDuplicatesAutomatically) {
-      const dup = findLibraryDuplicate(canon, entries);
-      if (dup) {
-        notify(
-          "Already in library (skipped). Turn off Skip duplicates to choose.",
-          "warning",
-        );
-        return;
-      }
-    } else {
-      const dup = findLibraryDuplicate(canon, entries);
-      if (dup) {
-        const st = useRuforgeStore.getState();
-        st.setVideoInfo(null);
-        st.setMetadataError(null);
-        st.setDownloaderMetadataLoading(true);
-        st.setDownloaderUrl(canon);
-        st.setDownloaderUrlSourceHint("explorer");
-        st.setActiveTab("downloader");
-        flashLeftHint("add");
-        return;
-      }
+    const dup = findLibraryDuplicate(canon, entries);
+    if (dup && skipDuplicates) {
+      notify(
+        "Already in library (skipped). Turn off Skip duplicates to choose.",
+        "warning",
+      );
+      return;
     }
-    const outputPath = saveToInternal ? internalVault : outputDir;
-    const options = buildDownloadJobOptions(settings, outputPath, "replace");
-    enqueueDownload(canon, options, {
-      approval: "held",
-      mirrorHeroUrl: true,
-      heroUrlSourceHint: "explorer",
-      enqueueSource: "explorerAdd",
-    });
+    if (dup) {
+      openInDownloader(canon);
+      flashLeftHint("add");
+      return;
+    }
+    enqueueExplorerWatch(canon, false);
     flashLeftHint("add");
   }, [
     entries,
-    enqueueDownload,
     flashLeftHint,
-    lastExplorerUrl,
     notify,
-    outputDir,
     removeDownloadJob,
-    saveToInternal,
-    setLastExplorerUrl,
-    settings,
+    skipDuplicates,
     storageBlocksNewDownloads,
   ]);
 

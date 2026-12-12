@@ -10,6 +10,7 @@ import { addedAgo } from "../library";
 import { getClock, useClock } from "../playbackClock";
 import { readSettings, writeSettings } from "../settings";
 import { MarqueeText } from "./MarqueeText";
+import { cardClip, toCardBox, type CardBox } from "./sheetCard";
 import { fmtDuration, type CompanionItem, type MediaMode, type SponsorSegment } from "../types";
 
 type Props = {
@@ -55,8 +56,6 @@ const SWAP_ENTER = { opacity: 0, rotate: -20, scale: 0.8 };
 const SWAP_REST = { opacity: 1, rotate: 0, scale: 1 };
 const SWAP_EXIT = { opacity: 0, rotate: 20, scale: 0.8 };
 const CHROME_HIDE_MS = 3000;
-const FULL_CLIP = "inset(0px 0px 0px 0px round 0px)";
-const CARD_RADIUS = 12;
 
 const DOUBLE_TAP_MS = 300;
 /** Taps on the same side inside this window keep adding to the running skip total. */
@@ -70,7 +69,7 @@ const SEEK_STEP = 10;
 type SettingsPage = "main" | "speed";
 type SeekRipple = { side: number; total: number; pulse: number };
 const MINI_THUMB_H = 40;
-const MINI_PAD = 8;
+const MINI_PAD = 12;
 
 type UpNextFilter = "all" | "artist" | "short" | "long";
 const SHORT_SECS = 300;
@@ -78,19 +77,8 @@ const SHORT_SECS = 300;
 const stop = (e: MouseEvent) => e.stopPropagation();
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
-type CardBox = { top: number; right: number; bottom: number; left: number };
 /** Where the picture lands inside the mini card, relative to its resting spot. */
 type ThumbTarget = { x: number; y: number; scale: number };
-
-/** Insets that clip the sheet down to the card. */
-function toCardBox(card: DOMRect, sheet: HTMLElement): CardBox {
-  return {
-    top: card.top,
-    right: sheet.offsetWidth - card.right,
-    bottom: sheet.offsetHeight - card.bottom,
-    left: card.left,
-  };
-}
 
 function ClockText() {
   return <>{fmtDuration(useClock())}</>;
@@ -115,11 +103,7 @@ export function PlayerSheet(props: Props) {
   const y = useMotionValue(0);
   const cardBox = useRef<CardBox | null>(null);
   const slide = useTransform(progress, (v) => (cardBox.current ? cardBox.current.top * v : 0));
-  const clip = useTransform(progress, (v) => {
-    const b = cardBox.current;
-    if (!b || !video) return FULL_CLIP;
-    return `inset(${b.top * v}px ${b.right * v}px ${b.bottom * v}px ${b.left * v}px round ${CARD_RADIUS * v}px)`;
-  });
+  const clip = useTransform(progress, (v) => cardClip(video ? cardBox.current : null, v));
   const fade = useMotionValue(open ? 1 : 0);
   // The mini bar's own parts ride inside the sheet and arrive as it shrinks, so nothing pops in at the end.
   const ghostBox = { top: useMotionValue(0), left: useMotionValue(0), width: useMotionValue(0), height: useMotionValue(0) };

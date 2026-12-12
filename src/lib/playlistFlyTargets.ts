@@ -66,6 +66,10 @@ export function jobThumbnailUrl(job: Pick<DownloadJob, "metadata" | "url">): str
   return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null;
 }
 
+export function jobDisplayTitle(job: Pick<DownloadJob, "metadata" | "title">): string | null {
+  return job.metadata?.title?.trim() || job.title?.trim() || null;
+}
+
 function preload(src: string | null): HTMLImageElement | null {
   if (!src) return null;
   const img = new Image();
@@ -96,7 +100,7 @@ export function announcePlaylistArrival(job: DownloadJob, outputPath: string): v
   );
   const arrival: PlaylistArrival = {
     jobId: job.id,
-    title: job.metadata?.title?.trim() || job.title?.trim() || null,
+    title: jobDisplayTitle(job),
     at: Date.now(),
     image: preload(jobThumbnailUrl(job)),
   };

@@ -4,6 +4,7 @@ import { TrackRow } from "./TrackRow";
 import { X } from "./icons";
 import { SHEET_CLOSE_PX, SHEET_CLOSE_VELOCITY, SHEET_TRANSITION, overlayFadeTransition } from "../motion";
 import type { CompanionItem } from "../types";
+import "./queuesheet.css";
 
 type Props = {
   open: boolean;

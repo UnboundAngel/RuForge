@@ -1,10 +1,8 @@
 # Windows Tauri + Rust Development Cycle Optimization
 
-> Cursor skill (preferred entry point across projects): `~/.cursor/skills/tauri-rust-dev-cycle/` (`SKILL.md` + `reference.md`). This repo copy is the same playbook for reading inside RuForge.
-
 A reusable playbook for investigating and improving edit-to-test time and development disk growth in Tauri + Rust projects.
 
-This is not a project status report. It is a process you can hand to Cursor (or another agent) inside any Tauri/Rust repository and run safely.
+This is not a project status report. It is a process you can hand to an agent inside any Tauri/Rust repository and run safely.
 
 RuForge is used as a worked example throughout. Treat RuForge paths, numbers, and product details as evidence from one machine and one project, not as defaults to copy blindly.
 

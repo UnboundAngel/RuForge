@@ -63,7 +63,7 @@ export type Tab = "home" | "search" | "library";
 
 export type HomeChip = "all" | "music" | "videos";
 
-export type LibraryChip = "songs" | "albums" | "artists" | "videos";
+export type LibrarySection = "songs" | "albums" | "artists" | "videos" | "saved";
 
 export type LibrarySort = "recent" | "title" | "artist";
 

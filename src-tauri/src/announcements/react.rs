@@ -9,7 +9,10 @@ use tauri::{AppHandle, Webview};
 const ENDPOINT: &str = "https://ruforge.app/api/react";
 
 /// Mirrored in website/functions/api/react.ts, which refuses anything else.
-const PEEKS: &[(&str, &[&str])] = &[("achievements", &["fire", "starstruck", "eyes"])];
+const PEEKS: &[(&str, &[&str])] = &[
+    ("achievements", &["fire", "starstruck", "eyes"]),
+    ("equalizer", &["fire", "starstruck", "eyes"]),
+];
 
 #[derive(Serialize, Deserialize)]
 pub struct Reactions {

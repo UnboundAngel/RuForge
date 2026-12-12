@@ -4,10 +4,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
-export const registryPath = join(root, 'scripts/triggers/registry.json');
+const registryPath = join(root, 'scripts/triggers/registry.json');
 export const handoffsDir = join(root, 'docs/agents/handoffs');
 
-export const GERMAN = {
+const GERMAN = {
   ich: 'i',
   bin: 'am',
   und: 'and',
@@ -74,15 +74,6 @@ export function run(args, opts = {}) {
     stdio: opts.stdio || ['ignore', 'pipe', 'pipe'],
     env: { ...process.env, ...(opts.env || {}) },
   }).trim();
-}
-
-export function runNode(scriptArgs, opts = {}) {
-  return execFileSync(process.execPath, scriptArgs, {
-    cwd: root,
-    encoding: 'utf8',
-    stdio: opts.stdio || 'inherit',
-    env: { ...process.env, ...(opts.env || {}) },
-  });
 }
 
 export function loadRegistry() {
@@ -240,15 +231,7 @@ export function newestHandoff() {
   return files[0] || null;
 }
 
-export function branchFromHandoffFilename(name) {
-  // YYYY-MM-DD-<branch>.md  (branch may contain hyphens)
-  const m = name.match(/^\d{4}-\d{2}-\d{2}-(.+)\.md$/);
-  if (!m) return null;
-  // Prefer reconstructing known remote branch if sync has a match
-  return m[1];
-}
-
-export function renderAgentsTriggerTable(registry) {
+function renderAgentsTriggerTable(registry) {
   const lines = [
     '| Phrase variants | Script | Effect |',
     '| --- | --- | --- |',
@@ -266,7 +249,7 @@ export function updateAgentsTriggerTable(registry) {
   const table = renderAgentsTriggerTable(registry);
   const block = `## Trigger phrases
 
-Matching: any casing, typos, and Angel's German swaps (\`ich\`=\`I\`, \`bin\`=\`am\`, \`und\`=\`and\`, \`es\`=\`it\`, \`mein\`=\`my\`, and the map in \`scripts/triggers/lib.mjs\`). Example: \`commit und push\` and \`ich bin leaving\` both match. Ship phrases match only as the entire message (punctuation and casing ignored), and ship is the only trigger that asks before acting: it waits for an explicit \`yes\`. Behavior lives in \`scripts/triggers/*.mjs\` (\`node scripts/triggers/run.mjs "<utterance>"\`).
+Run \`node scripts/triggers/run.mjs "<utterance>"\`; it matches casing, typos and Angel's German swaps (\`commit und push\`, \`ich bin leaving\`).
 
 ${table}
 

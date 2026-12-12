@@ -1,0 +1,23 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/main.tsx",
+    "src/games/index.ts",
+    "src/games-stub/index.ts",
+    "src-tauri/companion-web-src/main.tsx",
+    "src-tauri/companion-web-src/public/sw.js",
+    "scripts/**/*.{mjs,js,cjs}",
+    "!scripts/**/*-lib.mjs",
+    "!scripts/findings-gate.mjs",
+    "!scripts/dup/**",
+    "!scripts/dev/record/**",
+    "!scripts/triggers/{lib,change-gate,commit-message}.mjs"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx,js}",
+    "src-tauri/companion-web-src/**/*.{ts,tsx,js}",
+    "scripts/**/*.{mjs,js,cjs}"
+  ],
+  "ignore": ["src/**/*.d.ts"],
+  "ignoreDependencies": ["tailwindcss"]
+}

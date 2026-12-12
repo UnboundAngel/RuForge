@@ -1,4 +1,5 @@
-name: Cross-platform check
+# Windows is the only shipped target; Linux is the cheap runner for the same checks pre-push runs.
+name: Check
 
 on:
   push:
@@ -6,22 +7,16 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: cross-platform-check-${{ github.ref }}
+  group: check-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   check:
-    name: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-22.04, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
 
       - name: Install Linux system libraries
-        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y \
@@ -54,16 +49,23 @@ jobs:
       - name: Unit tests
         run: npx vitest run
 
+      - name: Shrink-only checks
+        run: |
+          node scripts/file-size-check.mjs
+          node scripts/dup-check.mjs
+          node scripts/text-check.mjs
+          node scripts/knip-check.mjs
+          node scripts/lint-check.mjs
+          node scripts/complexity-check.mjs
+
       # tauri-build copies every externalBin for the host triple and fails when one is missing.
       # Only some sidecars are committed, so stub the rest; cargo check never runs them.
       - name: Stub missing sidecar binaries
         shell: bash
         run: |
           triple="$(rustc -vV | sed -n 's/^host: //p')"
-          ext=""
-          if [ "$RUNNER_OS" = "Windows" ]; then ext=".exe"; fi
           for bin in yt-dlp ffmpeg ffprobe; do
-            f="src-tauri/binaries/${bin}-${triple}${ext}"
+            f="src-tauri/binaries/${bin}-${triple}"
             if [ ! -e "$f" ]; then
               echo "stub $f"
               touch "$f"

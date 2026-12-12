@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { navIconHoverAllowed } from "@/lib/navIconHoverGate";
+import { useAutoClear } from "@/hooks/useAutoClear";
 import { motion, AnimatePresence, type Transition } from "motion/react";
 import { RadialNavIcon, type RadialNavIconId } from "@/components/navigation/RadialNavIcon";
 import { nextNavMode, type NavMode } from "@/store/types";
@@ -173,11 +174,7 @@ export function RadialMenu({
     setHovered(null);
   }, [navMode]);
 
-  useEffect(() => {
-    if (!modeFlashLabel) return;
-    const t = window.setTimeout(() => setModeFlashLabel(null), MODE_FLASH_MS);
-    return () => window.clearTimeout(t);
-  }, [modeFlashLabel]);
+  useAutoClear(modeFlashLabel, setModeFlashLabel, null, MODE_FLASH_MS);
 
   const frame = size + RADIAL_MENU_FRAME_PADDING;
   const viewBox = `${-radius} ${-radius} ${size} ${size}`;

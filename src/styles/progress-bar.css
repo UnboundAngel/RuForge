@@ -1,0 +1,25 @@
+.rf-progress {
+  --progress-track: rgb(255 255 255 / 0.1);
+  height: 0.25rem;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 9999px;
+  background-color: var(--progress-track);
+}
+
+.rf-progress[data-track="field"] {
+  --progress-track: var(--rf-field);
+}
+
+.rf-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--accent);
+  transition: width 0.3s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-progress-fill {
+    transition: none;
+  }
+}

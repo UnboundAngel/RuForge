@@ -10,11 +10,14 @@ const baseGains = new WeakMap<HTMLMediaElement, number>();
 /** Volume leveling multiplier per element (1 when absent). */
 const levelGains = new WeakMap<HTMLMediaElement, number>();
 
-/** Element volume for slider value `ui` with leveling applied. Element volume cannot exceed 1. */
+/** Element volume for slider value `ui` times leveling gain `level`. Element volume cannot exceed 1. */
+export function leveledOutputGain(ui: number, level: number): number {
+  return Math.min(1, uiVolumeToGain(ui) * level);
+}
+
 export function mediaOutputGain(el: HTMLMediaElement, ui: number): number {
-  const base = uiVolumeToGain(ui);
-  baseGains.set(el, base);
-  return Math.min(1, base * (levelGains.get(el) ?? 1));
+  baseGains.set(el, uiVolumeToGain(ui));
+  return leveledOutputGain(ui, levelGains.get(el) ?? 1);
 }
 
 export function setMediaLevelGain(el: HTMLMediaElement, level: number): void {

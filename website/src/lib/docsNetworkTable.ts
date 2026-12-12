@@ -10,6 +10,7 @@ export const NETWORK_TABLE = {
     ['<strong>ruforge.app</strong>, <strong>GitHub</strong>', 'When RuForge opens', 'A check for new RuForge and yt-dlp versions. The RuForge check goes to ruforge.app, which counts it and points it to GitHub'],
     ['<strong>GitHub</strong>, <strong>ruforge.app</strong>', 'First launch, after you confirm, or Download tools in Settings &gt; Updates', 'Downloads yt-dlp from its GitHub releases and ffmpeg from RuForge\'s GitHub releases (listed in ruforge.app/tools.json). Each file is checked against its SHA-256 before use'],
     ['<strong>ruforge.app</strong>', 'When RuForge opens, then every 6 hours', 'Fetches signed From the dev announcements and polls. Voting sends the poll, your choice and a random ID made for this install, never anything about you'],
-    ['<strong>Discord</strong>', 'Only if you turn it on in Settings &gt; General (off by default)', 'What you\'re playing, sent to the Discord app on your PC'],
+    ['<strong>Discord</strong>', 'Only if you turn it on in Settings &gt; General (off by default)', 'What you\'re playing, sent to the Discord app on your PC: the title, the artist, a link to the cover and a Watch on YouTube link'],
+    ['<strong>Cover Art Archive</strong>', 'Playing a song, if your Discord status is on', 'The song\'s release ID, to find a cover Discord can show'],
   ],
 };

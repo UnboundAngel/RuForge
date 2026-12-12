@@ -6,13 +6,6 @@ import { SettingItem } from "./settingsChrome";
 export function AppGlanceShortcutRows() {
   return (
     <>
-      {GAMES_ENABLED ? (
-        <SettingItem
-          title="Reload glance"
-          description="Reloads the page open in glance."
-          control={<FixedHotkeyKeys combos={[["Ctrl", "R"], ["F5"]]} />}
-        />
-      ) : null}
       <SettingItem
         title="Find on page"
         description={
@@ -25,9 +18,10 @@ export function AppGlanceShortcutRows() {
       {GAMES_ENABLED ? (
         <>
           <SettingItem
-            title="Back and forward in glance"
-            description="Moves through the pages you opened inside glance."
-            control={<FixedHotkeyKeys combos={[["Alt", "←"], ["Alt", "→"]]} />}
+            title="Back, forward and reload in glance"
+            description="Moves through the pages you opened inside glance, or reloads the one that is open."
+            keywords="reload glance back and forward in glance refresh"
+            control={<FixedHotkeyKeys combos={[["Alt", "←"], ["Alt", "→"], ["Ctrl", "R"], ["F5"]]} />}
           />
           <SettingItem
             title="Guide options"
@@ -45,14 +39,10 @@ export function LibraryGameShortcutRows() {
   return (
     <>
       <SettingItem
-        title="Move through game results"
-        description="In Add a game, steps the highlight across the posters."
-        control={<FixedHotkeyKeys combos={[["←"], ["↑"], ["→"], ["↓"]]} />}
-      />
-      <SettingItem
-        title="Add the picked game"
-        description="Adds the highlighted game, or the top match when nothing is highlighted."
-        control={<FixedHotkeyKeys combos={[["Enter"]]} />}
+        title="Pick a game in Add a game"
+        description="Arrows move the highlight. Enter adds that game, or the top match if none is picked."
+        keywords="move through game results add the picked game"
+        control={<FixedHotkeyKeys combos={[["←"], ["↑"], ["→"], ["↓"], ["Enter"]]} />}
       />
     </>
   );

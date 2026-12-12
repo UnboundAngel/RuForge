@@ -1,0 +1,15 @@
+{
+  "bump": "minor",
+  "added": [
+    "Discord: your activity shows the album cover or the video thumbnail, like Spotify does; turn it off with Show covers in Settings > General > Discord",
+    "Discord: your friends see the artist or the video name right in the member list, like Spotify",
+    "Discord: with media titles on, the song or video name, the cover and a Watch on YouTube button open it on YouTube",
+    "Discord: Settings > General > Discord tells you whether RuForge is connected or still waiting for Discord, and your status comes back on its own when you restart Discord",
+    "Discord: paused music keeps the artist with a Paused tag, and browsing YouTube shows as Exploring YouTube"
+  ],
+  "fixed": [
+    "Discord: pause, seek and track changes show up right away instead of up to 15 seconds late",
+    "Discord: pausing or seeking in the mini players now shows on Discord",
+    "Discord: with several downloads running, your status counts all of them instead of naming only the first"
+  ]
+}

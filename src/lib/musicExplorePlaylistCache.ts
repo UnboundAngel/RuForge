@@ -1,3 +1,4 @@
+import { lruSet } from "@/lib/lruMap";
 import type { MusicTrackInfo } from "@/lib/musicExploreTracks";
 import { extractYouTubePlaylistId, normalizeYouTubeUrlForCompare } from "@/youtubeUrl";
 
@@ -26,8 +27,7 @@ export function getCachedMusicExplorePlaylist(
   const key = cacheKeyForUrl(url);
   const hit = sessionCache.get(key);
   if (!hit) return null;
-  sessionCache.delete(key);
-  sessionCache.set(key, hit);
+  lruSet(sessionCache, key, hit, MAX_CACHED_PLAYLISTS);
   return hit;
 }
 
@@ -35,14 +35,7 @@ export function setCachedMusicExplorePlaylist(
   url: string,
   entry: CachedMusicExplorePlaylist,
 ): void {
-  const key = cacheKeyForUrl(url);
-  sessionCache.delete(key);
-  sessionCache.set(key, entry);
-  while (sessionCache.size > MAX_CACHED_PLAYLISTS) {
-    const oldest = sessionCache.keys().next().value;
-    if (oldest === undefined) break;
-    sessionCache.delete(oldest);
-  }
+  lruSet(sessionCache, cacheKeyForUrl(url), entry, MAX_CACHED_PLAYLISTS);
 }
 
 export function patchCachedMusicExplorePlaylistItems(

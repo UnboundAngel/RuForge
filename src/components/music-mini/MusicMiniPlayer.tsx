@@ -25,11 +25,18 @@ import { MusicMiniTransport } from "./MusicMiniTransport";
 import { useMusicMiniWindowChrome } from "./useMusicMiniWindowChrome";
 import { coverSrcFor, useMusicMiniPlayback } from "./useMusicMiniPlayback";
 import { useVolumeLeveler } from "@/playback/loudness/volumeLeveler";
+import { useNativeMediaSession } from "@/hooks/useNativeMediaSession";
 
 export default function MusicMiniPlayer() {
   const chrome = useMusicMiniWindowChrome();
   const playback = useMusicMiniPlayback();
   useVolumeLeveler(playback.audioRef);
+  useNativeMediaSession(playback.audioRef, playback.playingFile, {
+    canPrev: playback.hasPrev,
+    canNext: playback.hasNext,
+    onPrev: playback.skipPrev,
+    onNext: playback.skipNext,
+  });
   const playbackRef = useRef(playback);
   playbackRef.current = playback;
   const [isExpanded, setIsExpanded] = useState(false);
@@ -125,7 +132,7 @@ export default function MusicMiniPlayer() {
         isExpanded={isExpanded}
       />
 
-      <audio ref={playback.audioRef} preload="metadata" />
+      <audio ref={playback.audioRef} preload="metadata" crossOrigin="anonymous" />
 
       <div className="relative w-full h-full flex flex-col overflow-hidden">
         <div

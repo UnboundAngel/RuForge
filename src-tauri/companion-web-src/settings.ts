@@ -11,7 +11,7 @@ export type OfflineSettings = {
 
 const KEY = "rf_companion_settings";
 
-export const DEFAULT_SETTINGS: OfflineSettings = {
+const DEFAULT_SETTINGS: OfflineSettings = {
   autosave: false,
   storageLimitMb: 2048,
   autoplay: true,

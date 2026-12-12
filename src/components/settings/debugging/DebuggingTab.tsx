@@ -1,4 +1,6 @@
-import { CompanionDebugSection } from "./CompanionDebugSection";
+import { useRuforgeStore } from "@/store/ruforgeStore";
+import { CompanionSettingsSection } from "../CompanionSettingsSection";
+import { SettingsTabGroup, useSettingsTabShown } from "../tabs/SettingsTabGroup";
 import { DownloadReplaySection } from "./DownloadReplaySection";
 import { ExperimentalSection } from "./ExperimentalSection";
 import { LibraryToolsSection } from "./LibraryToolsSection";
@@ -8,23 +10,19 @@ import { ScreenPreviewsSection } from "./ScreenPreviewsSection";
 import { UpdatesPreviewSection } from "./UpdatesPreviewSection";
 
 /** Release work comes first, then previews, companion, library tools and toggles. The tall log tree and capture gallery go last. */
-export function DebuggingTab({
-  showDebuggingSettings,
-  active,
-}: {
-  showDebuggingSettings: boolean;
-  active: boolean;
-}) {
+export function DebuggingTab() {
+  const devTools = useRuforgeStore((s) => s.settings.showDebuggingSettings);
+  const active = useSettingsTabShown("debugging");
   return (
-    <>
+    <SettingsTabGroup tab="debugging">
       <UpdatesPreviewSection />
       <ScreenPreviewsSection />
-      {showDebuggingSettings ? <CompanionDebugSection active={active} /> : null}
+      {devTools ? <CompanionSettingsSection active={active} /> : null}
       <LibraryToolsSection />
       <ExperimentalSection />
       <RecordingModeSection />
       {import.meta.env.DEV ? <DownloadReplaySection active={active} /> : null}
-      <LogsDiagnosticsSection showDevTools={showDebuggingSettings} />
-    </>
+      <LogsDiagnosticsSection showDevTools={devTools} />
+    </SettingsTabGroup>
   );
 }

@@ -18,6 +18,11 @@ import { normalizeHotkeyOverrides, type HotkeyOverrides } from "../lib/hotkeys";
 import { normalizeMutedList } from "../notifications/muteModel";
 import type { NotificationMuteKey } from "../notifications/types";
 import { normalizeGames, type GameRecord } from "../lib/gamesSettings";
+import {
+  DEFAULT_EQUALIZER,
+  normalizeEqualizer,
+  type EqualizerSettings,
+} from "../playback/equalizer/eqPresets";
 
 export type { LoopMode };
 
@@ -158,8 +163,8 @@ export interface RuforgeSettings {
   audioAutoAdvanceFolder: boolean;
   audioPrefetchNext: boolean;
   volumeLeveling: VolumeLevelingMode;
-  /** The one-time offer to level the existing library in the background was answered. */
-  volumeLevelingBacklogAsked: boolean;
+  /** Sound styles: 10-band equalizer with presets (Settings > Playback). Off by default. */
+  equalizer: EqualizerSettings;
   subtitlePreferredLang: string | null;
   /** When false, yt-dlp skips subtitle sidecars. */
   downloadSubtitles: boolean;
@@ -210,6 +215,8 @@ export interface RuforgeSettings {
   discordPresenceShowTitles: boolean;
   /** When master is on: include browsing status (library, Explorer, settings, etc.). */
   discordPresenceShowBrowsing: boolean;
+  /** When titles are on: album cover or video thumbnail as the activity image. */
+  discordPresenceShowCovers: boolean;
   /** When false, new uploads from followed channels stay silent (badges and auto-download still run). */
   watchlistAlerts: boolean;
   /** When false, downloaded YouTube playlists are not checked for videos added later. */
@@ -218,8 +225,8 @@ export interface RuforgeSettings {
   notificationMuted: NotificationMuteKey[];
   /** When true, the title bar shows the export-to-drive button (Settings > Export always has it). */
   showExportInTitlebar: boolean;
-  /** Experiment: the bell opens the notification center inside the titlebar island instead of the popover. */
-  notificationsInIsland: boolean;
+  /** The bell opens the notification center inside the titlebar island instead of the popover. Renamed from `notificationsInIsland` so the old saved off-by-default value no longer applies. */
+  islandNotifications: boolean;
   /** Desktop island over other apps: always, only while something is happening, or never. */
   islandMode: IslandMode;
   /** Rebound keyboard shortcuts by action id; actions not listed use their defaults (`lib/hotkeys.ts`). */
@@ -265,7 +272,7 @@ export const DEFAULT_SETTINGS: RuforgeSettings = {
   audioAutoAdvanceFolder: true,
   audioPrefetchNext: true,
   volumeLeveling: "dynamic",
-  volumeLevelingBacklogAsked: false,
+  equalizer: DEFAULT_EQUALIZER,
   subtitlePreferredLang: null,
   downloadSubtitles: true,
   downloadSubtitleLangs: "en.*",
@@ -288,11 +295,12 @@ export const DEFAULT_SETTINGS: RuforgeSettings = {
   discordPresenceEnabled: false,
   discordPresenceShowTitles: true,
   discordPresenceShowBrowsing: true,
+  discordPresenceShowCovers: true,
   watchlistAlerts: true,
   playlistWatchEnabled: true,
   notificationMuted: [],
   showExportInTitlebar: false,
-  notificationsInIsland: false,
+  islandNotifications: true,
   islandMode: "active",
   hotkeyBindings: {},
   miniGhostOpacity: MINI_GHOST_OPACITY_DEFAULT,
@@ -329,6 +337,7 @@ export function loadMergedSettings(): RuforgeSettings {
     return {
       ...merged,
       browserContext: normalizeBrowserContext(merged.browserContext),
+      equalizer: normalizeEqualizer(merged.equalizer),
       maxConcurrentDownloads: clampMaxConcurrentDownloads(merged.maxConcurrentDownloads),
       downloadSubtitles: merged.downloadSubtitles !== false,
       autoDownloadScrubberPreviews: merged.autoDownloadScrubberPreviews !== false,
@@ -350,11 +359,12 @@ export function loadMergedSettings(): RuforgeSettings {
       discordPresenceEnabled: merged.discordPresenceEnabled === true,
       discordPresenceShowTitles: merged.discordPresenceShowTitles !== false,
       discordPresenceShowBrowsing: merged.discordPresenceShowBrowsing !== false,
+      discordPresenceShowCovers: merged.discordPresenceShowCovers !== false,
       watchlistAlerts: merged.watchlistAlerts !== false,
       playlistWatchEnabled: merged.playlistWatchEnabled !== false,
       notificationMuted: normalizeMutedList(merged.notificationMuted),
       showExportInTitlebar: merged.showExportInTitlebar === true,
-      notificationsInIsland: merged.notificationsInIsland === true,
+      islandNotifications: merged.islandNotifications !== false,
       islandMode: normalizeIslandMode(merged.islandMode),
       legacyVideoColors: merged.legacyVideoColors === true,
       appDensity: normalizeAppDensity(merged.appDensity),

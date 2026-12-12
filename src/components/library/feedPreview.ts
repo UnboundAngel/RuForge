@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { create } from "zustand";
+import { lruSet } from "@/lib/lruMap";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { type PreviewStream, previewStreamFresh } from "@/components/music/musicPreviewStream";
 import { VIDEO_PREVIEW_SEC, feedCookieSource, videoPreviewStartSec, type FeedVideo } from "./youtubeFeed";
@@ -35,12 +36,6 @@ const nowSec = () => Math.floor(Date.now() / 1000);
 /** Bumped on every start and stop so a slow lookup can't start a video the user moved past. */
 let generation = 0;
 
-function remember(videoId: string, stream: PreviewStream) {
-  cache.delete(videoId);
-  cache.set(videoId, { stream, at: nowSec() });
-  while (cache.size > CACHE_LIMIT) cache.delete(cache.keys().next().value as string);
-}
-
 async function resolveStream(video: FeedVideo): Promise<PreviewStream> {
   const hit = cache.get(video.videoId);
   if (hit && previewStreamFresh(hit.stream, hit.at, nowSec())) return hit.stream;
@@ -51,7 +46,7 @@ async function resolveStream(video: FeedVideo): Promise<PreviewStream> {
     browserCookies: cookies?.browserCookies ?? null,
     cookieFile: cookies?.cookieFile ?? null,
   });
-  remember(video.videoId, stream);
+  lruSet(cache, video.videoId, { stream, at: nowSec() }, CACHE_LIMIT);
   return stream;
 }
 

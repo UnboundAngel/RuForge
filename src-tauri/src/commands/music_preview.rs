@@ -162,8 +162,7 @@ fn youtube_id(root: &Value) -> Option<String> {
         return None;
     }
     let id = root.get("id").and_then(Value::as_str)?;
-    (id.len() == 11 && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_'))
-        .then(|| id.to_string())
+    crate::youtube_id::is_video_id(id).then(|| id.to_string())
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]

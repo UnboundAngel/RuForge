@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Library, Maximize2, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { UpdateAvailableButton } from "@/components/UpdateAvailableButton";
 import { useHotkeyTooltip } from "@/hooks/useHotkeys";
@@ -7,25 +7,6 @@ import { MusicNavCreateButton } from "./MusicNavCreateButton";
 import { MUSIC_RED_HOVER } from "./musicNavStyles";
 
 import type { MusicView } from "@/store/types";
-
-export type { MusicView };
-
-/** Black shell frame: flush with window edge and bottom bar. */
-export const musicFrameStyle: CSSProperties = {
-  background: "var(--music-bg)",
-};
-
-/** Gray inner content island. */
-export const musicContentStyle: CSSProperties = {
-  background: "var(--music-surface)",
-  borderRadius: "var(--music-panel-radius)",
-};
-
-/** @deprecated use musicFrameStyle or musicContentStyle */
-export const musicPanelStyle = musicContentStyle;
-
-/** @deprecated use musicFrameStyle */
-export const musicSidebarGlassStyle = musicFrameStyle;
 
 type Props = {
   activeView: MusicView;
