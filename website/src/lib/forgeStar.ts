@@ -1,7 +1,4 @@
-/**
- * Pinwheel-beveled star: every arm has its lit facet on the same rotational side, so the
- * shape is 5-fold symmetric and a 72deg turn lands on a frame identical to the start.
- */
+/** Pinwheel-beveled star: every arm has its lit facet on the same rotational side. */
 export const FORGE_STAR_SILHOUETTE =
   'M12 1L14.82 8.12L22.46 8.6L16.57 13.48L18.47 20.9L12 16.8L5.53 20.9L7.44 13.48L1.54 8.6L9.18 8.12Z';
 

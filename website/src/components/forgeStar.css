@@ -1,8 +1,6 @@
 .rf-forge-star {
   display: inline-block;
   flex-shrink: 0;
-  overflow: visible;
-  transform-origin: 50% 50%;
 }
 
 .rf-forge-star__shade {
@@ -11,53 +9,4 @@
 
 .rf-forge-star__lit {
   fill: #f8e3b8;
-}
-
-.rf-forge-star__glint {
-  fill: #fffaf0;
-  opacity: 0;
-}
-
-/* The star turns one point, so the spring overshoot settles on a frame that matches rest. */
-:where(a, button):is(:hover, :focus-visible) .rf-forge-star {
-  animation: rf-forge-ratchet 560ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-:where(a, button):is(:hover, :focus-visible) .rf-forge-star__glint {
-  animation: rf-forge-glint 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: calc(var(--i) * 55ms);
-}
-
-:where(a, button):active .rf-forge-star {
-  transform: scale(0.86);
-}
-
-@keyframes rf-forge-ratchet {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(72deg);
-  }
-}
-
-@keyframes rf-forge-glint {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  35% {
-    opacity: 0.85;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :where(a, button):is(:hover, :focus-visible) .rf-forge-star,
-  :where(a, button):is(:hover, :focus-visible) .rf-forge-star__glint {
-    animation: none;
-  }
-
-  :where(a, button):active .rf-forge-star {
-    transform: none;
-  }
 }

@@ -12,5 +12,4 @@ const { size = 14 } = Astro.props;
 <svg class="rf-forge-star" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
   <path class="rf-forge-star__shade" d={FORGE_STAR_SILHOUETTE} />
   {FORGE_STAR_LIT_FACETS.map((d) => <path class="rf-forge-star__lit" d={d} />)}
-  {FORGE_STAR_LIT_FACETS.map((d, i) => <path class="rf-forge-star__glint" d={d} style={`--i:${i}`} />)}
 </svg>
