@@ -73,7 +73,7 @@ function ProgressRing({ pct, reducedMotion }: { pct: number; reducedMotion: bool
         cy={50}
         r={RING_R}
         fill="none"
-        stroke="rgb(237 215 156 / 0.1)"
+        stroke="rgb(250 250 249 / 0.1)"
         strokeWidth={5}
       />
       <circle

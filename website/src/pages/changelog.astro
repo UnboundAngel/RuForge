@@ -74,7 +74,7 @@ const totalFixed = releases.reduce((sum, release) => sum + release.data.fixes.le
     max-width: 22rem;
     font-size: 1.0625rem;
     line-height: 1.55;
-    color: rgb(201 184 122 / 0.72);
+    color: rgb(var(--rf-muted-rgb) / 0.9);
   }
 
   /* Bezel with carved wells (house pattern), so the stats read as one hero unit, not as more change cards. */
@@ -85,7 +85,7 @@ const totalFixed = releases.reduce((sum, release) => sum + release.data.fixes.le
     margin: 0;
     padding: 7px;
     border-radius: 24px;
-    background: #271c18;
+    background: var(--color-rf-surface);
   }
 
   .changelog-stat {
@@ -99,7 +99,7 @@ const totalFixed = releases.reduce((sum, release) => sum + release.data.fixes.le
     font-weight: 900;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: rgb(201 184 122 / 0.55);
+    color: rgb(var(--rf-muted-rgb) / 0.7);
   }
 
   .changelog-stat dd {

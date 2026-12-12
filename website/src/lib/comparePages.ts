@@ -55,12 +55,12 @@ export interface ComparePageDef {
   sources: CompareSource[];
 }
 
-/** RuForge's column uses the desktop app's own charcoal palette (src/index.css), not the site's brown. */
+/** RuForge's column uses the desktop app's own charcoal palette (src/index.css). */
 export const RUFORGE_BRAND = { color: '#fafaf9', ink: '#121212', bg: '#1a1a1a', head: '#242424', muted: '#c4c4c2' };
 
 /** CSS variables both compare layouts read for the two app columns. */
 export const compareVars = (page: { brandColor: string; brandInk: string }) =>
-  `--cmp-ours: ${RUFORGE_BRAND.color}; --cmp-ours-ink: ${RUFORGE_BRAND.ink}; --cmp-ours-bg: ${RUFORGE_BRAND.bg}; --cmp-ours-head: ${RUFORGE_BRAND.head}; --cmp-ours-muted: ${RUFORGE_BRAND.muted}; --cmp-them: ${page.brandColor}; --cmp-them-ink: ${page.brandInk}; --cmp-them-muted: #dbc88b`;
+  `--cmp-ours: ${RUFORGE_BRAND.color}; --cmp-ours-ink: ${RUFORGE_BRAND.ink}; --cmp-ours-bg: ${RUFORGE_BRAND.bg}; --cmp-ours-head: ${RUFORGE_BRAND.head}; --cmp-ours-muted: ${RUFORGE_BRAND.muted}; --cmp-them: ${page.brandColor}; --cmp-them-ink: ${page.brandInk}; --cmp-them-muted: #d4d4d4`;
 
 const yes = (note = ''): CompareCell => ({ mark: 'yes', note });
 const no = (note = ''): CompareCell => ({ mark: 'no', note });
@@ -72,7 +72,7 @@ export const COMPARE_PAGES: ComparePageDef[] = [
     name: 'Parabolic',
     logo: parabolicLogo,
     brandColor: '#e8453c',
-    brandInk: '#1d1613',
+    brandInk: '#0a0a0a',
     priceLine: 'Free, MIT',
     price: 'Free',
     blurb: 'A focused yt-dlp downloader for Windows, macOS, and Linux.',
@@ -166,7 +166,7 @@ export const COMPARE_PAGES: ComparePageDef[] = [
     shortName: '4K Downloader',
     logo: fourKLogo,
     brandColor: '#7db300',
-    brandInk: '#1d1613',
+    brandInk: '#0a0a0a',
     priceLine: 'Free plan, paid from $15 a year',
     price: 'Free plan, from $15/yr',
     blurb: 'A paid app with a limited free plan, on more platforms and sites.',

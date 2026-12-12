@@ -156,6 +156,8 @@ const legalLinks = [
     height: 100%;
     object-fit: cover;
     object-position: center 38%;
+    /* The photo is warm aged paper; the site is charcoal, so drop its hue instead of shipping a second asset. */
+    filter: grayscale(1) brightness(0.7);
   }
 
   .site-footer__top-fade {
@@ -169,7 +171,7 @@ const legalLinks = [
     background: linear-gradient(
       to bottom,
       var(--color-rf-bg) 0%,
-      rgb(29 22 19 / 0.72) 38%,
+      rgb(var(--rf-bg-rgb) / 0.72) 38%,
       transparent 100%
     );
   }
@@ -181,9 +183,9 @@ const legalLinks = [
     pointer-events: none;
     background: linear-gradient(
       180deg,
-      rgb(29 22 19 / 0.42) 0%,
-      rgb(29 22 19 / 0.28) 45%,
-      rgb(29 22 19 / 0.38) 100%
+      rgb(var(--rf-bg-rgb) / 0.42) 0%,
+      rgb(var(--rf-bg-rgb) / 0.28) 45%,
+      rgb(var(--rf-bg-rgb) / 0.38) 100%
     );
   }
 

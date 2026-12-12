@@ -50,7 +50,7 @@ const headingId = mobile ? 'm-games-peek-heading' : 'games-peek-heading';
   .games-peek__card {
     --rf-ready-cut: var(--color-rf-bg);
     --rf-ready-r: 14px;
-    --rf-chip: #edd79c;
+    --rf-chip: var(--color-rf-accent);
     position: relative;
     overflow: hidden;
     display: grid;
@@ -106,7 +106,7 @@ const headingId = mobile ? 'm-games-peek-heading' : 'games-peek-heading';
     border: 0;
     border-radius: 0.75rem 0.75rem 0 0;
     overflow: hidden;
-    background: #33281f;
+    background: var(--color-rf-raised-hover);
     cursor: pointer;
     transform: translateY(var(--peek-y));
     transition: transform var(--peek-dur) var(--ease);
@@ -131,7 +131,7 @@ const headingId = mobile ? 'm-games-peek-heading' : 'games-peek-heading';
   }
 
   .games-peek__frame:focus-visible {
-    outline: 2px solid rgb(237 215 156 / 0.4);
+    outline: 2px solid rgb(var(--rf-ink-rgb) / 0.4);
     outline-offset: -2px;
   }
 

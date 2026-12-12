@@ -108,7 +108,7 @@ function PlannedIcon() {
           cx="10"
           cy="10"
           r="8.5"
-          stroke="#c9b87a"
+          stroke="#a3a3a3"
           strokeWidth="1.5"
           strokeDasharray="3.5 4.5"
           strokeLinecap="round"

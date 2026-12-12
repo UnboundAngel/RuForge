@@ -121,12 +121,14 @@ const id = mobile ? 'm-nf' : 'nf';
     width: 100%;
     height: 100%;
     object-fit: cover;
+    /* Same warm paper photo as the footer; neutral to match the charcoal site. */
+    filter: grayscale(1) brightness(0.7);
   }
 
   .nf-paper-scrim {
     position: absolute;
     inset: 0;
-    background: radial-gradient(ellipse at 50% 42%, rgb(29 22 19 / 0.25), rgb(29 22 19 / 0.74) 80%);
+    background: radial-gradient(ellipse at 50% 42%, rgb(var(--rf-bg-rgb) / 0.25), rgb(var(--rf-bg-rgb) / 0.74) 80%);
   }
 
   .nf-scene {

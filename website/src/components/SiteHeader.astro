@@ -87,9 +87,9 @@ import { SITE } from '../lib/site';
     z-index: -1;
     box-sizing: border-box;
     border-radius: inherit;
-    border: 1px solid rgb(237 215 156 / 0.14);
-    box-shadow: inset 0 1px 0 rgb(237 215 156 / 0.06);
-    background: rgb(39 28 24 / 0.52);
+    border: 1px solid rgb(var(--rf-ink-rgb) / 0.14);
+    box-shadow: inset 0 1px 0 rgb(var(--rf-ink-rgb) / 0.06);
+    background: rgb(var(--rf-surface-rgb) / 0.52);
     -webkit-backdrop-filter: blur(20px) saturate(1.35);
     backdrop-filter: blur(20px) saturate(1.35);
     pointer-events: none;
@@ -99,7 +99,7 @@ import { SITE } from '../lib/site';
     (-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))
   ) {
     .site-header-pill::before {
-      background: rgb(39 28 24 / 0.94);
+      background: rgb(var(--rf-surface-rgb) / 0.94);
     }
   }
 
@@ -208,7 +208,7 @@ import { SITE } from '../lib/site';
   .site-header-github:hover,
   .site-header-github:focus-visible {
     color: var(--color-rf-text);
-    background: rgb(237 215 156 / 0.06);
+    background: rgb(var(--rf-ink-rgb) / 0.06);
   }
 
   .site-header-github__label {

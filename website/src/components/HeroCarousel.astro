@@ -175,8 +175,8 @@ const carouselId = 'hero-screenshots';
         margin-top: -1.25rem;
         border: none;
         border-radius: 999px;
-        background: rgb(29 22 19 / 0.75);
-        color: #edd79c;
+        background: rgb(var(--rf-bg-rgb) / 0.75);
+        color: var(--color-rf-text);
         cursor: pointer;
         opacity: 0;
         transition: opacity 0.2s ease;
@@ -192,7 +192,7 @@ const carouselId = 'hero-screenshots';
         right: 0.75rem;
       }
       .hero-carousel-arrow:hover {
-        background: rgb(39 28 24 / 0.95);
+        background: rgb(var(--rf-surface-rgb) / 0.95);
       }
       .hero-carousel-controls {
         display: flex;
@@ -210,12 +210,12 @@ const carouselId = 'hero-screenshots';
         padding: 0;
         border: none;
         border-radius: 999px;
-        background: rgb(237 215 156 / 0.15);
+        background: rgb(var(--rf-ink-rgb) / 0.15);
         cursor: pointer;
         overflow: hidden;
       }
       .hero-carousel-segment:focus-visible {
-        outline: 2px solid #edd79c;
+        outline: 2px solid var(--color-rf-accent);
         outline-offset: 2px;
       }
       .hero-carousel-fill {
@@ -223,7 +223,7 @@ const carouselId = 'hero-screenshots';
         height: 100%;
         width: 0%;
         border-radius: inherit;
-        background: #edd79c;
+        background: var(--color-rf-accent);
         pointer-events: none;
       }
       .hero-carousel-segment.is-active .hero-carousel-fill {
@@ -241,10 +241,10 @@ const carouselId = 'hero-screenshots';
         justify-content: center;
         width: 2.25rem;
         height: 2.25rem;
-        border: 1px solid rgb(237 215 156 / 0.12);
+        border: 1px solid rgb(var(--rf-ink-rgb) / 0.12);
         border-radius: 0.5rem;
-        background: #271c18;
-        color: #edd79c;
+        background: var(--color-rf-surface);
+        color: var(--color-rf-text);
         cursor: pointer;
       }
       .hero-carousel-pause:hover {

@@ -62,7 +62,7 @@ const tableRows = (changes: ReleaseChange[]) => changes.map((change) => [release
 
   .release-changes__count {
     margin-right: 0.5rem;
-    color: rgb(201 184 122 / 0.45);
+    color: rgb(var(--rf-muted-rgb) / 0.6);
   }
 
   /* Columns instead of a grid so tall area tables and short cards pack without row gaps. */
@@ -85,12 +85,12 @@ const tableRows = (changes: ReleaseChange[]) => changes.map((change) => [release
 
   /* The house table, tinted per area: a soft area band instead of the gold header. */
   .release-table {
-    --color-rf-accent: color-mix(in srgb, var(--rf-chip) 15%, #2b211c);
-    --color-rf-surface: #2b211c;
+    --color-rf-accent: color-mix(in srgb, var(--rf-chip) 15%, #1e1e1e);
+    --color-rf-surface: #1e1e1e;
   }
 
   .release-table--plain {
-    --rf-chip: #c9b87a;
+    --rf-chip: #a3a3a3;
   }
 
   .release-table :global(.rf-table-wrap) {

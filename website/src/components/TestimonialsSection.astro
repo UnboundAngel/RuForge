@@ -7,8 +7,6 @@ import { TESTIMONIAL_COLUMNS } from '../lib/testimonials';
   class="testimonials-section scroll-reveal"
   aria-labelledby="testimonials-heading"
 >
-  <div class="testimonials-section-glow" aria-hidden="true"></div>
-
   <div class="rf-container testimonials-section-inner">
     <header class="testimonials-section-header">
       <h2 id="testimonials-heading" class="testimonials-section-title">
@@ -37,19 +35,6 @@ import { TESTIMONIAL_COLUMNS } from '../lib/testimonials';
     overflow: hidden;
   }
 
-  .testimonials-section-glow {
-    position: absolute;
-    left: 50%;
-    top: 45%;
-    z-index: 0;
-    width: min(900px, 90vw);
-    height: 420px;
-    transform: translate(-50%, -50%);
-    border-radius: 999px;
-    background: radial-gradient(ellipse, rgb(237 215 156 / 0.06), transparent 68%);
-    pointer-events: none;
-  }
-
   .testimonials-section-inner {
     position: relative;
     z-index: 1;
@@ -68,7 +53,7 @@ import { TESTIMONIAL_COLUMNS } from '../lib/testimonials';
     font-weight: 700;
     letter-spacing: -0.03em;
     line-height: 1.12;
-    color: #edd79c;
+    color: var(--color-rf-text);
   }
 
   .testimonials-columns-mask {
@@ -125,8 +110,8 @@ import { TESTIMONIAL_COLUMNS } from '../lib/testimonials';
     width: 100%;
     padding: 1rem 1.1rem 0.95rem;
     border-radius: 0.875rem;
-    border: 1px solid rgb(var(--rim-rgb, 237 215 156) / 0.42);
-    background: #271c18;
+    border: 1px solid rgb(var(--rim-rgb, var(--rf-accent-rgb)) / 0.42);
+    background: var(--color-rf-surface);
     box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
     transition: border-color 0.25s ease, transform 0.25s ease;
   }
@@ -139,7 +124,7 @@ import { TESTIMONIAL_COLUMNS } from '../lib/testimonials';
   }
 
   :global(.testimonial-card:hover) {
-    border-color: rgb(var(--rim-rgb, 237 215 156) / 0.58);
+    border-color: rgb(var(--rim-rgb, var(--rf-accent-rgb)) / 0.58);
     transform: translateY(-1px);
   }
 
@@ -150,7 +135,7 @@ import { TESTIMONIAL_COLUMNS } from '../lib/testimonials';
     padding: 1px;
     background: radial-gradient(
       120px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-      rgba(237, 215, 156, 0.35),
+      rgb(var(--rf-accent-rgb) / 0.35),
       transparent 75%
     );
     -webkit-mask:
@@ -172,7 +157,7 @@ import { TESTIMONIAL_COLUMNS } from '../lib/testimonials';
     display: flex;
     gap: 0.15rem;
     margin-bottom: 0.6rem;
-    color: rgb(237 215 156 / 0.55);
+    color: rgb(var(--rf-accent-rgb) / 0.7);
   }
 
   @media (min-width: 640px) {
@@ -192,7 +177,7 @@ import { TESTIMONIAL_COLUMNS } from '../lib/testimonials';
     font-size: 0.8125rem;
     line-height: 1.5;
     font-weight: 400;
-    color: #edd79c;
+    color: var(--color-rf-text);
     letter-spacing: -0.01em;
   }
 
@@ -204,7 +189,7 @@ import { TESTIMONIAL_COLUMNS } from '../lib/testimonials';
   }
 
   :global(.testimonial-card-quote .quote-pause) {
-    color: rgb(var(--rim-rgb, 237 215 156) / 0.72);
+    color: rgb(var(--rim-rgb, var(--rf-accent-rgb)) / 0.72);
     font-weight: 500;
     padding-inline: 0.12em;
   }
@@ -215,7 +200,7 @@ import { TESTIMONIAL_COLUMNS } from '../lib/testimonials';
     gap: 0.75rem;
     margin-top: 0.85rem;
     padding-top: 0.75rem;
-    border-top: 1px solid rgb(237 215 156 / 0.08);
+    border-top: 1px solid rgb(var(--rf-ink-rgb) / 0.08);
   }
 
   @media (min-width: 640px) {
@@ -244,8 +229,8 @@ import { TESTIMONIAL_COLUMNS } from '../lib/testimonials';
     height: 100%;
     border-radius: 999px;
     object-fit: cover;
-    border: 1px solid rgb(var(--rim-rgb, 237 215 156) / 0.5);
-    background: #1d1613;
+    border: 1px solid rgb(var(--rim-rgb, var(--rf-accent-rgb)) / 0.5);
+    background: var(--color-rf-bg);
   }
 
   :global(.testimonial-card-avatar.is-hidden) {
@@ -259,11 +244,11 @@ import { TESTIMONIAL_COLUMNS } from '../lib/testimonials';
     align-items: center;
     justify-content: center;
     border-radius: 999px;
-    border: 1px solid rgb(var(--rim-rgb, 237 215 156) / 0.5);
-    background: linear-gradient(145deg, #32241f, #1d1613);
+    border: 1px solid rgb(var(--rim-rgb, var(--rf-accent-rgb)) / 0.5);
+    background: linear-gradient(145deg, #262626, #0a0a0a);
     font-size: 0.95rem;
     font-weight: 600;
-    color: #edd79c;
+    color: var(--color-rf-text);
   }
 
   :global(.testimonial-card-initials.is-visible) {
@@ -281,13 +266,13 @@ import { TESTIMONIAL_COLUMNS } from '../lib/testimonials';
     font-size: 0.875rem;
     font-weight: 600;
     line-height: 1.25;
-    color: #edd79c;
+    color: var(--color-rf-text);
   }
 
   :global(.testimonial-card-role) {
     font-size: 0.75rem;
     line-height: 1.35;
-    color: rgb(201 184 122 / 0.72);
+    color: rgb(var(--rf-muted-rgb) / 0.85);
   }
 
   @keyframes testimonials-scroll {

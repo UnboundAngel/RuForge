@@ -85,7 +85,7 @@ const bodyRows = headBand ? rows.slice(1) : rows;
     padding: 0.6rem 1rem;
     vertical-align: top;
     color: var(--color-rf-text-muted);
-    border-bottom: 1px solid rgb(237 215 156 / 0.06);
+    border-bottom: 1px solid rgb(var(--rf-ink-rgb) / 0.06);
   }
 
   .rf-table tbody td:first-child {
@@ -116,7 +116,7 @@ const bodyRows = headBand ? rows.slice(1) : rows;
     font-size: 0.8125em;
     padding: 0.1em 0.4em;
     border-radius: 4px;
-    background: rgb(237 215 156 / 0.08);
+    background: rgb(var(--rf-ink-rgb) / 0.08);
     color: var(--color-rf-text);
     white-space: nowrap;
   }
@@ -135,7 +135,7 @@ const bodyRows = headBand ? rows.slice(1) : rows;
 
     .rf-table--stack tbody tr {
       padding: 0.6rem 1rem;
-      border-bottom: 1px solid rgb(237 215 156 / 0.06);
+      border-bottom: 1px solid rgb(var(--rf-ink-rgb) / 0.06);
     }
 
     .rf-table--stack tbody tr:last-child {
@@ -185,7 +185,7 @@ const bodyRows = headBand ? rows.slice(1) : rows;
   .rf-table--compare tbody td {
     padding: 0.7rem 1rem;
     vertical-align: middle;
-    border-bottom: 1px solid rgb(237 215 156 / 0.06);
+    border-bottom: 1px solid rgb(var(--rf-ink-rgb) / 0.06);
   }
 
   .rf-table--compare tbody tr:nth-child(even) td {

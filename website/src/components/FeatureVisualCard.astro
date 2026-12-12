@@ -38,7 +38,7 @@ const { href, title, description, linkText, icon, tone, delay = 0 } = Astro.prop
     flex-direction: column;
     overflow: hidden;
     border-radius: 1.5rem;
-    border: 1px solid rgb(237 215 156 / 0.1);
+    border: 1px solid rgb(var(--rf-ink-rgb) / 0.1);
     transition:
       transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
       box-shadow 0.35s ease,
@@ -47,7 +47,7 @@ const { href, title, description, linkText, icon, tone, delay = 0 } = Astro.prop
 
   .feature-visual-card:hover {
     transform: translateY(-4px);
-    border-color: rgb(237 215 156 / 0.22);
+    border-color: rgb(var(--rf-ink-rgb) / 0.22);
     box-shadow: 0 16px 36px rgb(0 0 0 / 0.32);
   }
 
@@ -66,15 +66,15 @@ const { href, title, description, linkText, icon, tone, delay = 0 } = Astro.prop
     width: 3.5rem;
     height: 3.5rem;
     border-radius: 1rem;
-    background: rgb(29 22 19 / 0.35);
-    border: 1px solid rgb(237 215 156 / 0.15);
+    background: rgb(var(--rf-bg-rgb) / 0.35);
+    border: 1px solid rgb(var(--rf-ink-rgb) / 0.15);
     color: var(--color-rf-accent);
   }
 
   .feature-visual-card__text {
     padding: 1.15rem 1.25rem 1.35rem;
-    background: rgb(29 22 19 / 0.5);
-    border-top: 1px solid rgb(237 215 156 / 0.08);
+    background: rgb(var(--rf-bg-rgb) / 0.5);
+    border-top: 1px solid rgb(var(--rf-ink-rgb) / 0.08);
   }
 
   .feature-visual-card__title {
@@ -100,11 +100,11 @@ const { href, title, description, linkText, icon, tone, delay = 0 } = Astro.prop
   }
 
   .feature-visual-card--library .feature-visual-card__media {
-    background: linear-gradient(160deg, rgb(52 46 38) 0%, rgb(34 29 25) 100%);
+    background: linear-gradient(160deg, rgb(44 44 44) 0%, rgb(26 26 26) 100%);
   }
 
   .feature-visual-card--player .feature-visual-card__media {
-    background: linear-gradient(160deg, rgb(58 44 38) 0%, rgb(36 28 24) 100%);
+    background: linear-gradient(160deg, rgb(48 44 40) 0%, rgb(28 26 24) 100%);
   }
 
   .feature-visual-card--sponsor .feature-visual-card__media {
@@ -116,6 +116,6 @@ const { href, title, description, linkText, icon, tone, delay = 0 } = Astro.prop
   }
 
   .feature-visual-card--settings .feature-visual-card__media {
-    background: linear-gradient(160deg, rgb(50 48 40) 0%, rgb(30 28 24) 100%);
+    background: linear-gradient(160deg, rgb(42 42 40) 0%, rgb(24 24 23) 100%);
   }
 </style>

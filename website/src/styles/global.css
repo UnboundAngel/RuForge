@@ -1,37 +1,6 @@
 @import 'tailwindcss';
 @import './fonts.css';
-
-@theme {
-  --color-rf-bg: #1d1613;
-  --color-rf-surface: #271c18;
-  --color-rf-raised: #342721;
-  --color-rf-raised-hover: #402f27;
-  --color-rf-text: #edd79c;
-  --color-rf-text-muted: #c9b87a;
-  --color-rf-accent: #edd79c;
-  --color-rf-border: rgb(237 215 156 / 0.12);
-  --color-rf-add: #9cb86a;
-  --color-rf-add-bg: rgb(156 184 106 / 0.12);
-  --color-rf-fix: #d49a7a;
-  --color-rf-fix-bg: rgb(212 154 122 / 0.12);
-  --color-rf-todo: #e8c06a;
-  --color-rf-todo-bg: rgb(232 192 106 / 0.1);
-  --color-rf-done: #8a9e78;
-  --color-rf-done-bg: rgb(138 158 120 / 0.1);
-  --color-rf-critical: #7faa6e;
-  --color-rf-critical-bg: rgb(94 130 82 / 0.22);
-  --color-rf-high: #d4b06a;
-  --color-rf-high-bg: rgb(212 176 106 / 0.14);
-  --color-rf-priority-essential: #d96a62;
-  --color-rf-priority-high: #ddb24f;
-  --color-rf-priority-medium: #5da9c9;
-  --color-rf-priority-low: #8e8578;
-  --color-rf-docs-link: #d4a574;
-  --font-sans: 'Satoshi', system-ui, 'Segoe UI', sans-serif;
-  --font-display: 'Cabinet Grotesk', 'Satoshi', system-ui, sans-serif;
-  --font-hand: 'Patrick Hand', cursive;
-  --font-mono: ui-monospace, 'Cascadia Code', 'Segoe UI Mono', monospace;
-}
+@import './tokens.css';
 
 @layer base {
   html {
@@ -58,7 +27,7 @@
   }
 
   ::selection {
-    background: rgb(237 215 156 / 0.25);
+    background: rgb(var(--rf-ink-rgb) / 0.25);
   }
 
   img {
@@ -78,7 +47,7 @@
   position: relative;
   color: var(--color-rf-docs-link);
   text-decoration: underline;
-  text-decoration-color: rgb(212 165 116 / 0.4);
+  text-decoration-color: rgb(var(--rf-accent-rgb) / 0.4);
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
   transition: color 0.12s ease, text-decoration-color 0.12s ease, padding-left 0.15s ease;
@@ -130,21 +99,21 @@
 @keyframes rf-target-flash {
   0%,
   45% {
-    background-color: rgb(237 215 156 / 0.13);
-    box-shadow: 0 0 0 8px rgb(237 215 156 / 0.13);
+    background-color: rgb(var(--rf-ink-rgb) / 0.13);
+    box-shadow: 0 0 0 8px rgb(var(--rf-ink-rgb) / 0.13);
     color: var(--color-rf-text);
   }
   100% {
-    background-color: rgb(237 215 156 / 0);
-    box-shadow: 0 0 0 8px rgb(237 215 156 / 0);
+    background-color: rgb(var(--rf-ink-rgb) / 0);
+    box-shadow: 0 0 0 8px rgb(var(--rf-ink-rgb) / 0);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .rf-prose :target {
     animation: none;
-    background-color: rgb(237 215 156 / 0.1);
-    box-shadow: 0 0 0 8px rgb(237 215 156 / 0.1);
+    background-color: rgb(var(--rf-ink-rgb) / 0.1);
+    box-shadow: 0 0 0 8px rgb(var(--rf-ink-rgb) / 0.1);
   }
 
   .rf-inline-link,
@@ -171,7 +140,7 @@
   }
 
   .rf-btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-rf-accent px-5 py-2.5 text-sm font-medium text-rf-bg no-underline transition-all duration-200 ease-out hover:opacity-100 hover:brightness-[1.03] hover:shadow-[0_0_12px_rgba(237,215,156,0.18)] active:scale-[0.98];
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-rf-accent px-5 py-2.5 text-sm font-medium text-rf-bg no-underline transition-all duration-200 ease-out hover:opacity-100 hover:brightness-[1.03] active:scale-[0.98];
   }
 
   .rf-btn-ghost {
@@ -273,9 +242,9 @@
     z-index: 0;
     box-sizing: border-box;
     border-radius: inherit;
-    border: 1px solid rgb(237 215 156 / 0.12);
-    box-shadow: inset 0 1px 0 rgb(237 215 156 / 0.06);
-    background: rgb(29 22 19 / 0.52);
+    border: 1px solid rgb(var(--rf-ink-rgb) / 0.12);
+    box-shadow: inset 0 1px 0 rgb(var(--rf-ink-rgb) / 0.06);
+    background: rgb(var(--rf-bg-rgb) / 0.52);
     -webkit-backdrop-filter: blur(24px) saturate(1.4);
     backdrop-filter: blur(24px) saturate(1.4);
     pointer-events: none;
@@ -285,7 +254,7 @@
     (-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))
   ) {
     .rf-nav-viewport::before {
-      background: rgb(29 22 19 / 0.94);
+      background: rgb(var(--rf-bg-rgb) / 0.94);
     }
   }
 
@@ -426,12 +395,12 @@
 
   /* Docs mega-menu: Resend-style flat monochrome icon grid (no per-icon tiles). */
   .rf-docs-built-with__icon {
-    color: rgb(163 154 148 / 0.72);
+    color: rgb(var(--rf-muted-rgb) / 0.72);
     transition: color 0.2s ease;
   }
 
   .group\/icon-tip:hover .rf-docs-built-with__icon {
-    color: rgb(237 215 156 / 0.88);
+    color: rgb(var(--rf-ink-rgb) / 0.88);
   }
 
   .rf-docs-built-with__img {
@@ -471,7 +440,7 @@
     .rf-scrollbar,
     .rf-scrollbar * {
       scrollbar-width: thin;
-      scrollbar-color: rgb(237 215 156 / 0.25) transparent;
+      scrollbar-color: rgb(var(--rf-ink-rgb) / 0.25) transparent;
     }
   }
 
@@ -491,13 +460,13 @@
 
   .rf-scrollbar::-webkit-scrollbar-thumb,
   .rf-scrollbar *::-webkit-scrollbar-thumb {
-    background: rgb(237 215 156 / 0.25);
+    background: rgb(var(--rf-ink-rgb) / 0.25);
     border-radius: 999px;
   }
 
   .rf-scrollbar::-webkit-scrollbar-thumb:hover,
   .rf-scrollbar *::-webkit-scrollbar-thumb:hover {
-    background: rgb(237 215 156 / 0.45);
+    background: rgb(var(--rf-ink-rgb) / 0.45);
   }
 
   .rf-scrollbar-none {
@@ -569,7 +538,7 @@
   }
 
   .rf-callout--note {
-    --rf-callout-tint: #d4a574;
+    --rf-callout-tint: var(--color-rf-accent);
     --rf-callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23d4a574' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E");
   }
 
@@ -603,7 +572,7 @@
     font-size: 0.85em;
     padding: 0.1em 0.35em;
     border-radius: 4px;
-    background: rgb(237 215 156 / 0.08);
+    background: rgb(var(--rf-ink-rgb) / 0.08);
     color: var(--color-rf-text);
   }
 
@@ -676,10 +645,10 @@
   .rf-code-panel {
     overflow: hidden;
     border-radius: 0.625rem;
-    border: 1px solid rgb(237 215 156 / 0.08);
-    background: linear-gradient(180deg, #1a1412 0%, #0d0a09 100%);
+    border: 1px solid rgb(var(--rf-ink-rgb) / 0.08);
+    background: linear-gradient(180deg, #141414 0%, #0c0c0c 100%);
     box-shadow:
-      inset 0 1px 0 rgb(237 215 156 / 0.05),
+      inset 0 1px 0 rgb(var(--rf-ink-rgb) / 0.05),
       0 1px 2px rgb(0 0 0 / 0.28);
   }
 
@@ -691,7 +660,7 @@
     padding: 0.4375rem 0.75rem;
     text-align: left;
     border: 0;
-    background: rgb(13 10 9 / 0.72);
+    background: rgb(12 12 12 / 0.72);
     color: inherit;
     cursor: pointer;
     transition:
@@ -700,16 +669,16 @@
   }
 
   .rf-code-panel__header:hover {
-    background: rgb(22 17 15 / 0.92);
+    background: rgb(18 18 18 / 0.92);
   }
 
   .rf-code-panel__header:focus-visible {
-    outline: 2px solid rgb(237 215 156 / 0.32);
+    outline: 2px solid rgb(var(--rf-ink-rgb) / 0.32);
     outline-offset: -2px;
   }
 
   .rf-code-panel--open .rf-code-panel__header {
-    border-bottom: 1px solid rgb(237 215 156 / 0.08);
+    border-bottom: 1px solid rgb(var(--rf-ink-rgb) / 0.08);
     box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.2);
   }
 
@@ -726,15 +695,15 @@
   }
 
   .rf-code-panel__dir {
-    color: rgb(201 184 122 / 0.55);
+    color: rgb(var(--rf-muted-rgb) / 0.55);
   }
 
   .rf-code-panel__name {
-    color: rgb(237 215 156 / 0.92);
+    color: rgb(var(--rf-ink-rgb) / 0.92);
   }
 
   .rf-code-panel__ext {
-    color: rgb(237 215 156 / 0.62);
+    color: rgb(var(--rf-ink-rgb) / 0.62);
   }
 
   .rf-code-panel__aside {
@@ -748,17 +717,17 @@
     font-family: var(--font-mono);
     font-size: 0.6875rem;
     line-height: 1rem;
-    color: rgb(201 184 122 / 0.5);
+    color: rgb(var(--rf-muted-rgb) / 0.5);
     white-space: nowrap;
   }
 
   .rf-code-panel__sep {
-    color: rgb(201 184 122 / 0.35);
+    color: rgb(var(--rf-muted-rgb) / 0.35);
   }
 
   .rf-code-panel__chevron {
     flex-shrink: 0;
-    color: rgb(201 184 122 / 0.45);
+    color: rgb(var(--rf-muted-rgb) / 0.45);
     opacity: 0.7;
     transition:
       transform 0.28s cubic-bezier(0.4, 0, 0.2, 1),
@@ -767,7 +736,7 @@
   }
 
   .rf-code-panel__header:hover .rf-code-panel__chevron {
-    color: rgb(237 215 156 / 0.55);
+    color: rgb(var(--rf-ink-rgb) / 0.55);
     opacity: 1;
   }
 
@@ -776,7 +745,7 @@
   }
 
   .rf-code-panel__drawer {
-    background: #0d0a09;
+    background: #0c0c0c;
   }
 
   .rf-code-panel__drawer-inner {
@@ -804,7 +773,7 @@
     margin-bottom: 0.75rem;
     font-size: 0.75rem;
     line-height: 1.5;
-    color: rgb(201 184 122 / 0.72);
+    color: rgb(var(--rf-muted-rgb) / 0.72);
   }
 
   .rf-code-panel:not(.rf-code-panel--open) .rf-code-panel__code {
@@ -833,7 +802,7 @@
     font-family: var(--font-mono);
     display: block;
     white-space: pre;
-    color: rgb(237 215 156 / 0.9);
+    color: rgb(var(--rf-ink-rgb) / 0.9);
   }
 
   .rf-prose {
@@ -927,14 +896,14 @@
   gap: 0.5rem;
   padding: 0.5rem 0.75rem;
   border-radius: 0.5rem;
-  border: 1px solid rgb(237 215 156 / 0.1);
-  background: rgb(29 22 19 / 0.5);
+  border: 1px solid rgb(var(--rf-ink-rgb) / 0.1);
+  background: rgb(var(--rf-bg-rgb) / 0.5);
   cursor: text;
   transition: border-color 0.15s ease;
 }
 
 .docs-search__box:hover {
-  border-color: rgb(237 215 156 / 0.2);
+  border-color: rgb(var(--rf-ink-rgb) / 0.2);
 }
 
 .docs-search__box--focus {
@@ -975,8 +944,8 @@
   margin: 0;
   padding: 0.25rem;
   border-radius: 0.625rem;
-  border: 1px solid rgb(237 215 156 / 0.1);
-  background: rgb(18 13 11);
+  border: 1px solid rgb(var(--rf-ink-rgb) / 0.1);
+  background: rgb(16 16 16);
   box-shadow:
     0 12px 32px rgb(0 0 0 / 0.55),
     0 1px 3px rgb(0 0 0 / 0.3);
@@ -994,7 +963,7 @@
 
 .docs-search__result:hover,
 .docs-search__result--active {
-  background: rgb(212 165 116 / 0.08);
+  background: rgb(var(--rf-accent-rgb) / 0.08);
 }
 
 .docs-search__result-path {
@@ -1058,7 +1027,7 @@
 
 .docs-search-highlight {
   color: var(--color-rf-docs-link);
-  background: rgb(212 165 116 / 0.18);
+  background: rgb(var(--rf-accent-rgb) / 0.18);
   border-radius: 3px;
   padding: 1px 3px;
   scroll-margin-top: 6rem;
@@ -1185,7 +1154,7 @@
 
   html.rf-dl-owl-page,
   html.rf-dl-owl-page body {
-    background: #120d0a !important;
+    background: #101010 !important;
   }
 
   /* Hero: generous space below fixed header pill */
@@ -1200,7 +1169,6 @@
 
   /* Download hero mark (pattern from obsidian.md/download: card-shimmer + moving facet light) */
   .rf-dl-hero-mark {
-    --rf-dl-mark-plate: #ab7f5e;
     --spot-lx: 0;
     --spot-ly: 0;
     --mouse-x: 50%;
@@ -1223,7 +1191,7 @@
   }
 
   .rf-dl-hero-mark-btn:focus-visible {
-    outline: 2px solid rgb(237 215 156 / 0.45);
+    outline: 2px solid rgb(var(--rf-ink-rgb) / 0.45);
     outline-offset: 4px;
     border-radius: 1.85rem;
   }
@@ -1236,7 +1204,7 @@
     justify-content: center;
     padding: 1.125rem;
     border-radius: 1.75rem;
-    background: #14100e;
+    background: #121212;
     box-shadow:
       inset 0 1px 0 1px rgb(255 255 255 / 0.025),
       0 1.5rem 3rem rgb(0 0 0 / 0.52),
@@ -1273,7 +1241,7 @@
     transition: opacity 0.2s ease;
     background: radial-gradient(
       10rem circle at var(--mouse-x) var(--mouse-y),
-      rgb(237 215 156 / 0.06),
+      rgb(var(--rf-ink-rgb) / 0.06),
       transparent 60%
     );
     mix-blend-mode: normal;
@@ -1408,14 +1376,14 @@
   .rf-dl-hero-meta {
     margin: 1.125rem 0 0;
     font-size: 0.8125rem;
-    color: rgb(201 184 122 / 0.42);
+    color: rgb(var(--rf-muted-rgb) / 0.42);
   }
 
   /* ── App panel ─────────────────────────────────── */
   .rf-dl-panel {
     border-radius: 1.25rem;
-    border: 1px solid rgb(237 215 156 / 0.06);
-    background: rgb(26 19 16 / 0.5);
+    border: 1px solid rgb(var(--rf-ink-rgb) / 0.06);
+    background: rgb(22 22 22 / 0.5);
     padding: 2.75rem 2.5rem 3rem;
   }
 
@@ -1426,7 +1394,7 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: rgb(201 184 122 / 0.36);
+    color: rgb(var(--rf-muted-rgb) / 0.36);
   }
 
   .rf-dl-list {
@@ -1451,7 +1419,7 @@
     font-size: 0.9375rem;
     font-weight: 600;
     letter-spacing: -0.01em;
-    color: rgb(201 184 122 / 0.28);
+    color: rgb(var(--rf-muted-rgb) / 0.28);
   }
 
   .rf-dl-row--active .rf-dl-row-label {
@@ -1484,7 +1452,7 @@
   }
 
   .rf-dl-row-link:hover {
-    background-color: rgb(237 215 156 / 0.07);
+    background-color: rgb(var(--rf-ink-rgb) / 0.07);
   }
 
   .rf-dl-row-link-icon {
@@ -1501,7 +1469,7 @@
     font-size: 0.8125rem;
     font-weight: 400;
     font-style: italic;
-    color: rgb(201 184 122 / 0.2);
+    color: rgb(var(--rf-muted-rgb) / 0.2);
   }
 
   .rf-dl-row--linux {
@@ -1536,7 +1504,7 @@
     gap: 0.3rem;
     font-size: 0.8125rem;
     font-weight: 400;
-    color: rgb(201 184 122 / 0.2);
+    color: rgb(var(--rf-muted-rgb) / 0.2);
     pointer-events: none;
   }
 
@@ -1546,7 +1514,7 @@
 
   .rf-dl-format-note {
     font-size: 0.6875rem;
-    color: rgb(201 184 122 / 0.14);
+    color: rgb(var(--rf-muted-rgb) / 0.14);
   }
 
   .rf-dl-soon--linux {
@@ -1560,7 +1528,7 @@
   }
 
   .rf-dl-github a {
-    color: rgb(201 184 122 / 0.2);
+    color: rgb(var(--rf-muted-rgb) / 0.2);
     text-decoration: none;
     transition: color 0.2s ease;
   }
@@ -1623,15 +1591,15 @@
   }
 
   .rf-dl-btn-secondary {
-    border: 1px solid rgb(237 215 156 / 0.2);
+    border: 1px solid rgb(var(--rf-ink-rgb) / 0.2);
     background: transparent;
     color: var(--color-rf-text-muted);
   }
 
   .rf-dl-btn-secondary:hover {
     color: var(--color-rf-text);
-    border-color: rgb(237 215 156 / 0.35);
-    background: rgb(39 28 24 / 0.5);
+    border-color: rgb(var(--rf-ink-rgb) / 0.35);
+    background: rgb(var(--rf-surface-rgb) / 0.5);
     box-shadow: none;
   }
 
@@ -1647,7 +1615,7 @@
     align-items: center;
     justify-content: center;
     padding: 1.25rem;
-    background: rgb(15 10 8 / 0.78);
+    background: rgb(12 12 12 / 0.78);
     backdrop-filter: blur(8px);
   }
 
@@ -1658,8 +1626,8 @@
     max-width: 22rem;
     max-height: min(32rem, calc(100vh - 2.5rem));
     overflow: hidden;
-    background: var(--color-rf-surface-2, #2c221e);
-    border: 1px solid rgb(237 215 156 / 0.16);
+    background: var(--color-rf-raised);
+    border: 1px solid rgb(var(--rf-ink-rgb) / 0.16);
     border-radius: 1rem;
     box-shadow: 0 16px 48px rgb(0 0 0 / 0.45);
   }
@@ -1695,7 +1663,7 @@
 
   .rf-dl-modal-version {
     font-size: 0.6875rem;
-    color: rgb(201 184 122 / 0.5);
+    color: rgb(var(--rf-muted-rgb) / 0.5);
     font-family: ui-monospace, monospace;
   }
 
@@ -1716,7 +1684,7 @@
   .rf-dl-modal-filename {
     font-family: ui-monospace, monospace;
     font-size: 0.75rem;
-    color: rgb(201 184 122 / 0.55);
+    color: rgb(var(--rf-muted-rgb) / 0.55);
     margin-bottom: 1rem;
     word-break: break-all;
   }
@@ -1732,7 +1700,7 @@
     flex: 1;
     height: 0.375rem;
     border-radius: 999px;
-    background: rgb(237 215 156 / 0.1);
+    background: rgb(var(--rf-ink-rgb) / 0.1);
     overflow: hidden;
   }
 
@@ -1759,7 +1727,7 @@
   .rf-dl-modal-stat {
     font-size: 0.75rem;
     line-height: 1.45;
-    color: rgb(201 184 122 / 0.55);
+    color: rgb(var(--rf-muted-rgb) / 0.55);
     min-height: 1.1rem;
     margin-bottom: 1rem;
   }
@@ -1784,7 +1752,7 @@
 
   .rf-dl-trouble a {
     font-size: 0.75rem;
-    color: rgb(201 184 122 / 0.45);
+    color: rgb(var(--rf-muted-rgb) / 0.45);
     text-decoration: none;
   }
 
@@ -1933,7 +1901,7 @@
     top: calc(50% + 13px);
     width: 2px;
     height: calc(100% - 2px);
-    background: rgb(237 215 156 / 0.12);
+    background: rgb(var(--rf-ink-rgb) / 0.12);
     z-index: 0;
   }
 
@@ -1964,7 +1932,7 @@
 
   .rf-dl-step-icon--upcoming {
     background: var(--color-rf-bg);
-    border: 2px solid rgb(237 215 156 / 0.15);
+    border: 2px solid rgb(var(--rf-ink-rgb) / 0.15);
     box-shadow: 0 0 0 4px var(--color-rf-bg);
   }
 
@@ -1995,7 +1963,7 @@
   }
 
   .rf-dl-step-badge--current {
-    background: rgb(237 215 156 / 0.12);
+    background: rgb(var(--rf-ink-rgb) / 0.12);
     color: var(--color-rf-text-muted);
   }
 
@@ -2017,7 +1985,7 @@
 
   .rf-dl-post-links a {
     font-size: 0.75rem;
-    color: rgb(201 184 122 / 0.5);
+    color: rgb(var(--rf-muted-rgb) / 0.5);
     text-decoration: none;
     transition: color 0.15s;
   }
@@ -2028,7 +1996,7 @@
   }
 
   .rf-dl-post-dot {
-    color: rgb(201 184 122 / 0.25);
+    color: rgb(var(--rf-muted-rgb) / 0.25);
     font-size: 0.75rem;
   }
 
@@ -2089,7 +2057,7 @@
   }
 
   .rf-m-link:active {
-    background-color: rgb(237 215 156 / 0.06);
+    background-color: rgb(var(--rf-ink-rgb) / 0.06);
     transform: scale(0.99);
   }
 
@@ -2166,7 +2134,7 @@
     left: 50%;
     width: 56.25rem;
     height: 35rem;
-    background: rgb(237 215 156 / 0.04);
+    background: rgb(var(--rf-ink-rgb) / 0.04);
     filter: blur(120px);
     transform: translateX(-50%);
     opacity: 0.05;
@@ -2177,7 +2145,7 @@
     right: -3.75rem;
     width: 22.5rem;
     height: 22.5rem;
-    background: rgb(237 215 156 / 0.012);
+    background: rgb(var(--rf-ink-rgb) / 0.012);
     filter: blur(90px);
     opacity: 0.012;
   }
@@ -2203,7 +2171,7 @@
     font-weight: 900;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: rgb(201 184 122 / 0.5);
+    color: rgb(var(--rf-muted-rgb) / 0.5);
   }
 
   .rf-roadmap-hero-title {
@@ -2313,7 +2281,7 @@
     margin: 0 0 1.875rem;
     font-size: 1.0625rem;
     line-height: 1.65;
-    color: rgb(201 184 122 / 0.72);
+    color: rgb(var(--rf-muted-rgb) / 0.72);
   }
 
   .rf-roadmap-ghost-cta {
@@ -2321,7 +2289,7 @@
     align-items: center;
     gap: 0.5625rem;
     padding: 0.625rem 1.25rem;
-    border: 1px solid rgb(237 215 156 / 0.18);
+    border: 1px solid rgb(var(--rf-ink-rgb) / 0.18);
     border-radius: 12px;
     background: transparent;
     color: var(--color-rf-text);
@@ -2335,8 +2303,8 @@
   }
 
   .rf-roadmap-ghost-cta:hover {
-    background: rgb(39 28 24 / 0.55);
-    border-color: rgb(237 215 156 / 0.32);
+    background: rgb(var(--rf-surface-rgb) / 0.55);
+    border-color: rgb(var(--rf-ink-rgb) / 0.32);
     opacity: 1;
   }
 
@@ -2366,7 +2334,7 @@
   }
 
   .rf-roadmap-cta:hover {
-    background: #f6e6bb;
+    background: #f3dcb2;
     opacity: 1;
   }
 
@@ -2378,7 +2346,7 @@
     position: relative;
     padding: 1.75rem 1.75rem 1.5rem;
     border-radius: 20px;
-    background: #2b211c;
+    background: var(--color-rf-raised);
   }
 
   .rf-roadmap-now-stamp {
@@ -2399,7 +2367,7 @@
     font-weight: 800;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: rgb(237 215 156 / 0.6);
+    color: rgb(var(--rf-ink-rgb) / 0.6);
   }
 
   .rf-roadmap-now-list {
@@ -2435,7 +2403,7 @@
     font-weight: 700;
     letter-spacing: 0.13em;
     text-transform: uppercase;
-    color: rgb(201 184 122 / 0.5);
+    color: rgb(var(--rf-muted-rgb) / 0.5);
   }
 
   .rf-roadmap-now-next {
@@ -2446,7 +2414,7 @@
     min-height: 3.5rem;
     margin: 1.5rem -1.75rem -1.5rem;
     padding: 1rem 1.75rem;
-    border-top: 1px solid rgb(237 215 156 / 0.08);
+    border-top: 1px solid rgb(var(--rf-ink-rgb) / 0.08);
     border-radius: 0 0 20px 20px;
     font-size: 0.875rem;
     color: var(--color-rf-text-muted);
@@ -2457,7 +2425,7 @@
   }
 
   .rf-roadmap-now-next:hover {
-    background: #33281f;
+    background: var(--color-rf-raised-hover);
     color: var(--color-rf-text);
     opacity: 1;
   }
@@ -2484,7 +2452,7 @@
     margin: 0 0 4rem;
     padding: 1.5rem 1.75rem;
     border-radius: 20px;
-    background: #2b211c;
+    background: var(--color-rf-raised);
   }
 
   .rf-roadmap-suggest-title {
@@ -2529,7 +2497,7 @@
   .rf-roadmap-split-count {
     font-size: 0.7em;
     font-weight: 500;
-    color: rgb(201 184 122 / 0.4);
+    color: rgb(var(--rf-muted-rgb) / 0.4);
   }
 
   .rf-roadmap-split-note {
@@ -2545,15 +2513,15 @@
     border-spacing: 0;
     border-radius: 16px;
     overflow: hidden;
-    background: #241c18;
-    border: 1px solid rgb(201 184 122 / 0.08);
+    background: var(--color-rf-surface);
+    border: 1px solid rgb(var(--rf-muted-rgb) / 0.08);
   }
 
   .rf-roadmap-table-th {
     padding: 0;
     text-align: left;
-    background: #2b211c;
-    border-bottom: 1px solid rgb(201 184 122 / 0.1);
+    background: var(--color-rf-raised);
+    border-bottom: 1px solid rgb(var(--rf-muted-rgb) / 0.1);
   }
 
   .rf-roadmap-table-th:nth-child(2) {
@@ -2576,7 +2544,7 @@
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: rgb(201 184 122 / 0.5);
+    color: rgb(var(--rf-muted-rgb) / 0.5);
   }
 
   .rf-roadmap-table-sort {
@@ -2585,17 +2553,17 @@
   }
 
   .rf-roadmap-table-sort:hover {
-    color: rgb(201 184 122 / 0.85);
-    background: rgb(201 184 122 / 0.04);
+    color: rgb(var(--rf-muted-rgb) / 0.85);
+    background: rgb(var(--rf-muted-rgb) / 0.04);
   }
 
   .rf-roadmap-table-sort:focus-visible {
-    outline: 2px solid rgb(237 215 156 / 0.6);
+    outline: 2px solid rgb(var(--rf-ink-rgb) / 0.6);
     outline-offset: -2px;
   }
 
   .rf-roadmap-table-sort.is-active {
-    color: #edd79c;
+    color: var(--color-rf-accent);
   }
 
   .rf-roadmap-table-arrow {
@@ -2614,12 +2582,12 @@
   .rf-roadmap-table-row > td {
     padding: 0.75rem 1.25rem;
     vertical-align: middle;
-    border-bottom: 1px solid rgb(201 184 122 / 0.07);
+    border-bottom: 1px solid rgb(var(--rf-muted-rgb) / 0.07);
   }
 
   .rf-roadmap-table-th + .rf-roadmap-table-th,
   .rf-roadmap-table-row > td + td {
-    border-left: 1px solid rgb(201 184 122 / 0.09);
+    border-left: 1px solid rgb(var(--rf-muted-rgb) / 0.09);
   }
 
   .rf-roadmap-shipped-groups {
@@ -2631,10 +2599,10 @@
 
   /* Foot strip sits under the card; the wrapper tint shows through the card's rounded bottom corners so the two read as one piece. */
   .rf-roadmap-attached {
-    --rf-attached-foot: color-mix(in srgb, #edd79c 12%, #241c18);
+    --rf-attached-foot: color-mix(in srgb, var(--color-rf-text)12%, var(--color-rf-surface));
     border-radius: 16px;
     overflow: hidden;
-    border: 1px solid rgb(201 184 122 / 0.08);
+    border: 1px solid rgb(var(--rf-muted-rgb) / 0.08);
   }
 
   .rf-roadmap-attached.has-foot {
@@ -2643,14 +2611,14 @@
   }
 
   .rf-roadmap-attached.has-foot:has(.rf-roadmap-attached-foot:hover) {
-    background: color-mix(in srgb, #edd79c 18%, #241c18);
+    background: color-mix(in srgb, var(--color-rf-text)18%, var(--color-rf-surface));
   }
 
   .rf-roadmap-attached-card {
     position: relative;
     z-index: 1;
     border-radius: 16px;
-    background: #241c18;
+    background: var(--color-rf-surface);
   }
 
   .rf-roadmap-attached-foot {
@@ -2664,14 +2632,14 @@
     background: transparent;
     font-size: 0.8125rem;
     font-weight: 700;
-    color: #edd79c;
+    color: var(--color-rf-text);
     text-align: left;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
 
   .rf-roadmap-attached-foot:focus-visible {
-    outline: 2px solid rgb(237 215 156 / 0.6);
+    outline: 2px solid rgb(var(--rf-ink-rgb) / 0.6);
     outline-offset: -2px;
   }
 
@@ -2715,7 +2683,7 @@
   .rf-roadmap-shipped-group-count {
     font-size: 0.8125rem;
     font-weight: 600;
-    color: rgb(201 184 122 / 0.4);
+    color: rgb(var(--rf-muted-rgb) / 0.4);
   }
 
   .rf-roadmap-shipped-group-list {
@@ -2729,11 +2697,11 @@
     align-items: flex-start;
     gap: 0.625rem;
     padding: 0.5625rem 0;
-    border-top: 1px solid rgb(201 184 122 / 0.07);
+    border-top: 1px solid rgb(var(--rf-muted-rgb) / 0.07);
     font-size: 0.875rem;
     font-weight: 500;
     line-height: 1.4;
-    color: #d9cba8;
+    color: #d4d4d4;
   }
 
   .rf-roadmap-shipped-group-item .rf-roadmap-shipped-icon {
@@ -2755,14 +2723,14 @@
   }
 
   .rf-roadmap-table-row:hover {
-    background: rgb(201 184 122 / 0.035);
+    background: rgb(var(--rf-muted-rgb) / 0.035);
   }
 
   .rf-roadmap-table-title {
     font-size: 0.9375rem;
     font-weight: 600;
     line-height: 1.4;
-    color: #e8dcc0;
+    color: #e5e5e5;
   }
 
   .rf-roadmap-table-area .rf-roadmap-ready-chip {
@@ -2805,7 +2773,7 @@
     margin: 0 -1.75rem 4rem;
     padding: 1.75rem 1.75rem 2rem;
     border-radius: 20px;
-    background: rgb(237 215 156 / 0.025);
+    background: rgb(var(--rf-ink-rgb) / 0.025);
   }
 
   .rf-roadmap-section-head {
@@ -2829,15 +2797,15 @@
   }
 
   .rf-roadmap-eyebrow--brewing {
-    color: rgb(237 215 156 / 0.55);
+    color: rgb(var(--rf-ink-rgb) / 0.55);
   }
 
   .rf-roadmap-eyebrow--horizon {
-    color: rgb(201 184 122 / 0.44);
+    color: rgb(var(--rf-muted-rgb) / 0.44);
   }
 
   .rf-roadmap-eyebrow--shipped {
-    color: rgb(201 184 122 / 0.3);
+    color: rgb(var(--rf-muted-rgb) / 0.3);
   }
 
   .rf-roadmap-heading-wrap {
@@ -2865,7 +2833,7 @@
   }
 
   .rf-roadmap-heading--shipped {
-    color: rgb(201 184 122 / 0.38);
+    color: rgb(var(--rf-muted-rgb) / 0.38);
   }
 
   .rf-roadmap-grid {
@@ -2911,7 +2879,7 @@
   .rf-roadmap-item--planned {
     gap: 0.75rem;
     padding: 0.875rem 1rem 0.875rem 0;
-    border-top: 1px solid rgb(237 215 156 / 0.07);
+    border-top: 1px solid rgb(var(--rf-ink-rgb) / 0.07);
   }
 
   .rf-roadmap-item--shipped {
@@ -2965,7 +2933,7 @@
     font-size: 0.875rem;
     font-weight: 600;
     line-height: 1.4;
-    color: rgb(201 184 122 / 0.78);
+    color: rgb(var(--rf-muted-rgb) / 0.78);
   }
 
   .rf-roadmap-item-meta {
@@ -2988,12 +2956,12 @@
   }
 
   .rf-roadmap-area--progress {
-    color: rgb(201 184 122 / 0.44);
+    color: rgb(var(--rf-muted-rgb) / 0.44);
   }
 
   .rf-roadmap-area--planned {
     letter-spacing: 0.12em;
-    color: rgb(201 184 122 / 0.34);
+    color: rgb(var(--rf-muted-rgb) / 0.34);
   }
 
   .rf-roadmap-horizon {
@@ -3009,7 +2977,7 @@
   }
 
   .rf-roadmap-eyebrow--ready {
-    color: rgb(237 215 156 / 0.55);
+    color: rgb(var(--rf-ink-rgb) / 0.55);
   }
 
   .rf-roadmap-heading--ready {
@@ -3055,7 +3023,7 @@
     padding: var(--rf-ready-pad-y) var(--rf-ready-pad-x) 0.875rem;
     border: 0;
     border-radius: var(--rf-ready-r);
-    background: #2b211c;
+    background: var(--color-rf-raised);
     font: inherit;
     text-align: left;
     cursor: pointer;
@@ -3063,7 +3031,7 @@
   }
 
   .rf-roadmap-ready-card:hover {
-    background: #33281f;
+    background: var(--color-rf-raised-hover);
   }
 
   .rf-roadmap-ready-body {
@@ -3076,13 +3044,13 @@
   }
 
   .rf-roadmap-ready-card:focus-visible {
-    outline: 2px solid rgb(237 215 156 / 0.4);
+    outline: 2px solid rgb(var(--rf-ink-rgb) / 0.4);
     outline-offset: 2px;
   }
 
   .rf-roadmap-ready-card.is-when .rf-roadmap-ready-chip {
-    background: #edd79c;
-    color: #1d1613;
+    background: var(--color-rf-accent);
+    color: var(--color-rf-bg);
   }
 
   .rf-roadmap-ready-notch {
@@ -3123,7 +3091,7 @@
     gap: 0.375rem;
     padding: 0.4375rem 0.875rem 0.4375rem 0.75rem;
     border-radius: 11px;
-    background: color-mix(in srgb, var(--rf-chip) 24%, #1d1613);
+    background: color-mix(in srgb, var(--rf-chip) 24%, var(--color-rf-bg));
     color: var(--rf-chip);
     white-space: nowrap;
     transition:
@@ -3148,7 +3116,7 @@
 
   .rf-roadmap-shipped {
     padding-top: 2.5rem;
-    border-top: 1px solid rgb(237 215 156 / 0.07);
+    border-top: 1px solid rgb(var(--rf-ink-rgb) / 0.07);
   }
 
   .rf-roadmap-priority-trig {
@@ -3167,7 +3135,7 @@
     align-self: center;
     padding: 2px;
     border-radius: 50%;
-    background: rgb(29 22 19 / 0.8);
+    background: rgb(var(--rf-bg-rgb) / 0.8);
     line-height: 0;
   }
 
@@ -3196,7 +3164,7 @@
   }
 
   .rf-roadmap-priority-trig:focus-visible {
-    outline: 2px solid rgb(237 215 156 / 0.35);
+    outline: 2px solid rgb(var(--rf-ink-rgb) / 0.35);
     outline-offset: 3px;
     border-radius: 4px;
   }
@@ -3209,7 +3177,7 @@
     padding: 6px 11px;
     border-radius: 9999px;
     --rf-tt-prio: var(--color-rf-priority-low);
-    background: color-mix(in srgb, var(--rf-tt-prio) 34%, #1c1512);
+    background: color-mix(in srgb, var(--rf-tt-prio) 34%, var(--color-rf-bg));
     color: color-mix(in srgb, var(--rf-tt-prio) 72%, #fff);
     font-family: var(--font-sans);
     font-size: 0.6875rem;
@@ -3366,7 +3334,7 @@
   .rf-roadmap--mobile .rf-roadmap-grid--shipped {
     margin: 0 1.125rem;
     padding-bottom: 0.25rem;
-    border-top: 1px solid rgb(201 184 122 / 0.1);
+    border-top: 1px solid rgb(var(--rf-muted-rgb) / 0.1);
   }
 
   .rf-roadmap-shipped-card-h {
@@ -3377,7 +3345,7 @@
   .rf-roadmap-shipped-card .rf-roadmap-shipped-toggle {
     align-items: center;
     padding: 1.125rem;
-    color: rgb(201 184 122 / 0.55);
+    color: rgb(var(--rf-muted-rgb) / 0.55);
   }
 
   .rf-roadmap-shipped-card .rf-roadmap-shipped-toggle.rf-m-btn:active:not(:disabled) {
@@ -3394,11 +3362,11 @@
   }
 
   .rf-roadmap-shipped-card .rf-roadmap-shipped-groups .rf-roadmap-attached.has-foot {
-    --rf-attached-foot: color-mix(in srgb, #edd79c 9%, var(--color-rf-bg));
+    --rf-attached-foot: color-mix(in srgb, var(--color-rf-text)9%, var(--color-rf-bg));
   }
 
   .rf-roadmap-shipped-card .rf-roadmap-shipped-groups .rf-roadmap-attached.has-foot:has(.rf-roadmap-attached-foot:hover) {
-    background: color-mix(in srgb, #edd79c 15%, var(--color-rf-bg));
+    background: color-mix(in srgb, var(--color-rf-text)15%, var(--color-rf-bg));
   }
 
   .rf-roadmap-shipped-toggle-copy {
@@ -3413,12 +3381,12 @@
     font-size: 1.25rem;
     font-weight: 600;
     letter-spacing: -0.01em;
-    color: rgb(201 184 122 / 0.55);
+    color: rgb(var(--rf-muted-rgb) / 0.55);
   }
 
   .rf-roadmap-shipped-card-meta {
     font-size: 0.8125rem;
-    color: rgb(201 184 122 / 0.38);
+    color: rgb(var(--rf-muted-rgb) / 0.38);
   }
 
   .rf-roadmap--mobile .rf-roadmap-item--shipped {
@@ -3429,7 +3397,7 @@
   }
 
   .rf-roadmap--mobile .rf-roadmap-item--shipped + .rf-roadmap-item--shipped {
-    border-top: 1px solid rgb(201 184 122 / 0.08);
+    border-top: 1px solid rgb(var(--rf-muted-rgb) / 0.08);
   }
 
   .rf-roadmap--mobile .rf-roadmap-grid--progress {

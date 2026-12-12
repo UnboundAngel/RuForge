@@ -25,9 +25,9 @@ export const Component = ({ demoMode = false, variant = 'purple' }: ComponentPro
 
       const gradient = ctx.createLinearGradient(0, 0, width, height);
       if (variant === 'owl') {
-        gradient.addColorStop(0, '#120d0a');
-        gradient.addColorStop(0.5, '#1d1410');
-        gradient.addColorStop(1, '#120d0a');
+        gradient.addColorStop(0, '#0c0c0c');
+        gradient.addColorStop(0.5, '#161616');
+        gradient.addColorStop(1, '#0c0c0c');
       } else {
         gradient.addColorStop(0, '#1a1a1a');
         gradient.addColorStop(0.5, '#2a2a2a');

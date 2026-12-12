@@ -1,0 +1,40 @@
+@theme {
+  --color-rf-bg: #0a0a0a;
+  --color-rf-surface: #141414;
+  --color-rf-raised: #1e1e1e;
+  --color-rf-raised-hover: #282828;
+  --color-rf-text: #fafaf9;
+  --color-rf-text-muted: #a3a3a3;
+  --color-rf-accent: #edcf9b;
+  --color-rf-border: rgb(255 255 255 / 0.08);
+  --color-rf-add: #9cb86a;
+  --color-rf-add-bg: rgb(156 184 106 / 0.12);
+  --color-rf-fix: #d49a7a;
+  --color-rf-fix-bg: rgb(212 154 122 / 0.12);
+  --color-rf-todo: #e8c06a;
+  --color-rf-todo-bg: rgb(232 192 106 / 0.1);
+  --color-rf-done: #8a9e78;
+  --color-rf-done-bg: rgb(138 158 120 / 0.1);
+  --color-rf-critical: #7faa6e;
+  --color-rf-critical-bg: rgb(94 130 82 / 0.22);
+  --color-rf-high: #d4b06a;
+  --color-rf-high-bg: rgb(212 176 106 / 0.14);
+  --color-rf-priority-essential: #d96a62;
+  --color-rf-priority-high: #ddb24f;
+  --color-rf-priority-medium: #5da9c9;
+  --color-rf-priority-low: #8e8578;
+  --color-rf-docs-link: #edcf9b;
+  --font-sans: 'Satoshi', system-ui, 'Segoe UI', sans-serif;
+  --font-display: 'Cabinet Grotesk', 'Satoshi', system-ui, sans-serif;
+  --font-hand: 'Patrick Hand', cursive;
+  --font-mono: ui-monospace, 'Cascadia Code', 'Segoe UI Mono', monospace;
+}
+
+/* Channel triplets so tints can be written as rgb(var(--rf-ink-rgb) / 0.1); keep in step with the @theme colors above. */
+:root {
+  --rf-ink-rgb: 250 250 249;
+  --rf-muted-rgb: 163 163 163;
+  --rf-bg-rgb: 10 10 10;
+  --rf-surface-rgb: 20 20 20;
+  --rf-accent-rgb: 237 207 155;
+}

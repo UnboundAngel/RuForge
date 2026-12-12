@@ -56,7 +56,7 @@ const loginTrust = landingLoginTrust('');
         >
           <HeroCarousel />
           {/* Bottom Gradient Fade to Blend with Background */}
-          <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#1D1613] via-[#1D1613]/50 to-transparent pointer-events-none z-10"></div>
+          <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-rf-bg via-rf-bg/50 to-transparent pointer-events-none z-10"></div>
         </div>
       </div>
     </section>
@@ -235,6 +235,8 @@ const loginTrust = landingLoginTrust('');
     height: 100%;
     object-fit: cover;
     object-position: center 42%;
+    /* Warm photo on a charcoal site: drop its hue so the gold stamp is the only warm thing on the card. */
+    filter: grayscale(1) brightness(0.8);
   }
 
   /* Ink stamp pressed onto the paper photo, in the right side; the copy column narrows to keep clear of it. */
@@ -278,10 +280,10 @@ const loginTrust = landingLoginTrust('');
     inset: 0;
     background: linear-gradient(
       102deg,
-      rgb(29 22 19 / 0.9) 0%,
-      rgb(29 22 19 / 0.78) 42%,
-      rgb(29 22 19 / 0.52) 72%,
-      rgb(29 22 19 / 0.38) 100%
+      rgb(var(--rf-bg-rgb) / 0.9) 0%,
+      rgb(var(--rf-bg-rgb) / 0.78) 42%,
+      rgb(var(--rf-bg-rgb) / 0.52) 72%,
+      rgb(var(--rf-bg-rgb) / 0.38) 100%
     );
     pointer-events: none;
   }
@@ -295,7 +297,7 @@ const loginTrust = landingLoginTrust('');
 
   .carousel-3d-wrapper:hover {
     transform: rotateX(0deg) translateY(0px) scale(1.015);
-    border-color: rgba(237, 215, 156, 0.25);
+    border-color: rgb(var(--rf-ink-rgb) / 0.2);
   }
 
   /* Entrance animations */
@@ -347,7 +349,7 @@ const loginTrust = landingLoginTrust('');
     padding: 1px;
     background: radial-gradient(
       140px circle at var(--mouse-x, 0px) var(--mouse-y, 0px),
-      rgba(237, 215, 156, 0.28),
+      rgb(var(--rf-accent-rgb) / 0.28),
       transparent 80%
     );
     -webkit-mask: 

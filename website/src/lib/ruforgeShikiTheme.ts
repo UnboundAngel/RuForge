@@ -1,17 +1,17 @@
 import type { ThemeRegistration } from 'shiki';
 
-/** Warm gold/bronze Shiki theme aligned with rf-* site tokens. */
+/** Neutral base with warm gold syntax hues, aligned with rf-* site tokens. */
 export const ruforgeShikiTheme: ThemeRegistration = {
   name: 'ruforge',
   displayName: 'RuForge',
   type: 'dark',
-  bg: '#1a1412',
-  fg: '#edd79c',
+  bg: '#141414',
+  fg: '#e5e5e5',
   settings: [
-    { settings: { foreground: '#edd79c' } },
+    { settings: { foreground: '#e5e5e5' } },
     {
       scope: ['comment', 'punctuation.definition.comment', 'string.comment'],
-      settings: { foreground: '#8a7355', fontStyle: 'italic' },
+      settings: { foreground: '#737373', fontStyle: 'italic' },
     },
     {
       scope: ['string', 'constant.other.symbol', 'constant.other.key'],
@@ -33,7 +33,7 @@ export const ruforgeShikiTheme: ThemeRegistration = {
     },
     {
       scope: ['variable', 'entity.name.variable', 'meta.definition.variable'],
-      settings: { foreground: '#edd79c' },
+      settings: { foreground: '#e5e5e5' },
     },
     {
       scope: ['constant.numeric', 'constant.language'],
@@ -45,7 +45,7 @@ export const ruforgeShikiTheme: ThemeRegistration = {
     },
     {
       scope: ['punctuation', 'meta.brace'],
-      settings: { foreground: '#c9b87a' },
+      settings: { foreground: '#a3a3a3' },
     },
     {
       scope: ['entity.name.tag', 'support.class.component'],

@@ -250,7 +250,7 @@ export const TESTIMONIALS: Testimonial[] = QUOTES.map((q) => {
     role: q.role,
     image: getTestimonialImage(fileName),
     imageKey,
-    rimRgb: IMAGE_RIM_RGB[imageKey] ?? '237 215 156',
+    rimRgb: IMAGE_RIM_RGB[imageKey] ?? '237 207 155',
   };
 });
 

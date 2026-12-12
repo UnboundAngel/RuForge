@@ -116,7 +116,7 @@ function FeaturedVisualCard({
       <a
         href={href}
         className={cn(
-          'group relative flex shrink-0 flex-col overflow-hidden rounded-xl border border-[#2a2420] bg-[#1a1412]/90 no-underline outline-none',
+          'group relative flex shrink-0 flex-col overflow-hidden rounded-xl border border-[#262626] bg-[#141414]/90 no-underline outline-none',
           widthClass,
           extraClassName,
         )}
@@ -132,7 +132,7 @@ function FeaturedVisualCard({
         {showImage && item.variant === 'hero' && (
           <div className={cn('relative z-10 mt-auto min-h-0 flex-1 px-3.5 pb-3.5 pt-1', imageClassName)}>
             <div
-              className="h-full min-h-[4.5rem] w-full overflow-hidden rounded-lg border border-[#2a2420]/80 bg-[#120e0c] bg-cover bg-top transition-transform duration-200 ease-out group-hover:scale-[1.01]"
+              className="h-full min-h-[4.5rem] w-full overflow-hidden rounded-lg border border-[#262626]/80 bg-[#0e0e0e] bg-cover bg-top transition-transform duration-200 ease-out group-hover:scale-[1.01]"
               style={{ backgroundImage: `url(${item.image})` }}
               aria-hidden
             />
@@ -168,10 +168,6 @@ function FeaturedVisualCard({
           />
         </div>
 
-        <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#edd79c]/6 via-transparent to-transparent"
-          aria-hidden
-        />
       </a>
     </NavigationMenuLink>
   );

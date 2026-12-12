@@ -49,7 +49,7 @@ function ProgressRing({
         <circle
           cx={50} cy={50} r={RING_R}
           fill="none"
-          stroke="rgb(237 215 156 / 0.08)"
+          stroke="rgb(250 250 249 / 0.08)"
           strokeWidth={4}
         />
         <circle
