@@ -1,8 +1,17 @@
 {
-  "version": "0.12.1",
-  "additions": [],
+  "version": "0.13.0",
+  "additions": [
+    "Library: right-click a video and pick Copy path to grab where the file lives",
+    "Music: Your Library sidebar has 3 new ways to view it, Compact, Cover wall and Banners, under the sort button next to the search",
+    "Music: the sort menu in Your Library is bigger and easier to read, with your pick in red",
+    "Music: the + next to Your Library can start a playlist from your On repeat songs, a copy of Liked Songs, or likes you forgot about, next to the two imports",
+    "Music: the Queue and Recent panels are calmer, extra info only shows when you hover a song and the rows slide over to make room for the drag handle",
+    "Music: the library icon at the top of Your Library slides in on hover now, like the one on the right panel",
+    "Music: the Playlists and Artists filters stretch across the whole sidebar"
+  ],
   "fixes": [
-    "Music: albums you downloaded twice show each song once, in album order, and the song count on the album card matches"
+    "Music: albums you downloaded twice show each song once, in album order, and the song count on the album card matches",
+    "Music: the Queue panel no longer shows a second scrollbar left over from the Recent tab"
   ],
   "updated": "2026-12-13"
 }
