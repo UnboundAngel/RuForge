@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Table from '../components/ui/Table.astro';
+import { PAGE_SEO } from '../lib/seoMeta';
+import { OFFICIAL_FACTS, OFFICIAL_INTRO, OFFICIAL_LINKS } from '../lib/officialLinks';
+import { escapeHtml } from '../lib/releaseNotes';
+
+const rows = OFFICIAL_LINKS.map((link) => [
+  escapeHtml(link.name),
+  `<a class="rf-inline-link" href="${link.href}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.shown)}</a>`,
+  escapeHtml(link.note),
+]);
+---
+
+<BaseLayout {...PAGE_SEO.official}>
+  <div class="rf-container max-w-3xl space-y-8">
+    <PageHeader title="Official links" description={OFFICIAL_INTRO} icon="shield" />
+
+    <Table headers={['Where', 'Address', 'What it is']} rows={rows} stack caption="Official RuForge links" />
+
+    <ul class="space-y-3 text-[15px] leading-relaxed text-rf-text-muted">
+      {OFFICIAL_FACTS.map((fact) => <li>{fact}</li>)}
+    </ul>
+  </div>
+</BaseLayout>

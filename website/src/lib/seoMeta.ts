@@ -243,6 +243,11 @@ export const PAGE_SEO = {
     description:
       'What RuForge does today: YouTube video, playlist and channel downloads, a local library, a video player with SponsorBlock, music mode, and games mode.',
   },
+  official: {
+    title: 'Official RuForge links: site, GitHub, WinGet and socials',
+    description:
+      'Every official place RuForge lives: ruforge.app, the GitHub repo, the WinGet package UnboundAngel.RuForge, AlternativeTo and X. Anything else is not from us.',
+  },
 } as const satisfies Record<string, SeoMeta>;
 
 /** Search title and description for a data-driven page, falling back to its on-page copy. */
