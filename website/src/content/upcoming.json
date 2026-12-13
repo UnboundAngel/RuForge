@@ -5,12 +5,23 @@
     "Music: Your Library sidebar has 3 new ways to view it, Compact, Cover wall and Banners, under the sort button next to the search",
     "Music: the sort menu in Your Library is bigger and easier to read, with your pick in red",
     "Music: the + next to Your Library can start a playlist from your On repeat songs, a copy of Liked Songs, or likes you forgot about, next to the two imports",
-    "Music: the Queue and Recent panels are calmer, extra info only shows when you hover a song and the rows slide over to make room for the drag handle",
+    "Music: the Queue and Recent panels are calmer, extra info only shows when you hover a song, and you can grab any song in the Queue to drag it",
     "Music: the library icon at the top of Your Library slides in on hover now, like the one on the right panel",
-    "Music: the Playlists and Artists filters stretch across the whole sidebar"
+    "Music: the Playlists and Artists filters stretch across the whole sidebar",
+    "Music: drag a song in the Queue up onto Now playing to play it right away, the slot fills with it as you hover",
+    "Music: songs in the Queue glide out of the way while you drag one instead of jumping",
+    "Music: switching between Queue, Recent and Segments slides between them, and Latest and Most played in Recent swap smoothly too",
+    "Music: Now playing in the Queue has a progress line under it with time played and time left",
+    "Music: Segments got a redo, a map of the whole song you can click to jump, numbered chapters that fill up as they play, and SponsorBlock parts with their own icons",
+    "Music: Recent sorts Latest into Today, Yesterday and the days before, with when you played each song, and Most played shows your ranking",
+    "Music: song names in the Queue and Recent drop the repeated artist name and tags like Official Video"
   ],
   "fixes": [
     "Music: albums you downloaded twice show each song once, in album order, and the song count on the album card matches",
+    "Icons: overlapping lines in dimmed icons no longer show a brighter seam where they cross",
+    "Music: round buttons like collapse and back no longer flash a red circle on hover",
+    "Lists: hover highlights no longer run under the scrollbar",
+    "Music: text in menus like Sort by no longer hops up a pixel the first time you hover it",
     "Music: the Queue panel no longer shows a second scrollbar left over from the Recent tab"
   ],
   "updated": "2026-12-13"
