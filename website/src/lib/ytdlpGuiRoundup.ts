@@ -60,6 +60,7 @@ export const ROUNDUP_APPS: RoundupApp[] = [
       'want new uploads from a channel to download on their own',
     ],
     site: 'https://github.com/jely2002/youtube-dl-gui',
+    compareSlug: 'open-video-downloader',
     sources: [
       { label: 'Open Video Downloader README', href: 'https://github.com/jely2002/youtube-dl-gui' },
       { label: 'releases', href: 'https://github.com/jely2002/youtube-dl-gui/releases' },
@@ -106,6 +107,7 @@ export const ROUNDUP_APPS: RoundupApp[] = [
       'want the library and players without paying for Premium',
     ],
     site: 'https://stacher.io',
+    compareSlug: 'stacher',
     sources: [
       { label: 'stacher.io', href: 'https://stacher.io' },
       { label: 'Stacher changelog', href: 'https://changelog.stacher.io' },
@@ -139,7 +141,7 @@ export const ROUNDUP_APPS: RoundupApp[] = [
     id: 'media-downloader',
     name: 'Media Downloader',
     price: 'Free',
-    platforms: 'Windows, Linux',
+    platforms: 'Windows, Linux, macOS',
     license: 'GPL 2.0',
     bestFor: 'Sites other than YouTube',
     take: 'Works on way more sites than YouTube since it can run a bunch of different downloaders. Tons of settings, which is either great or overwhelming.',
@@ -152,6 +154,7 @@ export const ROUNDUP_APPS: RoundupApp[] = [
       'want a library or a player',
     ],
     site: 'https://github.com/mhogomchungu/media-downloader',
+    compareSlug: 'media-downloader',
     sources: [
       { label: 'Media Downloader README', href: 'https://github.com/mhogomchungu/media-downloader' },
       { label: 'releases', href: 'https://github.com/mhogomchungu/media-downloader/releases' },

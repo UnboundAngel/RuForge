@@ -34,6 +34,9 @@ RuForge uses yt-dlp as the download engine and FFmpeg for media processing; both
 - [Best yt-dlp GUIs for Windows](https://ruforge.app/compare/best-yt-dlp-gui): Eight free yt-dlp apps compared, with who each one is for
 - [RuForge vs Pear Desktop](https://ruforge.app/compare/pear-desktop): Offline music player vs the open-source YouTube Music streaming client (formerly th-ch/youtube-music)
 - [RuForge vs YT-Forge](https://ruforge.app/compare/yt-forge): Free open-source Windows app with a library and player vs a minimal cross-platform downloader for video editors
+- [RuForge vs Stacher](https://ruforge.app/compare/stacher): Free open-source app with the library and player included vs a closed-source yt-dlp GUI that keeps its library for Premium
+- [RuForge vs Open Video Downloader](https://ruforge.app/compare/open-video-downloader): A downloader with a library, player and channel follows vs the simple cross-platform youtube-dl-gui
+- [RuForge vs Media Downloader](https://ruforge.app/compare/media-downloader): Paste a link and go, with a player, vs a Qt front end for yt-dlp, gallery-dl and other downloaders
 
 ## Getting started guides
 
