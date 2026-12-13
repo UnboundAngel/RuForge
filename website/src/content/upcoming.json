@@ -17,7 +17,7 @@
     "Music: Recent sorts Latest into Today, Yesterday and the days before, with when you played each song, and Most played shows your ranking",
     "Music: song names in the Queue and Recent drop the repeated artist name and tags like Official Video",
     "Library: give a tag its own icon and color when you make it, or later with Edit on the tag page; the icon list has real app icons like YouTube, Twitch, TikTok, Reddit and Spotify and suggests ones that fit the name",
-    "Library: app icons on tags show in their own colors, X, TikTok, Threads and the other black ones on their own dark tile, and the No color swatch at the end of the color row brings that back after you pick a color",
+    "Library: app icons on tags look like the real apps everywhere they show up, Instagram in its gradient, TikTok in its colors, Chrome and Figma in full color, and X, Threads, Patreon, Tumblr and the other dark ones on their own app tile; the No color swatch at the end of the color row brings that back after you pick a color",
     "Library: hide a tag's videos from the main library with the switch next to Save in Edit; they stay on the tag page and under Tags on library home",
     "Library: tag pages have a cleaner header with Edit and Auto-tag in one row, and each auto-tag rule sits there as a small chip you can pause or remove",
     "Library: drag a video onto a tag under Tags on library home to tag it",
