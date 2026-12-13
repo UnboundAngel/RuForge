@@ -9,7 +9,8 @@
   },
   "scripts": {
     "dev": "astro dev --host",
-    "build": "astro build",
+    "build": "astro build && node scripts/check-seo.mjs",
+    "seo:update": "node scripts/check-seo.mjs --update",
     "preview": "astro preview",
     "astro": "astro"
   },

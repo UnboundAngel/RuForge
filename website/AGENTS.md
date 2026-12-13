@@ -41,6 +41,8 @@ Every pressable gets shared press feedback by class, never a bespoke handler: `r
 
 ## Copy and SEO
 
+`npm run build` ends with `scripts/check-seo.mjs` (reads `dist/`, no network) and fails the build when: a URL in `seo-manifest.json` no longer builds and has no `_redirects` rule; a sitemap URL is noindex, a redirect source, or lacks a self canonical in trailing-slash form; an internal link hits a missing route. Removing or renaming a page means adding both slash forms (plus `/m/` twins) to `public/_redirects`. New pages are added to the manifest with `npm run seo:update` (it only adds, never removes). Redirect sources that were 301s are kept in the manifest so a redirect cannot be dropped quietly.
+
 If the task is SEO, `llms.txt`, robots, JSON-LD, or public site copy: read the website rows in [`docs/agents/DOC-ROUTING.md`](../docs/agents/DOC-ROUTING.md) first. Never use bypass / circumvention / DRM / rip / "any video any site". Lead with open-source media library / yt-dlp GUI / Tauri app. Never fabricate `aggregateRating`.
 
 If `VOICE.local.md` exists at the repo root, it sets the voice for visible website copy (headings, cards, roadmap, buttons, empty states). Do not commit it. Write for someone who has never heard of RuForge or yt-dlp: say plainly what the feature does for them. Sound smart and relaxed, not corporate and not cute. No idioms or slogans ("heavy lifting", "no strings attached", "before you commit", "what you actually get"), no paired tagline headlines, no forced German or slang, no internal terms (sidecar, sprite sheet, queue job, Deno). Keep product and brand names cased, check every claim against the code, and leave SEO metadata (`<title>`, meta descriptions, JSON-LD, `llms.txt`) in plain sentence case.
