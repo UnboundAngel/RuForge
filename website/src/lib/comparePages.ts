@@ -77,9 +77,9 @@ export const COMPARE_PAGES: ComparePageDef[] = [
     priceLine: 'Free, MIT',
     price: 'Free',
     blurb: 'A focused yt-dlp downloader for Windows, macOS, and Linux.',
-    metaTitle: 'RuForge vs Parabolic: free yt-dlp GUIs for Windows compared',
+    metaTitle: 'Parabolic alternative for Windows: RuForge vs Parabolic',
     metaDescription:
-      'RuForge and Parabolic are both free, open-source yt-dlp apps. See which one fits: platforms, playlists, clips, SponsorBlock, and a built-in library and player.',
+      'Parabolic is a free yt-dlp downloader for Windows, macOS and Linux. RuForge is a free Windows pick that also gives you a library, a player, channel follows and music.',
     description:
       'Both are free, open-source apps that run yt-dlp for you. Parabolic is a focused downloader for Windows, macOS, and Linux. RuForge is Windows only and keeps going after the download, with a library, a player, and a music mode.',
     checked: '2026-10-21',
@@ -125,9 +125,9 @@ export const COMPARE_PAGES: ComparePageDef[] = [
     priceLine: 'Free, LGPL 2.1',
     price: 'Free',
     blurb: 'A long-running archiving tool with deep options and channel tracking.',
-    metaTitle: 'RuForge vs Tartube: yt-dlp GUIs for Windows compared',
+    metaTitle: 'Tartube alternative for Windows: RuForge vs Tartube',
     metaDescription:
-      'RuForge and Tartube are both free, open-source yt-dlp apps. Compare channel tracking, SponsorBlock, clips, playback, and platforms.',
+      'Tartube is a free yt-dlp archiver with a deep set of options. RuForge is a newer free Windows app where you paste a link and go, with a player and channel follows built in.',
     description:
       'Both are free and open source, and both can keep track of channels for you. Tartube is a long-running archiving tool with a deep set of options. RuForge is newer, Windows only, and built around watching what you saved.',
     checked: '2026-10-21',
@@ -171,9 +171,9 @@ export const COMPARE_PAGES: ComparePageDef[] = [
     priceLine: 'Free plan, paid from $15 a year',
     price: 'Free plan, from $15/yr',
     blurb: 'A paid app with a limited free plan, on more platforms and sites.',
-    metaTitle: 'RuForge vs 4K Video Downloader: a free, open-source alternative',
+    metaTitle: 'Free 4K Video Downloader alternative for Windows: RuForge',
     metaDescription:
-      'Compare RuForge with 4K Video Downloader Plus: price, limits on the free plan, playlists, channel subscriptions, formats, and platforms.',
+      '4K Video Downloader Plus limits playlists and channels on its free plan. RuForge is free and open source with no limits or ads, up to 8K, plus a library and a player.',
     description:
       '4K Video Downloader Plus is a well-known paid app with a limited free plan. RuForge is free and open source, with no limits or ads, but it only runs on Windows and only downloads from YouTube.',
     checked: '2026-10-21',

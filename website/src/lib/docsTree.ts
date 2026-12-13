@@ -32,7 +32,7 @@ const FULL_DOCS_TREE: DocsSection[] = [
         slug: 'install',
         title: 'Download and install',
         description:
-          'What you need, how to install RuForge on Windows, and how updates work.',
+          'How to download and install RuForge on Windows. No admin rights needed, what your PC needs first, and how signed updates work.',
         outline: [
           'What you need',
           'Install RuForge',
