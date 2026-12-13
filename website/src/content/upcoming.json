@@ -7,7 +7,7 @@
     "Music: the + next to Your Library can start a playlist from your On repeat songs, a copy of Liked Songs, or likes you forgot about, next to the two imports",
     "Music: the Queue and Recent panels are calmer, extra info only shows when you hover a song, and you can grab any song in the Queue to drag it",
     "Music: the library icon at the top of Your Library slides in on hover now, like the one on the right panel",
-    "Music: the Playlists and Artists filters stretch across the whole sidebar",
+    "Music: the Playlists and Artists filters stretch across the whole sidebar, and the one you pick slides over and grows to fill the row",
     "Music: drag a song in the Queue up onto Now playing to play it right away, the slot fills with it as you hover",
     "Music: songs in the Queue glide out of the way while you drag one instead of jumping",
     "Music: switching between Queue, Recent and Segments slides between them, and Latest and Most played in Recent swap smoothly too",
