@@ -21,7 +21,7 @@
     "Library: hide a tag's videos from the main library with the switch next to Save in Edit; they stay on the tag page and under Tags on library home",
     "Library: tag pages have a cleaner header with Edit and Auto-tag in one row, and each auto-tag rule sits there as a small chip you can pause or remove",
     "Library: drag a video onto a tag under Tags on library home to tag it",
-    "Library: the right-click menu on a video is shorter; Previews, Export, transcripts, Open folder and Copy path now live under More at the bottom"
+    "Library: the right-click menu on a video is shorter; Previews, Export, transcripts, Open folder and Copy path now sit behind the small ... button next to Delete"
   ],
   "fixes": [
     "Music: albums you downloaded twice show each song once, in album order, and the song count on the album card matches",
