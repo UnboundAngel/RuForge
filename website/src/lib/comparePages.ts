@@ -9,6 +9,8 @@ import parabolicLogo from '../assets/compare/parabolic.png';
 import tartubeLogo from '../assets/compare/tartube.png';
 import fourKLogo from '../assets/compare/4k-video-downloader.svg';
 import pearLogo from '../assets/compare/pear-desktop.svg';
+/** A plain monogram: YT-Forge's README says its logo is a trademark and not licensed. */
+import ytForgeMark from '../assets/compare/yt-forge.svg';
 
 export type CompareMark = 'yes' | 'no' | 'some';
 
@@ -209,6 +211,52 @@ export const COMPARE_PAGES: ComparePageDef[] = [
     ],
   },
   {
+    slug: 'yt-forge',
+    name: 'YT-Forge',
+    logo: ytForgeMark,
+    brandColor: '#d4d4d8',
+    brandInk: '#0a0a0a',
+    priceLine: 'Free for personal use, noncommercial license',
+    price: 'Free for personal use',
+    blurb: 'A minimal downloader for 1,000+ sites, built for video editors.',
+    metaTitle: 'YT-Forge alternative for Windows: RuForge vs YT-Forge',
+    metaDescription:
+      'YT-Forge is a minimal yt-dlp downloader for editors, on Windows, macOS and Linux. RuForge is a free, open-source Windows app that also plays, organizes and follows what you save.',
+    description:
+      'Both are free yt-dlp apps, and the names are close enough that people mix them up. YT-Forge is a minimal downloader for 1,000+ sites that hands editors H.264 files. RuForge only does YouTube and only runs on Windows, but keeps going after the download with a library, a player, channel follows and a music mode.',
+    checked: '2026-12-13',
+    pickRuforge: [
+      'You want to watch and organize what you download in the same app',
+      'You want to follow channels and have new uploads download on their own',
+      'You want open-source code under a license that lets you do anything with it',
+    ],
+    pickThem: [
+      'You are on macOS or Linux',
+      'You download from sites other than YouTube, like Instagram or TikTok',
+      'You edit video and want H.264 files that drop straight into Premiere or Resolve',
+    ],
+    rows: [
+      { feature: 'Price', ruforge: yes('Free'), them: yes('Free for personal use') },
+      { feature: 'Open source', ruforge: yes('Apache 2.0'), them: some('Source-available, noncommercial only') },
+      { feature: 'Platforms', ruforge: some('Windows only'), them: yes('Windows, macOS, Linux') },
+      { feature: 'Sites', ruforge: some('YouTube only'), them: yes('1,000+ via yt-dlp') },
+      { feature: 'Playlists', ruforge: yes('Reorder, checks for new'), them: yes('Numbered files') },
+      { feature: 'Audio formats', ruforge: yes('m4a, mp3, opus'), them: yes('mp3, m4a, wav, flac') },
+      { feature: 'Editor-friendly H.264 files', ruforge: no(), them: yes('Prefers and converts to H.264') },
+      { feature: 'Signed-in downloads', ruforge: yes('Sign-in or cookies'), them: yes('YouTube sign-in') },
+      { feature: 'Subtitles', ruforge: yes('Downloads and shows'), them: no() },
+      { feature: 'SponsorBlock', ruforge: yes('Skips while you watch'), them: no() },
+      { feature: 'Browse YouTube in the app', ruforge: yes(), them: no() },
+      { feature: 'Follow channels', ruforge: yes('Alerts and auto-download'), them: no() },
+      { feature: 'Library and player', ruforge: yes(), them: no('History only') },
+      { feature: 'Music mode', ruforge: yes(), them: no() },
+    ],
+    sources: [
+      { label: 'YT-Forge README', href: 'https://github.com/Shaikh-Suja-Rahaman/YT-Forge' },
+      { label: 'YT-Forge releases', href: 'https://github.com/Shaikh-Suja-Rahaman/YT-Forge/releases' },
+    ],
+  },
+  {
     slug: 'pear-desktop',
     name: 'Pear Desktop',
     logo: pearLogo,
@@ -286,7 +334,7 @@ export interface CompareTableGroup {
 
 /** Weighted for a YouTube downloader: getting videos (or songs) first, price and platform last. */
 const GROUP_ORDER = [
-  { label: 'Downloading', features: ['Works offline', 'Download songs', 'Sites', 'Playlists', 'Playlists and channels', 'Several downloads at once', 'Highest quality', 'Audio formats', 'Subtitles', 'Download a clip or time range', 'Video clips', 'Signed-in downloads', 'Private and signed-in videos'] },
+  { label: 'Downloading', features: ['Works offline', 'Download songs', 'Sites', 'Playlists', 'Playlists and channels', 'Several downloads at once', 'Highest quality', 'Audio formats', 'Editor-friendly H.264 files', 'Subtitles', 'Download a clip or time range', 'Video clips', 'Signed-in downloads', 'Private and signed-in videos'] },
   { label: 'Listening', features: ['Your own music files', 'Catalog', 'Player', 'Synced lyrics', 'Crossfade', 'Equalizer', 'Playback speed', 'Discord status', 'Listening stats', 'Scrobbling', 'Listen together', 'Custom themes'] },
   { label: 'Watching and library', features: ['Video library and player', 'Library and player', 'Built-in player', 'Browse YouTube in the app', 'Chapters', 'SponsorBlock', 'Music mode', 'Interface'] },
   { label: 'Channels', features: ['Follow channels', 'Track channels', 'Channel subscriptions', 'Automatic downloads', 'Scheduled downloads', 'Livestream alerts'] },
@@ -359,6 +407,6 @@ export function formatChecked(iso: string): string {
 export const COMPARE_INDEX = {
   metaTitle: 'Compare RuForge with other YouTube downloaders and music players',
   metaDescription:
-    'How RuForge, a free and open-source yt-dlp GUI and offline music player for Windows, compares with Parabolic, Tartube, 4K Video Downloader, and Pear Desktop.',
+    'How RuForge, a free and open-source yt-dlp GUI and offline music player for Windows, compares with Parabolic, Tartube, 4K Video Downloader, YT-Forge, and Pear Desktop.',
   description: 'RuForge next to other apps people use to save YouTube videos and play music, and what each one does better.',
 };

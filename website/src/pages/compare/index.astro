@@ -17,8 +17,8 @@ import { ROUNDUP } from '../../lib/ytdlpGuiRoundup';
 
     <ul class="grid grid-cols-1 gap-5 md:grid-cols-2">
       {
-        COMPARE_PAGES.map((page) => (
-          <li>
+        COMPARE_PAGES.map((page, i) => (
+          <li class={i === COMPARE_PAGES.length - 1 && i % 2 === 0 ? 'md:col-span-2' : undefined}>
             <a
               href={compareHref(page.slug)}
               class="group flex h-full flex-col lg:min-h-60 rounded-xl bg-rf-surface p-6 no-underline transition-colors duration-150 hover:bg-rf-surface-2"

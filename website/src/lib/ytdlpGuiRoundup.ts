@@ -29,15 +29,15 @@ export interface RoundupApp {
 }
 
 export const ROUNDUP = {
-  metaTitle: 'Best yt-dlp GUIs for Windows: 7 apps compared',
+  metaTitle: 'Best yt-dlp GUIs for Windows: 8 apps compared',
   metaDescription:
-    'Seven free desktop apps that run yt-dlp for you on Windows, what each one is good at, what it skips, and who it is for. Written by the dev behind RuForge.',
+    'Eight free desktop apps that run yt-dlp for you on Windows, what each one is good at, what it skips, and who it is for. Written by the dev behind RuForge.',
   heading: 'Best yt-dlp GUIs for Windows',
   intro:
     'These are desktop apps that download YouTube videos and music to your PC. Almost all of them run yt-dlp under the hood, which is free but terminal only. The alternative would be converter websites that run ads everywhere. Everything here is free to use and needs no account.',
   disclosure:
     'I am the dev behind RuForge, just so yk. I listed the apps people normally suggest, and some of them do things RuForge doesn’t yet.',
-  cardBlurb: 'Seven free apps that run yt-dlp for you, what each one is good at, and who should skip it.',
+  cardBlurb: 'Eight free apps that run yt-dlp for you, what each one is good at, and who should skip it.',
   checked: '2026-12-13',
 };
 
@@ -176,6 +176,29 @@ export const ROUNDUP_APPS: RoundupApp[] = [
     sources: [
       { label: 'ytdlp-interface README', href: 'https://github.com/ErrorFlynn/ytdlp-interface' },
       { label: 'releases', href: 'https://github.com/ErrorFlynn/ytdlp-interface/releases' },
+    ],
+  },
+  {
+    id: 'yt-forge',
+    name: 'YT-Forge',
+    price: 'Free for personal use',
+    platforms: 'Windows, macOS, Linux',
+    license: 'PolyForm Noncommercial',
+    bestFor: 'Video editors',
+    take: 'A clean, minimal downloader made with editors in mind. It goes for H.264 files that drop straight into Premiere or Resolve and can convert the ones that aren’t.',
+    goodIf: [
+      'edit video and want files your editor opens without a fight',
+      'download from Instagram, TikTok or X as well as YouTube',
+    ],
+    skipIf: [
+      'want a library, a player or channel tracking',
+      'want open-source code, since its license bans commercial use',
+    ],
+    site: 'https://github.com/Shaikh-Suja-Rahaman/YT-Forge',
+    compareSlug: 'yt-forge',
+    sources: [
+      { label: 'YT-Forge README', href: 'https://github.com/Shaikh-Suja-Rahaman/YT-Forge' },
+      { label: 'releases', href: 'https://github.com/Shaikh-Suja-Rahaman/YT-Forge/releases' },
     ],
   },
   {
