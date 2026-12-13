@@ -1,6 +1,8 @@
 {
   "version": "0.12.1",
   "additions": [],
-  "fixes": [],
-  "updated": "2026-12-12"
+  "fixes": [
+    "Music: albums you downloaded twice show each song once, in album order, and the song count on the album card matches"
+  ],
+  "updated": "2026-12-13"
 }
