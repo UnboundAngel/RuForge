@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PAGE_SEO } from '../../lib/seoMeta';
 import FeatureHubsGrid from '../../components/FeatureStackedCards';
 import type { FeatureHubEntry } from '../../components/FeatureStackedCards';
 import { featureDetailHref } from '../../lib/featurePageData';
@@ -164,7 +165,7 @@ const hubs: FeatureHubEntry[] = [
 ];
 ---
 
-<BaseLayout title="Features: RuForge open-source media library" description="What RuForge does today: a YouTube video, playlist and channel downloader, a local library with watch progress, a video player with chapters and SponsorBlock, music mode, a mini player, and games mode.">
+<BaseLayout {...PAGE_SEO.features}>
   <div class="features-index rf-container">
     <header class="features-index__hero">
       <h1 class="features-index__title">Everything you need. Offline.</h1>

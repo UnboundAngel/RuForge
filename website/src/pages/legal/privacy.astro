@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PAGE_SEO } from '../../lib/seoMeta';
 import Icon from '../../components/Icon.astro';
 import { renderLegalHtml } from '../../lib/legal';
 
 const html = renderLegalHtml('PRIVACY.md');
 ---
 
-<BaseLayout title="Privacy Policy" description="What RuForge stores on your PC, what leaves it and why, the domains it contacts, and what it never does.">
+<BaseLayout {...PAGE_SEO.privacy}>
   <div class="rf-container max-w-3xl space-y-8">
     <a href="/legal" class="inline-flex items-center gap-2 text-sm text-rf-text-muted no-underline hover:text-rf-text">
       <span aria-hidden="true">←</span> Legal

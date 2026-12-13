@@ -1,5 +1,6 @@
 ---
 import MobileShell from '../../../../layouts/MobileShell.astro';
+import { PAGE_SEO } from '../../../../lib/seoMeta';
 import MobileHeader from '../../../../components/mobile/MobileHeader';
 import MobileFooter from '../../../../components/mobile/MobileFooter.astro';
 import MobilePageHeader from '../../../../components/mobile/MobilePageHeader.astro';
@@ -12,7 +13,7 @@ import { stripInlineCode } from '../../../../lib/inlineCode';
 const logoImage = await getImage({ src: ruforgeLogo, width: 64 });
 ---
 
-<MobileShell title="Built with" description="How RuForge uses YouTube, yt-dlp, Tauri, React, and the rest of the stack.">
+<MobileShell {...PAGE_SEO.builtWith}>
   <MobileHeader client:load logoSrc={logoImage.src} />
 
   <main class="pt-20 pb-12 px-5 min-h-screen">

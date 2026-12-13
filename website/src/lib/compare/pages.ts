@@ -27,7 +27,7 @@ export const COMPARE_PAGES: ComparePageDef[] = [
     blurb: 'A focused yt-dlp downloader for Windows, macOS, and Linux.',
     metaTitle: 'Parabolic alternative for Windows: RuForge vs Parabolic',
     metaDescription:
-      'Parabolic is a free yt-dlp downloader for Windows, macOS and Linux. RuForge is a free Windows pick that also gives you a library, a player, channel follows and music.',
+      'Parabolic is a free yt-dlp downloader for Windows, macOS and Linux. RuForge is a free Windows pick that adds a library, a player, channel follows and music.',
     description:
       'Both are free, open-source apps that run yt-dlp for you. Parabolic is a focused downloader for Windows, macOS, and Linux. RuForge is Windows only and keeps going after the download, with a library, a player, and a music mode.',
     checked: '2026-10-21',
@@ -75,7 +75,7 @@ export const COMPARE_PAGES: ComparePageDef[] = [
     blurb: 'A long-running archiving tool with deep options and channel tracking.',
     metaTitle: 'Tartube alternative for Windows: RuForge vs Tartube',
     metaDescription:
-      'Tartube is a free yt-dlp archiver with a deep set of options. RuForge is a newer free Windows app where you paste a link and go, with a player and channel follows built in.',
+      'Tartube is a free yt-dlp archiver with deep options. RuForge is a newer free Windows app: paste a link and go, with a player and channel follows built in.',
     description:
       'Both are free and open source, and both can keep track of channels for you. Tartube is a long-running archiving tool with a deep set of options. RuForge is newer, Windows only, and built around watching what you saved.',
     checked: '2026-10-21',
@@ -121,7 +121,7 @@ export const COMPARE_PAGES: ComparePageDef[] = [
     blurb: 'A paid app with a limited free plan, on more platforms and sites.',
     metaTitle: 'Free 4K Video Downloader alternative for Windows: RuForge',
     metaDescription:
-      '4K Video Downloader Plus limits playlists and channels on its free plan. RuForge is free and open source with no limits or ads, up to 8K, plus a library and a player.',
+      '4K Video Downloader Plus limits playlists and channels on its free plan. RuForge is free and open source with no limits or ads, up to 8K, plus a player.',
     description:
       '4K Video Downloader Plus is a well-known paid app with a limited free plan. RuForge is free and open source, with no limits or ads, but it only runs on Windows and only downloads from YouTube.',
     checked: '2026-10-21',
@@ -167,7 +167,7 @@ export const COMPARE_PAGES: ComparePageDef[] = [
     blurb: 'A minimal downloader for 1,000+ sites, built for video editors.',
     metaTitle: 'YT-Forge alternative for Windows: RuForge vs YT-Forge',
     metaDescription:
-      'YT-Forge is a minimal yt-dlp downloader for editors, on Windows, macOS and Linux. RuForge is a free, open-source Windows app that also plays, organizes and follows what you save.',
+      'YT-Forge is a minimal yt-dlp downloader for editors. RuForge is a free, open-source Windows app that also plays, organizes and follows what you save.',
     description:
       'Both are free yt-dlp apps, and the names are close enough that people mix them up. YT-Forge is a minimal downloader for 1,000+ sites that hands editors H.264 files. RuForge only does YouTube and only runs on Windows, but keeps going after the download with a library, a player, channel follows and a music mode.',
     checked: '2026-12-13',
@@ -213,7 +213,7 @@ export const COMPARE_PAGES: ComparePageDef[] = [
     blurb: 'A polished closed-source yt-dlp GUI that puts its library behind Premium.',
     metaTitle: 'Stacher alternative for Windows: RuForge vs Stacher',
     metaDescription:
-      'Stacher is a closed-source yt-dlp GUI that keeps its library and players for Premium. RuForge is free and open source, with the library, player and channel follows included.',
+      'Stacher is a closed-source yt-dlp GUI that keeps its library and players for Premium. RuForge is free and open source, with library and player included.',
     description:
       'Stacher is a clean, modern yt-dlp GUI for Windows, macOS and Linux. Downloading is free, but its library, built-in players and themes are part of Stacher Premium on Patreon. RuForge gives you the library, the player and a music mode for free, but only runs on Windows and only downloads from YouTube.',
     checked: '2026-12-13',
@@ -255,7 +255,7 @@ export const COMPARE_PAGES: ComparePageDef[] = [
     blurb: 'The simple open-source yt-dlp GUI, formerly youtube-dl-gui.',
     metaTitle: 'Open Video Downloader alternative for Windows: RuForge',
     metaDescription:
-      'Open Video Downloader (youtube-dl-gui) is a simple free yt-dlp GUI. RuForge is a free, open-source Windows app that also plays, organizes and follows what you download.',
+      'Open Video Downloader (youtube-dl-gui) is a simple free yt-dlp GUI. RuForge is a free, open-source Windows app that also plays and organizes your downloads.',
     description:
       'Open Video Downloader, the app that used to be called youtube-dl-gui, is the simple one: paste a link, pick a quality, get the file, on Windows, macOS or Linux and from hundreds of sites. RuForge only runs on Windows and only does YouTube, but keeps going after the download with a library, a player, channel follows and a music mode.',
     checked: '2026-12-13',
@@ -300,7 +300,7 @@ export const COMPARE_PAGES: ComparePageDef[] = [
     blurb: 'An open-source front end for yt-dlp, gallery-dl and other downloaders.',
     metaTitle: 'Media Downloader alternative for Windows: RuForge',
     metaDescription:
-      'Media Downloader runs yt-dlp, gallery-dl and more behind tons of settings. RuForge is a free, open-source Windows app where you paste a link and go, with a library and player.',
+      'Media Downloader runs yt-dlp, gallery-dl and more behind tons of settings. RuForge is a free, open-source Windows app: paste a link and go, with a player.',
     description:
       'Media Downloader is a Qt front end that can run yt-dlp, gallery-dl, aria2c, wget and more, so it reaches way more sites than RuForge, with a setting for nearly everything. RuForge only does YouTube on Windows, but you paste a link and go, then watch and listen in the same app.',
     checked: '2026-12-13',
@@ -344,7 +344,7 @@ export const COMPARE_PAGES: ComparePageDef[] = [
     blurb: 'The open-source YouTube Music desktop app, formerly th-ch/youtube-music. It streams.',
     metaTitle: 'RuForge vs Pear Desktop: offline music player or streaming client',
     metaDescription:
-      'Pear Desktop wraps the YouTube Music website and streams. RuForge downloads your songs and plays them offline in its own player. Compare lyrics, playlists, plugins, and platforms.',
+      'Pear Desktop wraps the YouTube Music website and streams. RuForge downloads your songs and plays them offline in its own player. Compare lyrics and plugins.',
     description:
       'Both are free and open source. Pear Desktop (formerly th-ch/youtube-music) loads the YouTube Music website in a desktop window and adds plugins on top, so you stream from your account. RuForge downloads songs to your PC and plays them offline in its own Spotify-style player, but it only runs on Windows.',
     checked: '2026-12-13',

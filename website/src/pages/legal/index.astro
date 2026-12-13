@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PAGE_SEO } from '../../lib/seoMeta';
 import Icon from '../../components/Icon.astro';
 import { LEGAL_LINKS, SITE } from '../../lib/site';
 import { legalDocInfo } from '../../lib/legal';
@@ -7,7 +8,7 @@ import { legalDocInfo } from '../../lib/legal';
 const docs = LEGAL_LINKS.map((doc) => ({ ...doc, ...legalDocInfo(doc.file) }));
 ---
 
-<BaseLayout title="RuForge legal: privacy and terms" description="Privacy policy, terms of service, and license information for RuForge open-source.">
+<BaseLayout {...PAGE_SEO.legal}>
   <div class="rf-container space-y-12 pt-12">
     <header class="flex items-end justify-between gap-10">
       <div class="space-y-3">

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { PAGE_SEO } from '../lib/seoMeta';
 import DownloadOwlFlow from '../components/download/DownloadOwlFlow';
 import { SITE } from '../lib/site';
 import {
@@ -16,8 +17,7 @@ const directDownloadUrl = directInstallerDownloadUrl(version);
 ---
 
 <BaseLayout
-  title="Download RuForge for Windows"
-  description="Free open-source media library and yt-dlp frontend. Signed Windows installer, auto-updater, no premium tier."
+  {...PAGE_SEO.download}
   flushTop
   jsonLd={softwareApplicationSchema()}
 >

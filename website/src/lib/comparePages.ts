@@ -111,6 +111,6 @@ export function formatChecked(iso: string): string {
 export const COMPARE_INDEX = {
   metaTitle: 'Compare RuForge with other YouTube downloaders and music players',
   metaDescription:
-    'How RuForge, a free and open-source yt-dlp GUI and offline music player for Windows, compares with Parabolic, Tartube, 4K Video Downloader, Stacher, Open Video Downloader, Media Downloader, YT-Forge, and Pear Desktop.',
+    'How RuForge, a free open-source yt-dlp GUI and offline music player for Windows, compares with Parabolic, Tartube, 4K Video Downloader, Stacher and more.',
   description: 'RuForge next to other apps people use to save YouTube videos and play music, and what each one does better.',
 };

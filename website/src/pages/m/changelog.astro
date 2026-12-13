@@ -1,5 +1,6 @@
 ---
 import MobileShell from '../../layouts/MobileShell.astro';
+import { PAGE_SEO } from '../../lib/seoMeta';
 import MobileHeader from '../../components/mobile/MobileHeader';
 import MobileFooter from '../../components/mobile/MobileFooter.astro';
 import ReleaseList from '../../components/ReleaseList.astro';
@@ -15,7 +16,7 @@ const releases = (await getCollection('releases')).sort((a, b) => compareRelease
 const since = releases.at(-1)?.data.date.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 
-<MobileShell title="RuForge changelog" description="Release notes and version history for the open-source desktop media library.">
+<MobileShell {...PAGE_SEO.changelog}>
   <MobileHeader client:load logoSrc={logoImage.src} />
 
   <main class="pt-20 pb-12 px-5 min-h-screen">

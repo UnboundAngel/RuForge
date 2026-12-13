@@ -143,7 +143,7 @@ export const FEATURE_PAGES: FeaturePageDef[] = [
     slug: 'media-library',
     title: 'Media Library',
     metaTitle: 'Local media library for your downloads',
-    metaDescription: 'Every video you download lands in a local library that remembers how far you got in each one.',
+    metaDescription: 'Every video you download lands in a local library on your PC that remembers how far you got in each one, with Continue watching right at the top.',
     description: 'Everything you downloaded, ready to watch, with your place saved in every video.',
     imageDir: 'library',
     sections: [
@@ -169,8 +169,8 @@ export const FEATURE_PAGES: FeaturePageDef[] = [
   {
     slug: 'music',
     title: 'Music mode',
-    metaTitle: 'Offline music player for Windows with synced lyrics and playlists',
-    metaDescription: 'Browse YouTube Music on your Windows desktop, save songs and playlists to your PC, and play them offline in a Spotify-style player with synced lyrics, crossfade, and an equalizer.',
+    metaTitle: 'Offline music player for Windows with synced lyrics',
+    metaDescription: 'Browse YouTube Music on your PC, save songs and playlists, and play them offline in a Spotify-style player with synced lyrics, crossfade and an equalizer.',
     description: 'A Spotify-style player for the songs on your PC: albums, artists, playlists, synced lyrics, and YouTube Music browsing to find and save new ones. Everything you save plays offline.',
     imageDir: 'music',
     sections: [
@@ -216,7 +216,7 @@ export const FEATURE_PAGES: FeaturePageDef[] = [
     slug: 'player',
     title: 'Video Player',
     metaTitle: 'Video player for downloaded videos',
-    metaDescription: 'Watch downloaded videos with chapter previews, SponsorBlock skipping, and the comments beside the video, all offline.',
+    metaDescription: 'Watch downloaded videos with chapter previews, SponsorBlock skipping, and the comments beside the video, all offline, in a free player for Windows.',
     description: 'Watch what you downloaded without the parts you do not want, and with the comments right there.',
     imageDir: 'player',
     sections: [
@@ -254,7 +254,7 @@ export const FEATURE_PAGES: FeaturePageDef[] = [
     slug: 'mini-player',
     title: 'Mini Player',
     metaTitle: 'Mini player: a floating window for your videos',
-    metaDescription: 'Pop downloaded videos out into a small window that stays on top of your other apps and shrinks down to a thin bar.',
+    metaDescription: 'Pop downloaded videos out into a small window that stays on top of your other apps. Drag it anywhere, resize it, or shrink it down to a thin bar.',
     description: 'Keep a video playing in the corner while you do something else.',
     imageDir: 'mini',
     sections: [

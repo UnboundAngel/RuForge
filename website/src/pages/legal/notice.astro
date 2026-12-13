@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PAGE_SEO } from '../../lib/seoMeta';
 import Icon from '../../components/Icon.astro';
 import { renderLegalHtml } from '../../lib/legal';
 
 const html = renderLegalHtml('LEGAL.md');
 ---
 
-<BaseLayout title="Legal Notice" description="Who publishes RuForge, its license, third-party software, trademarks, and how to send a copyright notice.">
+<BaseLayout {...PAGE_SEO.notice}>
   <div class="rf-container max-w-3xl space-y-8">
     <a href="/legal" class="inline-flex items-center gap-2 text-sm text-rf-text-muted no-underline hover:text-rf-text">
       <span aria-hidden="true">←</span> Legal

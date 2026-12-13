@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PAGE_SEO } from '../../lib/seoMeta';
 import Table from '../../components/ui/Table.astro';
 import Icon from '../../components/Icon.astro';
 import { FEATURES, FEATURES_TEXT_PATH, FEATURE_HEADERS, featureTableRows, formatUpdated } from '../../lib/features';
@@ -8,8 +9,7 @@ const { areas, version, updated } = FEATURES;
 ---
 
 <BaseLayout
-  title="All RuForge features"
-  description="A quick reference of what RuForge already does, grouped by area: downloads, library, player, music, playlists and more."
+  {...PAGE_SEO.featuresAll}
   flushTop
 >
   <div class="rf-roadmap-ambient" aria-hidden="true">

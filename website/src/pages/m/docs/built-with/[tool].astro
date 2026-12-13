@@ -14,6 +14,7 @@ import {
   builtWithHref,
 } from '../../../../lib/builtWithPages';
 import { readCodeSnippet } from '../../../../lib/readCodeSnippet';
+import { seoFor } from '../../../../lib/seoMeta';
 import { highlightCode } from '../../../../lib/highlightCode';
 
 export function getStaticPaths() {
@@ -41,7 +42,7 @@ const resolvedSnippets = await Promise.all(
 );
 ---
 
-<MobileShell title={page.title} description={page.lead}>
+<MobileShell {...seoFor('builtWith', slug, { title: page.title, description: page.lead })}>
   <MobileHeader client:load logoSrc={logoImage.src} />
 
   <main class="pt-20 pb-12 px-5 min-h-screen">

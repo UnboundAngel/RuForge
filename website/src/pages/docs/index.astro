@@ -1,10 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PAGE_SEO } from '../../lib/seoMeta';
 import DocsSidebar from '../../components/DocsSidebar.astro';
 import { DOCS_TREE } from '../../lib/docsTree';
 ---
 
-<BaseLayout title="RuForge documentation" description="Getting started, library folders, settings reference, and a glossary for the open-source media library.">
+<BaseLayout {...PAGE_SEO.docs}>
   <div class="docs-home-layout">
     <DocsSidebar />
 

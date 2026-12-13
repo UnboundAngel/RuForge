@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { PAGE_SEO } from '../lib/seoMeta';
 import RoadmapFieldNotes from '../components/RoadmapFieldNotes';
 import InkStamp from '../components/InkStamp.astro';
 import { SITE } from '../lib/site';
@@ -18,8 +19,7 @@ const readyCount = items.filter((item) => item.status === 'unreleased').length;
 ---
 
 <BaseLayout
-  title="RuForge roadmap"
-  description="Public feature roadmap. What is shipped, what is in progress, and what is on the horizon."
+  {...PAGE_SEO.roadmap}
   flushTop
 >
   <div class="rf-roadmap-ambient" aria-hidden="true">

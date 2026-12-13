@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PAGE_SEO } from '../../lib/seoMeta';
 import Icon from '../../components/Icon.astro';
 import { renderLegalHtml } from '../../lib/legal';
 
 const html = renderLegalHtml('TERMS.md');
 ---
 
-<BaseLayout title="Terms of Use" description="The terms for using RuForge: what the app is, your responsibility for what you download, updates, and warranty.">
+<BaseLayout {...PAGE_SEO.terms}>
   <div class="rf-container max-w-3xl space-y-8">
     <a href="/legal" class="inline-flex items-center gap-2 text-sm text-rf-text-muted no-underline hover:text-rf-text">
       <span aria-hidden="true">←</span> Legal

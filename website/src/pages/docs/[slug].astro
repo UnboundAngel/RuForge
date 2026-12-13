@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import DocsPageTemplate from '../../components/DocsPageTemplate.astro';
 import { allDocsSlugs, findDocsPage } from '../../lib/docsTree';
+import { seoFor } from '../../lib/seoMeta';
 
 export function getStaticPaths() {
   return allDocsSlugs().map((slug) => ({ params: { slug } }));
@@ -15,8 +16,9 @@ if (!match) {
 }
 
 const { page } = match;
+const seo = seoFor('docs', page.slug, page);
 ---
 
-<BaseLayout title={page.title} description={page.description}>
+<BaseLayout title={seo.title} description={seo.description}>
   <DocsPageTemplate page={page} />
 </BaseLayout>

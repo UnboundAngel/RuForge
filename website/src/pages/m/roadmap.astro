@@ -1,5 +1,6 @@
 ---
 import MobileShell from '../../layouts/MobileShell.astro';
+import { PAGE_SEO } from '../../lib/seoMeta';
 import MobileHeader from '../../components/mobile/MobileHeader';
 import MobileFooter from '../../components/mobile/MobileFooter.astro';
 import RoadmapFieldNotes from '../../components/RoadmapFieldNotes';
@@ -23,8 +24,7 @@ const readyCount = items.filter((item) => item.status === 'unreleased').length;
 ---
 
 <MobileShell
-  title="RuForge roadmap"
-  description="Public feature roadmap. What is shipped, what is in progress, and what is on the horizon."
+  {...PAGE_SEO.roadmap}
 >
   <MobileHeader client:load logoSrc={logoImage.src} />
 

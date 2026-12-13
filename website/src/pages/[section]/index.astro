@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SectionIndexTemplate from '../../components/SectionIndexTemplate.astro';
 import { getNavSection, type NavSectionId } from '../../lib/sitePages';
+import { seoFor } from '../../lib/seoMeta';
 
 export function getStaticPaths() {
   return (['features', 'company', 'resources', 'help'] as const).map((section) => ({
@@ -11,8 +12,9 @@ export function getStaticPaths() {
 
 const sectionId = Astro.params.section as NavSectionId;
 const section = getNavSection(sectionId);
+const seo = seoFor('section', sectionId, { title: section.label, description: section.description });
 ---
 
-<BaseLayout title={section.label} description={section.description}>
+<BaseLayout title={seo.title} description={seo.description}>
   <SectionIndexTemplate section={section} />
 </BaseLayout>

@@ -6,6 +6,7 @@ import {
   getBuiltWithNavContextForSlug,
   getBuiltWithStaticPaths,
 } from '../../../lib/builtWithPages';
+import { seoFor } from '../../../lib/seoMeta';
 
 export function getStaticPaths() {
   return getBuiltWithStaticPaths().map(({ tool }) => ({
@@ -19,11 +20,12 @@ const page = findBuiltWithPage(slug);
 if (!page) {
   return Astro.redirect('/docs/built-with');
 }
+const seo = seoFor('builtWith', slug, { title: page.title, description: page.lead });
 ---
 
 <BaseLayout
-  title={page.title}
-  description={page.lead}
+  title={seo.title}
+  description={seo.description}
   builtWithNav={getBuiltWithNavContextForSlug(slug)}
 >
   <BuiltWithPageTemplate page={page} />
