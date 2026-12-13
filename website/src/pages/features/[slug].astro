@@ -1,9 +1,16 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FeaturePageTemplate from '../../components/FeaturePageTemplate.astro';
-import { findFeaturePage, featureSectionsWithImages } from '../../lib/featurePageData';
+import { featurePageSlugs, findFeaturePage, featureSectionsWithImages } from '../../lib/featurePageData';
 
-const page = findFeaturePage('downloader')!;
+// Music has its own page with hand-placed images.
+export function getStaticPaths() {
+  return featurePageSlugs()
+    .filter((slug) => slug !== 'music')
+    .map((slug) => ({ params: { slug } }));
+}
+
+const page = findFeaturePage(Astro.params.slug!)!;
 const sections = await featureSectionsWithImages(page);
 ---
 

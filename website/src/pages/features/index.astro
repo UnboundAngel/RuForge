@@ -30,6 +30,30 @@ const hubs: FeatureHubEntry[] = [
     ],
   },
   {
+    eyebrow: 'Playlists and channels',
+    href: featureDetailHref('playlist-downloader'),
+    cards: [
+      {
+        imageSrc: '/tutorials/hub-pl-1.webp',
+        title: 'Whole playlists',
+        description:
+          'Every video with its size and the total before you start. Each playlist gets its own folder.',
+      },
+      {
+        imageSrc: '/tutorials/hub-pl-2.webp',
+        title: 'Playlist pages',
+        description:
+          'Sort by views or upload date, play it all, and get told when the playlist adds videos.',
+      },
+      {
+        imageSrc: '/tutorials/hub-pl-3.webp',
+        title: 'Follow channels',
+        description:
+          'New uploads show up in the bell, and can download on their own if you want.',
+      },
+    ],
+  },
+  {
     eyebrow: 'Media Library',
     href: featureDetailHref('media-library'),
     cards: [
@@ -113,15 +137,39 @@ const hubs: FeatureHubEntry[] = [
       },
     ],
   },
+  {
+    eyebrow: 'Games',
+    href: featureDetailHref('games'),
+    cards: [
+      {
+        imageSrc: '/tutorials/hub-games-1.webp',
+        title: 'A page for every game',
+        description:
+          'The videos you saved for a game, its store page, and a search that only shows that game.',
+      },
+      {
+        imageSrc: '/tutorials/hub-games-2.webp',
+        title: 'Guides people use',
+        description:
+          'Wikis and maps for each game, picked by players and checked by hand.',
+      },
+      {
+        imageSrc: '/tutorials/hub-games-3.webp',
+        title: 'Watch over the game',
+        description:
+          'An overlay plays your video on top of the game, and the mini player fades while you play.',
+      },
+    ],
+  },
 ];
 ---
 
-<BaseLayout title="Features: RuForge open-source media library" description="What RuForge does today: a YouTube downloader, a local library with watch progress, a video player with chapters and SponsorBlock, music mode, and a mini player.">
+<BaseLayout title="Features: RuForge open-source media library" description="What RuForge does today: a YouTube video, playlist and channel downloader, a local library with watch progress, a video player with chapters and SponsorBlock, music mode, a mini player, and games mode.">
   <div class="features-index rf-container">
     <header class="features-index__hero">
       <h1 class="features-index__title">Everything you need. Offline.</h1>
       <p class="features-index__desc">
-        A free, open-source app for Windows: download from YouTube, keep it all in a local library, and watch with chapters and SponsorBlock.
+        A free, open-source app for Windows: download videos, music and whole channels from YouTube, keep it all in a local library, and watch it right there, even on top of your games.
       </p>
       <p class="features-index__all">
         <a href="/features/all" class="rf-inline-link">See every feature in one table</a>

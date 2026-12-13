@@ -314,7 +314,7 @@ const MegaPanel = memo(function MegaPanel({ sectionId }: { sectionId: NavSection
         ))}
       </div>
     ) : config.layout === 'featured-grid' ? (
-      <div className="rf-mega-menu-featured grid max-w-full grid-cols-3 gap-2.5 max-[57rem]:grid-cols-2">
+      <div className="rf-mega-menu-featured grid max-w-full grid-cols-4 gap-2.5 max-[57rem]:grid-cols-2">
         {config.featured.map((item) => (
           <FeaturedVisualCard
             key={item.slug}

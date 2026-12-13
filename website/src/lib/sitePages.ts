@@ -36,6 +36,13 @@ export const NAV_SECTIONS: NavSection[] = [
         outline: ['See what you are getting first', 'Whole playlists', 'Download a lot at once'],
       },
       {
+        slug: 'playlist-downloader',
+        title: 'Playlists and channels',
+        description:
+          'Download whole playlists into their own folder and follow channels so new uploads download on their own.',
+        outline: ['Whole playlists', 'Playlist pages', 'Follow a channel'],
+      },
+      {
         slug: 'media-library',
         title: 'Media library',
         description:
@@ -62,6 +69,13 @@ export const NAV_SECTIONS: NavSection[] = [
         description:
           'Keep a video playing in a small window on top of your other apps.',
         outline: ['Keep watching while you work', 'As big or as small as you want'],
+      },
+      {
+        slug: 'games',
+        title: 'Games mode',
+        description:
+          'A page for every game with its videos and guides, and an overlay that plays them on top of the game.',
+        outline: ['A page for every game', 'Guides', 'Watch on top of the game'],
       },
     ],
   },

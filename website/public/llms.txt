@@ -1,6 +1,6 @@
 # RuForge
 
-> RuForge is a free open-source desktop media library and yt-dlp frontend for Windows. Built with Tauri v2 and Rust, it downloads YouTube videos, music, and playlists, stores them in a local library, and includes a full media player with chapter navigation, SponsorBlock integration, music Now Playing, a mini player, and a Games mode with guides, videos and an in-game overlay for the games you play. Apache-2.0 licensed. No ads. No telemetry. No premium tier.
+> RuForge is a free open-source yt-dlp frontend and offline music player for Windows. Built with Tauri v2 and Rust, it downloads YouTube videos, music, and playlists into a local library. Videos play in a full media player with chapter navigation, SponsorBlock integration, and a mini player. Songs play in Music mode, a Spotify-style offline music player with synced lyrics, playlists, crossfade, an equalizer, and YouTube Music browsing, so it also works as a YouTube Music desktop player that keeps your songs on your PC. It also has a Games mode with guides, videos and an in-game overlay for the games you play. Apache-2.0 licensed. No ads. No telemetry. No premium tier.
 
 RuForge uses yt-dlp as the download engine and FFmpeg for media processing; both download on first launch, checked against SHA-256 sums. It ships as a signed Windows installer with an auto-updater. Linux is supported for local development; macOS is not yet supported as a release target.
 
@@ -18,17 +18,21 @@ RuForge uses yt-dlp as the download engine and FFmpeg for media processing; both
 ## Feature pages
 
 - [Downloader](https://ruforge.app/features/downloader): Persistent download queue, batch carousel hero, playlists, Deno auto-install, audio-only mode
+- [Playlists and channels](https://ruforge.app/features/playlist-downloader): Download whole YouTube playlists and channels, playlist pages, and following channels with new uploads in the bell
 - [Media library](https://ruforge.app/features/media-library): Local library with watch progress, Continue watching, and In progress and Watched tabs
-- [Music mode](https://ruforge.app/features/music): Offline music player with lyrics, albums, artists, and playlists
+- [Music mode](https://ruforge.app/features/music): Spotify-style offline music player with synced lyrics, albums, artists, playlists, and YouTube Music browsing
 - [Video player](https://ruforge.app/features/player): Chapter previews, SponsorBlock skipping, and saved comments
 - [Mini player](https://ruforge.app/features/mini-player): Small always-on-top window with four sizes
+- [Games](https://ruforge.app/features/games): A page for every game with guides and videos, and watching on top of the game while you play
 
 ## Comparisons
 
-- [Compare](https://ruforge.app/compare): RuForge next to other YouTube downloaders
+- [Compare](https://ruforge.app/compare): RuForge next to other YouTube downloaders and music players
 - [RuForge vs Parabolic](https://ruforge.app/compare/parabolic): Two free open-source yt-dlp GUIs
 - [RuForge vs Tartube](https://ruforge.app/compare/tartube): Channel tracking, SponsorBlock, playback
 - [RuForge vs 4K Video Downloader](https://ruforge.app/compare/4k-video-downloader): Free and open source vs a paid app with a limited free plan
+- [Best yt-dlp GUIs for Windows](https://ruforge.app/compare/best-yt-dlp-gui): Seven free yt-dlp apps compared, with who each one is for
+- [RuForge vs Pear Desktop](https://ruforge.app/compare/pear-desktop): Offline music player vs the open-source YouTube Music streaming client (formerly th-ch/youtube-music)
 
 ## Getting started guides
 

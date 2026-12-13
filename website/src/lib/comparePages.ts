@@ -8,6 +8,7 @@ import type { ImageMetadata } from 'astro';
 import parabolicLogo from '../assets/compare/parabolic.png';
 import tartubeLogo from '../assets/compare/tartube.png';
 import fourKLogo from '../assets/compare/4k-video-downloader.svg';
+import pearLogo from '../assets/compare/pear-desktop.svg';
 
 export type CompareMark = 'yes' | 'no' | 'some';
 
@@ -207,6 +208,58 @@ export const COMPARE_PAGES: ComparePageDef[] = [
       { label: '4K Download license comparison', href: 'https://www.4kdownload.com/buy/videodownloader-8' },
     ],
   },
+  {
+    slug: 'pear-desktop',
+    name: 'Pear Desktop',
+    logo: pearLogo,
+    brandColor: '#dc148c',
+    brandInk: '#ffffff',
+    priceLine: 'Free, MIT',
+    price: 'Free',
+    blurb: 'The open-source YouTube Music desktop app, formerly th-ch/youtube-music. It streams.',
+    metaTitle: 'RuForge vs Pear Desktop: offline music player or streaming client',
+    metaDescription:
+      'Pear Desktop wraps the YouTube Music website and streams. RuForge downloads your songs and plays them offline in its own player. Compare lyrics, playlists, plugins, and platforms.',
+    description:
+      'Both are free and open source. Pear Desktop (formerly th-ch/youtube-music) loads the YouTube Music website in a desktop window and adds plugins on top, so you stream from your account. RuForge downloads songs to your PC and plays them offline in its own Spotify-style player, but it only runs on Windows.',
+    checked: '2026-12-13',
+    pickRuforge: [
+      'You want your songs saved on your PC, so they play offline and stay yours',
+      'You want one player for the songs you download and the music files you already have',
+      'You also download and watch YouTube videos, in the same app',
+    ],
+    pickThem: [
+      'You already use YouTube Music and want its whole catalog streaming, nothing to download',
+      'You are on macOS or Linux, or want a portable build',
+      'You want Last.fm or ListenBrainz scrobbling, listening together, or your own CSS themes',
+    ],
+    rows: [
+      { feature: 'Works offline', ruforge: yes('Plays your downloaded songs'), them: no('Streams, needs internet') },
+      { feature: 'Download songs', ruforge: yes('m4a, mp3, opus, whole playlists'), them: some('mp3 or source audio, plugin off by default') },
+      { feature: 'Your own music files', ruforge: yes('Drop in songs and folders'), them: no('YouTube Music only') },
+      { feature: 'Catalog', ruforge: some('What you saved, plus Explore to find more'), them: yes('All of YouTube Music') },
+      { feature: 'Player', ruforge: yes('Its own Spotify-style player'), them: yes('The YouTube Music site, with plugins') },
+      { feature: 'Synced lyrics', ruforge: yes(), them: yes() },
+      { feature: 'Crossfade', ruforge: yes(), them: yes() },
+      { feature: 'Equalizer', ruforge: yes(), them: yes() },
+      { feature: 'SponsorBlock', ruforge: yes(), them: yes() },
+      { feature: 'Playback speed', ruforge: yes(), them: yes() },
+      { feature: 'Discord status', ruforge: yes(), them: yes() },
+      { feature: 'Listening stats', ruforge: yes('Play counts and top 10s, kept on your PC'), them: some('Through Last.fm or ListenBrainz') },
+      { feature: 'Scrobbling', ruforge: no(), them: yes('Last.fm, ListenBrainz') },
+      { feature: 'Listen together', ruforge: no(), them: yes() },
+      { feature: 'Custom themes', ruforge: some('Accent color'), them: yes('Load your own CSS') },
+      { feature: 'Video library and player', ruforge: yes(), them: no() },
+      { feature: 'Price', ruforge: yes('Free, Apache 2.0'), them: yes('Free, MIT') },
+      { feature: 'Platforms', ruforge: some('Windows only'), them: yes('Windows, macOS, Linux') },
+      { feature: 'Portable build', ruforge: no(), them: yes() },
+    ],
+    sources: [
+      { label: 'Pear Desktop README', href: 'https://github.com/pear-devs/pear-desktop' },
+      { label: 'Pear Desktop 3.12.1 release', href: 'https://github.com/pear-devs/pear-desktop/releases/tag/v3.12.1' },
+      { label: 'Pear Desktop plugins', href: 'https://github.com/pear-devs/pear-desktop/tree/master/src/plugins' },
+    ],
+  },
 ];
 
 export function findComparePage(slug: string): ComparePageDef | undefined {
@@ -231,10 +284,11 @@ export interface CompareTableGroup {
   rows: CompareTableRow[];
 }
 
-/** Weighted for a YouTube downloader: getting videos first, price and platform last. */
+/** Weighted for a YouTube downloader: getting videos (or songs) first, price and platform last. */
 const GROUP_ORDER = [
-  { label: 'Downloading', features: ['Sites', 'Playlists', 'Playlists and channels', 'Several downloads at once', 'Highest quality', 'Audio formats', 'Subtitles', 'Download a clip or time range', 'Video clips', 'Signed-in downloads', 'Private and signed-in videos'] },
-  { label: 'Watching and library', features: ['Library and player', 'Built-in player', 'Browse YouTube in the app', 'Chapters', 'SponsorBlock', 'Music mode', 'Interface'] },
+  { label: 'Downloading', features: ['Works offline', 'Download songs', 'Sites', 'Playlists', 'Playlists and channels', 'Several downloads at once', 'Highest quality', 'Audio formats', 'Subtitles', 'Download a clip or time range', 'Video clips', 'Signed-in downloads', 'Private and signed-in videos'] },
+  { label: 'Listening', features: ['Your own music files', 'Catalog', 'Player', 'Synced lyrics', 'Crossfade', 'Equalizer', 'Playback speed', 'Discord status', 'Listening stats', 'Scrobbling', 'Listen together', 'Custom themes'] },
+  { label: 'Watching and library', features: ['Video library and player', 'Library and player', 'Built-in player', 'Browse YouTube in the app', 'Chapters', 'SponsorBlock', 'Music mode', 'Interface'] },
   { label: 'Channels', features: ['Follow channels', 'Track channels', 'Channel subscriptions', 'Automatic downloads', 'Scheduled downloads', 'Livestream alerts'] },
   { label: 'Price, license and platforms', features: ['Price', 'Open source', 'Ads', 'Platforms', 'Portable build'] },
 ];
@@ -269,9 +323,14 @@ export function compareTable(page: ComparePageDef): CompareTableGroup[] {
   return groups;
 }
 
+/** Brand names lead some features and keep their capitals mid-sentence. */
+const PROPER_NAME = /^(SponsorBlock|Discord|YouTube)\b/;
+
 /** Feature names both apps share, lowercased for the Both have line. */
 export function bothHave(page: ComparePageDef): string[] {
-  return page.rows.filter(isTie).map((r) => r.feature.charAt(0).toLowerCase() + r.feature.slice(1));
+  return page.rows
+    .filter(isTie)
+    .map((r) => (PROPER_NAME.test(r.feature) ? r.feature : r.feature.charAt(0).toLowerCase() + r.feature.slice(1)));
 }
 
 /** The competitor home page is the first source link. */
@@ -298,8 +357,8 @@ export function formatChecked(iso: string): string {
 }
 
 export const COMPARE_INDEX = {
-  metaTitle: 'Compare RuForge with other YouTube downloaders',
+  metaTitle: 'Compare RuForge with other YouTube downloaders and music players',
   metaDescription:
-    'How RuForge, a free and open-source yt-dlp GUI for Windows, compares with Parabolic, Tartube, and 4K Video Downloader.',
-  description: 'RuForge next to other apps people use to save YouTube videos, and what each one does better.',
+    'How RuForge, a free and open-source yt-dlp GUI and offline music player for Windows, compares with Parabolic, Tartube, 4K Video Downloader, and Pear Desktop.',
+  description: 'RuForge next to other apps people use to save YouTube videos and play music, and what each one does better.',
 };

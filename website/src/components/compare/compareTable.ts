@@ -8,6 +8,7 @@ const CHECK_PATH = '<path d="M20 6 9 17l-5-5"/>';
 /** Lucide paths; the site Icon set has no rss, tag or x. */
 export const GROUP_ICONS: Record<string, string> = {
   Downloading: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+  Listening: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
   'Watching and library': '<polygon points="6 3 20 12 6 21 6 3"/>',
   Channels: '<path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/>',
   'Price, license and platforms':

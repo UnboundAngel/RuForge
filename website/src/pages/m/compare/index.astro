@@ -7,6 +7,7 @@ import MobileRow from '../../../components/mobile/MobileRow.astro';
 import { getImage } from 'astro:assets';
 import ruforgeLogo from '../../../assets/ruforge-logo.png';
 import { COMPARE_INDEX, COMPARE_PAGES } from '../../../lib/comparePages';
+import { ROUNDUP } from '../../../lib/ytdlpGuiRoundup';
 
 const logoImage = await getImage({ src: ruforgeLogo, width: 64 });
 ---
@@ -21,6 +22,9 @@ const logoImage = await getImage({ src: ruforgeLogo, width: 64 });
           <MobileRow href={`/m/compare/${page.slug}`} title={`RuForge vs ${page.name}`} meta={page.priceLine} detail={page.blurb} />
         </li>
       ))}
+      <li>
+        <MobileRow href="/m/compare/best-yt-dlp-gui" title={ROUNDUP.heading} meta="7 apps" detail={ROUNDUP.cardBlurb} />
+      </li>
     </ul>
   </main>
   <MobileFooter />

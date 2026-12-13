@@ -31,9 +31,9 @@ export interface NavMenuConfig {
 
 export const NAV_MENU_CONFIG: Record<NavSectionId, NavMenuConfig> = {
   features: {
-    featuredSlugs: ['downloader', 'media-library', 'player', 'music', 'mini-player'],
+    featuredSlugs: ['downloader', 'playlist-downloader', 'media-library', 'player', 'music', 'mini-player', 'games'],
     layout: 'featured-grid',
-    panelClass: 'w-[44rem] min-h-[15.5rem]',
+    panelClass: 'w-[54rem] min-h-[15.5rem]',
     stackBelow: '57rem',
     featured: [
       {
@@ -42,6 +42,13 @@ export const NAV_MENU_CONFIG: Record<NavSectionId, NavMenuConfig> = {
         image: '/tutorials/download2.webp',
         variant: 'hero',
         shadowColor: 'rgba(130, 130, 130, 1)',
+      },
+      {
+        slug: 'playlist-downloader',
+        title: 'Playlists and channels',
+        image: '/tutorials/nav-playlists.webp',
+        variant: 'hero',
+        shadowColor: 'rgba(120, 120, 120, 1)',
       },
       {
         slug: 'media-library',
@@ -70,6 +77,13 @@ export const NAV_MENU_CONFIG: Record<NavSectionId, NavMenuConfig> = {
         image: '/tutorials/nav-mini.webp',
         variant: 'hero',
         shadowColor: 'rgba(110, 110, 110, 1)',
+      },
+      {
+        slug: 'games',
+        title: 'Games',
+        image: '/tutorials/nav-games.webp',
+        variant: 'hero',
+        shadowColor: 'rgba(115, 115, 115, 1)',
       },
       {
         slug: 'all',

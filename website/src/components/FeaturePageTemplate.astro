@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import type { ImageMetadata } from 'astro';
+import type { FeatureSectionLink } from '../lib/featurePageData';
 
 export interface FeatureSection {
   heading: string;
@@ -11,6 +12,7 @@ export interface FeatureSection {
   imageAlt: string;
   /** Size the frame to the image's own ratio instead of cropping to 4:3 (full-window app shots). */
   fullFrame?: boolean;
+  more?: FeatureSectionLink;
 }
 
 interface Props {
@@ -47,6 +49,11 @@ const { title, heading, description, sections } = Astro.props;
           <div class="feature-page__copy">
             <h2 class="feature-page__section-heading">{section.heading}</h2>
             <p class="feature-page__section-body">{section.body}</p>
+            {section.more && (
+              <p class="feature-page__more">
+                <a href={section.more.href} class="rf-inline-link">{section.more.label}</a>
+              </p>
+            )}
             {section.bullets && section.bullets.length > 0 && (
               <ul class="feature-page__bullets">
                 {section.bullets.map((item) => (
@@ -191,6 +198,11 @@ const { title, heading, description, sections } = Astro.props;
     font-size: 0.9375rem;
     line-height: 1.7;
     color: var(--color-rf-text-muted);
+  }
+
+  .feature-page__more {
+    margin: -0.5rem 0 1.25rem;
+    font-size: 0.9375rem;
   }
 
   .feature-page__bullets {

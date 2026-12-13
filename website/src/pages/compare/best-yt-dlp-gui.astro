@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RoundupArticle from '../../components/compare/RoundupArticle.astro';
+import { ROUNDUP } from '../../lib/ytdlpGuiRoundup';
+---
+
+<BaseLayout title={ROUNDUP.metaTitle} description={ROUNDUP.metaDescription}>
+  <div class="rf-container pt-12 pb-20">
+    <RoundupArticle />
+  </div>
+</BaseLayout>

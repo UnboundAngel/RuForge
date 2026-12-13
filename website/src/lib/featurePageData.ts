@@ -10,6 +10,15 @@ export interface FeatureSectionDef {
   bullets: string[];
   imageFile: string;
   imageAlt: string;
+  /** Full app-window shots show whole instead of the 4:3 crop. */
+  fullFrame?: boolean;
+  /** Link to the page that covers this section in depth. */
+  more?: FeatureSectionLink;
+}
+
+export interface FeatureSectionLink {
+  href: string;
+  label: string;
 }
 
 export interface FeaturePageDef {
@@ -52,6 +61,7 @@ export const FEATURE_PAGES: FeaturePageDef[] = [
         bullets: [
           'Turn on Skip Duplicates in Settings and videos you already have are left out on their own',
         ],
+        more: { href: '/features/playlist-downloader', label: 'More on playlists and channels' },
         imageFile: 'dl-playlist.webp',
         imageAlt: 'RuForge playlist download showing total runtime, video count and a numbered list of videos',
       },
@@ -70,6 +80,62 @@ export const FEATURE_PAGES: FeaturePageDef[] = [
         bullets: [],
         imageFile: 'dl-island-queue.webp',
         imageAlt: 'RuForge download list open from the top of the window, one video at 54 percent and two queued',
+      },
+    ],
+  },
+  {
+    slug: 'playlist-downloader',
+    title: 'Playlists and channels',
+    pageHeading: 'YouTube playlist and channel downloader',
+    metaTitle: 'YouTube playlist and channel downloader for Windows',
+    metaDescription: 'Download whole YouTube playlists into their own folder, follow channels to grab new uploads on their own, and get told when a saved playlist adds videos.',
+    description: 'Paste a playlist and get every video in it, sorted into its own folder. Follow the channels you watch and new uploads can download by themselves. Free and open source, built on yt-dlp.',
+    imageDir: 'playlists',
+    sections: [
+      {
+        heading: 'See the whole playlist before you download',
+        body: 'Paste a playlist link and every video shows up with its length and size, plus the total for the whole thing. Search the list, drag videos into the order you want, and drop the ones you do not need before anything starts.',
+        bullets: [
+          'Each playlist saves into its own folder',
+          'Switch the whole list to audio and save it as m4a, mp3, or opus',
+          'Videos you already have are tagged In library, so nothing downloads twice',
+        ],
+        imageFile: 'v-dlpl.webp',
+        imageAlt: 'RuForge playlist download preview with 9 videos, 33 minutes runtime, about 2 GB total, and a numbered list with each video size',
+        fullFrame: true,
+      },
+      {
+        heading: 'Playlists you can actually watch',
+        body: 'Every downloaded playlist gets its own page with the creators in it, the total length, and a table you can sort by views, upload date, or when you added it. Hit Play all and it plays through on its own.',
+        bullets: [
+          'RuForge checks saved YouTube playlists for new videos and tells you in the bell, one click to grab them',
+          'A Suggested row shows videos from YouTube you do not have yet',
+          'Export to .m3u8, or import one',
+        ],
+        imageFile: 'v-plpage.webp',
+        imageAlt: 'RuForge playlist page called mc farms with 8 videos, 1 hour 5 minutes long, and a sortable table of views, upload date and date added',
+        fullFrame: true,
+      },
+      {
+        heading: 'Follow a channel, get new uploads on their own',
+        body: 'Open any creator and hit Follow. New uploads and premieres show up in the bell at the top of the window, and if you turn on Auto-download new uploads, they land in your library before you even open the app.',
+        bullets: [
+          'Follow straight from the built-in YouTube browser too',
+          'Creator pages split what you already have from everything they posted',
+        ],
+        imageFile: 'v-creator.webp',
+        imageAlt: 'RuForge creator page for a Minecraft channel with a Follow button and the one video already in the library',
+        fullFrame: true,
+      },
+      {
+        heading: 'Pick what you want from a channel',
+        body: 'The Videos tab lists everything the channel uploaded, with views and upload dates, so you can download just the ones you want instead of the whole back catalog.',
+        bullets: [
+          'Run up to six downloads at once',
+        ],
+        imageFile: 'v-creator-vids.webp',
+        imageAlt: 'RuForge creator Videos tab showing 30 uploads as large thumbnails with view counts and upload dates',
+        fullFrame: true,
       },
     ],
   },
@@ -103,9 +169,9 @@ export const FEATURE_PAGES: FeaturePageDef[] = [
   {
     slug: 'music',
     title: 'Music mode',
-    metaTitle: 'Music mode: offline music player with lyrics and playlists',
-    metaDescription: 'Play downloaded songs in a dedicated music player with lyrics, albums, artists, playlists, crossfade, and YouTube Music browsing.',
-    description: 'A separate space for your songs: albums, artists, playlists, lyrics, and a way to find and save new music from YouTube Music.',
+    metaTitle: 'Offline music player for Windows with synced lyrics and playlists',
+    metaDescription: 'Browse YouTube Music on your Windows desktop, save songs and playlists to your PC, and play them offline in a Spotify-style player with synced lyrics, crossfade, and an equalizer.',
+    description: 'A Spotify-style player for the songs on your PC: albums, artists, playlists, synced lyrics, and YouTube Music browsing to find and save new ones. Everything you save plays offline.',
     imageDir: 'music',
     sections: [
       {
@@ -208,6 +274,63 @@ export const FEATURE_PAGES: FeaturePageDef[] = [
       },
     ],
   },
+  {
+    slug: 'games',
+    title: 'Games',
+    pageHeading: 'Watch guides and videos over your games',
+    metaTitle: 'Watch guides and videos over your games on Windows',
+    metaDescription: 'Games mode keeps the videos and guides for each game you play in one place, and an in-game overlay plays them on top of the game without alt-tabbing.',
+    description: 'Every game you play gets its own page with its videos, the best community guides, and a YouTube search that already knows the game. Then watch any of it on top of the game itself.',
+    imageDir: 'games',
+    sections: [
+      {
+        heading: 'All your games in one place',
+        body: 'Open Games from the sidebar or press Alt+3. RuForge spots the games you play, starting with Minecraft Bedrock and Java, and you can add anything else from Steam or the Microsoft Store. Your recent games sit at the top, with the newest videos for all of them under it.',
+        bullets: [
+          'Videos you download for a game are tagged with it on their own',
+        ],
+        imageFile: 'g-home.webp',
+        imageAlt: 'RuForge Games home with 2 games and 10 tagged videos, a Minecraft Bedrock card under Recent games, and a New in your games row',
+        fullFrame: true,
+      },
+      {
+        heading: 'A page for every game',
+        body: 'Each game gets a page with its art, links to its store page and website, and the latest videos you saved for it. Overview, Videos, Guides and Search tabs keep it all one click away.',
+        bullets: [],
+        imageFile: 'g-page.webp',
+        imageAlt: 'RuForge game page for Minecraft Bedrock with Microsoft Store and Website buttons and a Latest videos row',
+        fullFrame: true,
+      },
+      {
+        heading: 'Guides people actually use',
+        body: 'The Guides tab collects wikis, seed maps and other sites for the game, picked by players and checked by hand, instead of whatever ranks first on a search. Know a better one? Suggest a site right from the tab.',
+        bullets: [],
+        imageFile: 'g-guides.webp',
+        imageAlt: 'RuForge Guides tab listing community guide sites for Minecraft Bedrock, grouped into Wikis and Seed maps',
+        fullFrame: true,
+      },
+      {
+        heading: 'Search YouTube for just that game',
+        body: 'The Search tab looks up videos for that game only, so you are not scrolling past stuff for other games. Popular guides are already there before you type, and anything you download from here lands in that game\'s videos.',
+        bullets: [],
+        imageFile: 'g-search.webp',
+        imageAlt: 'RuForge Search tab for Minecraft Bedrock with a search field and a Popular guides row of tutorial videos',
+        fullFrame: true,
+      },
+      {
+        heading: 'Watch on top of the game',
+        body: 'Press Ctrl+Alt+O in game and the overlay opens with what is playing, your downloads, your notifications, and a guide viewer. Drag and resize any of it, and pin what you want to keep on screen. The mini player also fades out on its own while a game has focus, so it never gets in your way.',
+        bullets: [
+          'Turn off the fade for one game and RuForge remembers its corner, size and see-through level for that game',
+          'Pause at the end of each chapter, so a tutorial waits while you build',
+          'The overlay shows in borderless and windowed games',
+        ],
+        imageFile: 'g-settings4.webp',
+        imageAlt: 'RuForge Games settings with Detect games, In-game overlay and its Ctrl Alt O shortcut, and Minecraft Bedrock and Java set to Auto-ghost',
+        fullFrame: true,
+      },
+    ],
+  },
 ];
 
 export function findFeaturePage(slug: string): FeaturePageDef | undefined {
@@ -228,6 +351,8 @@ export async function featureSectionsWithImages(page: FeaturePageDef) {
         bullets: section.bullets,
         image: (await load()).default,
         imageAlt: section.imageAlt,
+        fullFrame: section.fullFrame,
+        more: section.more,
       };
     }),
   );

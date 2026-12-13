@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 import CompareStamp from '../../components/compare/CompareStamp.astro';
 import { COMPARE_INDEX, COMPARE_PAGES, compareHref, platformsOf } from '../../lib/comparePages';
+import { ROUNDUP } from '../../lib/ytdlpGuiRoundup';
 ---
 
 <BaseLayout title={COMPARE_INDEX.metaTitle} description={COMPARE_INDEX.metaDescription}>
@@ -14,7 +15,7 @@ import { COMPARE_INDEX, COMPARE_PAGES, compareHref, platformsOf } from '../../li
       </div>
     </header>
 
-    <ul class="grid grid-cols-1 gap-5 lg:grid-cols-3">
+    <ul class="grid grid-cols-1 gap-5 md:grid-cols-2">
       {
         COMPARE_PAGES.map((page) => (
           <li>
@@ -56,6 +57,20 @@ import { COMPARE_INDEX, COMPARE_PAGES, compareHref, platformsOf } from '../../li
           </li>
         ))
       }
+      <li class="md:col-span-2">
+        <a
+          href="/compare/best-yt-dlp-gui"
+          class="group flex items-center justify-between gap-6 rounded-xl bg-rf-surface p-6 no-underline transition-colors duration-150 hover:bg-rf-surface-2"
+        >
+          <span class="min-w-0">
+            <span class="block font-display text-[1.15rem] font-bold leading-tight tracking-tight text-rf-text">{ROUNDUP.heading}</span>
+            <span class="mt-2 block text-sm leading-relaxed text-rf-text-muted">{ROUNDUP.cardBlurb}</span>
+          </span>
+          <span class="shrink-0 text-rf-text-muted/50 transition-transform duration-150 group-hover:translate-x-1 group-hover:text-rf-accent">
+            <Icon name="chevron-right" size={18} />
+          </span>
+        </a>
+      </li>
     </ul>
   </div>
 </BaseLayout>

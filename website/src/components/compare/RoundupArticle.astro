@@ -1,0 +1,186 @@
+---
+import Table from '../ui/Table.astro';
+import { SITE } from '../../lib/site';
+import { formatChecked } from '../../lib/comparePages';
+import { ROUNDUP, ROUNDUP_APPS, YTDLP_SOURCE } from '../../lib/ytdlpGuiRoundup';
+
+interface Props {
+  /** Prefixes on-site links with /m so mobile readers stay on mobile pages. */
+  mobile?: boolean;
+}
+
+const { mobile = false } = Astro.props;
+const local = (href: string) => (mobile && href.startsWith('/') ? `/m${href}` : href);
+const isExternal = (href: string) => href.startsWith('http');
+
+const rows = ROUNDUP_APPS.map((app) => [
+  `<a class="rf-inline-link" href="#${app.id}">${app.name}</a>`,
+  app.price,
+  app.platforms,
+  app.license === 'Closed source' ? 'No' : `Yes, ${app.license}`,
+  app.bestFor,
+]);
+---
+
+<article class:list={['roundup', mobile && 'roundup--mobile']}>
+  <header class="roundup__head">
+    <h1 class="roundup__title">{ROUNDUP.heading}</h1>
+    <p class="roundup__lead">{ROUNDUP.intro}</p>
+    <p class="roundup__lead">{ROUNDUP.disclosure}</p>
+  </header>
+
+  <section class="roundup__picks" aria-label="Quick picks">
+    <Table stack headers={['App', 'Price', 'Platforms', 'Open source', 'Best for']} rows={rows} caption="Seven yt-dlp apps for Windows at a glance" />
+    <p class="roundup__note">
+      Every app here runs <a class="rf-inline-link" href={YTDLP_SOURCE.href} target="_blank" rel="noopener noreferrer">yt-dlp</a>,
+      which on its own is terminal only. If you are fine typing commands, that is all you need.
+    </p>
+  </section>
+
+  {ROUNDUP_APPS.map((app) => (
+    <section id={app.id} class="roundup__app">
+      <h2 class="roundup__app-name">{app.name}</h2>
+      <p class="roundup__meta">{app.price} · {app.platforms} · {app.license}</p>
+      <p class="roundup__take">{app.take}</p>
+      <div class="roundup__fit">
+        <div>
+          <h3 class="roundup__fit-label">Good if you</h3>
+          <ul>{app.goodIf.map((line) => <li>{line}</li>)}</ul>
+        </div>
+        <div>
+          <h3 class="roundup__fit-label">Skip it if you</h3>
+          <ul>{app.skipIf.map((line) => <li>{line}</li>)}</ul>
+        </div>
+      </div>
+      <p class="roundup__links">
+        {app.sources.map((s, i) => (
+          <>
+            <a
+              class="rf-inline-link"
+              href={local(s.href)}
+              {...(isExternal(s.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+            >{s.label}</a>{i < app.sources.length - 1 ? ', ' : ''}
+          </>
+        ))}
+        {app.compareSlug && (
+          <>
+            {', '}
+            <a class="rf-inline-link" href={local(`/compare/${app.compareSlug}`)}>RuForge vs {app.name}</a>
+          </>
+        )}
+      </p>
+    </section>
+  ))}
+
+  <p class="roundup__checked">
+    Checked against each app's own repo, site and release notes on {formatChecked(ROUNDUP.checked)}. Spot something out of date?
+    <a class="rf-inline-link" href={`${SITE.github}/issues`} target="_blank" rel="noopener noreferrer">Tell us</a>.
+  </p>
+
+  <div class="roundup__cta">
+    <a href={local('/download?start=1')} class="rf-btn no-underline">Download RuForge</a>
+  </div>
+</article>
+
+<style>
+  .roundup {
+    max-width: 52rem;
+  }
+  .roundup__head {
+    margin-bottom: 2.5rem;
+  }
+  .roundup__title {
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 5vw, 3rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--color-rf-text);
+    margin-bottom: 1rem;
+  }
+  .roundup__lead {
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--color-rf-text-muted);
+    margin-bottom: 0.75rem;
+  }
+  .roundup__picks {
+    margin-bottom: 3.5rem;
+  }
+  .roundup__note {
+    margin-top: 1rem;
+    font-size: 0.9375rem;
+    color: var(--color-rf-text-muted);
+  }
+  .roundup__app {
+    margin-bottom: 3rem;
+    scroll-margin-top: 6rem;
+  }
+  .roundup__app-name {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--color-rf-text);
+  }
+  .roundup__meta {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    color: var(--color-rf-text-muted);
+  }
+  .roundup__take {
+    margin-top: 0.875rem;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--color-rf-text);
+  }
+  .roundup__fit {
+    margin-top: 1.25rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .roundup__fit > div {
+    border-radius: 16px;
+    background: var(--color-rf-surface);
+    padding: 1.125rem 1.25rem;
+  }
+  .roundup__fit-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-rf-text-muted);
+    margin-bottom: 0.5rem;
+  }
+  .roundup__fit ul {
+    list-style: disc;
+    padding-left: 1.1rem;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--color-rf-text);
+  }
+  .roundup__fit li + li {
+    margin-top: 0.35rem;
+  }
+  .roundup__links {
+    margin-top: 0.875rem;
+    font-size: 0.875rem;
+    color: var(--color-rf-text-muted);
+  }
+  .roundup__checked {
+    font-size: 0.875rem;
+    color: var(--color-rf-text-muted);
+  }
+  .roundup__cta {
+    margin-top: 1.75rem;
+  }
+  .roundup--mobile .roundup__fit {
+    grid-template-columns: 1fr;
+  }
+  @media (max-width: 40rem) {
+    .roundup__fit {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
