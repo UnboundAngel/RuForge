@@ -83,7 +83,7 @@ const mobileAlternateUrl = new URL('/m' + Astro.url.pathname, Astro.site).href;
           return;
         }
         var ua = navigator.userAgent;
-        if (/Googlebot|bingbot|Baiduspider|YandexBot|DuckDuckBot|Slurp|OAI-SearchBot|ChatGPT-User|PerplexityBot|ClaudeBot|Applebot/i.test(ua)) return;
+        if (/Googlebot|Google-InspectionTool|GoogleOther|Storebot-Google|AdsBot-Google|Chrome-Lighthouse|bingbot|Baiduspider|YandexBot|DuckDuckBot|Slurp|OAI-SearchBot|ChatGPT-User|GPTBot|PerplexityBot|ClaudeBot|Claude-User|Applebot/i.test(ua)) return;
         if (!/Mobi|Android|iPhone|iPad|iPod/i.test(ua) || window.innerWidth >= 768) return;
         var p = location.pathname.replace(/\/+$/, '') || '/';
         if (p.startsWith('/m/') || p === '/m') return;
