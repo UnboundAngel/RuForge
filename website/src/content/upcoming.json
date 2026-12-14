@@ -34,6 +34,7 @@
     "Lists: hover highlights no longer run under the scrollbar",
     "Music: text in menus like Sort by no longer hops up a pixel the first time you hover it",
     "Music: the Queue panel no longer shows a second scrollbar left over from the Recent tab",
+    "Library: the tag marker in the corner of a video stays put when you right-click the video, and fades in and out when you add or remove a tag instead of popping",
     "Library: uploader pages for videos from X and other sites show your downloads from them instead of a YouTube error, Follow no longer shows up for them, and the tabs up top no longer flash Home and Videos while it opens"
   ],
   "updated": "2026-12-14"
