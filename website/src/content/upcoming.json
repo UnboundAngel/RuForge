@@ -2,6 +2,7 @@
   "version": "0.13.0",
   "additions": [
     "Library: right-click a video and pick Copy path to grab where the file lives",
+    "Downloads: a failed download says plainly when the drive is full, the folder is gone, the path is too long for Windows or another program has the file open",
     "Games: the full source for Games mode is now in the public repo with the rest of the app",
     "Downloads: a one-time tip after a finished download asks for a GitHub star, and once you answer it it's gone for good",
     "Games: games you installed through Steam, Epic Games or GOG show up in your games list on their own",
