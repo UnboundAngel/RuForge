@@ -2,6 +2,7 @@
   "version": "0.13.0",
   "additions": [
     "Library: right-click a video and pick Copy path to grab where the file lives",
+    "Games: the full source for Games mode is now in the public repo with the rest of the app",
     "Downloads: a one-time tip after a finished download asks for a GitHub star, and once you answer it it's gone for good",
     "Music: Your Library sidebar has 3 new ways to view it, Compact, Cover wall and Banners, under the sort button next to the search",
     "Music: the sort menu in Your Library is bigger and easier to read, with your pick in red",
