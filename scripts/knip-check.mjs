@@ -7,9 +7,18 @@
  *   node scripts/knip-check.mjs [--seed | --tighten]
  */
 import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { root } from './baseline-lib.mjs';
 import { gate } from './findings-gate.mjs';
+
+// The public snapshot strips private-only paths (scripts/triggers/, unreleased scheduled features),
+// so exports only that code imports look dead there while the baseline is counted on the full private
+// tree. scripts/triggers/ is never published, so its absence marks a snapshot.
+if (!existsSync(join(root, 'scripts', 'triggers'))) {
+  console.log('knip-check: skipped, scripts/triggers/ is not in this tree (public snapshot)');
+  process.exit(0);
+}
 
 const KINDS = {
   files: 'unused file',
