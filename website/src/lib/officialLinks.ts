@@ -1,4 +1,5 @@
 import { SITE } from './site';
+import { SOURCE } from './siteCopy';
 
 export interface OfficialLink {
   name: string;
@@ -19,7 +20,7 @@ export const OFFICIAL_LINKS: OfficialLink[] = [
     name: 'GitHub',
     href: SITE.github,
     shown: 'github.com/UnboundAngel/RuForge',
-    note: 'All the source code and every release',
+    note: SOURCE.short,
   },
   {
     name: 'WinGet',

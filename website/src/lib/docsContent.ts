@@ -15,6 +15,7 @@
 
 import { NETWORK_TABLE } from './docsNetworkTable';
 import { GLOSSARY_PAGE } from './docsGlossary';
+import { SOURCE } from './siteCopy';
 
 export interface DocsSectionContent {
   paragraphs?: string[];
@@ -494,7 +495,7 @@ export const DOCS_CONTENT: Record<string, DocsPageContent> = {
     },
     'How do updates work?': {
       paragraphs: [
-        'RuForge checks for a new version each time it opens. When one is out, click <strong>Install &amp; Restart</strong>. Your library and settings stay put. See <a href="/docs/install">Download and install</a>.',
+        'RuForge checks for a new version when it opens and every hour after that. When one is out, click <strong>Install &amp; Restart</strong>. Your library and settings stay put. See <a href="/docs/install">Download and install</a>.',
       ],
     },
     'Is there a Mac or Linux version?': {
@@ -504,7 +505,7 @@ export const DOCS_CONTENT: Record<string, DocsPageContent> = {
     },
     'Does RuForge collect my data?': {
       paragraphs: [
-        'No. There are no accounts, no ads, no usage stats and no crash reports. The update check is the only request the project counts. <a href="/docs/security-and-privacy">Security and privacy</a> lists everything RuForge connects to and why.',
+        'No. There are no accounts, no ads, no usage stats and no crash reports. ruforge.app counts update checks, and keeps poll votes and reactions only if you send them. <a href="/docs/security-and-privacy">Security and privacy</a> lists everything RuForge connects to and why.',
       ],
     },
   },
@@ -531,9 +532,7 @@ export const DOCS_CONTENT: Record<string, DocsPageContent> = {
       ],
     },
     'Free and open source': {
-      paragraphs: [
-        'RuForge is free, with no ads, accounts, or paid tier. All of the code is public on GitHub. See <a href="/docs/open-source">Open source</a>.',
-      ],
+      paragraphs: [SOURCE.about],
     },
   },
 
@@ -548,9 +547,7 @@ export const DOCS_CONTENT: Record<string, DocsPageContent> = {
       ],
     },
     'Source code': {
-      paragraphs: [
-        'All of the code is on <a href="https://github.com/UnboundAngel/RuForge">GitHub</a>. Every release there comes with the installer and its release notes.',
-      ],
+      paragraphs: [...SOURCE.details],
     },
     'Open projects inside RuForge': {
       paragraphs: [
@@ -600,7 +597,7 @@ export const DOCS_CONTENT: Record<string, DocsPageContent> = {
     },
     'Usage stats and crash reports': {
       paragraphs: [
-        'RuForge doesn\'t collect usage stats or crash reports. The only request the project counts is the update check.',
+        'RuForge doesn\'t collect usage stats or crash reports. ruforge.app counts update checks, and keeps the votes and reactions you choose to send on From the dev posts. That\'s it.',
         'The <strong>Report</strong> button on the error screen opens a GitHub issue in your browser for you to read first. Nothing is sent on its own.',
       ],
     },

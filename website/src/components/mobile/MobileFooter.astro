@@ -4,6 +4,7 @@ import { Image } from 'astro:assets';
 import ruforgeLogo from '../../assets/ruforge-logo.png';
 import footerDoodles from '../../assets/footer-doodles-aged-paper.webp';
 import { SITE } from '../../lib/site';
+import { FOOTER_PITCH } from '../../lib/siteCopy';
 
 const productLinks = [
   { href: '/m/features', label: 'Features', icon: 'star' as const },
@@ -62,7 +63,7 @@ const legalLinks = [
       <span class="text-sm font-semibold tracking-tight text-rf-text">RuForge</span>
     </div>
     <p class="text-xs leading-relaxed text-rf-text-muted/90 mb-8 max-w-xs">
-      a free, open-source Windows app for saving YouTube videos and music and playing them offline
+      {FOOTER_PITCH}
     </p>
 
     <div class="space-y-8">

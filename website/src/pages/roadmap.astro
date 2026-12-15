@@ -4,6 +4,7 @@ import { PAGE_SEO } from '../lib/seoMeta';
 import RoadmapFieldNotes from '../components/RoadmapFieldNotes';
 import InkStamp from '../components/InkStamp.astro';
 import { SITE } from '../lib/site';
+import { ROADMAP_LEDE } from '../lib/siteCopy';
 import {
   loadRoadmapEntries,
   priorityArcDasharray,
@@ -52,7 +53,7 @@ const readyCount = items.filter((item) => item.status === 'unreleased').length;
         </span>
       </h1>
       <p class="rf-roadmap-hero-copy">
-        everything RuForge has shipped, what's being built now, and what comes after that
+        {ROADMAP_LEDE}
       </p>
     </div>
 

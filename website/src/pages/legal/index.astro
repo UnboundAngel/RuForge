@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { PAGE_SEO } from '../../lib/seoMeta';
 import Icon from '../../components/Icon.astro';
 import { LEGAL_LINKS, SITE } from '../../lib/site';
+import { LEGAL_INDEX } from '../../lib/siteCopy';
 import { legalDocInfo } from '../../lib/legal';
 
 const docs = LEGAL_LINKS.map((doc) => ({ ...doc, ...legalDocInfo(doc.file) }));
@@ -13,10 +14,10 @@ const docs = LEGAL_LINKS.map((doc) => ({ ...doc, ...legalDocInfo(doc.file) }));
     <header class="flex items-end justify-between gap-10">
       <div class="space-y-3">
         <h1 class="font-display text-5xl font-bold tracking-tight text-rf-text">Legal</h1>
-        <p class="text-base text-rf-text-muted">The policies that cover the RuForge desktop app.</p>
+        <p class="text-base text-rf-text-muted">{LEGAL_INDEX.lede}</p>
       </div>
       <p class="max-w-56 text-right text-sm leading-relaxed text-rf-text-muted/75">
-        Questions about these documents? <a class="rf-inline-link" href={`${SITE.github}/issues`}>Open an issue on GitHub</a>
+        {LEGAL_INDEX.questions} <a class="rf-inline-link" href={`${SITE.github}/issues`}>{LEGAL_INDEX.questionsLink}</a>
       </p>
     </header>
 

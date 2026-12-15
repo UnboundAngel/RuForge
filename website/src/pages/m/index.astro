@@ -13,6 +13,8 @@ import GamesPeek from '../../components/GamesPeek.astro';
 import OsDownloadIcon from '../../components/mobile/OsDownloadIcon.astro';
 import { landingFeatureRows, landingFeatureIntro, landingLoginTrust } from '../../lib/landingFeatures';
 import { SITE } from '../../lib/site';
+import { PAGE_SEO } from '../../lib/seoMeta';
+import { PITCH } from '../../lib/siteCopy';
 
 const logoImage = await getImage({ src: ruforgeLogo, width: 64 });
 const loginTrust = landingLoginTrust('/m');
@@ -33,8 +35,7 @@ const features = landingFeatureRows.map((row, i) => ({
 ---
 
 <MobileShell
-  title="RuForge: free yt-dlp GUI and media library for Windows"
-  description={SITE.description}
+  {...PAGE_SEO.home}
 >
   <MobileHeader client:load logoSrc={logoImage.src} />
 
@@ -58,7 +59,7 @@ const features = landingFeatureRows.map((row, i) => ({
         <div class="space-y-2">
           <p class="text-lg font-semibold tracking-tight text-rf-text">yt-dlp quality, no setup</p>
           <p class="text-[15px] leading-relaxed text-rf-text-muted/85 max-w-xs mx-auto">
-            a free, open-source Windows app that saves YouTube videos and music to your PC, keeps them in one library, and plays them offline
+            {PITCH}
           </p>
         </div>
         <a

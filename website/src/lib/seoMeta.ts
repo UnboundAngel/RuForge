@@ -4,6 +4,7 @@
  * characters and descriptions about 120 to 160, and only claim what the page itself says.
  * A title that already names RuForge gets no " · RuForge" suffix from the layout.
  */
+import { SITE } from './site';
 
 interface SeoMeta {
   title: string;
@@ -188,6 +189,14 @@ const SEO_META: Record<SeoKind, Record<string, SeoMeta>> = {
 
 /** Single pages; the desktop page and its /m/ twin read the same entry. */
 export const PAGE_SEO = {
+  home: {
+    title: 'RuForge: free yt-dlp GUI and media library for Windows',
+    description: SITE.description,
+  },
+  notFound: {
+    title: 'Page not found',
+    description: 'This page does not exist on the RuForge site. Head back to the home page or download RuForge for Windows.',
+  },
   changelog: {
     title: 'RuForge changelog: release notes and version history',
     description:

@@ -1,8 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import NotFoundScene from '../components/NotFoundScene.astro';
+import { PAGE_SEO } from '../lib/seoMeta';
 ---
 
-<BaseLayout title="Page not found" description="This page does not exist on the RuForge site. Head back to the home page or download RuForge for Windows.">
+<BaseLayout {...PAGE_SEO.notFound}>
   <NotFoundScene />
 </BaseLayout>
