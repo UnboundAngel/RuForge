@@ -25,7 +25,7 @@ interface ReleaseChange extends ReleaseNoteLine {
 
 export const CHANGE_TAGS = ['look', 'under-the-hood'] as const;
 export type ChangeTag = (typeof CHANGE_TAGS)[number];
-export const CHANGE_TAG_LABEL: Record<ChangeTag, string> = { look: 'look', 'under-the-hood': 'under the hood' };
+export const CHANGE_TAG_LABEL: Record<ChangeTag, string> = { look: 'front end', 'under-the-hood': 'back end' };
 
 /** One change file's card: written by `node scripts/changes.mjs upcoming` and the release sync, never by hand. */
 export interface ReleaseGroup {

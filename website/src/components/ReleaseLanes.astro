@@ -22,8 +22,8 @@ const icon = (component: Parameters<typeof createElement>[0], size: number) =>
 
 /** Look leads: it is what people come to the changelog for. */
 const LANES: { tag: ChangeTag; title: string; icon: string }[] = [
-  { tag: 'look', title: "What you'll see", icon: icon(Eye, 16) },
-  { tag: 'under-the-hood', title: 'Under the hood', icon: icon(Wrench, 15) },
+  { tag: 'look', title: 'Front end', icon: icon(Eye, 16) },
+  { tag: 'under-the-hood', title: 'Back end', icon: icon(Wrench, 15) },
 ];
 
 /** A line from another area than the group's first names that area in front. */
@@ -69,7 +69,7 @@ const lanes = LANES.map((lane) => ({ ...lane, groups: groups.filter((group) => g
     gap: 1rem;
   }
 
-  /* Each lane is its own faintly tinted panel, gold for what you'll see and gray under the hood, so the lanes split by fill. */
+  /* Each lane is its own faintly tinted panel, gold for the front end and gray for the back end, so the lanes split by fill. */
   .release-lane {
     padding: 1rem;
     border-radius: 22px;
