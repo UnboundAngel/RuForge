@@ -582,7 +582,7 @@ const FULL_DOCS_TREE: DocsSection[] = [
           'Code style, Shipped log, and release expectations for contributors.',
         outline: [
           'Pull requests',
-          'AGENTS.md and STATE.md',
+          'Repo conventions',
           'No emdashes rule',
           'Release ritual',
         ],
