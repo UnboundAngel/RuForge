@@ -10,7 +10,7 @@ export function partsPanelId(prefix: string, title: string): string {
   return `${prefix}-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
 }
 
-/** The parts of a planned item: a tray under the parent with a rail in the parent's area color. */
+/** The parts of a planned item: a tray under the parent, each part on its own branch off a trunk in the parent's area color. */
 export function RoadmapPartsTray({
   parent,
   open,
@@ -30,6 +30,7 @@ export function RoadmapPartsTray({
               const Icon = AREA_ICON[part.area];
               return (
                 <li key={part.title} className="rf-roadmap-parts-row">
+                  <span className="rf-roadmap-parts-branch" aria-hidden="true" />
                   <span className="rf-roadmap-parts-title">{part.title}</span>
                   {/* Parts share the parent's area; only one that strays from it says so. */}
                   {part.area !== parent.area && (

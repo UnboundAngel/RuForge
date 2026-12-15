@@ -56,64 +56,92 @@
 
 .rf-roadmap-parts-tray {
   --rf-tray: color-mix(in srgb, var(--color-rf-text) 6%, var(--color-rf-surface));
+  /* Solid, not translucent: the trunk and elbows overlap, and alpha would darken every joint. */
+  --rf-branch: color-mix(in srgb, var(--rf-chip) 92%, var(--color-rf-text));
+  --rf-branch-w: 3px;
+  --rf-branch-r: 1rem;
+  --rf-trunk-x: 0.75rem;
+  --rf-branch-end: 2.5rem;
+  /* How far the stem rises above the tray, into the parent row, so the tree hangs off the parent. */
+  --rf-stem-rise: 0.625rem;
+  --rf-tray-pad-top: 0.5rem;
   /* Tray edge (1rem margin + 1rem padding) to the priority column's gauge: 10rem - 2rem - 1.25rem. */
   --rf-parts-marker-col: 6.75rem;
-  margin: 0 1rem 1rem;
-  padding: 0.5rem 1rem 0.5rem 0.75rem;
+  /* The top margin is the stem's room: the panel clips overflow, so the stem rises through this gap. */
+  margin: var(--rf-stem-rise) 1rem 1rem;
+  padding: var(--rf-tray-pad-top) 1rem 0.625rem 0.75rem;
   border-radius: 14px;
   background: var(--rf-tray);
 }
 
 .rf-roadmap-parts-list {
+  position: relative;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* The trunk enters from the tray's top edge, so it reads as growing out of the parent row above. */
+.rf-roadmap-parts-list::before {
+  content: '';
+  position: absolute;
+  left: var(--rf-trunk-x);
+  top: calc(-1 * (var(--rf-tray-pad-top) + var(--rf-stem-rise)));
+  width: var(--rf-branch-w);
+  height: calc(var(--rf-tray-pad-top) + var(--rf-stem-rise) + 1px);
+  border-radius: 999px 999px 0 0;
+  background: var(--rf-branch);
+}
+
 .rf-roadmap-parts-row {
-  --rf-node-y: 1.0625rem;
+  --rf-node-y: 1.125rem;
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto var(--rf-parts-marker-col);
   align-items: start;
   column-gap: 0.875rem;
-  padding: 0.5rem 0 0.5rem 1.75rem;
+  padding: 0.5rem 0 0.5rem calc(var(--rf-branch-end) + 0.625rem);
 }
 
-/* The rail is drawn per row so it follows wrapped titles; it runs from the first dot to the last. */
+/* Trunk segment, drawn per row so it stretches with wrapped titles. */
 .rf-roadmap-parts-row::before {
   content: '';
   position: absolute;
-  left: 0.5rem;
+  left: var(--rf-trunk-x);
   top: 0;
   bottom: 0;
-  width: 3px;
-  background: var(--rf-chip);
+  width: var(--rf-branch-w);
+  background: var(--rf-branch);
 }
 
-.rf-roadmap-parts-row:first-child::before {
-  top: var(--rf-node-y);
-  border-radius: 999px 999px 0 0;
-}
-
+/* The last part has no trunk below it: its elbow is where the tree ends. */
 .rf-roadmap-parts-row:last-child::before {
-  bottom: calc(100% - var(--rf-node-y));
-  border-radius: 0 0 999px 999px;
-}
-
-.rf-roadmap-parts-row:only-child::before {
   display: none;
 }
 
+/* Rounded elbow from the trunk into the branch; its bottom border is centered on the title's first line. */
 .rf-roadmap-parts-row::after {
   content: '';
   position: absolute;
-  left: calc(0.5rem + 1.5px - 4.5px);
-  top: calc(var(--rf-node-y) - 4.5px);
-  width: 9px;
-  height: 9px;
+  left: var(--rf-trunk-x);
+  top: 0;
+  box-sizing: border-box;
+  width: var(--rf-branch-r);
+  height: calc(var(--rf-node-y) + var(--rf-branch-w) / 2);
+  border-left: var(--rf-branch-w) solid var(--rf-branch);
+  border-bottom: var(--rf-branch-w) solid var(--rf-branch);
+  border-bottom-left-radius: var(--rf-branch-r);
+}
+
+/* The branch's straight run, a pill so its tip ends round instead of cut square. */
+.rf-roadmap-parts-branch {
+  position: absolute;
+  left: calc(var(--rf-trunk-x) + var(--rf-branch-r) - var(--rf-branch-w));
+  top: calc(var(--rf-node-y) - var(--rf-branch-w) / 2);
+  width: calc(var(--rf-branch-end) - var(--rf-trunk-x) - var(--rf-branch-r) + var(--rf-branch-w));
+  height: var(--rf-branch-w);
   border-radius: 999px;
-  background: var(--rf-chip);
+  background: var(--rf-branch);
 }
 
 .rf-roadmap-parts-title {
@@ -166,8 +194,12 @@
 
 .rf-roadmap-m-parts .rf-roadmap-parts-tray {
   --rf-parts-marker-col: auto;
-  margin: 0.25rem 0 0;
-  padding: 0.375rem 0.875rem 0.375rem 0.5rem;
+  --rf-tray-pad-top: 0.375rem;
+  --rf-trunk-x: 0.5rem;
+  --rf-branch-end: 1.875rem;
+  --rf-stem-rise: 0.5rem;
+  margin: var(--rf-stem-rise) 0 0;
+  padding: var(--rf-tray-pad-top) 0.875rem 0.5rem 0.5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
