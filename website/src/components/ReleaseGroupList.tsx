@@ -16,11 +16,14 @@ export interface ReleaseGroupView {
 /** More open trays than this turns the lane back into a wall of text, so opening another folds the oldest. */
 const MAX_OPEN = 2;
 
-/** One lane of a release: each group is a parent row, its lines the parts in the tray under it. All start folded. */
+/** One lane of a release: each group is a parent row, its lines the parts in the tray under it. The first starts open and the last open one stays open, so a lane never reads as a bare list of titles. */
 export default function ReleaseGroupList({ groups, compact = false }: { groups: ReleaseGroupView[]; compact?: boolean }) {
-  const [openIds, setOpenIds] = useState<string[]>([]);
+  const [openIds, setOpenIds] = useState<string[]>(() => groups.slice(0, 1).map((group) => group.id));
   const toggle = (id: string) =>
-    setOpenIds((ids) => (ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id].slice(-MAX_OPEN)));
+    setOpenIds((ids) => {
+      if (!ids.includes(id)) return [...ids, id].slice(-MAX_OPEN);
+      return ids.length > 1 ? ids.filter((other) => other !== id) : ids;
+    });
   return (
     <ul className="release-groups">
       {groups.map((group) => {

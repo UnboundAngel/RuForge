@@ -78,8 +78,9 @@ export async function showReleaseLanes(list: HTMLElement, tag: string) {
 
   list.style.height = '';
   const to = list.offsetHeight;
-  list.style.height = `${from}px`;
-  const grow = track(list.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration: 280, easing: EASE }));
+  // Growing opens the space at once: an easing height lets the new cards spill over the release below it.
+  const grow = to < from ? track(list.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration: 280, easing: EASE })) : null;
+  if (grow) list.style.height = `${from}px`;
   const glide = staying.map((lane) =>
     track(lane.animate([{ transform: `translateY(${(before.get(lane) ?? 0) - lane.offsetTop}px)` }, { transform: 'none' }], { duration: 280, easing: EASE })),
   );
@@ -90,7 +91,7 @@ export async function showReleaseLanes(list: HTMLElement, tag: string) {
   holds.forEach((a) => a.cancel());
   gone.forEach((lane) => lane.getAnimations().forEach((a) => a.cancel()));
 
-  await settle([grow, ...glide, ...enter]);
+  await settle([...(grow ? [grow] : []), ...glide, ...enter]);
   if (runs.get(list) !== run) return;
   finish(list);
 }
