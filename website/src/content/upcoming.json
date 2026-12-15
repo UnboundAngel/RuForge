@@ -3,6 +3,7 @@
   "additions": [
     "Library: right-click a video and pick Copy path to grab where the file lives",
     "Downloads: a failed download says plainly when the drive is full, the folder is gone, the path is too long for Windows or another program has the file open",
+    "Downloads: Ctrl+V pastes your link right in, no need to click the link box first",
     "Games: Epic games like Fortnite get real cover art instead of a blank tile",
     "Games: the full source for Games mode is now in the public repo with the rest of the app",
     "Downloads: a one-time tip after a finished download asks for a GitHub star, and once you answer it it's gone for good",
@@ -200,6 +201,14 @@
       "fixes": [
         "Music: albums you downloaded twice show each song once, in album order, and the song count on the album card matches"
       ]
+    },
+    {
+      "headline": "Paste a link from anywhere",
+      "tag": "under-the-hood",
+      "additions": [
+        "Downloads: Ctrl+V pastes your link right in, no need to click the link box first"
+      ],
+      "fixes": []
     },
     {
       "headline": "A one-time GitHub star tip",
