@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineCollection, z } from 'astro:content';
+import { CHANGE_TAGS } from '../lib/releaseNotes';
 
 const releases = defineCollection({
   type: 'content',
@@ -9,6 +10,17 @@ const releases = defineCollection({
     date: z.coerce.date(),
     additions: z.array(z.string()),
     fixes: z.array(z.string()),
+    /** One card per change file; releases before change files had headlines have none. */
+    groups: z
+      .array(
+        z.object({
+          headline: z.string(),
+          tag: z.enum(CHANGE_TAGS),
+          additions: z.array(z.string()),
+          fixes: z.array(z.string()),
+        }),
+      )
+      .optional(),
   }),
 });
 

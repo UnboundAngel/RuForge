@@ -223,7 +223,7 @@ function PlannedRow({
             />
           )}
         </div>
-        {item.children?.length ? <RoadmapPartsList title={item.title} parts={item.children} /> : null}
+        {item.children?.length ? <RoadmapPartsList item={item} /> : null}
       </div>
     </li>
   );

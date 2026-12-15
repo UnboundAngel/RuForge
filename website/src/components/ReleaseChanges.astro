@@ -4,36 +4,98 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import ReleaseChangeCard from './ReleaseChangeCard.astro';
 import Table from './ui/Table.astro';
 import { releaseAreaIcon } from '../lib/releaseAreaIcons';
-import { escapeHtml, groupChangesByArea, releaseTextHtml, type ReleaseChange } from '../lib/releaseNotes';
+import {
+  CHANGE_TAG_LABEL,
+  CHANGE_TAGS,
+  escapeHtml,
+  groupChangesByArea,
+  releaseTextHtml,
+  toReleaseChanges,
+  type ReleaseChange,
+  type ReleaseGroup,
+} from '../lib/releaseNotes';
 
 interface Props {
   additions: string[];
   fixes: string[];
+  /** One card per change file with a look / under the hood filter; without them lines group by area. */
+  groups?: ReleaseGroup[];
   compact?: boolean;
 }
 
-const { additions, fixes, compact = false } = Astro.props;
-const groups = groupChangesByArea(additions, fixes);
+const { additions, fixes, groups: cards = [], compact = false } = Astro.props;
+const groups = cards.length ? [] : groupChangesByArea(additions, fixes);
+const filters = [
+  { tag: 'all', label: 'all', count: cards.length },
+  ...CHANGE_TAGS.map((tag) => ({ tag, label: CHANGE_TAG_LABEL[tag], count: cards.filter((card) => card.tag === tag).length })),
+].filter((filter) => filter.count > 0);
+
+const areaIcon = (area: string) =>
+  renderToStaticMarkup(createElement(releaseAreaIcon(area), { size: 12, strokeWidth: 2.4, 'aria-hidden': true }));
 
 function areaHeader(area: string, count: number): string {
-  const icon = renderToStaticMarkup(createElement(releaseAreaIcon(area), { size: 12, strokeWidth: 2.4, 'aria-hidden': true }));
-  return `<span class="release-table__area">${icon}${escapeHtml(area)}<span class="release-table__count">${count}</span></span>`;
+  return `<span class="release-table__area">${areaIcon(area)}${escapeHtml(area)}<span class="release-table__count">${count}</span></span>`;
 }
 
 const kindCell = (kind: ReleaseChange['kind']) =>
   `<span class="release-table__kind ${kind === 'add' ? 'text-rf-add' : 'text-rf-fix'}">${kind === 'add' ? 'new' : 'fixed'}</span>`;
 
 const tableRows = (changes: ReleaseChange[]) => changes.map((change) => [releaseTextHtml(change.text), kindCell(change.kind)]);
+
+/** The card takes its tint and icon from its first line; a line from another area names that area in front. */
+function cardView(card: ReleaseGroup) {
+  const changes = toReleaseChanges(card.additions, card.fixes);
+  const lead = changes[0];
+  const leadArea = lead?.area ?? '';
+  const header = `<span class="release-table__headline">${leadArea ? areaIcon(leadArea) : ''}${escapeHtml(card.headline)}</span>`;
+  const rows = changes.map((change) => [
+    `${change.area && change.area !== leadArea ? `<span class="release-table__line-area">${escapeHtml(change.area)}</span> ` : ''}${releaseTextHtml(change.text)}`,
+    kindCell(change.kind),
+  ]);
+  return { group: lead?.group, header, tagCell: `<span class="release-table__tag">${CHANGE_TAG_LABEL[card.tag]}</span>`, rows };
+}
 ---
 
-<section class="space-y-4">
-  <h3 class="release-changes__label">
-    changes
-    <span class="release-changes__count">{additions.length + fixes.length}</span>
-    {additions.length > 0 && <span class="text-rf-add">{additions.length} new</span>}
-    {fixes.length > 0 && <span class="text-rf-fix">{fixes.length} fixed</span>}
-  </h3>
+<section class="space-y-4" data-release-cards>
+  <div class="release-changes__head">
+    <h3 class="release-changes__label">
+      changes
+      <span class="release-changes__count">{additions.length + fixes.length}</span>
+      {additions.length > 0 && <span class="text-rf-add">{additions.length} new</span>}
+      {fixes.length > 0 && <span class="text-rf-fix">{fixes.length} fixed</span>}
+    </h3>
+    {
+      filters.length > 2 && (
+        <div class="release-filter" role="group" aria-label="Show changes">
+          {filters.map((filter) => (
+            <button
+              type="button"
+              class:list={['release-filter__option', compact && 'rf-m-btn']}
+              aria-pressed={filter.tag === 'all' ? 'true' : 'false'}
+              data-release-filter={filter.tag}
+            >
+              {filter.label}
+              <span class="release-filter__count">{filter.count}</span>
+            </button>
+          ))}
+        </div>
+      )
+    }
+  </div>
   <ul class:list={['release-changes', compact && 'release-changes--compact']}>
+    {
+      cards.map((card) => {
+        const view = cardView(card);
+        return (
+          <li
+            class:list={['release-table release-table--card', view.group ? `rf-roadmap-ready--${view.group.toLowerCase()}` : 'release-table--plain']}
+            data-release-tag={card.tag}
+          >
+            <Table headers={[view.header, view.tagCell]} rows={view.rows} caption={card.headline} />
+          </li>
+        );
+      })
+    }
     {
       groups.map((group) =>
         group.area && group.changes.length > 1 ? (
@@ -154,4 +216,117 @@ const tableRows = (changes: ReleaseChange[]) => changes.map((change) => [release
       columns: 1;
     }
   }
+
+  .release-changes__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+  }
+
+  /* One pill, segments inside: the bezel is the pill, the picked segment lifts one tone. */
+  .release-filter {
+    display: inline-flex;
+    gap: 3px;
+    padding: 3px;
+    border-radius: 9999px;
+    background: var(--color-rf-raised);
+  }
+
+  .release-filter__option {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.375rem;
+    padding: 0.375rem 0.8125rem;
+    border-radius: 9999px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-rf-text-muted);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .release-filter__option:hover,
+  .release-filter__option:focus-visible {
+    color: var(--color-rf-text);
+  }
+
+  .release-filter__option[aria-pressed='true'] {
+    background: var(--color-rf-raised-hover);
+    color: var(--color-rf-text);
+  }
+
+  .release-filter__count {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: rgb(var(--rf-muted-rgb) / 0.6);
+  }
+
+  /* A card's band is its title: sentence case at line size, not the house table's tiny uppercase header. */
+  .release-table--card :global(.rf-table-wrap .rf-table thead th:first-child) {
+    padding-block: 0.8125rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    letter-spacing: -0.005em;
+    text-transform: none;
+    color: var(--color-rf-text);
+  }
+
+  .release-table :global(.release-table__headline) {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    line-height: 1.25;
+  }
+
+  .release-table :global(.release-table__headline svg) {
+    flex: none;
+    color: var(--rf-chip);
+  }
+
+  .release-table :global(.release-table__tag) {
+    display: block;
+    text-align: right;
+    font-size: 0.625rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+    color: color-mix(in srgb, var(--rf-chip) 70%, transparent);
+  }
+
+  .release-table :global(.release-table__line-area) {
+    font-weight: 700;
+    color: var(--color-rf-text);
+  }
 </style>
+
+<script>
+  const ENTER = [
+    { opacity: 0, transform: 'translateY(6px)' },
+    { opacity: 1, transform: 'none' },
+  ];
+
+  function pick(root: HTMLElement, option: HTMLButtonElement) {
+    const tag = option.dataset.releaseFilter;
+    root.querySelectorAll('[data-release-filter]').forEach((other) => other.setAttribute('aria-pressed', String(other === option)));
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    root.querySelectorAll<HTMLElement>('[data-release-tag]').forEach((card) => {
+      card.hidden = tag !== 'all' && card.dataset.releaseTag !== tag;
+      if (!card.hidden && !still) card.animate(ENTER, { duration: 220, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+    });
+  }
+
+  function init() {
+    document.querySelectorAll<HTMLElement>('[data-release-cards]').forEach((root) => {
+      if (root.dataset.bound) return;
+      root.dataset.bound = 'true';
+      root.querySelectorAll<HTMLButtonElement>('[data-release-filter]').forEach((option) => {
+        option.addEventListener('click', () => pick(root, option));
+      });
+    });
+  }
+
+  init();
+  document.addEventListener('astro:page-load', init);
+</script>

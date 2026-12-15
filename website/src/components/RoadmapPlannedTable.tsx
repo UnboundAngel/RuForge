@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { AREA_ICON } from './RoadmapReadySection';
 import { Chevron, PriorityGauge } from './RoadmapGlyphs';
 import { PRIORITY_RANK, priorityLabel, type RoadmapItem } from '../lib/roadmapFieldNotes';
-import './roadmapChildren.css';
+import { partsPanelId, RoadmapPartsTray } from './RoadmapPartsList';
 
 type PlannedSort = 'priority' | 'area';
 
@@ -68,14 +68,10 @@ function PriorityCell({ item }: { item: RoadmapItem }) {
   );
 }
 
-function slug(title: string): string {
-  return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-}
-
 function PlannedParentRows({ item }: { item: RoadmapItem }) {
   const [open, setOpen] = useState(false);
   const parts = item.children ?? [];
-  const panelId = `roadmap-parts-${slug(item.title)}`;
+  const panelId = partsPanelId('roadmap-parts', item.title);
 
   return (
     <>
@@ -104,23 +100,7 @@ function PlannedParentRows({ item }: { item: RoadmapItem }) {
       </tr>
       <tr className="rf-roadmap-table-parts">
         <td colSpan={3}>
-          <div className={`rf-roadmap-shipped-panel${open ? ' is-expanded' : ''}`} id={panelId}>
-            <div className="rf-roadmap-shipped-panel-inner">
-              <ul className="rf-roadmap-parts-list" inert={!open || undefined}>
-                {parts.map((part) => (
-                  <li key={part.title} className="rf-roadmap-parts-row">
-                    <span className="rf-roadmap-parts-title">{part.title}</span>
-                    <span className={`rf-roadmap-parts-area rf-roadmap-ready--${part.area.toLowerCase()}`}>
-                      <AreaChip area={part.area} />
-                    </span>
-                    <span className={`rf-roadmap-table-priority rf-roadmap-parts-priority rf-roadmap-table-priority--${part.priority}`}>
-                      <PriorityCell item={part} />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          <RoadmapPartsTray parent={item} open={open} id={panelId} />
         </td>
       </tr>
     </>

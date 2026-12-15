@@ -39,14 +39,14 @@ const formatDate = (date: Date) =>
         </header>
 
         <div class="release__body">
-          <ReleaseChanges additions={upcoming.additions} fixes={upcoming.fixes} compact={compact} />
+          <ReleaseChanges additions={upcoming.additions} fixes={upcoming.fixes} groups={upcoming.groups} compact={compact} />
         </div>
       </article>
     )
   }
   {
     latest && (() => {
-      const { version, date, additions, fixes } = latest.data;
+      const { version, date, additions, fixes, groups } = latest.data;
       const anchor = releaseAnchor(version);
       return (
         <article id={anchor} class="release">
@@ -80,7 +80,7 @@ const formatDate = (date: Date) =>
           </header>
 
           <div class="release__body">
-            <ReleaseChanges additions={additions} fixes={fixes} compact={compact} />
+            <ReleaseChanges additions={additions} fixes={fixes} groups={groups} compact={compact} />
           </div>
         </article>
       );

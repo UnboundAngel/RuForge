@@ -47,12 +47,28 @@ export interface ReleaseAreaGroup {
   changes: ReleaseChange[];
 }
 
-/** Additions and fixes merged per area, biggest area first; lines with no area stay on their own. */
-export function groupChangesByArea(additions: string[], fixes: string[]): ReleaseAreaGroup[] {
-  const changes: ReleaseChange[] = [
+export const CHANGE_TAGS = ['look', 'under-the-hood'] as const;
+export type ChangeTag = (typeof CHANGE_TAGS)[number];
+export const CHANGE_TAG_LABEL: Record<ChangeTag, string> = { look: 'look', 'under-the-hood': 'under the hood' };
+
+/** One change file's card: written by `node scripts/changes.mjs upcoming` and the release sync, never by hand. */
+export interface ReleaseGroup {
+  headline: string;
+  tag: ChangeTag;
+  additions: string[];
+  fixes: string[];
+}
+
+export function toReleaseChanges(additions: string[], fixes: string[]): ReleaseChange[] {
+  return [
     ...additions.map((line) => ({ ...splitReleaseNote(line), kind: 'add' as const })),
     ...fixes.map((line) => ({ ...splitReleaseNote(line), kind: 'fix' as const })),
   ];
+}
+
+/** Additions and fixes merged per area, biggest area first; lines with no area stay on their own. */
+export function groupChangesByArea(additions: string[], fixes: string[]): ReleaseAreaGroup[] {
+  const changes = toReleaseChanges(additions, fixes);
   const byArea = new Map<string, ReleaseAreaGroup>();
   const groups: ReleaseAreaGroup[] = [];
   for (const change of changes) {

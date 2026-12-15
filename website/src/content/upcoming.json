@@ -48,5 +48,179 @@
     "Explorer: tooltips that reach over the YouTube page in Explorer and Music Explore show in full instead of getting cut off behind it",
     "Library: uploader pages for videos from X and other sites show your downloads from them instead of a YouTube error, Follow no longer shows up for them, and the tabs up top no longer flash Home and Videos while it opens"
   ],
-  "updated": "2026-12-14"
+  "groups": [
+    {
+      "headline": "Music sidebars, redone",
+      "tag": "look",
+      "additions": [
+        "Music: Your Library sidebar has 3 new ways to view it, Compact, Cover wall and Banners, under the sort button next to the search",
+        "Music: the sort menu in Your Library is bigger and easier to read, with your pick in red",
+        "Music: the + next to Your Library can start a playlist from your On repeat songs, a copy of Liked Songs, or likes you forgot about, next to the two imports",
+        "Music: the Queue and Recent panels are calmer, extra info only shows when you hover a song, and you can grab any song in the Queue to drag it, it lifts off as a solid card",
+        "Music: the library icon at the top of Your Library slides in on hover now, like the one on the right panel",
+        "Music: the Playlists and Artists filters stretch across the whole sidebar, and the one you pick slides over and grows to fill the row",
+        "Music: drag a song in the Queue up onto Now playing to play it right away, the slot fills with it as you hover",
+        "Music: songs in the Queue glide out of the way while you drag one instead of jumping",
+        "Music: switching between Queue, Recent and Segments slides between them, and Latest and Most played in Recent swap smoothly too",
+        "Music: Now playing in the Queue has a progress line under it with time played and time left",
+        "Music: Segments got a redo, a map of the whole song you can click to jump, numbered chapters that fill up as they play, and SponsorBlock parts with their own icons",
+        "Music: Recent sorts Latest into Today, Yesterday and the days before, with when you played each song, and Most played shows your ranking",
+        "Music: song names in the Queue and Recent drop the repeated artist name and tags like Official Video"
+      ],
+      "fixes": [
+        "Icons: overlapping lines in dimmed icons no longer show a brighter seam where they cross",
+        "Music: round buttons like collapse and back no longer flash a red circle on hover",
+        "Lists: hover highlights no longer run under the scrollbar",
+        "Music: text in menus like Sort by no longer hops up a pixel the first time you hover it"
+      ]
+    },
+    {
+      "headline": "Installed games show up on their own",
+      "tag": "under-the-hood",
+      "additions": [
+        "Games: games you installed through Steam, Epic Games or GOG show up in your games list on their own",
+        "Games: adding a game finds where it's installed, so it doesn't have to be running",
+        "Settings > Games: Add installed games automatically lets you turn that off"
+      ],
+      "fixes": [
+        "Games: adding a game only worked while it was running",
+        "Games: picking a game you already have in Add game opens its page instead of adding it twice"
+      ]
+    },
+    {
+      "headline": "Tags get icons, colors and hiding",
+      "tag": "look",
+      "additions": [
+        "Library: give a tag its own icon and color when you make it, or later with Edit on the tag page; the icon list has real app icons like YouTube, Twitch, TikTok, Reddit and Spotify and suggests ones that fit the name",
+        "Library: app icons on tags look like the real apps everywhere they show up, Instagram in its gradient, TikTok in its colors, Chrome and Figma in full color, and X, Threads, Patreon, Tumblr and the other dark ones on their own app tile; the No color swatch at the end of the color row brings that back after you pick a color",
+        "Library: hide a tag's videos from the main library with the switch next to Save in Edit; they stay on the tag page and under Tags on library home",
+        "Library: tag pages have a cleaner header with Edit and Auto-tag in one row, and each auto-tag rule sits there as a small chip you can pause or remove",
+        "Library: drag a video onto a tag under Tags on library home to tag it"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "Paused downloads finish for real",
+      "tag": "under-the-hood",
+      "additions": [],
+      "fixes": [
+        "Downloads: a download you paused while it was still starting, or hit Retry on after it timed out, now finishes as done instead of flipping to paused at the end and losing its file",
+        "Settings > Downloads: updating yt-dlp gives up with an error when the connection dies instead of spinning forever, and stops cleanly if a download starts while it updates"
+      ]
+    },
+    {
+      "headline": "Drag videos and songs out of RuForge",
+      "tag": "look",
+      "additions": [
+        "Library: drag a video out of the RuForge window and drop the real file into a folder, Discord, a chat or an upload box, with its card following your cursor the whole way",
+        "Music: drag songs out of the RuForge window the same way to drop the files into another app, up to 1000 at a time"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "Albums stop doubling up songs",
+      "tag": "under-the-hood",
+      "additions": [],
+      "fixes": [
+        "Music: albums you downloaded twice show each song once, in album order, and the song count on the album card matches"
+      ]
+    },
+    {
+      "headline": "Copy where a video lives",
+      "tag": "look",
+      "additions": [
+        "Library: right-click a video and pick Copy path to grab where the file lives"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "Failed downloads say why",
+      "tag": "under-the-hood",
+      "additions": [
+        "Downloads: a failed download says plainly when the drive is full, the folder is gone, the path is too long for Windows or another program has the file open"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "Games source is public",
+      "tag": "under-the-hood",
+      "additions": [
+        "Games: the full source for Games mode is now in the public repo with the rest of the app"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "A one-time GitHub star tip",
+      "tag": "look",
+      "additions": [
+        "Downloads: a one-time tip after a finished download asks for a GitHub star, and once you answer it it's gone for good"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "A centered title bar logo",
+      "tag": "look",
+      "additions": [],
+      "fixes": [
+        "Title bar: the app logo is bigger and sits centered in its corner of the window frame"
+      ]
+    },
+    {
+      "headline": "Import playlists from a terminal",
+      "tag": "under-the-hood",
+      "additions": [
+        "Music: you can send a playlist file to RuForge from any terminal and it opens in the import review, so nothing downloads until you save it. Works whether RuForge is closed, open or in the tray, and the installer sets the command up for your account only, no admin needed"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "One scrollbar in the Queue",
+      "tag": "look",
+      "additions": [],
+      "fixes": [
+        "Music: the Queue panel no longer shows a second scrollbar left over from the Recent tab"
+      ]
+    },
+    {
+      "headline": "Snap layouts open in the right spot",
+      "tag": "under-the-hood",
+      "additions": [],
+      "fixes": [
+        "Title bar: hovering maximize opens the Windows snap layouts under the button again after you maximize or resize the window, instead of somewhere near the middle of the title bar"
+      ]
+    },
+    {
+      "headline": "Calmer tag markers",
+      "tag": "look",
+      "additions": [],
+      "fixes": [
+        "Library: the tag marker in the corner of a video stays put when you right-click the video, and fades in and out when you add or remove a tag instead of popping"
+      ]
+    },
+    {
+      "headline": "Tooltips over Explorer show in full",
+      "tag": "look",
+      "additions": [],
+      "fixes": [
+        "Explorer: tooltips that reach over the YouTube page in Explorer and Music Explore show in full instead of getting cut off behind it"
+      ]
+    },
+    {
+      "headline": "Uploader pages for X and other sites",
+      "tag": "under-the-hood",
+      "additions": [],
+      "fixes": [
+        "Library: uploader pages for videos from X and other sites show your downloads from them instead of a YouTube error, Follow no longer shows up for them, and the tabs up top no longer flash Home and Videos while it opens"
+      ]
+    },
+    {
+      "headline": "A shorter video menu",
+      "tag": "look",
+      "additions": [
+        "Library: the right-click menu on a video is shorter; Previews, Export, transcripts, Open folder and Copy path now sit behind the small ... button next to Delete"
+      ],
+      "fixes": []
+    }
+  ],
+  "updated": "2026-12-15"
 }
