@@ -1,0 +1,104 @@
+---
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { Eye, Wrench } from 'lucide-react';
+import ReleaseGroupList, { type ReleaseGroupView } from './ReleaseGroupList';
+import { partsPanelId } from './PartsTray';
+import { escapeHtml, releaseTextHtml, toReleaseChanges, type ChangeTag, type ReleaseGroup } from '../lib/releaseNotes';
+
+interface Props {
+  groups: ReleaseGroup[];
+  compact?: boolean;
+  /** Keeps tray ids unique when a page shows more than one release. */
+  idPrefix?: string;
+}
+
+const { groups, compact = false, idPrefix = 'release' } = Astro.props;
+
+const icon = (component: Parameters<typeof createElement>[0], size: number) =>
+  renderToStaticMarkup(createElement(component, { size, strokeWidth: 2.2, 'aria-hidden': true }));
+
+/** Look leads and opens its groups: it is what people come to the changelog for. Under the hood starts folded. */
+const LANES: { tag: ChangeTag; title: string; icon: string; open: boolean }[] = [
+  { tag: 'look', title: "What you'll see", icon: icon(Eye, 18), open: true },
+  { tag: 'under-the-hood', title: 'Under the hood', icon: icon(Wrench, 16), open: false },
+];
+
+/** A line from another area than the group's first names that area in front. */
+function groupView(group: ReleaseGroup): ReleaseGroupView {
+  const changes = toReleaseChanges(group.additions, group.fixes);
+  const area = changes[0]?.area ?? '';
+  return {
+    id: partsPanelId(`${idPrefix}-${compact ? 'm-' : ''}group`, group.headline),
+    headline: group.headline,
+    area,
+    lines: changes.map((change, i) => ({
+      key: `${change.kind}-${i}`,
+      kind: change.kind,
+      html: `${change.area && change.area !== area ? `<b class="release-lane__line-area">${escapeHtml(change.area)}:</b> ` : ''}${releaseTextHtml(change.text)}`,
+    })),
+  };
+}
+
+const lanes = LANES.map((lane) => ({ ...lane, groups: groups.filter((group) => group.tag === lane.tag).map(groupView) })).filter(
+  (lane) => lane.groups.length,
+);
+---
+
+<div class="release-lanes" data-release-lanes>
+  {
+    lanes.map((lane) => (
+      <section class:list={['release-lane', `release-lane--${lane.tag}`]} data-release-lane={lane.tag} aria-label={lane.title}>
+        <h4 class="release-lane__title">
+          <span class="release-lane__icon" set:html={lane.icon} />
+          {lane.title}
+          <span class="release-lane__count">{lane.groups.length}</span>
+        </h4>
+        <ReleaseGroupList client:load groups={lane.groups} open={lane.open} compact={compact} />
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .release-lanes {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .release-lane__title {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin-bottom: 0.875rem;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--color-rf-text);
+  }
+
+  /* The lane's mark sits on its own raised tile: gold for what you'll see, plain for under the hood. */
+  .release-lane__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 10px;
+    background: var(--color-rf-raised);
+    color: var(--color-rf-accent);
+  }
+
+  .release-lane--under-the-hood .release-lane__icon {
+    color: var(--color-rf-text-muted);
+  }
+
+  .release-lane__count {
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--color-rf-text-muted);
+  }
+</style>

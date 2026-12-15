@@ -29,7 +29,7 @@ export function partsTreePath(ys: number[]): string {
 }
 
 /** Draws the parts tree over the list that follows it, re-measured whenever the list reflows (wrapping titles, resize). */
-export function RoadmapPartsTreeLine() {
+export function PartsTreeLine() {
   const [d, setD] = useState('');
   const svgRef = useRef<SVGSVGElement>(null);
   const frame = useRef(0);
@@ -58,7 +58,7 @@ export function RoadmapPartsTreeLine() {
   }, []);
 
   return (
-    <svg ref={svgRef} className="rf-roadmap-parts-line" aria-hidden="true">
+    <svg ref={svgRef} className="rf-parts-line" aria-hidden="true">
       <path d={d} />
     </svg>
   );

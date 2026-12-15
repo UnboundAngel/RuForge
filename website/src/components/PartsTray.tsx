@@ -1,0 +1,86 @@
+'use client';
+
+import { useState, type ReactNode } from 'react';
+import { Chevron } from './RoadmapGlyphs';
+import { PartsTreeLine } from './PartsTreeLine';
+import './partsTray.css';
+
+export interface Part {
+  key: string;
+  title: ReactNode;
+  /** Optional note after the title, like an area that differs from the parent's. */
+  aside?: ReactNode;
+  /** The right-hand column: a priority gauge on the roadmap, new or fixed on the changelog. */
+  marker?: ReactNode;
+}
+
+export function partsPanelId(prefix: string, title: string): string {
+  return `${prefix}-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+}
+
+/** The parts of a parent row: a tray folded under it, one soft gray line running down it that loops past each part. */
+export function PartsTray({ parts, open, id, className }: { parts: Part[]; open: boolean; id: string; className?: string }) {
+  return (
+    <div className={`rf-roadmap-shipped-panel${open ? ' is-expanded' : ''}`} id={id}>
+      <div className="rf-roadmap-shipped-panel-inner">
+        <div className={`rf-parts-tray${className ? ` ${className}` : ''}`} inert={!open || undefined}>
+          <PartsTreeLine />
+          <ul className="rf-parts-list">
+            {parts.map((part) => (
+              <li key={part.key} className="rf-parts-row">
+                <span className="rf-parts-title">{part.title}</span>
+                {part.aside}
+                {part.marker && <span className="rf-parts-marker">{part.marker}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function PartsCount({ count, noun, open, size }: { count: number; noun: string; open: boolean; size?: number }) {
+  return (
+    <span className="rf-parts-count">
+      {count} {noun}
+      <Chevron open={open} size={size} />
+    </span>
+  );
+}
+
+/** A parent row that folds its parts open under it. Without a head it is just the count toggle (the mobile roadmap). */
+export default function PartsGroup({
+  head,
+  parts,
+  id,
+  noun = 'parts',
+  defaultOpen = false,
+  compact = false,
+  trayClassName,
+}: {
+  head?: ReactNode;
+  parts: Part[];
+  id: string;
+  noun?: string;
+  defaultOpen?: boolean;
+  compact?: boolean;
+  trayClassName?: string;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div className={`rf-parts-group${compact ? ' rf-parts-group--compact' : ''}`}>
+      <button
+        type="button"
+        className={`rf-parts-toggle${head ? '' : ' rf-parts-toggle--bare'}${compact ? ' rf-m-btn' : ''}`}
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((o) => !o)}
+      >
+        {head && <span className="rf-parts-head">{head}</span>}
+        <PartsCount count={parts.length} noun={noun} open={open} size={compact ? 13 : 14} />
+      </button>
+      <PartsTray parts={parts} open={open} id={id} className={trayClassName} />
+    </div>
+  );
+}

@@ -2,6 +2,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ReleaseChangeCard from './ReleaseChangeCard.astro';
+import ReleaseLanes from './ReleaseLanes.astro';
 import Table from './ui/Table.astro';
 import { releaseAreaIcon } from '../lib/releaseAreaIcons';
 import {
@@ -18,12 +19,13 @@ import {
 interface Props {
   additions: string[];
   fixes: string[];
-  /** One card per change file with a look / under the hood filter; without them lines group by area. */
+  /** Cards in a look lane and an under the hood lane, with a filter; without them lines group by area. */
   groups?: ReleaseGroup[];
   compact?: boolean;
+  idPrefix?: string;
 }
 
-const { additions, fixes, groups: cards = [], compact = false } = Astro.props;
+const { additions, fixes, groups: cards = [], compact = false, idPrefix } = Astro.props;
 const groups = cards.length ? [] : groupChangesByArea(additions, fixes);
 const filters = [
   { tag: 'all', label: 'all', count: cards.length },
@@ -41,19 +43,6 @@ const kindCell = (kind: ReleaseChange['kind']) =>
   `<span class="release-table__kind ${kind === 'add' ? 'text-rf-add' : 'text-rf-fix'}">${kind === 'add' ? 'new' : 'fixed'}</span>`;
 
 const tableRows = (changes: ReleaseChange[]) => changes.map((change) => [releaseTextHtml(change.text), kindCell(change.kind)]);
-
-/** The card takes its tint and icon from its first line; a line from another area names that area in front. */
-function cardView(card: ReleaseGroup) {
-  const changes = toReleaseChanges(card.additions, card.fixes);
-  const lead = changes[0];
-  const leadArea = lead?.area ?? '';
-  const header = `<span class="release-table__headline">${leadArea ? areaIcon(leadArea) : ''}${escapeHtml(card.headline)}</span>`;
-  const rows = changes.map((change) => [
-    `${change.area && change.area !== leadArea ? `<span class="release-table__line-area">${escapeHtml(change.area)}</span> ` : ''}${releaseTextHtml(change.text)}`,
-    kindCell(change.kind),
-  ]);
-  return { group: lead?.group, header, tagCell: `<span class="release-table__tag">${CHANGE_TAG_LABEL[card.tag]}</span>`, rows };
-}
 ---
 
 <section class="space-y-4" data-release-cards>
@@ -82,32 +71,22 @@ function cardView(card: ReleaseGroup) {
       )
     }
   </div>
-  <ul class:list={['release-changes', compact && 'release-changes--compact']}>
-    {
-      cards.map((card) => {
-        const view = cardView(card);
-        return (
-          <li
-            class:list={['release-table release-table--card', view.group ? `rf-roadmap-ready--${view.group.toLowerCase()}` : 'release-table--plain']}
-            data-release-tag={card.tag}
-          >
-            <Table headers={[view.header, view.tagCell]} rows={view.rows} caption={card.headline} />
-          </li>
-        );
-      })
-    }
-    {
-      groups.map((group) =>
-        group.area && group.changes.length > 1 ? (
-          <li class:list={['release-table', group.group ? `rf-roadmap-ready--${group.group.toLowerCase()}` : 'release-table--plain']}>
-            <Table headers={[areaHeader(group.area, group.changes.length), '']} rows={tableRows(group.changes)} caption={group.area} />
-          </li>
-        ) : (
-          group.changes.map((change) => <ReleaseChangeCard line={change} kind={change.kind} />)
-        ),
-      )
-    }
-  </ul>
+  {cards.length > 0 && <ReleaseLanes groups={cards} compact={compact} idPrefix={idPrefix} />}
+  {
+    groups.length > 0 && (
+      <ul class:list={['release-changes', compact && 'release-changes--compact']}>
+        {groups.map((group) =>
+          group.area && group.changes.length > 1 ? (
+            <li class:list={['release-table', group.group ? `rf-roadmap-ready--${group.group.toLowerCase()}` : 'release-table--plain']}>
+              <Table headers={[areaHeader(group.area, group.changes.length), '']} rows={tableRows(group.changes)} caption={group.area} />
+            </li>
+          ) : (
+            group.changes.map((change) => <ReleaseChangeCard line={change} kind={change.kind} />)
+          ),
+        )}
+      </ul>
+    )
+  }
 </section>
 
 <style>
@@ -263,66 +242,22 @@ function cardView(card: ReleaseGroup) {
     color: rgb(var(--rf-muted-rgb) / 0.6);
   }
 
-  /* A card's band is its title: sentence case at line size, not the house table's tiny uppercase header. */
-  .release-table--card :global(.rf-table-wrap .rf-table thead th:first-child) {
-    padding-block: 0.8125rem;
-    font-size: 0.9375rem;
-    font-weight: 700;
-    letter-spacing: -0.005em;
-    text-transform: none;
-    color: var(--color-rf-text);
-  }
-
-  .release-table :global(.release-table__headline) {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    line-height: 1.25;
-  }
-
-  .release-table :global(.release-table__headline svg) {
-    flex: none;
-    color: var(--rf-chip);
-  }
-
-  .release-table :global(.release-table__tag) {
-    display: block;
-    text-align: right;
-    font-size: 0.625rem;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    white-space: nowrap;
-    color: color-mix(in srgb, var(--rf-chip) 70%, transparent);
-  }
-
-  .release-table :global(.release-table__line-area) {
-    font-weight: 700;
-    color: var(--color-rf-text);
-  }
 </style>
 
 <script>
-  const ENTER = [
-    { opacity: 0, transform: 'translateY(6px)' },
-    { opacity: 1, transform: 'none' },
-  ];
-
-  function pick(root: HTMLElement, option: HTMLButtonElement) {
-    const tag = option.dataset.releaseFilter;
-    root.querySelectorAll('[data-release-filter]').forEach((other) => other.setAttribute('aria-pressed', String(other === option)));
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    root.querySelectorAll<HTMLElement>('[data-release-tag]').forEach((card) => {
-      card.hidden = tag !== 'all' && card.dataset.releaseTag !== tag;
-      if (!card.hidden && !still) card.animate(ENTER, { duration: 220, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
-    });
-  }
+  import { showReleaseLanes } from '../lib/releaseFilterMotion';
 
   function init() {
     document.querySelectorAll<HTMLElement>('[data-release-cards]').forEach((root) => {
-      if (root.dataset.bound) return;
+      const list = root.querySelector<HTMLElement>('[data-release-lanes]');
+      if (!list || root.dataset.bound) return;
       root.dataset.bound = 'true';
       root.querySelectorAll<HTMLButtonElement>('[data-release-filter]').forEach((option) => {
-        option.addEventListener('click', () => pick(root, option));
+        option.addEventListener('click', () => {
+          if (option.getAttribute('aria-pressed') === 'true') return;
+          root.querySelectorAll('[data-release-filter]').forEach((other) => other.setAttribute('aria-pressed', String(other === option)));
+          void showReleaseLanes(list, option.dataset.releaseFilter ?? 'all');
+        });
       });
     });
   }

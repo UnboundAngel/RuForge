@@ -1,0 +1,92 @@
+/* Changelog groups on the shared parts tray: each group a lifted card, its tray one tone above it. */
+
+.release-groups {
+  display: grid;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.release-group {
+  border: 1px solid var(--color-rf-border);
+  border-radius: 18px;
+  background: var(--color-rf-raised);
+  box-shadow: 0 14px 32px -18px rgb(var(--rf-bg-rgb) / 0.9);
+}
+
+.release-group > .rf-parts-group > .rf-parts-toggle {
+  align-items: center;
+  padding: 1rem 1.25rem;
+}
+
+.release-group .rf-parts-tray {
+  --rf-tray: var(--color-rf-raised-hover);
+}
+
+.release-group__headline {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  color: var(--color-rf-text);
+}
+
+.release-group__headline svg {
+  flex: none;
+  color: var(--color-rf-accent);
+}
+
+.release-lane--under-the-hood .release-group__headline svg {
+  color: var(--color-rf-text-muted);
+}
+
+.release-group .rf-parts-title {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* Lines are written to follow "Area:", so under a headline they need their own capital. */
+.release-group__text {
+  display: block;
+}
+
+.release-group__text::first-letter {
+  text-transform: uppercase;
+}
+
+.release-group__text .release-path,
+.release-group__text .release-lane__line-area {
+  font-weight: 700;
+}
+
+.release-group__kind {
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.release-group__kind--add {
+  color: var(--color-rf-add);
+}
+
+.release-group__kind--fix {
+  color: var(--color-rf-fix);
+}
+
+.release-group .rf-parts-group--compact > .rf-parts-toggle {
+  padding: 0.875rem 1rem;
+}
+
+.release-group .rf-parts-group--compact .rf-parts-tray {
+  margin: 0 0.5rem 0.5rem;
+}
+
+.release-group .rf-parts-group--compact .rf-parts-row {
+  padding-left: 2.5rem;
+}

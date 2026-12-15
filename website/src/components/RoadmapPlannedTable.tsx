@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import { AREA_ICON } from './RoadmapReadySection';
-import { Chevron, PriorityGauge } from './RoadmapGlyphs';
+import { PriorityGauge } from './RoadmapGlyphs';
 import { PRIORITY_RANK, priorityLabel, type RoadmapItem } from '../lib/roadmapFieldNotes';
-import { partsPanelId, RoadmapPartsTray } from './RoadmapPartsList';
+import { PartsCount, PartsTray, partsPanelId } from './PartsTray';
+import { roadmapParts, roadmapTrayClass } from './RoadmapPartsList';
 
 type PlannedSort = 'priority' | 'area';
 
@@ -70,7 +71,7 @@ function PriorityCell({ item }: { item: RoadmapItem }) {
 
 function PlannedParentRows({ item }: { item: RoadmapItem }) {
   const [open, setOpen] = useState(false);
-  const parts = item.children ?? [];
+  const parts = roadmapParts(item);
   const panelId = partsPanelId('roadmap-parts', item.title);
 
   return (
@@ -79,16 +80,13 @@ function PlannedParentRows({ item }: { item: RoadmapItem }) {
         <td className="rf-roadmap-table-title">
           <button
             type="button"
-            className="rf-roadmap-parts-toggle"
+            className="rf-parts-toggle"
             aria-expanded={open}
             aria-controls={panelId}
             onClick={() => setOpen((o) => !o)}
           >
             <span>{item.title}</span>
-            <span className="rf-roadmap-parts-count">
-              {parts.length} parts
-              <Chevron open={open} />
-            </span>
+            <PartsCount count={parts.length} noun="parts" open={open} />
           </button>
         </td>
         <td className={`rf-roadmap-table-area rf-roadmap-ready--${item.area.toLowerCase()}`}>
@@ -100,7 +98,7 @@ function PlannedParentRows({ item }: { item: RoadmapItem }) {
       </tr>
       <tr className="rf-roadmap-table-parts">
         <td colSpan={3}>
-          <RoadmapPartsTray parent={item} open={open} id={panelId} />
+          <PartsTray parts={parts} open={open} id={panelId} className={roadmapTrayClass(item)} />
         </td>
       </tr>
     </>

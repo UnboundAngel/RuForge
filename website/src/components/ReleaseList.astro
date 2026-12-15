@@ -39,7 +39,7 @@ const formatDate = (date: Date) =>
         </header>
 
         <div class="release__body">
-          <ReleaseChanges additions={upcoming.additions} fixes={upcoming.fixes} groups={upcoming.groups} compact={compact} />
+          <ReleaseChanges additions={upcoming.additions} fixes={upcoming.fixes} groups={upcoming.groups} compact={compact} idPrefix="upcoming" />
         </div>
       </article>
     )
@@ -80,7 +80,7 @@ const formatDate = (date: Date) =>
           </header>
 
           <div class="release__body">
-            <ReleaseChanges additions={additions} fixes={fixes} groups={groups} compact={compact} />
+            <ReleaseChanges additions={additions} fixes={fixes} groups={groups} compact={compact} idPrefix={`v${version}`} />
           </div>
         </article>
       );
