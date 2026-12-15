@@ -56,51 +56,37 @@
 
 .rf-roadmap-parts-tray {
   --rf-tray: color-mix(in srgb, var(--color-rf-text) 6%, var(--color-rf-surface));
-  /* Solid, not translucent: the trunk and elbows overlap, and alpha would darken every joint. */
-  --rf-branch: color-mix(in srgb, var(--rf-chip) 92%, var(--color-rf-text));
-  --rf-branch-w: 3px;
-  --rf-branch-r: 1rem;
-  --rf-trunk-x: 0.75rem;
-  --rf-branch-end: 2.5rem;
-  /* How far the stem rises above the tray, into the parent row, so the tree hangs off the parent. */
-  --rf-stem-rise: 0.625rem;
+  /* The muted text gray, faint: the lines are structure and stay quieter than the titles.
+     It is translucent, so trunk, elbow and branch meet edge to edge and never overlap. */
+  --rf-branch: rgb(var(--rf-muted-rgb) / 0.28);
+  --rf-branch-w: 1.5px;
+  --rf-branch-r: 0.75rem;
+  --rf-trunk-x: 0.625rem;
+  --rf-branch-end: 1.875rem;
   --rf-tray-pad-top: 0.5rem;
   /* Tray edge (1rem margin + 1rem padding) to the priority column's gauge: 10rem - 2rem - 1.25rem. */
   --rf-parts-marker-col: 6.75rem;
-  /* The top margin is the stem's room: the panel clips overflow, so the stem rises through this gap. */
-  margin: var(--rf-stem-rise) 1rem 1rem;
-  padding: var(--rf-tray-pad-top) 1rem 0.625rem 0.75rem;
+  margin: 0 1rem 1rem;
+  padding: var(--rf-tray-pad-top) 1rem 0.5rem 0.75rem;
   border-radius: 14px;
   background: var(--rf-tray);
 }
 
 .rf-roadmap-parts-list {
-  position: relative;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* The trunk enters from the tray's top edge, so it reads as growing out of the parent row above. */
-.rf-roadmap-parts-list::before {
-  content: '';
-  position: absolute;
-  left: var(--rf-trunk-x);
-  top: calc(-1 * (var(--rf-tray-pad-top) + var(--rf-stem-rise)));
-  width: var(--rf-branch-w);
-  height: calc(var(--rf-tray-pad-top) + var(--rf-stem-rise) + 1px);
-  border-radius: 999px 999px 0 0;
-  background: var(--rf-branch);
-}
-
 .rf-roadmap-parts-row {
-  --rf-node-y: 1.125rem;
+  /* Row top padding plus half the title's first line (0.875rem at line-height 1.4). */
+  --rf-node-y: calc(0.5rem + 0.6125rem);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto var(--rf-parts-marker-col);
   align-items: start;
   column-gap: 0.875rem;
-  padding: 0.5rem 0 0.5rem calc(var(--rf-branch-end) + 0.625rem);
+  padding: 0.5rem 0 0.5rem calc(var(--rf-branch-end) + 0.5rem);
 }
 
 /* Trunk segment, drawn per row so it stretches with wrapped titles. */
@@ -108,7 +94,7 @@
   content: '';
   position: absolute;
   left: var(--rf-trunk-x);
-  top: 0;
+  top: calc(var(--rf-node-y) + var(--rf-branch-w) / 2);
   bottom: 0;
   width: var(--rf-branch-w);
   background: var(--rf-branch);
@@ -119,7 +105,7 @@
   display: none;
 }
 
-/* Rounded elbow from the trunk into the branch; its bottom border is centered on the title's first line. */
+/* The curl from the trunk into the part; its bottom border is centered on the title's first line. */
 .rf-roadmap-parts-row::after {
   content: '';
   position: absolute;
@@ -133,14 +119,20 @@
   border-bottom-left-radius: var(--rf-branch-r);
 }
 
+/* The line starts at the tray's top edge, right under the parent row, not a padding's width below it. */
+.rf-roadmap-parts-row:first-child::after {
+  top: calc(-1 * var(--rf-tray-pad-top));
+  height: calc(var(--rf-tray-pad-top) + var(--rf-node-y) + var(--rf-branch-w) / 2);
+}
+
 /* The branch's straight run, a pill so its tip ends round instead of cut square. */
 .rf-roadmap-parts-branch {
   position: absolute;
-  left: calc(var(--rf-trunk-x) + var(--rf-branch-r) - var(--rf-branch-w));
+  left: calc(var(--rf-trunk-x) + var(--rf-branch-r));
   top: calc(var(--rf-node-y) - var(--rf-branch-w) / 2);
-  width: calc(var(--rf-branch-end) - var(--rf-trunk-x) - var(--rf-branch-r) + var(--rf-branch-w));
+  width: calc(var(--rf-branch-end) - var(--rf-trunk-x) - var(--rf-branch-r));
   height: var(--rf-branch-w);
-  border-radius: 999px;
+  border-radius: 0 999px 999px 0;
   background: var(--rf-branch);
 }
 
@@ -164,11 +156,12 @@
   color: var(--rf-chip);
 }
 
-/* 2.5px: the priority column's 1px border, then 1.5px to center the 12px marker under the parent's 15px gauge. */
+/* Top: centers the 12px marker on the title's first line, the same line the branch meets.
+   2.5px: the priority column's 1px border, then 1.5px to center the marker under the parent's 15px gauge. */
 .rf-roadmap-parts-priority {
   grid-column: 3;
   display: inline-flex;
-  margin: 0.1875rem 0 0 2.5px;
+  margin: calc((1.225rem - 12px) / 2) 0 0 2.5px;
 }
 
 .rf-roadmap-m-parts {
@@ -194,12 +187,11 @@
 
 .rf-roadmap-m-parts .rf-roadmap-parts-tray {
   --rf-parts-marker-col: auto;
-  --rf-tray-pad-top: 0.375rem;
   --rf-trunk-x: 0.5rem;
-  --rf-branch-end: 1.875rem;
-  --rf-stem-rise: 0.5rem;
-  margin: var(--rf-stem-rise) 0 0;
-  padding: var(--rf-tray-pad-top) 0.875rem 0.5rem 0.5rem;
+  --rf-branch-end: 1.75rem;
+  --rf-tray-pad-top: 0.375rem;
+  margin: 0.375rem 0 0;
+  padding: var(--rf-tray-pad-top) 0.875rem 0.375rem 0.5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

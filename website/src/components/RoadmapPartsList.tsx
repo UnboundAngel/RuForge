@@ -10,7 +10,7 @@ export function partsPanelId(prefix: string, title: string): string {
   return `${prefix}-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
 }
 
-/** The parts of a planned item: a tray under the parent, each part on its own branch off a trunk in the parent's area color. */
+/** The parts of a planned item: a tray under the parent, one quiet line running down it that curls into each part. */
 export function RoadmapPartsTray({
   parent,
   open,
