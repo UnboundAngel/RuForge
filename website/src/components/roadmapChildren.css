@@ -56,84 +56,50 @@
 
 .rf-roadmap-parts-tray {
   --rf-tray: color-mix(in srgb, var(--color-rf-text) 6%, var(--color-rf-surface));
-  /* The muted text gray, faint: the lines are structure and stay quieter than the titles.
-     It is translucent, so trunk, elbow and branch meet edge to edge and never overlap. */
-  --rf-branch: rgb(var(--rf-muted-rgb) / 0.28);
-  --rf-branch-w: 1.5px;
-  --rf-branch-r: 0.75rem;
-  --rf-trunk-x: 0.625rem;
-  --rf-branch-end: 1.875rem;
   --rf-tray-pad-top: 0.5rem;
+  --rf-tray-pad-left: 0.75rem;
   /* Tray edge (1rem margin + 1rem padding) to the priority column's gauge: 10rem - 2rem - 1.25rem. */
   --rf-parts-marker-col: 6.75rem;
+  position: relative;
   margin: 0 1rem 1rem;
-  padding: var(--rf-tray-pad-top) 1rem 0.5rem 0.75rem;
+  padding: var(--rf-tray-pad-top) 1rem 0.5rem var(--rf-tray-pad-left);
   border-radius: 14px;
   background: var(--rf-tray);
 }
 
+/* One unbroken soft gray line drawn over the list; RoadmapPartsTreeLine works in the list's own coordinates. */
+.rf-roadmap-parts-line {
+  position: absolute;
+  top: var(--rf-tray-pad-top);
+  left: var(--rf-tray-pad-left);
+  width: 3rem;
+  height: calc(100% - var(--rf-tray-pad-top));
+  overflow: visible;
+  pointer-events: none;
+}
+
+.rf-roadmap-parts-line path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--color-rf-text-muted) 30%, var(--rf-tray));
+  stroke-width: 4px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .rf-roadmap-parts-list {
+  position: relative;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* Rows center their contents so the loop, the title block and the priority marker share one middle. */
 .rf-roadmap-parts-row {
-  /* Row top padding plus half the title's first line (0.875rem at line-height 1.4). */
-  --rf-node-y: calc(0.5rem + 0.6125rem);
-  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto var(--rf-parts-marker-col);
-  align-items: start;
+  align-items: center;
   column-gap: 0.875rem;
-  padding: 0.5rem 0 0.5rem calc(var(--rf-branch-end) + 0.5rem);
-}
-
-/* Trunk segment, drawn per row so it stretches with wrapped titles. */
-.rf-roadmap-parts-row::before {
-  content: '';
-  position: absolute;
-  left: var(--rf-trunk-x);
-  top: calc(var(--rf-node-y) + var(--rf-branch-w) / 2);
-  bottom: 0;
-  width: var(--rf-branch-w);
-  background: var(--rf-branch);
-}
-
-/* The last part has no trunk below it: its elbow is where the tree ends. */
-.rf-roadmap-parts-row:last-child::before {
-  display: none;
-}
-
-/* The curl from the trunk into the part; its bottom border is centered on the title's first line. */
-.rf-roadmap-parts-row::after {
-  content: '';
-  position: absolute;
-  left: var(--rf-trunk-x);
-  top: 0;
-  box-sizing: border-box;
-  width: var(--rf-branch-r);
-  height: calc(var(--rf-node-y) + var(--rf-branch-w) / 2);
-  border-left: var(--rf-branch-w) solid var(--rf-branch);
-  border-bottom: var(--rf-branch-w) solid var(--rf-branch);
-  border-bottom-left-radius: var(--rf-branch-r);
-}
-
-/* The line starts at the tray's top edge, right under the parent row, not a padding's width below it. */
-.rf-roadmap-parts-row:first-child::after {
-  top: calc(-1 * var(--rf-tray-pad-top));
-  height: calc(var(--rf-tray-pad-top) + var(--rf-node-y) + var(--rf-branch-w) / 2);
-}
-
-/* The branch's straight run, a pill so its tip ends round instead of cut square. */
-.rf-roadmap-parts-branch {
-  position: absolute;
-  left: calc(var(--rf-trunk-x) + var(--rf-branch-r));
-  top: calc(var(--rf-node-y) - var(--rf-branch-w) / 2);
-  width: calc(var(--rf-branch-end) - var(--rf-trunk-x) - var(--rf-branch-r));
-  height: var(--rf-branch-w);
-  border-radius: 0 999px 999px 0;
-  background: var(--rf-branch);
+  padding: 0.5625rem 0 0.5625rem 2.875rem;
 }
 
 .rf-roadmap-parts-title {
@@ -147,7 +113,6 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3125rem;
-  margin-top: 0.1875rem;
   font-size: 0.625rem;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -156,12 +121,11 @@
   color: var(--rf-chip);
 }
 
-/* Top: centers the 12px marker on the title's first line, the same line the branch meets.
-   2.5px: the priority column's 1px border, then 1.5px to center the marker under the parent's 15px gauge. */
+/* 2.5px: the priority column's 1px border, then 1.5px to center the marker under the parent's 15px gauge. */
 .rf-roadmap-parts-priority {
   grid-column: 3;
   display: inline-flex;
-  margin: calc((1.225rem - 12px) / 2) 0 0 2.5px;
+  margin-left: 2.5px;
 }
 
 .rf-roadmap-m-parts {
@@ -187,11 +151,10 @@
 
 .rf-roadmap-m-parts .rf-roadmap-parts-tray {
   --rf-parts-marker-col: auto;
-  --rf-trunk-x: 0.5rem;
-  --rf-branch-end: 1.75rem;
   --rf-tray-pad-top: 0.375rem;
+  --rf-tray-pad-left: 0.5rem;
   margin: 0.375rem 0 0;
-  padding: var(--rf-tray-pad-top) 0.875rem 0.375rem 0.5rem;
+  padding: var(--rf-tray-pad-top) 0.875rem 0.375rem var(--rf-tray-pad-left);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Chevron, PriorityGauge } from './RoadmapGlyphs';
 import { AREA_ICON } from './RoadmapReadySection';
+import { RoadmapPartsTreeLine } from './RoadmapPartsTreeLine';
 import { priorityLabel, type RoadmapItem } from '../lib/roadmapFieldNotes';
 import './roadmapChildren.css';
 
@@ -10,7 +11,7 @@ export function partsPanelId(prefix: string, title: string): string {
   return `${prefix}-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
 }
 
-/** The parts of a planned item: a tray under the parent, one quiet line running down it that curls into each part. */
+/** The parts of a planned item: a tray under the parent, one soft gray line running down it that loops past each part. */
 export function RoadmapPartsTray({
   parent,
   open,
@@ -25,12 +26,12 @@ export function RoadmapPartsTray({
     <div className={`rf-roadmap-shipped-panel${open ? ' is-expanded' : ''}`} id={id}>
       <div className="rf-roadmap-shipped-panel-inner">
         <div className={`rf-roadmap-parts-tray rf-roadmap-ready--${parent.area.toLowerCase()}`} inert={!open || undefined}>
+          <RoadmapPartsTreeLine />
           <ul className="rf-roadmap-parts-list">
             {parts.map((part) => {
               const Icon = AREA_ICON[part.area];
               return (
                 <li key={part.title} className="rf-roadmap-parts-row">
-                  <span className="rf-roadmap-parts-branch" aria-hidden="true" />
                   <span className="rf-roadmap-parts-title">{part.title}</span>
                   {/* Parts share the parent's area; only one that strays from it says so. */}
                   {part.area !== parent.area && (
