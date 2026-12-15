@@ -32,7 +32,7 @@ const others = COMPARE_PAGES.filter((p) => p.slug !== page.slug);
         <ol>
           <li><a href="/">Home</a></li>
           <li aria-hidden="true">/</li>
-          <li><a href="/compare">Compare</a></li>
+          <li><a href="/compare/">Compare</a></li>
           <li aria-hidden="true">/</li>
           <li class="cmp-page__breadcrumb-current">{page.name}</li>
         </ol>
@@ -40,7 +40,7 @@ const others = COMPARE_PAGES.filter((p) => p.slug !== page.slug);
       <h1 class="cmp-page__title">RuForge vs {page.name}</h1>
       <p class="cmp-page__desc">{page.description}</p>
       <div class="cmp-page__cta">
-        <CompareCta page={page} downloadHref="/download?start=1" />
+        <CompareCta page={page} downloadHref="/download/?start=1" />
       </div>
     </div>
     <div class="cmp-page__anchor">
@@ -68,7 +68,7 @@ const others = COMPARE_PAGES.filter((p) => p.slug !== page.slug);
         <a class="rf-inline-link" href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a>{i < page.sources.length - 1 ? ', ' : '.'}
       </>
     ))}
-    {' '}RuForge facts come from the <a class="rf-inline-link" href="/features/all">feature list</a>.
+    {' '}RuForge facts come from the <a class="rf-inline-link" href="/features/all/">feature list</a>.
   </p>
 
   <footer class="cmp-page__footer">

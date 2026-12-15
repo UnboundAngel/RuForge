@@ -89,7 +89,7 @@ export const NAV_MENU_CONFIG: Record<NavSectionId, NavMenuConfig> = {
         slug: 'all',
         title: 'All features',
         subtitle: 'Everything RuForge does, on one page.',
-        href: '/features',
+        href: '/features/',
         image: '',
         variant: 'hero',
         shadowColor: 'rgba(130, 130, 130, 1)',
@@ -145,7 +145,7 @@ export const NAV_MENU_CONFIG: Record<NavSectionId, NavMenuConfig> = {
     featured: [
       {
         slug: 'library-folders',
-        href: '/docs/library-folders',
+        href: '/docs/library-folders/',
         title: 'Your library',
         subtitle: 'Where files save, adding folders',
         image: '/tutorials/playlists.webp',

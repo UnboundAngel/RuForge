@@ -39,7 +39,7 @@ const logoImage = await getImage({ src: ruforgeLogo, width: 64 });
               {section.pages.map((page) => (
                 <li class="-mx-2">
                   <a
-                    href={page.externalHref || `/m/docs/${page.slug}`}
+                    href={page.externalHref || `/m/docs/${page.slug}/`}
                     class="rf-m-link flex min-h-[40px] items-center justify-between gap-3 rounded-lg px-2 py-2.5 text-[15px] text-rf-text-muted no-underline"
                     target={page.externalHref?.startsWith('http') ? '_blank' : undefined}
                   >
@@ -57,7 +57,7 @@ const logoImage = await getImage({ src: ruforgeLogo, width: 64 });
     </ul>
 
     <h2 class="mb-3 mt-10 text-sm font-semibold text-rf-text-muted/70">Under the hood</h2>
-    <MobileRow href="/m/docs/built-with" title="Built with" meta="How RuForge uses each tool it is built on" />
+    <MobileRow href="/m/docs/built-with/" title="Built with" meta="How RuForge uses each tool it is built on" />
   </main>
 
   <MobileFooter />

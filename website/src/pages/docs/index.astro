@@ -24,7 +24,7 @@ import { DOCS_TREE } from '../../lib/docsTree';
               {section.pages.slice(0, 4).map((page) => (
                 <li>
                   <a
-                    href={page.externalHref || `/docs/${page.slug}`}
+                    href={page.externalHref || `/docs/${page.slug}/`}
                     class="docs-home__card-link"
                     target={page.externalHref?.startsWith('http') ? '_blank' : undefined}
                   >

@@ -21,6 +21,8 @@ interface Props {
   jsonLd?: object | object[];
   /** Transient pages (polls) that search engines should skip. */
   noindex?: boolean;
+  /** Served at every missing URL, so it must not claim an address of its own. */
+  notFound?: boolean;
 }
 
 const {
@@ -31,6 +33,7 @@ const {
   canonicalUrl,
   jsonLd,
   noindex = false,
+  notFound = false,
 } = Astro.props;
 const pageTitle =
   title === SITE.name || title.includes(SITE.name) ? title : `${title} · ${SITE.name}`;
@@ -53,11 +56,12 @@ const mobileAlternateUrl = new URL('/m' + Astro.url.pathname, Astro.site).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex,nofollow" />}
-    <link rel="canonical" href={computedCanonical} />
-    <link rel="alternate" media="only screen and (max-width: 768px)" href={mobileAlternateUrl} />
+    {notFound && <meta name="robots" content="noindex" />}
+    {!notFound && <link rel="canonical" href={computedCanonical} />}
+    {!notFound && <link rel="alternate" media="only screen and (max-width: 768px)" href={mobileAlternateUrl} />}
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={computedCanonical} />
+    {!notFound && <meta property="og:url" content={computedCanonical} />}
     <meta property="og:image" content={SITE.ogImage} />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -85,9 +89,11 @@ const mobileAlternateUrl = new URL('/m' + Astro.url.pathname, Astro.site).href;
         var ua = navigator.userAgent;
         if (/Googlebot|Google-InspectionTool|GoogleOther|Storebot-Google|AdsBot-Google|Chrome-Lighthouse|bingbot|Baiduspider|YandexBot|DuckDuckBot|Slurp|OAI-SearchBot|ChatGPT-User|GPTBot|PerplexityBot|ClaudeBot|Claude-User|Applebot/i.test(ua)) return;
         if (!/Mobi|Android|iPhone|iPad|iPod/i.test(ua) || window.innerWidth >= 768) return;
-        var p = location.pathname.replace(/\/+$/, '') || '/';
+        var p = location.pathname;
         if (p.startsWith('/m/') || p === '/m') return;
-        location.replace('/m' + p);
+        // Mobile pages live at /m/path/; landing on /m/path would cost a second redirect.
+        if (!p.endsWith('/')) p += '/';
+        location.replace('/m' + p + location.search + location.hash);
       })();
     </script>
     {import.meta.env.PROD && (

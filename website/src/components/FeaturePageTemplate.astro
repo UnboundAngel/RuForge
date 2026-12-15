@@ -31,7 +31,7 @@ const { title, heading, description, sections } = Astro.props;
       <ol>
         <li><a href="/">Home</a></li>
         <li aria-hidden="true">/</li>
-        <li><a href="/features">Features</a></li>
+        <li><a href="/features/">Features</a></li>
         <li aria-hidden="true">/</li>
         <li class="feature-page__breadcrumb-current">{title}</li>
       </ol>
@@ -87,11 +87,11 @@ const { title, heading, description, sections } = Astro.props;
   </div>
 
   <footer class="feature-page__footer">
-    <a href="/features" class="feature-page__back">
+    <a href="/features/" class="feature-page__back">
       <Icon name="chevron-left" size={16} />
       All features
     </a>
-    <a href="/download?start=1" class="rf-btn no-underline">
+    <a href="/download/?start=1" class="rf-btn no-underline">
       <Icon name="download" size={16} class="text-rf-bg" />
       Download RuForge
     </a>

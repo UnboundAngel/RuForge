@@ -187,7 +187,7 @@ function sectionId(heading: string): string {
               ) : (
                 <p class="docs-content__placeholder">
                   Full write-up for this section is coming soon. If you need help now, check{' '}
-                  <a href="/docs/common-issues">Troubleshooting</a>{' '}
+                  <a href="/docs/common-issues/">Troubleshooting</a>{' '}
                   or ask on{' '}
                   <a href={SITE.discussions} target="_blank" rel="noopener noreferrer">
                     GitHub Discussions
@@ -209,13 +209,13 @@ function sectionId(heading: string): string {
     {(prev || next) && (
       <nav class="docs-nav-footer" aria-label="Page navigation">
         {prev ? (
-          <a href={`/docs/${prev.slug}`} class="docs-nav-footer__link docs-nav-footer__prev">
+          <a href={`/docs/${prev.slug}/`} class="docs-nav-footer__link docs-nav-footer__prev">
             <span class="docs-nav-footer__direction">Previous</span>
             <span class="docs-nav-footer__title">{prev.title}</span>
           </a>
         ) : <div />}
         {next ? (
-          <a href={`/docs/${next.slug}`} class="docs-nav-footer__link docs-nav-footer__next">
+          <a href={`/docs/${next.slug}/`} class="docs-nav-footer__link docs-nav-footer__next">
             <span class="docs-nav-footer__direction">Next</span>
             <span class="docs-nav-footer__title">{next.title}</span>
           </a>

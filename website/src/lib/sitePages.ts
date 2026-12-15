@@ -89,21 +89,21 @@ export const NAV_SECTIONS: NavSection[] = [
         title: 'About RuForge',
         description: 'What RuForge is, what it is built on, and why it runs on Windows.',
         outline: [],
-        externalHref: '/docs/about',
+        externalHref: '/docs/about/',
       },
       {
         slug: 'changelog',
         title: 'Changelog',
         description: 'Release history and version notes.',
         outline: [],
-        externalHref: '/changelog',
+        externalHref: '/changelog/',
       },
       {
         slug: 'roadmap',
         title: 'Roadmap',
         description: 'Public feature tracker and priorities.',
         outline: [],
-        externalHref: '/roadmap',
+        externalHref: '/roadmap/',
       },
       {
         slug: 'releases',
@@ -117,21 +117,21 @@ export const NAV_SECTIONS: NavSection[] = [
         title: 'Open source',
         description: 'The Apache-2.0 license, the source code, and the open projects inside RuForge.',
         outline: [],
-        externalHref: '/docs/open-source',
+        externalHref: '/docs/open-source/',
       },
       {
         slug: 'security',
         title: 'Security and privacy',
         description: 'What stays on your PC, what goes out and why, and how updates stay safe.',
         outline: [],
-        externalHref: '/docs/security-and-privacy',
+        externalHref: '/docs/security-and-privacy/',
       },
       {
         slug: 'legal',
         title: 'Legal',
         description: 'Privacy, terms, and legal notice.',
         outline: [],
-        externalHref: '/legal',
+        externalHref: '/legal/',
       },
     ],
   },
@@ -145,49 +145,49 @@ export const NAV_SECTIONS: NavSection[] = [
         title: 'Install and update',
         description: 'What you need, how to install, and how updates work.',
         outline: [],
-        externalHref: '/docs/install',
+        externalHref: '/docs/install/',
       },
       {
         slug: 'first-download',
         title: 'Your first download',
         description: 'Paste a link, pick video or audio, and find the file after.',
         outline: [],
-        externalHref: '/docs/first-download',
+        externalHref: '/docs/first-download/',
       },
       {
         slug: 'library-paths',
         title: 'Library folders',
         description: 'Where downloads save, and how to add folders you already have.',
         outline: [],
-        externalHref: '/docs/library-folders',
+        externalHref: '/docs/library-folders/',
       },
       {
         slug: 'formats',
         title: 'Formats and quality',
         description: 'Video quality, audio formats, subtitles, and the files saved with each download.',
         outline: [],
-        externalHref: '/docs/formats-and-quality',
+        externalHref: '/docs/formats-and-quality/',
       },
       {
         slug: 'cookies-ytdlp',
         title: 'yt-dlp and cookies',
         description: 'Download videos that need a sign-in, and keep the downloader up to date.',
         outline: [],
-        externalHref: '/docs/cookies-and-ytdlp',
+        externalHref: '/docs/cookies-and-ytdlp/',
       },
       {
         slug: 'compare',
         title: 'Compare',
         description: 'RuForge next to Parabolic, Tartube, and 4K Video Downloader.',
         outline: [],
-        externalHref: '/compare',
+        externalHref: '/compare/',
       },
       {
         slug: 'faq',
         title: 'FAQ',
         description: 'Quick answers about cost, accounts, downloads, updates, and your data.',
         outline: [],
-        externalHref: '/docs/faq',
+        externalHref: '/docs/faq/',
       },
     ],
   },
@@ -201,28 +201,28 @@ export const NAV_SECTIONS: NavSection[] = [
         title: 'Troubleshooting',
         description: 'Fix downloads that stall or fail, sign-in errors, and missing files.',
         outline: [],
-        externalHref: '/docs/common-issues',
+        externalHref: '/docs/common-issues/',
       },
       {
         slug: 'report-bug',
         title: 'Report a bug',
         description: 'What to include so the problem can be found and fixed.',
         outline: [],
-        externalHref: '/docs/report-a-bug',
+        externalHref: '/docs/report-a-bug/',
       },
       {
         slug: 'known-limitations',
         title: 'Known limitations',
         description: 'What RuForge does not do yet, so you know before you hit it.',
         outline: [],
-        externalHref: '/docs/known-limitations',
+        externalHref: '/docs/known-limitations/',
       },
       {
         slug: 'contact',
         title: 'Contact and community',
         description: 'Where to ask questions, share ideas, and report security issues.',
         outline: [],
-        externalHref: '/docs/contact',
+        externalHref: '/docs/contact/',
       },
     ],
   },
@@ -236,7 +236,7 @@ export const NAV_SECTIONS: NavSection[] = [
         title: 'Documentation',
         description: 'Guides, reference, and troubleshooting for every feature.',
         outline: [],
-        externalHref: '/docs',
+        externalHref: '/docs/',
       },
       {
         slug: 'built-with',
@@ -244,49 +244,49 @@ export const NAV_SECTIONS: NavSection[] = [
         description:
           'How RuForge uses YouTube, yt-dlp, Tauri, React, and the rest of the stack.',
         outline: [],
-        externalHref: '/docs/built-with',
+        externalHref: '/docs/built-with/',
       },
       {
         slug: 'getting-started',
         title: 'Getting started',
         description: 'Install RuForge, pick library folders, and download your first video.',
         outline: [],
-        externalHref: '/docs/install',
+        externalHref: '/docs/install/',
       },
       {
         slug: 'settings',
         title: 'Settings reference',
         description: 'Downloads, playback, paths, debugging, and SponsorBlock options.',
         outline: [],
-        externalHref: '/docs/general',
+        externalHref: '/docs/general/',
       },
       {
         slug: 'download-options',
         title: 'Download options',
         description: 'Formats, audio-only, cookies, auto previews, and queue behavior.',
         outline: [],
-        externalHref: '/docs/formats-and-quality',
+        externalHref: '/docs/formats-and-quality/',
       },
       {
         slug: 'sponsorblock-settings',
         title: 'SponsorBlock settings',
         description: 'Categories, learning, privacy hash fetch, and sidecar files.',
         outline: [],
-        externalHref: '/docs/sponsorblock-settings',
+        externalHref: '/docs/sponsorblock-settings/',
       },
       {
         slug: 'build-from-source',
         title: 'Build from source',
         description: 'Clone, npm, Tauri dev, and signed Windows build notes.',
         outline: [],
-        externalHref: '/docs/build-from-source',
+        externalHref: '/docs/build-from-source/',
       },
       {
         slug: 'contributing',
         title: 'Contributing',
         description: 'Code style, Shipped log, and release expectations for contributors.',
         outline: [],
-        externalHref: '/docs/contributing-guide',
+        externalHref: '/docs/contributing-guide/',
       },
     ],
   },
@@ -303,9 +303,9 @@ export function getNavSection(id: NavSectionId): NavSection {
 export function pageHref(sectionId: NavSectionId, slug: string): string {
   const section = getNavSection(sectionId);
   const page = section.pages.find((p) => p.slug === slug);
-  if (!page) return `/${sectionId}`;
+  if (!page) return `/${sectionId}/`;
   if (page.externalHref) return page.externalHref;
-  return `/${sectionId}/${slug}`;
+  return `/${sectionId}/${slug}/`;
 }
 
 export function getStaticPagePaths(): { section: NavSectionId; slug: string }[] {
@@ -335,5 +335,5 @@ export function isNavPathActive(pathname: string, sectionId: NavSectionId, slug?
   if (slug) {
     return pathname === pageHref(sectionId, slug);
   }
-  return pathname === `/${sectionId}` || pathname.startsWith(`/${sectionId}/`);
+  return pathname.startsWith(`/${sectionId}/`);
 }

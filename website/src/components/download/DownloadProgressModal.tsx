@@ -190,7 +190,7 @@ function PostDownloadSteps({
       )}
 
       <div className="rf-dl-post-links">
-        <a href="/changelog">Changelog</a>
+        <a href="/changelog/">Changelog</a>
         <span className="rf-dl-post-dot" aria-hidden>&middot;</span>
         <a href={`${SITE.releases}/tag/v${version}`}>v{version} notes</a>
         <span className="rf-dl-post-dot" aria-hidden>&middot;</span>

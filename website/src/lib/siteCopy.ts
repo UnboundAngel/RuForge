@@ -27,7 +27,7 @@ export const LEGAL_INDEX = {
 export const SOURCE = {
   /** Short line for link lists (official links). */
   short: "The app's code and every release",
-  about: `RuForge is free, with no ads, accounts, or paid tier. The app's code is on GitHub under Apache-2.0, and the public copy is updated with every release. See <a href="/docs/open-source">Open source</a>.`,
+  about: `RuForge is free, with no ads, accounts, or paid tier. The app's code is on GitHub under Apache-2.0, and the public copy is updated with every release. See <a href="/docs/open-source/">Open source</a>.`,
   details: [
     `The app's code is on <a href="${SITE.github}">GitHub</a>. Every release there comes with the installer and its release notes.`,
     "I work in a private copy of the repo and update the public one with each release, so new features show up there once they ship, not while I'm still building them.",

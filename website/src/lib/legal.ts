@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { marked } from 'marked';
+import { withSlash } from './sitePath';
 
 const legalDir = fileURLToPath(new URL('../../../docs/ruforge/legal/', import.meta.url));
 
@@ -144,7 +145,7 @@ function addItemAnchors(filename: string, html: string): string {
 function styleLinks(html: string, mobile: boolean): string {
   const linkClass = mobile ? 'rf-inline-link rf-m-link' : 'rf-inline-link';
   return html.replace(/<a href="([^"]*)"/g, (_, href: string) => {
-    const target = mobile && href.startsWith('/legal') ? `/m${href}` : href;
+    const target = withSlash(mobile && href.startsWith('/legal') ? `/m${href}` : href);
     return `<a class="${linkClass}" href="${target}"`;
   });
 }

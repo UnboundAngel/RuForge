@@ -122,11 +122,17 @@ const apiRoots = existsSync(join(siteDir, 'functions', 'api')) ? ['/api/'] : [];
 const checkedLinks = new Set();
 for (const f of files.filter((n) => n.endsWith('.html'))) {
   const html = readFileSync(join(dist, f), 'utf8');
-  for (const m of html.matchAll(/\shref=["'](\/[^"'#?]*)/g)) {
+  for (const m of html.matchAll(/https?:\/\/www\.ruforge\.app[^"'<\s]*/g)) fail('www', `${m[0]} in /${f}; use ${ORIGIN}`);
+  for (const m of html.matchAll(/\shref=["'](?:https:\/\/ruforge\.app)?(\/[^"'#?]*)/g)) {
     const path = m[1];
     if (path.startsWith('//') || checkedLinks.has(path + '|' + f)) continue;
     checkedLinks.add(path + '|' + f);
     const clean = path.replace(/^\//, '');
+    // A page linked without its slash is a second address Google indexes on its own, splitting the page's ranking.
+    if (!path.endsWith('/') && !fileSet.has(clean) && routes.has(toRoute(path))) {
+      fail('slash', `${path} linked from /${f}; link ${toRoute(path)}`);
+      continue;
+    }
     if (fileSet.has(clean) || routes.has(toRoute(path)) || hasRedirect(path) || hasRedirect(toRoute(path))) continue;
     if (apiRoots.some((r) => path.startsWith(r))) continue;
     fail('link', `${path} linked from /${f} does not exist`);

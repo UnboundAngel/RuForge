@@ -5,9 +5,11 @@ import { SITE } from '../lib/site';
 interface Props {
   title?: string;
   description?: string;
+  /** Served at every missing URL, so it must not claim an address of its own. */
+  notFound?: boolean;
 }
 
-const { title = SITE.name, description = SITE.description } = Astro.props;
+const { title = SITE.name, description = SITE.description, notFound = false } = Astro.props;
 const pageTitle =
   title === SITE.name || title.includes(SITE.name) ? title : `${title} · ${SITE.name}`;
 
@@ -22,7 +24,7 @@ const canonicalUrl = new URL(desktopPathname, SITE.url).href;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
+    {notFound ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/patrick-hand/webfonts/patrick-hand-latin-400-normal.woff2" />
     <title>{pageTitle}</title>

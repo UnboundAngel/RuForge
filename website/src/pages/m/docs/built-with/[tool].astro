@@ -27,7 +27,7 @@ const slug = Astro.params.tool!;
 const page = findBuiltWithPage(slug);
 
 if (!page) {
-  return Astro.redirect('/m/docs/built-with');
+  return Astro.redirect('/m/docs/built-with/');
 }
 
 const logoImage = await getImage({ src: ruforgeLogo, width: 64 });
@@ -46,7 +46,7 @@ const resolvedSnippets = await Promise.all(
   <MobileHeader client:load logoSrc={logoImage.src} />
 
   <main class="pt-20 pb-12 px-5 min-h-screen">
-    <MobilePageHeader title={page.title} backHref="/m/docs/built-with" backLabel="Built with">
+    <MobilePageHeader title={page.title} backHref="/m/docs/built-with/"backLabel="Built with">
       <p class="rf-m-read mt-2 text-rf-text-muted/90">
         <InlineCodeText text={page.lead} />
       </p>

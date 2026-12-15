@@ -19,11 +19,11 @@ const logoImage = await getImage({ src: ruforgeLogo, width: 64 });
     <ul class="space-y-2">
       {COMPARE_PAGES.map((page) => (
         <li>
-          <MobileRow href={`/m/compare/${page.slug}`} title={`RuForge vs ${page.name}`} meta={page.priceLine} detail={page.blurb} />
+          <MobileRow href={`/m/compare/${page.slug}/`} title={`RuForge vs ${page.name}`} meta={page.priceLine} detail={page.blurb} />
         </li>
       ))}
       <li>
-        <MobileRow href="/m/compare/best-yt-dlp-gui" title={ROUNDUP.heading} meta="8 apps" detail={ROUNDUP.cardBlurb} />
+        <MobileRow href="/m/compare/best-yt-dlp-gui/" title={ROUNDUP.heading} meta="8 apps" detail={ROUNDUP.cardBlurb} />
       </li>
     </ul>
   </main>

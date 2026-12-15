@@ -82,11 +82,11 @@ export const DOCS_CONTENT: Record<string, DocsPageContent> = {
       ],
       bullets: [
         'RuForge opens on <strong>Videos</strong>, your library.',
-        'To download something, click <strong>Download</strong> in the left sidebar or press <kbd>Ctrl</kbd>+<kbd>D</kbd>. <a href="/docs/first-download">Your first download</a> walks through it.',
+        'To download something, click <strong>Download</strong> in the left sidebar or press <kbd>Ctrl</kbd>+<kbd>D</kbd>. <a href="/docs/first-download/">Your first download</a> walks through it.',
         'On first launch, RuForge asks to download its tools (yt-dlp, and ffmpeg for joining video and audio). A ring on the sidebar <strong>Download</strong> icon shows the progress. If you skip it, <strong>Download tools</strong> in <strong>Settings</strong> &gt; <strong>Updates</strong> gets them later.',
       ],
       paragraphs2: [
-        'Want your files somewhere else? <a href="/docs/library-folders">Library folders</a> shows how.',
+        'Want your files somewhere else? <a href="/docs/library-folders/">Library folders</a> shows how.',
       ],
     },
     Updates: {
@@ -364,13 +364,13 @@ export const DOCS_CONTENT: Record<string, DocsPageContent> = {
         ],
       },
       paragraphs2: [
-        'For anything else, the message comes straight from yt-dlp. <a href="/docs/cookies-and-ytdlp">Updating yt-dlp</a> fixes most of them.',
+        'For anything else, the message comes straight from yt-dlp. <a href="/docs/cookies-and-ytdlp/">Updating yt-dlp</a> fixes most of them.',
       ],
     },
     'The video needs you to sign in': {
       paragraphs: [
         'Age-restricted and members-only videos need your YouTube sign-in. Pick a cookie source above the <strong>Paste link</strong> box: <strong>Internal</strong> (sign in to Explorer first), a browser, or a <code>cookies.txt</code> file.',
-        '<a href="/docs/cookies-and-ytdlp">yt-dlp and cookies</a> walks through each one.',
+        '<a href="/docs/cookies-and-ytdlp/">yt-dlp and cookies</a> walks through each one.',
       ],
     },
     'Not enough storage': {
@@ -389,13 +389,13 @@ export const DOCS_CONTENT: Record<string, DocsPageContent> = {
         'On RuForge 0.4.0, rename uppercase extensions like <code>.MP4</code> to lowercase. From 0.5 both work.',
       ],
       paragraphs2: [
-        '<a href="/docs/library-folders">Library folders</a> has the details.',
+        '<a href="/docs/library-folders/">Library folders</a> has the details.',
       ],
     },
     'The app shows an error screen': {
       paragraphs: [
         'If you see <strong>uh oh.. something broke in the ui</strong>, click <strong>Reload app</strong>. That usually fixes it, and your library and downloads are safe.',
-        'If it keeps happening, open <strong>Error details</strong> and click <strong>Report</strong>. <a href="/docs/report-a-bug">Report a bug</a> explains what happens next.',
+        'If it keeps happening, open <strong>Error details</strong> and click <strong>Report</strong>. <a href="/docs/report-a-bug/">Report a bug</a> explains what happens next.',
       ],
     },
   },
@@ -407,8 +407,8 @@ export const DOCS_CONTENT: Record<string, DocsPageContent> = {
     'Before you report': {
       bullets: [
         'Update RuForge. The fix may already be out.',
-        'For download problems, update yt-dlp too. See <a href="/docs/cookies-and-ytdlp">yt-dlp and cookies</a>.',
-        'Check <a href="/docs/common-issues">Common issues</a> and <a href="/docs/known-limitations">Known limitations</a>.',
+        'For download problems, update yt-dlp too. See <a href="/docs/cookies-and-ytdlp/">yt-dlp and cookies</a>.',
+        'Check <a href="/docs/common-issues/">Common issues</a> and <a href="/docs/known-limitations/">Known limitations</a>.',
       ],
     },
     'What to include': {
@@ -443,7 +443,7 @@ export const DOCS_CONTENT: Record<string, DocsPageContent> = {
   'known-limitations': {
     'Windows only': {
       paragraphs: [
-        'RuForge runs on <strong>64-bit Windows 10 and 11</strong>. There are no Mac or Linux versions yet. Both are on the <a href="/roadmap">roadmap</a>.',
+        'RuForge runs on <strong>64-bit Windows 10 and 11</strong>. There are no Mac or Linux versions yet. Both are on the <a href="/roadmap/">roadmap</a>.',
       ],
     },
     'Made for YouTube': {
@@ -454,7 +454,7 @@ export const DOCS_CONTENT: Record<string, DocsPageContent> = {
     },
     'Signed-in videos need cookies': {
       paragraphs: [
-        'Age-restricted, members-only, and some private videos only download with your YouTube sign-in. See <a href="/docs/cookies-and-ytdlp">yt-dlp and cookies</a>.',
+        'Age-restricted, members-only, and some private videos only download with your YouTube sign-in. See <a href="/docs/cookies-and-ytdlp/">yt-dlp and cookies</a>.',
       ],
     },
     'Audio playback': {
@@ -475,12 +475,12 @@ export const DOCS_CONTENT: Record<string, DocsPageContent> = {
     },
     'Do I need a YouTube account?': {
       paragraphs: [
-        'No. Public videos download without signing in. You only need your sign-in for age-restricted or members-only videos. See <a href="/docs/cookies-and-ytdlp">yt-dlp and cookies</a>.',
+        'No. Public videos download without signing in. You only need your sign-in for age-restricted or members-only videos. See <a href="/docs/cookies-and-ytdlp/">yt-dlp and cookies</a>.',
       ],
     },
     'Where do my downloads go?': {
       paragraphs: [
-        'To <code>C:\\RuForge\\Media</code> by default. You can pick any folder instead. See <a href="/docs/library-folders">Library folders</a>.',
+        'To <code>C:\\RuForge\\Media</code> by default. You can pick any folder instead. See <a href="/docs/library-folders/">Library folders</a>.',
       ],
     },
     'Can I download whole playlists?': {
@@ -495,17 +495,17 @@ export const DOCS_CONTENT: Record<string, DocsPageContent> = {
     },
     'How do updates work?': {
       paragraphs: [
-        'RuForge checks for a new version when it opens and every hour after that. When one is out, click <strong>Install &amp; Restart</strong>. Your library and settings stay put. See <a href="/docs/install">Download and install</a>.',
+        'RuForge checks for a new version when it opens and every hour after that. When one is out, click <strong>Install &amp; Restart</strong>. Your library and settings stay put. See <a href="/docs/install/">Download and install</a>.',
       ],
     },
     'Is there a Mac or Linux version?': {
       paragraphs: [
-        'Not yet. RuForge is Windows only for now. Both are on the <a href="/roadmap">roadmap</a>.',
+        'Not yet. RuForge is Windows only for now. Both are on the <a href="/roadmap/">roadmap</a>.',
       ],
     },
     'Does RuForge collect my data?': {
       paragraphs: [
-        'No. There are no accounts, no ads, no usage stats and no crash reports. ruforge.app counts update checks, and keeps poll votes and reactions only if you send them. <a href="/docs/security-and-privacy">Security and privacy</a> lists everything RuForge connects to and why.',
+        'No. There are no accounts, no ads, no usage stats and no crash reports. ruforge.app counts update checks, and keeps poll votes and reactions only if you send them. <a href="/docs/security-and-privacy/">Security and privacy</a> lists everything RuForge connects to and why.',
       ],
     },
   },
@@ -523,12 +523,12 @@ export const DOCS_CONTENT: Record<string, DocsPageContent> = {
     'What it is built on': {
       paragraphs: [
         'RuForge downloads with <strong>yt-dlp</strong> and joins video and audio with <strong>ffmpeg</strong>, two of the most trusted open tools for the job. The app itself is built with <strong>Tauri</strong> and <strong>Rust</strong>, with a <strong>React</strong> interface.',
-        '<a href="/docs/built-with">Built with</a> covers each one and what it does inside RuForge.',
+        '<a href="/docs/built-with/">Built with</a> covers each one and what it does inside RuForge.',
       ],
     },
     'Why Windows first': {
       paragraphs: [
-        'Doing one platform well beats doing three badly. RuForge is built and tested on Windows 10 and 11 first. Mac and Linux are on the <a href="/roadmap">roadmap</a>.',
+        'Doing one platform well beats doing three badly. RuForge is built and tested on Windows 10 and 11 first. Mac and Linux are on the <a href="/roadmap/">roadmap</a>.',
       ],
     },
     'Free and open source': {
@@ -567,8 +567,8 @@ export const DOCS_CONTENT: Record<string, DocsPageContent> = {
     'Get involved': {
       bullets: [
         'Ideas and questions: <a href="https://github.com/UnboundAngel/RuForge/discussions">GitHub Discussions</a>.',
-        'Bugs: <a href="/docs/report-a-bug">Report a bug</a>.',
-        'What\'s planned next: the <a href="/roadmap">roadmap</a>.',
+        'Bugs: <a href="/docs/report-a-bug/">Report a bug</a>.',
+        'What\'s planned next: the <a href="/roadmap/">roadmap</a>.',
       ],
     },
   },
@@ -613,7 +613,7 @@ export const DOCS_CONTENT: Record<string, DocsPageContent> = {
         'Caches like channel pictures: <code>%LOCALAPPDATA%\\com.attic.ruforge</code>.',
       ],
       paragraphs2: [
-        'The full details are in the <a href="/legal/privacy">privacy policy</a>. Found a security problem? See <a href="/docs/contact">Contact</a>.',
+        'The full details are in the <a href="/legal/privacy/">privacy policy</a>. Found a security problem? See <a href="/docs/contact/">Contact</a>.',
       ],
     },
   },
@@ -629,7 +629,7 @@ export const DOCS_CONTENT: Record<string, DocsPageContent> = {
     },
     Bugs: {
       paragraphs: [
-        'Post bugs on <a href="https://github.com/UnboundAngel/RuForge/issues/new">GitHub Issues</a>. <a href="/docs/report-a-bug">Report a bug</a> covers what to include.',
+        'Post bugs on <a href="https://github.com/UnboundAngel/RuForge/issues/new">GitHub Issues</a>. <a href="/docs/report-a-bug/">Report a bug</a> covers what to include.',
       ],
     },
     'Security issues': {

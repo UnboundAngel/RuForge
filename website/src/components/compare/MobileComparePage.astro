@@ -24,7 +24,7 @@ const shared = bothHave(page);
 const others = COMPARE_PAGES.filter((p) => p.slug !== page.slug);
 ---
 
-<MobilePageHeader title={`RuForge vs ${page.name}`} description={page.description} backHref="/m/compare" backLabel="Compare">
+<MobilePageHeader title={`RuForge vs ${page.name}`} description={page.description} backHref="/m/compare/"backLabel="Compare">
   <div class="mt-5 flex items-center gap-4">
     <CompareStamp size={56} />
     <span class="font-display text-sm font-semibold text-rf-text-muted" aria-hidden="true">vs</span>
@@ -32,7 +32,7 @@ const others = COMPARE_PAGES.filter((p) => p.slug !== page.slug);
   </div>
   <p class="mt-4 text-xs font-medium text-rf-text-muted">Checked {formatChecked(page.checked)}</p>
   <div class="mt-5">
-    <CompareCta page={page} downloadHref="/m/download" mobile />
+    <CompareCta page={page} downloadHref="/m/download/"mobile />
   </div>
 </MobilePageHeader>
 
@@ -86,7 +86,7 @@ const others = COMPARE_PAGES.filter((p) => p.slug !== page.slug);
 <ul class="mb-8 space-y-2">
   {others.map((p) => (
     <li>
-      <a href={`/m/compare/${p.slug}`} class="rf-m-card flex items-center justify-between rounded-xl bg-rf-surface px-4 py-4 text-base font-semibold text-rf-text no-underline">
+      <a href={`/m/compare/${p.slug}/`} class="rf-m-card flex items-center justify-between rounded-xl bg-rf-surface px-4 py-4 text-base font-semibold text-rf-text no-underline">
         RuForge vs {p.name}
         <Icon name="chevron-right" size={18} class="shrink-0 text-rf-text-muted" />
       </a>

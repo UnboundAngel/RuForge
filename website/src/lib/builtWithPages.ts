@@ -330,7 +330,7 @@ export const BUILT_WITH_PAGES: BuiltWithPage[] = BUILT_WITH_PAGE_DEFS.map((page)
 const pageBySlug = new Map(BUILT_WITH_PAGES.map((p) => [p.slug, p]));
 
 export function builtWithHref(slug: string): string {
-  return `/docs/built-with/${slug}`;
+  return `/docs/built-with/${slug}/`;
 }
 
 export function builtWithHrefForIcon(icon: TechTickerIconId): string {

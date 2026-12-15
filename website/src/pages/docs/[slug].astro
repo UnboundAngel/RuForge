@@ -12,7 +12,7 @@ const { slug } = Astro.params;
 const match = findDocsPage(slug!);
 
 if (!match) {
-  return Astro.redirect('/docs');
+  return Astro.redirect('/docs/');
 }
 
 const { page } = match;

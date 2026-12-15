@@ -19,7 +19,7 @@ export function findComparePage(slug: string): ComparePageDef | undefined {
 }
 
 export function compareHref(slug: string): string {
-  return `/compare/${slug}`;
+  return `/compare/${slug}/`;
 }
 
 const MARK_SCORE: Record<CompareMark, number> = { yes: 2, some: 1, no: 0 };

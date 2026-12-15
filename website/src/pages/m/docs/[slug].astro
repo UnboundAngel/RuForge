@@ -16,7 +16,7 @@ const { slug } = Astro.params;
 const match = findDocsPage(slug!);
 
 if (!match) {
-  return Astro.redirect('/m/docs');
+  return Astro.redirect('/m/docs/');
 }
 
 const { page } = match;

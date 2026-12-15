@@ -36,7 +36,7 @@ const LOGIN_CODE_URL = `${SITE.github}/blob/main/src-tauri/src/commands/explorer
 
 /** Paragraphs are trusted HTML so they can carry `.rf-inline-link` anchors. `base` is '' on desktop, '/m' on mobile. */
 export function landingLoginTrust(base: '' | '/m') {
-  const privacy = `${base}/legal/privacy`;
+  const privacy = `${base}/legal/privacy/`;
   const linkClass = base === '/m' ? 'rf-inline-link rf-m-link' : 'rf-inline-link';
   const link = (href: string, label: string) => `<a class="${linkClass}" href="${href}">${label}</a>`;
   return {

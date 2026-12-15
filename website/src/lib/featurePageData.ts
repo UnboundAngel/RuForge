@@ -61,7 +61,7 @@ export const FEATURE_PAGES: FeaturePageDef[] = [
         bullets: [
           'Turn on Skip Duplicates in Settings and videos you already have are left out on their own',
         ],
-        more: { href: '/features/playlist-downloader', label: 'More on playlists and channels' },
+        more: { href: '/features/playlist-downloader/', label: 'More on playlists and channels' },
         imageFile: 'dl-playlist.webp',
         imageAlt: 'RuForge playlist download showing total runtime, video count and a numbered list of videos',
       },
@@ -370,5 +370,5 @@ export function featurePageSlugs(): string[] {
 }
 
 export function featureDetailHref(slug: string): string {
-  return `/features/${slug}`;
+  return `/features/${slug}/`;
 }

@@ -65,7 +65,7 @@ const rows = ROUNDUP_APPS.map((app) => [
         {app.compareSlug && (
           <>
             {', '}
-            <a class="rf-inline-link" href={local(`/compare/${app.compareSlug}`)}>RuForge vs {app.name}</a>
+            <a class="rf-inline-link" href={local(`/compare/${app.compareSlug}/`)}>RuForge vs {app.name}</a>
           </>
         )}
       </p>
@@ -78,7 +78,7 @@ const rows = ROUNDUP_APPS.map((app) => [
   </p>
 
   <div class="roundup__cta">
-    <a href={local('/download?start=1')} class="rf-btn no-underline">Download RuForge</a>
+    <a href={local('/download/?start=1')} class="rf-btn no-underline">Download RuForge</a>
   </div>
 </article>
 

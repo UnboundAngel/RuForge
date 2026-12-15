@@ -99,7 +99,7 @@ function NavSection({
           ))}
           {hasMore && (
             <a
-              href={`/m/${section.id}`}
+              href={`/m/${section.id}/`}
               className="rf-m-link flex items-center gap-2 py-2.5 px-2 mt-1 rounded-lg no-underline text-rf-accent text-sm font-semibold hover:bg-rf-accent/10"
             >
               View all
@@ -197,7 +197,7 @@ export default function MobileFullscreenNav({ open, onClose, logoSrc }: Props) {
         }}
       >
         <a
-          href="/m/download"
+          href="/m/download/"
           className="rf-m-btn flex items-center justify-center gap-2.5 w-full py-3.5 rounded-xl bg-rf-accent text-rf-bg text-sm font-bold tracking-wide no-underline shadow-[0_4px_16px_rgb(0_0_0/0.28)]"
         >
           <OsIcon os={platform} size={16} />

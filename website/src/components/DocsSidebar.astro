@@ -21,7 +21,7 @@ function sectionHasActive(sectionId: string) {
 
 <aside class="docs-sidebar" aria-label="Documentation navigation">
   <div class="docs-sidebar__header">
-    <a href="/docs" class="docs-sidebar__brand">
+    <a href="/docs/" class="docs-sidebar__brand">
       <span class="docs-sidebar__brand-name">RuForge</span>{' '}
       <span class="docs-sidebar__brand-label">Docs</span>
     </a>
@@ -71,7 +71,7 @@ function sectionHasActive(sectionId: string) {
                   </a>
                 ) : (
                   <a
-                    href={`/docs/${page.slug}`}
+                    href={`/docs/${page.slug}/`}
                     class:list={[
                       'docs-sidebar__link',
                       isActive(page.slug) && 'docs-sidebar__link--active',

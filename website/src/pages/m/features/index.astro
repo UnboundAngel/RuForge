@@ -25,7 +25,7 @@ const logoImage = await getImage({ src: ruforgeLogo, width: 64 });
       {FEATURE_PAGES.map((feature) => (
         <li>
           <MobileRow
-            href={`/m/features/${feature.slug}`}
+            href={`/m/features/${feature.slug}/`}
             title={feature.title}
             meta={`${featureReadingMinutes(feature)} min read · ${feature.sections.length} sections`}
             detail={feature.sections.map((s) => s.heading).join(' · ')}

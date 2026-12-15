@@ -18,7 +18,7 @@ const { areas, version, updated } = FEATURES;
   <MobileHeader client:load logoSrc={logoImage.src} />
 
   <main class="pt-20 pb-12 px-5 min-h-screen">
-    <MobilePageHeader title="All features" backHref="/m/features">
+    <MobilePageHeader title="All features" backHref="/m/features/">
       <p class="mt-3 text-xs text-rf-text-muted/60">Updated {formatUpdated(updated)}, v{version}</p>
       <a href={FEATURES_TEXT_PATH} class="rf-m-link mt-3 inline-flex items-center text-sm font-medium text-rf-accent no-underline">
         Plain text version

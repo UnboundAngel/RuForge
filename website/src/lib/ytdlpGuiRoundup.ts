@@ -222,10 +222,10 @@ export const ROUNDUP_APPS: RoundupApp[] = [
       'download from sites other than YouTube',
       'want clips or a portable build',
     ],
-    site: '/download',
+    site: '/download/',
     sources: [
       { label: 'RuForge on GitHub', href: SITE.github },
-      { label: 'feature list', href: '/features/all' },
+      { label: 'feature list', href: '/features/all/' },
     ],
   },
 ];

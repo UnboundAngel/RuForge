@@ -18,7 +18,7 @@ const slug = Astro.params.tool!;
 const page = findBuiltWithPage(slug);
 
 if (!page) {
-  return Astro.redirect('/docs/built-with');
+  return Astro.redirect('/docs/built-with/');
 }
 const seo = seoFor('builtWith', slug, { title: page.title, description: page.lead });
 ---

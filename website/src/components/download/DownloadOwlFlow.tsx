@@ -380,7 +380,7 @@ export default function DownloadOwlFlow({
 
             <div className="mt-6 flex items-center gap-2 flex-wrap justify-center text-xs">
               <a
-                href="/changelog"
+                href="/changelog/"
                 className="text-rf-text-muted/50 hover:text-rf-text-muted underline-offset-4 hover:underline transition-colors"
               >
                 Changelog

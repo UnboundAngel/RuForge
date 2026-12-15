@@ -76,7 +76,7 @@ export default function DownloadOwlHero({
 
       <p className="relative z-10 mt-3 text-xs text-rf-text-muted/60">
         Still deciding?{' '}
-        <a href="/compare" className="rf-inline-link">
+        <a href="/compare/"className="rf-inline-link">
           See how RuForge compares to other apps
         </a>
       </p>

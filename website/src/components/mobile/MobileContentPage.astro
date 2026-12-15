@@ -14,7 +14,7 @@ const siblings = section.pages.filter((p) => !p.externalHref && p.slug !== page.
 ---
 
 <div class="mb-6">
-  <a href={`/m/${sectionId}`} class="rf-m-btn inline-flex items-center gap-1.5 text-sm text-rf-text-muted no-underline hover:text-rf-text mb-4">
+  <a href={`/m/${sectionId}/`} class="rf-m-btn inline-flex items-center gap-1.5 text-sm text-rf-text-muted no-underline hover:text-rf-text mb-4">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M15 18l-6-6 6-6" />
     </svg>
@@ -25,7 +25,7 @@ const siblings = section.pages.filter((p) => !p.externalHref && p.slug !== page.
     <ol class="flex flex-wrap items-center gap-1.5">
       <li><a href="/m/" class="no-underline hover:text-rf-text">Home</a></li>
       <li aria-hidden="true">/</li>
-      <li><a href={`/m/${sectionId}`} class="no-underline hover:text-rf-text">{section.label}</a></li>
+      <li><a href={`/m/${sectionId}/`} class="no-underline hover:text-rf-text">{section.label}</a></li>
       <li aria-hidden="true">/</li>
       <li class="text-rf-text truncate max-w-[10rem]">{page.title}</li>
     </ol>
@@ -46,7 +46,7 @@ const siblings = section.pages.filter((p) => !p.externalHref && p.slug !== page.
         <h2 class="text-base font-semibold text-rf-text">{heading}</h2>
         <p class="mt-2 text-sm leading-relaxed text-rf-text-muted/70">
           Full write-up coming soon. Check{' '}
-          <a href="/m/docs/common-issues" class="text-rf-accent no-underline">Troubleshooting</a>{' '}
+          <a href="/m/docs/common-issues/" class="text-rf-accent no-underline">Troubleshooting</a>{' '}
           or ask on{' '}
           <a href={SITE.discussions} class="text-rf-accent no-underline" target="_blank" rel="noopener noreferrer">
             GitHub Discussions
@@ -81,7 +81,7 @@ const siblings = section.pages.filter((p) => !p.externalHref && p.slug !== page.
       ))}
       {siblings.length > 6 && (
         <li>
-          <a href={`/m/${sectionId}`} class="text-rf-accent no-underline text-sm">
+          <a href={`/m/${sectionId}/`} class="text-rf-accent no-underline text-sm">
             View all
           </a>
         </li>

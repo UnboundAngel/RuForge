@@ -10,7 +10,7 @@ import ruforgeLogo from '../../assets/ruforge-logo.png';
 const logoImage = await getImage({ src: ruforgeLogo, width: 64 });
 ---
 
-<MobileShell {...PAGE_SEO.notFound}>
+<MobileShell notFound {...PAGE_SEO.notFound}>
   <MobileHeader client:load logoSrc={logoImage.src} />
 
   <main class="flex min-h-svh flex-col justify-center px-5 pt-20 pb-16">

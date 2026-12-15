@@ -15,7 +15,7 @@ const { slug } = Astro.params;
 const page = findFeaturePage(slug!);
 
 if (!page) {
-  return Astro.redirect('/m/features');
+  return Astro.redirect('/m/features/');
 }
 
 const logoImage = await getImage({ src: ruforgeLogo, width: 64 });
