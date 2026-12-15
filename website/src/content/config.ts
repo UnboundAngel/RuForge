@@ -10,7 +10,7 @@ const releases = defineCollection({
     date: z.coerce.date(),
     additions: z.array(z.string()),
     fixes: z.array(z.string()),
-    /** One card per change file; releases before change files had headlines have none. */
+    /** One card per change file; releases from before headlines were grouped by hand. */
     groups: z
       .array(
         z.object({
@@ -20,7 +20,7 @@ const releases = defineCollection({
           fixes: z.array(z.string()),
         }),
       )
-      .optional(),
+      .min(1),
   }),
 });
 

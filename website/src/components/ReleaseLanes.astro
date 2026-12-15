@@ -9,11 +9,12 @@ import { escapeHtml, releaseTextHtml, toReleaseChanges, type ChangeTag, type Rel
 interface Props {
   groups: ReleaseGroup[];
   compact?: boolean;
+  dense?: boolean;
   /** Keeps tray ids unique when a page shows more than one release. */
   idPrefix?: string;
 }
 
-const { groups, compact = false, idPrefix = 'release' } = Astro.props;
+const { groups, compact = false, dense = false, idPrefix = 'release' } = Astro.props;
 
 const icon = (component: Parameters<typeof createElement>[0], size: number) =>
   renderToStaticMarkup(createElement(component, { size, strokeWidth: 2.2, 'aria-hidden': true }));
@@ -45,7 +46,7 @@ const lanes = LANES.map((lane) => ({ ...lane, groups: groups.filter((group) => g
 );
 ---
 
-<div class="release-lanes" data-release-lanes>
+<div class:list={['release-lanes', dense && 'release-lanes--dense']} data-release-lanes>
   {
     lanes.map((lane) => (
       <section class:list={['release-lane', `release-lane--${lane.tag}`]} data-release-lane={lane.tag} aria-label={lane.title}>
@@ -53,7 +54,7 @@ const lanes = LANES.map((lane) => ({ ...lane, groups: groups.filter((group) => g
           <span class="release-lane__icon" set:html={lane.icon} />
           {lane.title}
         </h4>
-        <ReleaseGroupList client:load groups={lane.groups} compact={compact} />
+        <ReleaseGroupList client:load groups={lane.groups} compact={compact} dense={dense} />
       </section>
     ))
   }
@@ -74,6 +75,15 @@ const lanes = LANES.map((lane) => ({ ...lane, groups: groups.filter((group) => g
     font-size: 0.9375rem;
     font-weight: 600;
     color: var(--color-rf-text-muted);
+  }
+
+  .release-lanes--dense {
+    gap: 1.25rem;
+  }
+
+  .release-lanes--dense .release-lane__title {
+    margin-bottom: 0.5rem;
+    font-size: 0.8125rem;
   }
 
   .release-lane__icon {

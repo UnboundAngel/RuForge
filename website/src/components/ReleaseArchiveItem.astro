@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import Icon from './Icon.astro';
-import ReleaseChangeGroup from './ReleaseChangeGroup.astro';
+import ReleaseChanges from './ReleaseChanges.astro';
 import { releaseAnchor } from '../lib/releaseNotes';
 import { SITE } from '../lib/site';
 
@@ -11,7 +11,7 @@ interface Props {
 }
 
 const { release, compact = false } = Astro.props;
-const { version, date, additions, fixes } = release.data;
+const { version, date, additions, fixes, groups } = release.data;
 const anchor = releaseAnchor(version);
 const bodyId = `${anchor}-notes`;
 const dateLabel = date
@@ -36,7 +36,7 @@ const dateLabel = date
       </h2>
     </div>
     <p class="archive__counts">
-      {additions.length > 0 && <span class="text-rf-add">{additions.length} added</span>}
+      {additions.length > 0 && <span class="text-rf-add">{additions.length} new</span>}
       {fixes.length > 0 && <span class="text-rf-fix">{fixes.length} fixed</span>}
     </p>
     {
@@ -55,8 +55,7 @@ const dateLabel = date
   <div id={bodyId} class="archive__collapse" inert>
     <div class="archive__collapse-inner">
       <div class="archive__body">
-        {additions.length > 0 && <ReleaseChangeGroup kind="add" items={additions} compact={compact} />}
-        {fixes.length > 0 && <ReleaseChangeGroup kind="fix" items={fixes} compact={compact} />}
+        <ReleaseChanges groups={groups} compact={compact} dense idPrefix={`v${version}`} />
         {
           compact && (
             <a href={`${SITE.releases}/tag/v${version}`} target="_blank" rel="noopener noreferrer" class="rf-pill-link rf-m-btn self-start">
@@ -105,15 +104,9 @@ const dateLabel = date
 </script>
 
 <style>
+  /* Only the row is a surface: open groups are cards of their own and sit on the page, not in this card. */
   .archive {
     scroll-margin-top: 6.5rem;
-    border-radius: 24px;
-    background: var(--color-rf-surface);
-    transition: background-color 0.15s ease;
-  }
-
-  .archive:not([data-open='true']):hover {
-    background: var(--color-rf-raised);
   }
 
   .archive__row {
@@ -123,7 +116,13 @@ const dateLabel = date
     gap: 1.5rem;
     padding: 1.25rem 1.5rem;
     border-radius: 24px;
+    background: var(--color-rf-surface);
     cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+
+  .archive__row:hover {
+    background: var(--color-rf-raised);
   }
 
   .archive__title {
@@ -225,8 +224,8 @@ const dateLabel = date
   .archive__body {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
-    padding: 0.5rem 1.5rem 1.5rem;
+    gap: 1rem;
+    padding: 1rem 0 1.5rem;
   }
 
   @media (max-width: 767px) {
@@ -242,11 +241,12 @@ const dateLabel = date
     }
 
     .archive__body {
-      padding: 0.25rem 0.75rem 0.75rem;
+      padding: 0.75rem 0 1rem;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .archive__row,
     .archive__collapse,
     .archive__chevron {
       transition: none;

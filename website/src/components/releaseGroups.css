@@ -91,6 +91,51 @@
   padding-left: 2.5rem;
 }
 
+/* Shipped releases: same cards and tree line, less air per group so a page of past versions scans. */
+.release-groups--dense {
+  gap: 0.375rem;
+}
+
+.release-groups--dense .release-group {
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+.release-groups--dense .release-group > .rf-parts-group > .rf-parts-toggle {
+  padding: 0.625rem 1rem;
+}
+
+.release-groups--dense .release-group__headline {
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+}
+
+.release-groups--dense .release-group__headline svg {
+  width: 14px;
+  height: 14px;
+}
+
+.release-groups--dense .rf-parts-tray {
+  --rf-tray-pad-top: 0.25rem;
+  margin: 0 0.5rem 0.5rem;
+  padding-bottom: 0.25rem;
+  border-radius: 10px;
+}
+
+.release-groups--dense .rf-parts-row {
+  padding-top: 0.3125rem;
+  padding-bottom: 0.3125rem;
+}
+
+.release-groups--dense .rf-parts-title {
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.release-groups--dense .release-group__kind {
+  font-size: 0.625rem;
+}
+
 /* While the filter swaps lanes, trays hold their size: only the list height eases. */
 .is-release-filtering .rf-roadmap-shipped-panel,
 .is-release-filtering .rf-parts-count svg {

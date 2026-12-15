@@ -29,7 +29,7 @@ const tally = (additions: string[], fixes: string[]) =>
   {
     upcoming && (
       <article id="coming-next" class="release">
-        <ReleaseChanges additions={upcoming.additions} fixes={upcoming.fixes} groups={upcoming.groups} compact={compact} idPrefix="upcoming">
+        <ReleaseChanges groups={upcoming.groups} compact={compact} idPrefix="upcoming">
           <div slot="head">
             <h2 class="release__heading-wrap">
               <a href="#coming-next" class="release__heading no-underline">{upcoming.version ? `v${upcoming.version}` : 'next update'}</a>
@@ -49,7 +49,7 @@ const tally = (additions: string[], fixes: string[]) =>
       const anchor = releaseAnchor(version);
       return (
         <article id={anchor} class="release">
-          <ReleaseChanges additions={additions} fixes={fixes} groups={groups} compact={compact} idPrefix={`v${version}`}>
+          <ReleaseChanges groups={groups} compact={compact} dense idPrefix={`v${version}`}>
             <div slot="head">
               <h2 class="release__heading-wrap">
                 <a href={`#${anchor}`} class="release__heading no-underline">v{version}</a>

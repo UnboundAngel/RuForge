@@ -6,7 +6,7 @@ export interface UpcomingRelease {
   updated: string;
   additions: string[];
   fixes: string[];
-  groups?: ReleaseGroup[];
+  groups: ReleaseGroup[];
 }
 
 /** Lines from the change files in the repo, written by `node scripts/changes.mjs upcoming` on every commit and push. */

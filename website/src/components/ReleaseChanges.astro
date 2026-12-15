@@ -1,51 +1,24 @@
 ---
-import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
-import ReleaseChangeCard from './ReleaseChangeCard.astro';
 import ReleaseLanes from './ReleaseLanes.astro';
-import Table from './ui/Table.astro';
-import { releaseAreaIcon } from '../lib/releaseAreaIcons';
-import {
-  CHANGE_TAG_LABEL,
-  CHANGE_TAGS,
-  escapeHtml,
-  groupChangesByArea,
-  releaseTextHtml,
-  toReleaseChanges,
-  type ReleaseChange,
-  type ReleaseGroup,
-} from '../lib/releaseNotes';
+import { CHANGE_TAG_LABEL, CHANGE_TAGS, type ReleaseGroup } from '../lib/releaseNotes';
 
 interface Props {
-  additions: string[];
-  fixes: string[];
-  /** Cards in a look lane and an under the hood lane, with a filter; without them lines group by area. */
-  groups?: ReleaseGroup[];
+  /** One card per change file, split into a look lane and an under the hood lane. */
+  groups: ReleaseGroup[];
   compact?: boolean;
+  /** Shipped releases: tighter rows and lanes, so a page of past versions stays scannable. */
+  dense?: boolean;
   idPrefix?: string;
 }
 
-const { additions, fixes, groups: cards = [], compact = false, idPrefix } = Astro.props;
-const groups = cards.length ? [] : groupChangesByArea(additions, fixes);
+const { groups, compact = false, dense = false, idPrefix } = Astro.props;
 const filters = [
-  { tag: 'all', label: 'all', count: cards.length },
-  ...CHANGE_TAGS.map((tag) => ({ tag, label: CHANGE_TAG_LABEL[tag], count: cards.filter((card) => card.tag === tag).length })),
+  { tag: 'all', label: 'all', count: groups.length },
+  ...CHANGE_TAGS.map((tag) => ({ tag, label: CHANGE_TAG_LABEL[tag], count: groups.filter((group) => group.tag === tag).length })),
 ].filter((filter) => filter.count > 0);
-
-const areaIcon = (area: string) =>
-  renderToStaticMarkup(createElement(releaseAreaIcon(area), { size: 12, strokeWidth: 2.4, 'aria-hidden': true }));
-
-function areaHeader(area: string, count: number): string {
-  return `<span class="release-table__area">${areaIcon(area)}${escapeHtml(area)}<span class="release-table__count">${count}</span></span>`;
-}
-
-const kindCell = (kind: ReleaseChange['kind']) =>
-  `<span class="release-table__kind ${kind === 'add' ? 'text-rf-add' : 'text-rf-fix'}">${kind === 'add' ? 'new' : 'fixed'}</span>`;
-
-const tableRows = (changes: ReleaseChange[]) => changes.map((change) => [releaseTextHtml(change.text), kindCell(change.kind)]);
 ---
 
-<section class="release-changes__root" data-release-cards>
+<section class:list={['release-changes__root', dense && 'release-changes__root--dense']} data-release-cards>
   <div class="release-changes__head">
     <slot name="head" />
     {
@@ -65,119 +38,18 @@ const tableRows = (changes: ReleaseChange[]) => changes.map((change) => [release
       )
     }
   </div>
-  {cards.length > 0 && <ReleaseLanes groups={cards} compact={compact} idPrefix={idPrefix} />}
-  {
-    groups.length > 0 && (
-      <ul class:list={['release-changes', compact && 'release-changes--compact']}>
-        {groups.map((group) =>
-          group.area && group.changes.length > 1 ? (
-            <li class:list={['release-table', group.group ? `rf-roadmap-ready--${group.group.toLowerCase()}` : 'release-table--plain']}>
-              <Table headers={[areaHeader(group.area, group.changes.length), '']} rows={tableRows(group.changes)} caption={group.area} />
-            </li>
-          ) : (
-            group.changes.map((change) => <ReleaseChangeCard line={change} kind={change.kind} />)
-          ),
-        )}
-      </ul>
-    )
-  }
+  <ReleaseLanes groups={groups} compact={compact} dense={dense} idPrefix={idPrefix} />
 </section>
 
 <style>
-  /* Columns instead of a grid so tall area tables and short cards pack without row gaps. */
-  .release-changes {
-    columns: 2;
-    column-gap: 0.625rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .release-changes > :global(*) {
-    break-inside: avoid;
-    margin-bottom: 0.625rem;
-  }
-
-  .release-changes--compact {
-    columns: 1;
-  }
-
-  /* The house table, tinted per area: a soft area band instead of the gold header. */
-  .release-table {
-    --color-rf-accent: color-mix(in srgb, var(--rf-chip) 15%, #1e1e1e);
-    --color-rf-surface: #1e1e1e;
-  }
-
-  .release-table--plain {
-    --rf-chip: #a3a3a3;
-  }
-
-  .release-table :global(.rf-table-wrap) {
-    border-radius: 14px;
-  }
-
-  .release-table :global(.release-table__area) {
-    display: flex;
-    align-items: center;
-    gap: 0.375rem;
-    font-size: 0.625rem;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    line-height: 1;
-    color: var(--rf-chip);
-  }
-
-  .release-table :global(.release-table__count) {
-    color: color-mix(in srgb, var(--rf-chip) 55%, transparent);
-  }
-
-  /* Same band height, inset and text weight as the single-line cards beside them. */
-  .release-table :global(.rf-table-wrap .rf-table thead th) {
-    padding: 0.625rem 1.125rem;
-    line-height: 1;
-  }
-
-  .release-table :global(.rf-table-wrap .rf-table tbody td) {
-    padding: 0.75rem 1.125rem;
-  }
-
-  .release-table :global(.rf-table-wrap .rf-table tbody td:first-child) {
-    font-size: 0.9375rem;
-    font-weight: 500;
-    line-height: 1.5;
-  }
-
-  .release-changes :global(.release-path) {
-    font-weight: 700;
-    color: var(--color-rf-text);
-  }
-
-  /* Fixes read one step quieter than additions, so new things lead the eye. */
-  .release-table :global(.rf-table-wrap .rf-table tbody tr:has(.text-rf-fix) td:first-child) {
-    color: var(--color-rf-text-muted);
-  }
-
-  .release-table :global(.release-table__kind) {
-    display: block;
-    padding-top: 0.2rem;
-    text-align: right;
-    font-size: 0.6875rem;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-
-  @media (max-width: 767px) {
-    .release-changes {
-      columns: 1;
-    }
-  }
-
   .release-changes__root {
     display: flex;
     flex-direction: column;
     gap: 2rem;
+  }
+
+  .release-changes__root--dense {
+    gap: 1rem;
   }
 
   .release-changes__head {
@@ -186,6 +58,10 @@ const tableRows = (changes: ReleaseChange[]) => changes.map((change) => [release
     align-items: flex-end;
     justify-content: space-between;
     gap: 0.75rem 1.5rem;
+  }
+
+  .release-changes__head:empty {
+    display: none;
   }
 
   /* One pill, segments inside: the bezel is the pill, the picked segment lifts one tone. */
@@ -209,6 +85,11 @@ const tableRows = (changes: ReleaseChange[]) => changes.map((change) => [release
     transition: background-color 0.15s ease, color 0.15s ease;
   }
 
+  .release-changes__root--dense .release-filter__option {
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+  }
+
   .release-filter__option:hover,
   .release-filter__option:focus-visible {
     color: var(--color-rf-text);
@@ -218,8 +99,6 @@ const tableRows = (changes: ReleaseChange[]) => changes.map((change) => [release
     background: var(--color-rf-raised-hover);
     color: var(--color-rf-text);
   }
-
-
 </style>
 
 <script>
