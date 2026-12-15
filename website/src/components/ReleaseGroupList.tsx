@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import PartsGroup from './PartsTray';
 import { releaseAreaIcon } from '../lib/releaseAreaIcons';
 import './releaseGroups.css';
@@ -12,16 +13,14 @@ export interface ReleaseGroupView {
   lines: { key: string; html: string; kind: 'add' | 'fix' }[];
 }
 
-/** One lane of a release: each group is a parent row, its lines the parts in the tray under it. */
-export default function ReleaseGroupList({
-  groups,
-  open,
-  compact = false,
-}: {
-  groups: ReleaseGroupView[];
-  open: boolean;
-  compact?: boolean;
-}) {
+/** More open trays than this turns the lane back into a wall of text, so opening another folds the oldest. */
+const MAX_OPEN = 2;
+
+/** One lane of a release: each group is a parent row, its lines the parts in the tray under it. All start folded. */
+export default function ReleaseGroupList({ groups, compact = false }: { groups: ReleaseGroupView[]; compact?: boolean }) {
+  const [openIds, setOpenIds] = useState<string[]>([]);
+  const toggle = (id: string) =>
+    setOpenIds((ids) => (ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id].slice(-MAX_OPEN)));
   return (
     <ul className="release-groups">
       {groups.map((group) => {
@@ -31,7 +30,8 @@ export default function ReleaseGroupList({
             <PartsGroup
               id={group.id}
               noun={group.lines.length === 1 ? 'change' : 'changes'}
-              defaultOpen={open}
+              open={openIds.includes(group.id)}
+              onToggle={() => toggle(group.id)}
               compact={compact}
               head={
                 <span className="release-group__headline">

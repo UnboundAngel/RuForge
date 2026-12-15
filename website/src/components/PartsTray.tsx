@@ -56,6 +56,8 @@ export default function PartsGroup({
   id,
   noun = 'parts',
   defaultOpen = false,
+  open: openProp,
+  onToggle,
   compact = false,
   trayClassName,
 }: {
@@ -64,10 +66,14 @@ export default function PartsGroup({
   id: string;
   noun?: string;
   defaultOpen?: boolean;
+  /** Pass with onToggle when a list decides which groups stay open. */
+  open?: boolean;
+  onToggle?: () => void;
   compact?: boolean;
   trayClassName?: string;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [ownOpen, setOwnOpen] = useState(defaultOpen);
+  const open = openProp ?? ownOpen;
   return (
     <div className={`rf-parts-group${compact ? ' rf-parts-group--compact' : ''}`}>
       <button
@@ -75,7 +81,7 @@ export default function PartsGroup({
         className={`rf-parts-toggle${head ? '' : ' rf-parts-toggle--bare'}${compact ? ' rf-m-btn' : ''}`}
         aria-expanded={open}
         aria-controls={id}
-        onClick={() => setOpen((o) => !o)}
+        onClick={onToggle ?? (() => setOwnOpen((o) => !o))}
       >
         {head && <span className="rf-parts-head">{head}</span>}
         <PartsCount count={parts.length} noun={noun} open={open} size={compact ? 13 : 14} />

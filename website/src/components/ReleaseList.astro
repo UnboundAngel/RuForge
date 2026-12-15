@@ -20,27 +20,26 @@ const formatDate = (date: Date) =>
   date
     .toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
     .toLowerCase();
+
+const tally = (additions: string[], fixes: string[]) =>
+  [additions.length && `${additions.length} new`, fixes.length && `${fixes.length} fixed`].filter(Boolean).join(' and ');
 ---
 
 <div class:list={['release-list', compact && 'release-list--compact']}>
   {
     upcoming && (
       <article id="coming-next" class="release">
-        <header class="release__head">
-          <div>
-            <p class="release__eyebrow">coming next</p>
+        <ReleaseChanges additions={upcoming.additions} fixes={upcoming.fixes} groups={upcoming.groups} compact={compact} idPrefix="upcoming">
+          <div slot="head">
             <h2 class="release__heading-wrap">
               <a href="#coming-next" class="release__heading no-underline">{upcoming.version ? `v${upcoming.version}` : 'next update'}</a>
+              <span class="release__status">coming next</span>
             </h2>
             <p class="release__date">
-              done but not out yet, last changed <time datetime={upcoming.updated}>{formatDate(new Date(upcoming.updated))}</time>
+              {tally(upcoming.additions, upcoming.fixes)} so far, last changed <time datetime={upcoming.updated}>{formatDate(new Date(upcoming.updated))}</time>
             </p>
           </div>
-        </header>
-
-        <div class="release__body">
-          <ReleaseChanges additions={upcoming.additions} fixes={upcoming.fixes} groups={upcoming.groups} compact={compact} idPrefix="upcoming" />
-        </div>
+        </ReleaseChanges>
       </article>
     )
   }
@@ -50,38 +49,34 @@ const formatDate = (date: Date) =>
       const anchor = releaseAnchor(version);
       return (
         <article id={anchor} class="release">
-          <header class="release__head">
-            <div>
-              <p class="release__eyebrow">latest release</p>
+          <ReleaseChanges additions={additions} fixes={fixes} groups={groups} compact={compact} idPrefix={`v${version}`}>
+            <div slot="head">
               <h2 class="release__heading-wrap">
                 <a href={`#${anchor}`} class="release__heading no-underline">v{version}</a>
+                <span class="release__status">latest</span>
               </h2>
               <p class="release__date">
-                <time datetime={date.toISOString()}>{formatDate(date)}</time>
+                <time datetime={date.toISOString()}>{formatDate(date)}</time>, {tally(additions, fixes)}
               </p>
             </div>
-            {!compact ? (
-              <div class="release__links">
-                <a href={`${SITE.releases}/tag/v${version}`} target="_blank" rel="noopener noreferrer" class="release__link release__link--primary no-underline">
-                  <Icon name="github" size={14} />
-                  v{version} on GitHub
-                </a>
-                <a href={SITE.releases} target="_blank" rel="noopener noreferrer" class="release__link no-underline">
-                  all installers
-                  <Icon name="external" size={12} class="opacity-60" />
-                </a>
-              </div>
-            ) : (
-              <a href={`${SITE.releases}/tag/v${version}`} target="_blank" rel="noopener noreferrer" class="rf-pill-link">
+          </ReleaseChanges>
+          {!compact ? (
+            <div class="release__links release__foot">
+              <a href={`${SITE.releases}/tag/v${version}`} target="_blank" rel="noopener noreferrer" class="release__link release__link--primary no-underline">
                 <Icon name="github" size={14} />
                 v{version} on GitHub
               </a>
-            )}
-          </header>
-
-          <div class="release__body">
-            <ReleaseChanges additions={additions} fixes={fixes} groups={groups} compact={compact} idPrefix={`v${version}`} />
-          </div>
+              <a href={SITE.releases} target="_blank" rel="noopener noreferrer" class="release__link no-underline">
+                all installers
+                <Icon name="external" size={12} class="opacity-60" />
+              </a>
+            </div>
+          ) : (
+            <a href={`${SITE.releases}/tag/v${version}`} target="_blank" rel="noopener noreferrer" class="rf-pill-link release__foot">
+              <Icon name="github" size={14} />
+              v{version} on GitHub
+            </a>
+          )}
         </article>
       );
     })()
@@ -116,22 +111,13 @@ const formatDate = (date: Date) =>
     scroll-margin-top: 6.5rem;
   }
 
-  .release__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1rem 2rem;
-    margin-bottom: 1.75rem;
-  }
-
-  .release__eyebrow {
-    margin-bottom: 0.75rem;
-    font-size: 0.625rem;
-    font-weight: 900;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: rgb(var(--rf-ink-rgb) / 0.7);
+  /* Status reads as part of the version, not a line of its own. */
+  .release__status {
+    margin-left: 0.75rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--color-rf-text-muted);
   }
 
   .release-archive__label {
@@ -158,7 +144,8 @@ const formatDate = (date: Date) =>
 
   .release__heading-wrap {
     position: relative;
-    display: inline-block;
+    display: flex;
+    align-items: baseline;
     margin: 0;
     color: var(--color-rf-text);
   }
@@ -179,6 +166,10 @@ const formatDate = (date: Date) =>
   }
 
   /* One pill, two halves: the bezel is the pill, each half lights up on its own. */
+  .release__foot {
+    margin-top: 1.5rem;
+  }
+
   .release__links {
     display: inline-flex;
     gap: 3px;
@@ -215,11 +206,6 @@ const formatDate = (date: Date) =>
     background: #363636;
   }
 
-  .release__body {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-  }
 
   .release-list--compact .release__heading {
     font-size: 1.75rem;
