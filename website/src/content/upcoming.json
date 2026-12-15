@@ -27,7 +27,9 @@
     "Music: the Playlists and Artists filters stretch across the whole sidebar, and the one you pick slides over and grows to fill the row",
     "Music: you can send a playlist file to RuForge from any terminal and it opens in the import review, so nothing downloads until you save it. Works whether RuForge is closed, open or in the tray, and the installer sets the command up for your account only, no admin needed",
     "App: Click the logo at the top left to open the System Center, with app info, health checks, storage use and recovery tools",
-    "System Center: the Version tab shows the release notes for this version and every one before it",
+    "System Center: the Version tab shows the release notes for this version and every one before it, same look as the website changelog",
+    "System Center: Health tells you in one line if anything needs a look, with a tile for each download tool",
+    "System Center: Recovery says what each fix does and what it leaves alone before you press anything",
     "System Center: Storage opens straight away with the last scan and only rechecks the folders that changed",
     "Library: give a tag its own icon and color when you make it, or later with Edit on the tag page; the icon list has real app icons like YouTube, Twitch, TikTok, Reddit and Spotify and suggests ones that fit the name",
     "Library: app icons on tags look like the real apps everywhere they show up, Instagram in its gradient, TikTok in its colors, Chrome and Figma in full color, and X, Threads, Patreon, Tumblr and the other dark ones on their own app tile; the No color swatch at the end of the color row brings that back after you pick a color",
@@ -128,6 +130,18 @@
       "fixes": []
     },
     {
+      "headline": "System Center behind the logo",
+      "tag": "look",
+      "additions": [
+        "App: Click the logo at the top left to open the System Center, with app info, health checks, storage use and recovery tools",
+        "System Center: the Version tab shows the release notes for this version and every one before it, same look as the website changelog",
+        "System Center: Health tells you in one line if anything needs a look, with a tile for each download tool",
+        "System Center: Recovery says what each fix does and what it leaves alone before you press anything",
+        "System Center: Storage opens straight away with the last scan and only rechecks the folders that changed"
+      ],
+      "fixes": []
+    },
+    {
       "headline": "Title bar and tooltips",
       "tag": "look",
       "additions": [
@@ -168,16 +182,6 @@
         "Music: switching between Queue, Recent and Segments slides between them, and Latest and Most played in Recent swap smoothly too",
         "Music: Segments got a redo, a map of the whole song you can click to jump, numbered chapters that fill up as they play, and SponsorBlock parts with their own icons",
         "Music: Recent sorts Latest into Today, Yesterday and the days before, with when you played each song, and Most played shows your ranking"
-      ],
-      "fixes": []
-    },
-    {
-      "headline": "System Center behind the logo",
-      "tag": "look",
-      "additions": [
-        "App: Click the logo at the top left to open the System Center, with app info, health checks, storage use and recovery tools",
-        "System Center: the Version tab shows the release notes for this version and every one before it",
-        "System Center: Storage opens straight away with the last scan and only rechecks the folders that changed"
       ],
       "fixes": []
     },
