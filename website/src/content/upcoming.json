@@ -24,6 +24,7 @@
     "Music: the library icon at the top of Your Library slides in on hover now, like the one on the right panel",
     "Music: the Playlists and Artists filters stretch across the whole sidebar, and the one you pick slides over and grows to fill the row",
     "Music: you can send a playlist file to RuForge from any terminal and it opens in the import review, so nothing downloads until you save it. Works whether RuForge is closed, open or in the tray, and the installer sets the command up for your account only, no admin needed",
+    "App: Click the logo at the top left to open the System Center, with app info, health checks, storage use and recovery tools",
     "Library: give a tag its own icon and color when you make it, or later with Edit on the tag page; the icon list has real app icons like YouTube, Twitch, TikTok, Reddit and Spotify and suggests ones that fit the name",
     "Library: app icons on tags look like the real apps everywhere they show up, Instagram in its gradient, TikTok in its colors, Chrome and Figma in full color, and X, Threads, Patreon, Tumblr and the other dark ones on their own app tile; the No color swatch at the end of the color row brings that back after you pick a color",
     "Library: hide a tag's videos from the main library with the switch next to Save in Edit; they stay on the tag page and under Tags on library home",
@@ -233,6 +234,14 @@
       "fixes": [
         "Title bar: hovering maximize opens the Windows snap layouts under the button again after you maximize or resize the window, instead of somewhere near the middle of the title bar"
       ]
+    },
+    {
+      "headline": "System Center behind the logo",
+      "tag": "look",
+      "additions": [
+        "App: Click the logo at the top left to open the System Center, with app info, health checks, storage use and recovery tools"
+      ],
+      "fixes": []
     },
     {
       "headline": "Uploader pages for X and other sites",
