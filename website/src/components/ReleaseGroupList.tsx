@@ -21,16 +21,19 @@ export default function ReleaseGroupList({
   groups,
   compact = false,
   dense = false,
+  ruled = false,
 }: {
   groups: ReleaseGroupView[];
   compact?: boolean;
   dense?: boolean;
+  /** Groups split by hairlines inside one card instead of each being its own card. */
+  ruled?: boolean;
 }) {
   const [openIds, setOpenIds] = useState<string[]>(() => groups.slice(0, 1).map((group) => group.id));
   const toggle = (id: string) =>
     setOpenIds((ids) => (ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id].slice(-MAX_OPEN)));
   return (
-    <ul className={`release-groups${dense ? ' release-groups--dense' : ''}`}>
+    <ul className={['release-groups', dense && 'release-groups--dense', ruled && 'release-groups--ruled'].filter(Boolean).join(' ')}>
       {groups.map((group) => {
         const Icon = group.area ? releaseAreaIcon(group.area) : null;
         return (

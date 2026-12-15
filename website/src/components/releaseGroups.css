@@ -136,6 +136,48 @@
   font-size: 0.625rem;
 }
 
+/* Inside an archive card: the card is the surface, so groups drop their own and a hairline splits them. */
+.release-groups--ruled {
+  gap: 0;
+}
+
+.release-groups--ruled .release-group {
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.release-groups--ruled .release-group + .release-group {
+  border-top: 1px solid var(--color-rf-border);
+}
+
+.release-groups--ruled .release-group > .rf-parts-group > .rf-parts-toggle {
+  padding: 0.6875rem 0.125rem;
+}
+
+.release-groups--ruled .release-group__headline {
+  transition: color 0.15s ease;
+}
+
+.release-groups--ruled .rf-parts-toggle[aria-expanded='false'] .release-group__headline {
+  color: var(--color-rf-text-muted);
+}
+
+.release-groups--ruled .rf-parts-toggle:hover .release-group__headline {
+  color: var(--color-rf-text);
+}
+
+.release-groups--ruled .release-group .rf-parts-tray {
+  --rf-tray: var(--color-rf-raised);
+  margin: 0 0 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .release-groups--ruled .release-group__headline {
+    transition: none;
+  }
+}
+
 /* While the filter swaps lanes, trays hold their size: only the list height eases. */
 .is-release-filtering .rf-roadmap-shipped-panel,
 .is-release-filtering .rf-parts-count svg {

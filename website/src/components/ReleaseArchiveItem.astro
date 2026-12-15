@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import Icon from './Icon.astro';
 import ReleaseChanges from './ReleaseChanges.astro';
+import ReleaseFilter from './ReleaseFilter.astro';
 import { releaseAnchor } from '../lib/releaseNotes';
 import { SITE } from '../lib/site';
 
@@ -19,7 +20,7 @@ const dateLabel = date
   .toLowerCase();
 ---
 
-<article id={anchor} class="archive" data-release-archive>
+<article id={anchor} class:list={['archive', compact && 'archive--compact']} data-release-archive data-release-scope>
   <div class:list={['archive__row', compact && 'rf-m-card']} data-release-row>
     <div class="archive__title">
       <time class="archive__date" datetime={date.toISOString()}>{dateLabel}</time>
@@ -35,10 +36,7 @@ const dateLabel = date
         </button>
       </h2>
     </div>
-    <p class="archive__counts">
-      {additions.length > 0 && <span class="text-rf-add">{additions.length} new</span>}
-      {fixes.length > 0 && <span class="text-rf-fix">{fixes.length} fixed</span>}
-    </p>
+    <ReleaseFilter groups={groups} tally={{ added: additions.length, fixed: fixes.length }} compact={compact} class="archive__filter" />
     {
       !compact && (
         <a href={`${SITE.releases}/tag/v${version}`} target="_blank" rel="noopener noreferrer" class="rf-pill-link archive__github">
@@ -55,7 +53,7 @@ const dateLabel = date
   <div id={bodyId} class="archive__collapse" inert>
     <div class="archive__collapse-inner">
       <div class="archive__body">
-        <ReleaseChanges groups={groups} compact={compact} dense idPrefix={`v${version}`} />
+        <ReleaseChanges groups={groups} compact={compact} ruled idPrefix={`v${version}`} />
         {
           compact && (
             <a href={`${SITE.releases}/tag/v${version}`} target="_blank" rel="noopener noreferrer" class="rf-pill-link rf-m-btn self-start">
@@ -91,9 +89,11 @@ const dateLabel = date
       if (article.dataset.bound) return;
       article.dataset.bound = 'true';
       article.querySelector('[data-release-row]')?.addEventListener('click', (event) => {
-        if ((event.target as Element).closest('a')) return;
+        if ((event.target as Element).closest('a, .archive__filter')) return;
         setOpen(article, article.dataset.open !== 'true');
       });
+      // Picking a lane on a folded card should show what it picked.
+      article.addEventListener('release-filter', () => setOpen(article, true));
     });
     openFromHash();
   }
@@ -104,24 +104,25 @@ const dateLabel = date
 </script>
 
 <style>
-  /* Only the row is a surface: open groups are cards of their own and sit on the page, not in this card. */
+  /* The release is one card: the row is its header and the notes fold out inside it, split by rules, not cards. */
   .archive {
     scroll-margin-top: 6.5rem;
+    border-radius: 24px;
+    background: var(--color-rf-surface);
   }
 
   .archive__row {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 1.5rem;
+    gap: 1.25rem;
     padding: 1.25rem 1.5rem;
     border-radius: 24px;
-    background: var(--color-rf-surface);
     cursor: pointer;
     transition: background-color 0.15s ease;
   }
 
-  .archive__row:hover {
+  .archive:not([data-open='true']) .archive__row:hover {
     background: var(--color-rf-raised);
   }
 
@@ -155,7 +156,7 @@ const dateLabel = date
     cursor: pointer;
   }
 
-  /* The whole row is the hit area; the GitHub pill sits above it. */
+  /* The whole row is the hit area; the filter and the GitHub pill sit above it. */
   .archive__toggle::after {
     content: '';
     position: absolute;
@@ -172,17 +173,19 @@ const dateLabel = date
     outline-offset: -2px;
   }
 
-  .archive__counts {
-    display: flex;
-    gap: 1rem;
-    margin: 0;
-    font-size: 0.8125rem;
-    font-weight: 600;
-  }
-
+  .archive__row > :global(.archive__filter),
   .archive__github {
     position: relative;
     z-index: 1;
+  }
+
+  /* On the surface card the pill steps up a tone so it still reads as a track. */
+  .archive__row > :global(.archive__filter) {
+    flex: none;
+  }
+
+  .archive:not([data-open='true']) .archive__row:hover > :global(.archive__filter) {
+    background: var(--color-rf-raised-hover);
   }
 
   .archive__chevron {
@@ -197,7 +200,7 @@ const dateLabel = date
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease;
   }
 
-  .archive:hover .archive__chevron {
+  .archive__row:hover .archive__chevron {
     background: var(--color-rf-raised-hover);
     color: var(--color-rf-text);
   }
@@ -225,23 +228,25 @@ const dateLabel = date
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    padding: 1rem 0 1.5rem;
+    padding: 0.25rem 1.5rem 1.5rem;
   }
 
   @media (max-width: 767px) {
     .archive__row {
-      gap: 1rem;
+      flex-wrap: wrap;
+      gap: 0.875rem 1rem;
       padding: 1rem 1.125rem;
     }
 
-    .archive__counts {
-      flex-direction: column;
-      gap: 0.25rem;
-      text-align: right;
+    .archive__row > :global(.archive__filter) {
+      order: 3;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
 
     .archive__body {
-      padding: 0.75rem 0 1rem;
+      padding: 0.25rem 1.125rem 1.125rem;
     }
   }
 

@@ -10,11 +10,12 @@ interface Props {
   groups: ReleaseGroup[];
   compact?: boolean;
   dense?: boolean;
+  ruled?: boolean;
   /** Keeps tray ids unique when a page shows more than one release. */
   idPrefix?: string;
 }
 
-const { groups, compact = false, dense = false, idPrefix = 'release' } = Astro.props;
+const { groups, compact = false, dense = false, ruled = false, idPrefix = 'release' } = Astro.props;
 
 const icon = (component: Parameters<typeof createElement>[0], size: number) =>
   renderToStaticMarkup(createElement(component, { size, strokeWidth: 2.2, 'aria-hidden': true }));
@@ -52,9 +53,10 @@ const lanes = LANES.map((lane) => ({ ...lane, groups: groups.filter((group) => g
       <section class:list={['release-lane', `release-lane--${lane.tag}`]} data-release-lane={lane.tag} aria-label={lane.title}>
         <h4 class="release-lane__title">
           <span class="release-lane__icon" set:html={lane.icon} />
-          {lane.title}
+          <span class="release-lane__name">{lane.title}</span>
+          <span class="release-lane__count">{lane.groups.length}</span>
         </h4>
-        <ReleaseGroupList client:load groups={lane.groups} compact={compact} dense={dense} />
+        <ReleaseGroupList client:load groups={lane.groups} compact={compact} dense={dense} ruled={ruled} />
       </section>
     ))
   }
@@ -67,31 +69,65 @@ const lanes = LANES.map((lane) => ({ ...lane, groups: groups.filter((group) => g
     gap: 2.25rem;
   }
 
+  /* The heading is the lane's opening: a tile that anchors the icon, then a rule that runs on into the section. */
   .release-lane__title {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 0.75rem;
+    gap: 0.625rem;
+    margin-bottom: 0.875rem;
     font-size: 0.9375rem;
-    font-weight: 600;
-    color: var(--color-rf-text-muted);
+    font-weight: 700;
+    color: var(--color-rf-text);
   }
 
-  .release-lanes--dense {
-    gap: 1.25rem;
-  }
-
-  .release-lanes--dense .release-lane__title {
-    margin-bottom: 0.5rem;
-    font-size: 0.8125rem;
+  .release-lane__title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    margin-left: 0.25rem;
+    background: var(--color-rf-border);
   }
 
   .release-lane__icon {
-    display: inline-flex;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 1.875rem;
+    height: 1.875rem;
+    border-radius: 9px;
+    background: var(--color-rf-raised-hover);
     color: var(--color-rf-accent);
   }
 
   .release-lane--under-the-hood .release-lane__icon {
     color: var(--color-rf-text-muted);
+  }
+
+  .release-lane__count {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-rf-text-muted);
+  }
+
+  .release-lanes--dense {
+    gap: 1.5rem;
+  }
+
+  .release-lanes--dense .release-lane__title {
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  .release-lanes--dense .release-lane__icon {
+    width: 1.625rem;
+    height: 1.625rem;
+    border-radius: 8px;
+  }
+
+  .release-lanes--dense .release-lane__icon :global(svg) {
+    width: 14px;
+    height: 14px;
   }
 </style>

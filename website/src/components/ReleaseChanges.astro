@@ -1,6 +1,7 @@
 ---
+import ReleaseFilter from './ReleaseFilter.astro';
 import ReleaseLanes from './ReleaseLanes.astro';
-import { CHANGE_TAG_LABEL, CHANGE_TAGS, type ReleaseGroup } from '../lib/releaseNotes';
+import type { ReleaseGroup } from '../lib/releaseNotes';
 
 interface Props {
   /** One card per change file, split into a look lane and an under the hood lane. */
@@ -8,37 +9,24 @@ interface Props {
   compact?: boolean;
   /** Shipped releases: tighter rows and lanes, so a page of past versions stays scannable. */
   dense?: boolean;
+  /** Inside an archive card: groups split by rules instead of cards, and the filter lives in the card's header. */
+  ruled?: boolean;
   idPrefix?: string;
 }
 
-const { groups, compact = false, dense = false, idPrefix } = Astro.props;
-const filters = [
-  { tag: 'all', label: 'all', count: groups.length },
-  ...CHANGE_TAGS.map((tag) => ({ tag, label: CHANGE_TAG_LABEL[tag], count: groups.filter((group) => group.tag === tag).length })),
-].filter((filter) => filter.count > 0);
+const { groups, compact = false, dense = false, ruled = false, idPrefix } = Astro.props;
 ---
 
-<section class:list={['release-changes__root', dense && 'release-changes__root--dense']} data-release-cards>
-  <div class="release-changes__head">
-    <slot name="head" />
-    {
-      filters.length > 2 && (
-        <div class="release-filter" role="group" aria-label="Show changes">
-          {filters.map((filter) => (
-            <button
-              type="button"
-              class:list={['release-filter__option', compact && 'rf-m-btn']}
-              aria-pressed={filter.tag === 'all' ? 'true' : 'false'}
-              data-release-filter={filter.tag}
-            >
-              {filter.label}
-            </button>
-          ))}
-        </div>
-      )
-    }
-  </div>
-  <ReleaseLanes groups={groups} compact={compact} dense={dense} idPrefix={idPrefix} />
+<section class:list={['release-changes__root', (dense || ruled) && 'release-changes__root--dense']} data-release-scope>
+  {
+    !ruled && (
+      <div class="release-changes__head">
+        <slot name="head" />
+        <ReleaseFilter groups={groups} compact={compact} />
+      </div>
+    )
+  }
+  <ReleaseLanes groups={groups} compact={compact} dense={dense || ruled} ruled={ruled} idPrefix={idPrefix} />
 </section>
 
 <style>
@@ -49,7 +37,7 @@ const filters = [
   }
 
   .release-changes__root--dense {
-    gap: 1rem;
+    gap: 1.25rem;
   }
 
   .release-changes__head {
@@ -63,62 +51,4 @@ const filters = [
   .release-changes__head:empty {
     display: none;
   }
-
-  /* One pill, segments inside: the bezel is the pill, the picked segment lifts one tone. */
-  .release-filter {
-    display: inline-flex;
-    gap: 3px;
-    padding: 3px;
-    border-radius: 9999px;
-    background: var(--color-rf-raised);
-  }
-
-  .release-filter__option {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.375rem 0.875rem;
-    border-radius: 9999px;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: var(--color-rf-text-muted);
-    cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease;
-  }
-
-  .release-changes__root--dense .release-filter__option {
-    padding: 0.25rem 0.75rem;
-    font-size: 0.75rem;
-  }
-
-  .release-filter__option:hover,
-  .release-filter__option:focus-visible {
-    color: var(--color-rf-text);
-  }
-
-  .release-filter__option[aria-pressed='true'] {
-    background: var(--color-rf-raised-hover);
-    color: var(--color-rf-text);
-  }
 </style>
-
-<script>
-  import { showReleaseLanes } from '../lib/releaseFilterMotion';
-
-  function init() {
-    document.querySelectorAll<HTMLElement>('[data-release-cards]').forEach((root) => {
-      const list = root.querySelector<HTMLElement>('[data-release-lanes]');
-      if (!list || root.dataset.bound) return;
-      root.dataset.bound = 'true';
-      root.querySelectorAll<HTMLButtonElement>('[data-release-filter]').forEach((option) => {
-        option.addEventListener('click', () => {
-          if (option.getAttribute('aria-pressed') === 'true') return;
-          root.querySelectorAll('[data-release-filter]').forEach((other) => other.setAttribute('aria-pressed', String(other === option)));
-          void showReleaseLanes(list, option.dataset.releaseFilter ?? 'all');
-        });
-      });
-    });
-  }
-
-  init();
-  document.addEventListener('astro:page-load', init);
-</script>
