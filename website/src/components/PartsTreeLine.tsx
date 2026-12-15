@@ -38,6 +38,8 @@ export function PartsTreeLine() {
     const list = svgRef.current?.nextElementSibling;
     if (!list) return;
     const measure = () => {
+      // A hidden lane measures all zeros; keep the last line so it is already right when the lane shows again.
+      if (!list.getClientRects().length) return;
       // offsetTop ignores the panel's collapse, so the line is right before the tray opens.
       const ys = [...list.children].map((li) => {
         const el = li as HTMLElement;

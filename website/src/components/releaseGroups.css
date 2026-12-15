@@ -90,3 +90,9 @@
 .release-group .rf-parts-group--compact .rf-parts-row {
   padding-left: 2.5rem;
 }
+
+/* While the filter swaps lanes, trays hold their size: only the list height eases. */
+.is-release-filtering .rf-roadmap-shipped-panel,
+.is-release-filtering .rf-parts-count svg {
+  transition: none;
+}
