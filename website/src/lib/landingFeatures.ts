@@ -3,7 +3,7 @@ import { SITE } from './site';
 import musicHome from '../assets/screenshots/landing-music.webp';
 import downloaderPaste from '../assets/screenshots/landing-downloader.webp';
 import videoLibrary from '../assets/screenshots/landing-library.webp';
-import playerChapters from '../assets/tutorials/player/player-chapters.png';
+import playerChapters from '../assets/landing/landing-chapters.webp';
 import skipFiller from '../assets/screenshots/landing-skip-filler.webp';
 
 export interface LandingFeatureRow {
@@ -13,11 +13,18 @@ export interface LandingFeatureRow {
   /** Short label for the mobile accordion row, which has room for about 24 characters. */
   title: string;
   headline: string;
-  /** One thought per line, split on `\n`; each line renders as its own spaced row. */
-  paragraph: string;
-  bullets: [string, string, string];
+  lede: string;
+  /** Four so the desktop detail grid stays a full 2x2. */
+  points: [LandingFeaturePoint, LandingFeaturePoint, LandingFeaturePoint, LandingFeaturePoint];
   image: ImageMetadata;
   imageAlt: string;
+  /** Crops toward the part that matters when the shot is taller than the 16:10 frame. */
+  imagePosition?: string;
+}
+
+export interface LandingFeaturePoint {
+  title: string;
+  text: string;
 }
 
 export const landingFeatureIntro = {
@@ -49,16 +56,12 @@ export const landingFeatureRows: LandingFeatureRow[] = [
     pill: 'downloader',
     title: 'download YouTube videos',
     headline: 'paste a link to download one video or a whole playlist',
-    paragraph: [
-      'you see the file size before anything starts downloading',
-      'queue up as many links as you want, and choose how many download at once',
-      'pause, resume, or reorder anything in the queue',
-      "if a download gets stuck, RuForge stops it and marks it failed so it doesn't hang forever",
-    ].join('\n'),
-    bullets: [
-      'save just the audio as an m4a file',
-      'playlists save into their own folder, numbered in order',
-      'the extra tools YouTube downloads need install themselves',
+    lede: 'you see the file size before anything downloads, and the tools it needs install themselves',
+    points: [
+      { title: 'queue as many as you want', text: 'pick how many run at once, then pause, resume or reorder them' },
+      { title: 'just the audio', text: 'save any video as an m4a file' },
+      { title: 'playlists stay in order', text: 'each one gets its own folder, numbered' },
+      { title: 'nothing hangs forever', text: 'a stuck download gets stopped and marked failed' },
     ],
     image: downloaderPaste,
     imageAlt: 'RuForge downloader showing a pasted YouTube video with its length, estimated size, and a download button',
@@ -69,18 +72,15 @@ export const landingFeatureRows: LandingFeatureRow[] = [
     pill: 'library',
     title: 'everything in one place',
     headline: 'everything you download lands in one library',
-    paragraph: [
-      'videos are grouped by the day you saved them, newest first',
-      'separate tabs for playlists, videos you started, and videos you finished',
-      'open a video you stopped halfway and it picks up where you left off',
-    ].join('\n'),
-    bullets: [
-      'play a whole playlist in order or shuffle it',
-      'each video shows its length and size on disk',
-      'saved videos play without an internet connection',
+    lede: 'videos are grouped by the day you saved them, newest first',
+    points: [
+      { title: 'picks up where you left off', text: 'stop halfway and it resumes from there' },
+      { title: 'tabs that sort it for you', text: 'playlists, videos you started, videos you finished' },
+      { title: 'playlists in order or shuffled', text: 'play the whole thing either way' },
+      { title: 'no internet needed', text: 'everything plays offline, with its length and size on disk' },
     ],
     image: videoLibrary,
-    imageAlt: 'RuForge video library with a saved video and new uploads from followed channels',
+    imageAlt: 'RuForge video library with recently saved videos and a Continue watching row',
   },
   {
     id: 'music',
@@ -88,16 +88,12 @@ export const landingFeatureRows: LandingFeatureRow[] = [
     pill: 'music',
     title: 'a music player built in',
     headline: 'a music player for everything you save from YouTube Music',
-    paragraph: [
-      'browse YouTube Music inside the app and download songs or whole playlists as audio',
-      'your library sorts everything by album and artist, with cover art',
-      'lyrics show up while you listen, when the song has them',
-      'if a playlist download gets interrupted, RuForge remembers which songs already finished',
-    ].join('\n'),
-    bullets: [
-      'download a full playlist as audio in one go',
-      'songs blend into each other between tracks',
-      'loop a single song or a whole playlist',
+    lede: 'browse YouTube Music inside the app and save songs or whole playlists as audio in one go',
+    points: [
+      { title: 'sorted by album and artist', text: 'with the cover art filled in' },
+      { title: 'lyrics while you listen', text: 'whenever the song has them' },
+      { title: 'crossfade and loop', text: 'songs blend into each other, loop one song or the whole playlist' },
+      { title: 'interrupted? no restart', text: 'a playlist download remembers which songs already finished' },
     ],
     image: musicHome,
     imageAlt: 'RuForge music home with quick picks, artists, and the player bar',
@@ -108,18 +104,16 @@ export const landingFeatureRows: LandingFeatureRow[] = [
     pill: 'chapters',
     title: 'chapters on the seek bar',
     headline: 'chapters on the seek bar, so you can jump to the part you want',
-    paragraph: [
-      'if a video has chapters, the seek bar splits into named sections',
-      'hover anywhere on it to see a preview frame of that moment',
-      'skip between chapters with the buttons, or Shift and the arrow keys',
-    ].join('\n'),
-    bullets: [
-      'works offline, chapters are saved with the video',
-      'long chapter names scroll so nothing gets cut off',
-      'preview frames can be turned off in Settings',
+    lede: 'if a video has chapters, the seek bar splits into named sections',
+    points: [
+      { title: 'preview before you jump', text: 'hover the seek bar to see that moment' },
+      { title: 'skip with a key', text: 'use the buttons, or Shift and the arrow keys' },
+      { title: 'saved with the video', text: 'chapters work offline too' },
+      { title: 'nothing cut off', text: 'long chapter names scroll, and previews can be turned off in Settings' },
     ],
     image: playerChapters,
     imageAlt: 'RuForge video player with chapters on the seek bar and a hover preview',
+    imagePosition: 'center 80%',
   },
   {
     id: 'sponsorblock',
@@ -127,15 +121,12 @@ export const landingFeatureRows: LandingFeatureRow[] = [
     pill: 'SponsorBlock',
     title: 'skips sponsors for you',
     headline: "skips sponsors, even in videos you've already downloaded",
-    paragraph: [
-      'RuForge uses SponsorBlock, the same community database as the browser extension',
-      'the first time you play a video, it looks up the sponsor segments and saves them with the file',
-      'after that, skipping works without an internet connection',
-    ].join('\n'),
-    bullets: [
-      'intros, outros, and self-promotion can be skipped too',
-      'skipped segments show up in color on the seek bar',
-      'the lookup never sends the full video ID',
+    lede: 'RuForge uses SponsorBlock, the same community database as the browser extension',
+    points: [
+      { title: 'looked up once', text: 'the first play saves the segments with the file, so skipping works offline after' },
+      { title: 'more than sponsors', text: 'intros, outros and self-promo can go too' },
+      { title: 'see what gets skipped', text: 'segments show up in color on the seek bar' },
+      { title: 'private lookup', text: 'it never sends the full video ID' },
     ],
     image: skipFiller,
     imageAlt: 'RuForge video player with a filler segment on the seek bar and a Skip filler button',

@@ -56,7 +56,7 @@ const lanes = LANES.map((lane) => ({ ...lane, groups: groups.filter((group) => g
           <span class="release-lane__name">{lane.title}</span>
           <span class="release-lane__count">{lane.groups.length}</span>
         </h4>
-        <ReleaseGroupList client:load groups={lane.groups} compact={compact} dense={dense} ruled={ruled} />
+        <ReleaseGroupList client:load groups={lane.groups} compact={compact} dense={dense} ruled={ruled} back={lane.tag === 'under-the-hood'} />
       </section>
     ))
   }

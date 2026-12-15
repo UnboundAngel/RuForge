@@ -24,10 +24,11 @@ const features = landingFeatureRows.map((row, i) => ({
   id: row.id,
   pill: row.pill,
   headline: row.title,
-  paragraph: row.paragraph,
-  bullets: [...row.bullets],
+  lede: row.lede,
+  points: [...row.points],
   imageSrc: featureImages[i].src,
   imageAlt: row.imageAlt,
+  imagePosition: row.imagePosition,
 }));
 ---
 
@@ -76,7 +77,7 @@ const features = landingFeatureRows.map((row, i) => ({
     {/* Features accordion */}
     <section class="px-5 py-8" aria-labelledby="m-features-heading">
       <div class="mb-5 text-center">
-        <p class="text-[10px] font-semibold tracking-[0.18em] uppercase text-[#e8943a] mb-2">
+        <p class="text-[10px] font-semibold tracking-[0.18em] uppercase text-rf-text-muted mb-2">
           {landingFeatureIntro.kicker}
         </p>
         <h2

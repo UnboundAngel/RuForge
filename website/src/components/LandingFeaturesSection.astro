@@ -15,44 +15,42 @@ import { landingFeatureIntro, landingFeatureRows } from '../lib/landingFeatures'
     {
       landingFeatureRows.map((row) => (
         <article
-          class:list={['landing-features__row', row.reverse && 'landing-features__row--reverse']}
+          class:list={['landing-features__panel', row.reverse && 'landing-features__panel--reverse']}
           id={`feature-${row.id}`}
+          aria-labelledby={`feature-${row.id}-title`}
         >
+          <span class="rf-roadmap-ready-notch landing-features__notch">
+            <span class="rf-roadmap-ready-chip landing-features__chip">{row.pill}</span>
+          </span>
+
+          <figure class="landing-features__shot-frame">
+            <Image
+              src={row.image}
+              alt={row.imageAlt}
+              class="landing-features__shot"
+              style={row.imagePosition ? `object-position: ${row.imagePosition}` : undefined}
+              widths={[640, 960, 1280]}
+              sizes="(max-width: 896px) 100vw, 720px"
+              loading="lazy"
+              decoding="async"
+              draggable="false"
+            />
+          </figure>
+
           <div class="landing-features__copy">
-            <p class="landing-features__pill">{row.pill}</p>
-            <h3 class="landing-features__title">
+            <h3 id={`feature-${row.id}-title`} class="landing-features__title">
               {row.headline}
             </h3>
-            <p class="landing-features__body">
-              {row.paragraph.split('\n').map((line) => (
-                <span class="landing-features__line">{line}</span>
-              ))}
-            </p>
-            <ul class="landing-features__bullets">
-              {row.bullets.map((item) => (
-                <li>
-                  <span class="landing-features__bullet-arrow" aria-hidden="true">
-                    →
-                  </span>
-                  <span class="landing-features__bullet-text">{item}</span>
+            <p class="landing-features__lede">{row.lede}</p>
+            <ul class="landing-features__points">
+              {row.points.map((point) => (
+                <li class="landing-features__point">
+                  <span class="landing-features__point-title">{point.title}</span>
+                  <span class="landing-features__point-text">{point.text}</span>
                 </li>
               ))}
             </ul>
           </div>
-
-          <figure class="landing-features__figure">
-            <div class="landing-features__frame">
-              <Image
-                src={row.image}
-                alt={row.imageAlt}
-                class="landing-features__shot"
-                widths={[640, 960, 1280]}
-                sizes="(max-width: 768px) 100vw, 56vw"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-          </figure>
         </article>
       ))
     }
@@ -60,12 +58,9 @@ import { landingFeatureIntro, landingFeatureRows } from '../lib/landingFeatures'
 </section>
 
 <style>
+  /* Wider than rf-container so the screenshot can run larger than the copy beside it. */
   .landing-features {
-    --features-accent: #e8943a;
-    --features-cream: var(--color-rf-text);
-    --features-text-dim: var(--color-rf-text-muted);
-    --features-border: var(--color-rf-border);
-
+    max-width: 76rem;
     padding-top: 7.5rem;
     padding-bottom: 7.5rem;
   }
@@ -73,7 +68,7 @@ import { landingFeatureIntro, landingFeatureRows } from '../lib/landingFeatures'
   .landing-features__intro {
     max-width: 40rem;
     margin-inline: auto;
-    margin-bottom: 5.5rem;
+    margin-bottom: 4rem;
     text-align: center;
   }
 
@@ -84,7 +79,7 @@ import { landingFeatureIntro, landingFeatureRows } from '../lib/landingFeatures'
     font-weight: 600;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--features-accent);
+    color: var(--color-rf-text-muted);
   }
 
   .landing-features__headline {
@@ -94,132 +89,160 @@ import { landingFeatureIntro, landingFeatureRows } from '../lib/landingFeatures'
     font-weight: 700;
     line-height: 1.12;
     letter-spacing: -0.03em;
-    color: var(--features-cream);
+    color: var(--color-rf-text);
   }
 
   .landing-features__rows {
     display: flex;
     flex-direction: column;
-    gap: 7.5rem;
+    gap: 1.5rem;
   }
 
-  .landing-features__row {
+  /* The notch paints the page color over the panel corner, so the cut has to match the section background. */
+  .landing-features__panel {
+    --rf-ready-cut: var(--color-rf-bg);
+    --rf-ready-r: 14px;
+    position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
-    column-gap: 5rem;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
     align-items: center;
+    padding: 0.75rem;
+    border-radius: 1.5rem;
+    background: var(--color-rf-surface);
   }
 
-  .landing-features__row--reverse {
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  .landing-features__panel--reverse {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
   }
 
-  .landing-features__row--reverse .landing-features__copy {
+  .landing-features__panel--reverse .landing-features__shot-frame {
     order: 2;
   }
 
-  .landing-features__row--reverse .landing-features__figure {
-    order: 1;
-  }
-
-  .landing-features__copy {
-    max-width: 28rem;
-  }
-
-  .landing-features__pill {
-    margin: 0 0 1rem;
-    font-family: var(--font-sans);
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--features-accent);
-  }
-
-  .landing-features__title {
-    margin: 0 0 1.25rem;
-    font-family: var(--font-display);
-    font-size: clamp(1.65rem, 2.8vw, 2.125rem);
-    font-weight: 700;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-    color: var(--features-cream);
-  }
-
-  .landing-features__body {
-    margin: 0 0 1.35rem;
-    font-family: var(--font-sans);
-    font-size: 1rem;
-    font-weight: 400;
-    line-height: 1.7;
-    color: var(--features-text-dim);
-  }
-
-  .landing-features__line {
-    display: block;
-  }
-
-  .landing-features__line + .landing-features__line {
-    margin-top: 0.45rem;
-  }
-
-  .landing-features__bullets {
+  .landing-features__notch {
+    position: absolute;
+    top: 0;
+    right: 0;
+    float: none;
     margin: 0;
-    padding: 0;
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 0.625rem;
+    z-index: 2;
   }
 
-  .landing-features__bullets li {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.65rem;
-    font-family: var(--font-sans);
-    font-size: 0.875rem;
-    line-height: 1.55;
-    color: var(--color-rf-text);
+  /* Reverse rows have the copy on the left, so the tab mirrors into that corner and the chip flips back to read normally. */
+  .landing-features__panel--reverse .landing-features__notch {
+    right: auto;
+    left: 0;
+    transform: scaleX(-1);
   }
 
-  .landing-features__bullet-arrow {
-    flex-shrink: 0;
-    margin-top: 0.1em;
-    font-weight: 600;
-    color: var(--features-accent);
-    line-height: 1;
+  .landing-features__panel--reverse .landing-features__chip {
+    transform: scaleX(-1);
   }
 
-  .landing-features__bullet-text {
-    flex: 1;
-    min-width: 0;
+  .landing-features__chip {
+    background: var(--color-rf-accent);
+    color: var(--color-rf-bg);
   }
 
-  .landing-features__figure {
+  .landing-features__shot-frame {
     margin: 0;
-    width: 100%;
     min-width: 0;
-  }
-
-  .landing-features__frame {
-    position: relative;
     aspect-ratio: 16 / 10;
     overflow: hidden;
-    border-radius: 14px;
-    border: 1px solid var(--features-border);
-    background: var(--color-rf-surface);
-    box-shadow:
-      0 4px 24px rgb(0 0 0 / 0.28),
-      0 0 0 1px rgb(0 0 0 / 0.12) inset;
+    border-radius: 1rem;
+    background: var(--color-rf-raised);
   }
 
   .landing-features__shot,
-  .landing-features__shot :global(img) {
+  .landing-features__shot-frame :global(img) {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center;
+    object-position: center top;
+  }
+
+  .landing-features__copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 2.5rem 2.25rem 2rem;
+  }
+
+  .landing-features__title {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.4vw, 1.875rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--color-rf-text);
+    text-wrap: balance;
+  }
+
+  .landing-features__lede {
+    margin: 0 0 1.75rem;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--color-rf-text-muted);
+  }
+
+  .landing-features__points {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 1.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .landing-features__point {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .landing-features__point-title {
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--color-rf-text);
+  }
+
+  .landing-features__point-text {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--color-rf-text-muted);
+  }
+
+  @media (max-width: 56rem) {
+    .landing-features__panel,
+    .landing-features__panel--reverse {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .landing-features__panel--reverse .landing-features__shot-frame {
+      order: 0;
+    }
+
+    .landing-features__panel--reverse .landing-features__notch,
+    .landing-features__panel--reverse .landing-features__chip {
+      transform: none;
+    }
+
+    .landing-features__panel--reverse .landing-features__notch {
+      right: 0;
+      left: auto;
+    }
+
+    .landing-features__copy {
+      padding: 2rem 1.25rem 1.5rem;
+    }
   }
 
   @media (max-width: 44.99rem) {
@@ -229,26 +252,7 @@ import { landingFeatureIntro, landingFeatureRows } from '../lib/landingFeatures'
     }
 
     .landing-features__intro {
-      margin-bottom: 3.5rem;
-    }
-
-    .landing-features__rows {
-      gap: 4.5rem;
-    }
-
-    .landing-features__row,
-    .landing-features__row--reverse {
-      grid-template-columns: minmax(0, 1fr);
-      row-gap: 2rem;
-    }
-
-    .landing-features__row--reverse .landing-features__copy,
-    .landing-features__row--reverse .landing-features__figure {
-      order: 0;
-    }
-
-    .landing-features__copy {
-      max-width: none;
+      margin-bottom: 3rem;
     }
   }
 </style>

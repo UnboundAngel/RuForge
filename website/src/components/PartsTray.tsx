@@ -60,8 +60,14 @@ export default function PartsGroup({
   onToggle,
   compact = false,
   trayClassName,
+  lead,
+  below,
 }: {
   head?: ReactNode;
+  /** A control before the toggle on the same row; buttons cannot nest, so it sits beside the toggle rather than in it. */
+  lead?: ReactNode;
+  /** A panel between the row and the tray, like a bigger view the lead opens. */
+  below?: ReactNode;
   parts: Part[];
   id: string;
   noun?: string;
@@ -74,18 +80,29 @@ export default function PartsGroup({
 }) {
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   const open = openProp ?? ownOpen;
+  const toggle = (
+    <button
+      type="button"
+      className={`rf-parts-toggle${head ? '' : ' rf-parts-toggle--bare'}${compact ? ' rf-m-btn' : ''}`}
+      aria-expanded={open}
+      aria-controls={id}
+      onClick={onToggle ?? (() => setOwnOpen((o) => !o))}
+    >
+      {head && <span className="rf-parts-head">{head}</span>}
+      <PartsCount count={parts.length} noun={noun} open={open} size={compact ? 13 : 14} />
+    </button>
+  );
   return (
     <div className={`rf-parts-group${compact ? ' rf-parts-group--compact' : ''}`}>
-      <button
-        type="button"
-        className={`rf-parts-toggle${head ? '' : ' rf-parts-toggle--bare'}${compact ? ' rf-m-btn' : ''}`}
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={onToggle ?? (() => setOwnOpen((o) => !o))}
-      >
-        {head && <span className="rf-parts-head">{head}</span>}
-        <PartsCount count={parts.length} noun={noun} open={open} size={compact ? 13 : 14} />
-      </button>
+      {lead ? (
+        <div className="rf-parts-lead-row">
+          {lead}
+          {toggle}
+        </div>
+      ) : (
+        toggle
+      )}
+      {below}
       <PartsTray parts={parts} open={open} id={id} className={trayClassName} />
     </div>
   );

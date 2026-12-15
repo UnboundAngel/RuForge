@@ -1,54 +1,57 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
+
+interface FeaturePoint {
+  title: string;
+  text: string;
+}
+
 interface FeatureItem {
   id: string;
   pill: string;
   headline: string;
-  paragraph: string;
-  bullets: string[];
+  lede: string;
+  points: FeaturePoint[];
   imageSrc: string;
   imageAlt: string;
+  imagePosition?: string;
 }
 
 interface Props {
   features: FeatureItem[];
 }
 
-function AccordionCard({ feature, isOpen, onToggle }: { feature: FeatureItem; isOpen: boolean; onToggle: () => void }) {
-  const contentRef = useRef<HTMLDivElement>(null);
-  const [height, setHeight] = useState(0);
-
-  useEffect(() => {
-    if (contentRef.current) {
-      setHeight(isOpen ? contentRef.current.scrollHeight : 0);
-    }
-  }, [isOpen]);
+function FeatureCard({ feature, isOpen, onToggle }: { feature: FeatureItem; isOpen: boolean; onToggle: () => void }) {
+  const detailsId = `m-feature-${feature.id}-details`;
 
   return (
     <button
+      type="button"
       onClick={onToggle}
-      className="rf-m-card w-full text-left rounded-2xl border border-rf-border/30 bg-rf-surface/30 overflow-hidden hover:border-rf-border/50"
+      className="rf-m-card relative w-full text-left rounded-3xl bg-rf-surface p-2 [--rf-ready-cut:var(--color-rf-bg)] [--rf-ready-r:14px]"
       aria-expanded={isOpen}
+      aria-controls={detailsId}
     >
-      <div className="relative aspect-[16/10] overflow-hidden">
+      <span className="rf-roadmap-ready-notch absolute top-0 right-0 z-[2] float-none m-0">
+        <span className="rf-roadmap-ready-chip bg-rf-accent text-rf-bg">{feature.pill}</span>
+      </span>
+
+      <span className="block aspect-[16/10] overflow-hidden rounded-2xl bg-rf-raised">
         <img
           src={feature.imageSrc}
           alt={feature.imageAlt}
-          className="w-full h-full object-cover object-top"
+          className="block w-full h-full object-cover object-top"
+          style={feature.imagePosition ? { objectPosition: feature.imagePosition } : undefined}
           loading="lazy"
           decoding="async"
+          draggable={false}
         />
-        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-rf-surface/80 to-transparent" />
-      </div>
+      </span>
 
-      <div className="px-4 py-3 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <span className="shrink-0 text-[10px] font-semibold tracking-[0.16em] uppercase text-[#e8943a]">
-            {feature.pill}
-          </span>
-          <span className="font-display text-base font-bold text-rf-text truncate">
-            {feature.headline}
-          </span>
-        </div>
+      <span className="flex items-start justify-between gap-3 px-3 pt-4 pb-2">
+        <span className="min-w-0">
+          <span className="block font-display text-lg font-bold leading-tight text-rf-text">{feature.headline}</span>
+          <span className="block mt-1.5 text-sm leading-relaxed text-rf-text-muted">{feature.lede}</span>
+        </span>
         <svg
           width="18"
           height="18"
@@ -58,32 +61,30 @@ function AccordionCard({ feature, isOpen, onToggle }: { feature: FeatureItem; is
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className={`shrink-0 text-rf-text-muted/60 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
+          aria-hidden="true"
+          className={`shrink-0 mt-1 text-rf-text-muted transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
         >
           <path d="M6 9l6 6 6-6" />
         </svg>
-      </div>
+      </span>
 
-      <div
-        style={{ height: `${height}px` }}
-        className="transition-[height] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] overflow-hidden"
+      <span
+        id={detailsId}
+        className="grid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+        style={{ gridTemplateRows: isOpen ? '1fr' : '0fr' }}
+        inert={!isOpen}
       >
-        <div ref={contentRef} className="px-4 pb-5">
-          <p className="text-sm leading-relaxed text-rf-text-muted/90 mb-3">
-            {feature.paragraph.split('\n').map((line) => (
-              <span key={line} className="block mt-1.5 first:mt-0">{line}</span>
-            ))}
-          </p>
-          <ul className="space-y-1.5">
-            {feature.bullets.map((b, i) => (
-              <li key={i} className="flex items-start gap-2 text-sm text-rf-text">
-                <span className="shrink-0 mt-0.5 text-[#e8943a] font-semibold leading-none">→</span>
-                <span className="leading-snug">{b}</span>
+        <span className="block overflow-hidden">
+          <ul className="flex flex-col gap-3.5 px-3 pt-3 pb-3">
+            {feature.points.map((point) => (
+              <li key={point.title} className="flex flex-col gap-0.5">
+                <span className="text-sm font-bold leading-snug text-rf-text">{point.title}</span>
+                <span className="text-sm leading-snug text-rf-text-muted">{point.text}</span>
               </li>
             ))}
           </ul>
-        </div>
-      </div>
+        </span>
+      </span>
     </button>
   );
 }
@@ -94,7 +95,7 @@ export default function MobileFeatureAccordion({ features }: Props) {
   return (
     <div className="flex flex-col gap-3">
       {features.map((f) => (
-        <AccordionCard
+        <FeatureCard
           key={f.id}
           feature={f}
           isOpen={openId === f.id}

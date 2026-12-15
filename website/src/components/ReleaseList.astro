@@ -49,7 +49,7 @@ const tally = (additions: string[], fixes: string[]) =>
       const anchor = releaseAnchor(version);
       return (
         <article id={anchor} class="release">
-          <ReleaseChanges groups={groups} compact={compact} dense idPrefix={`v${version}`}>
+          <ReleaseChanges groups={groups} compact={compact} idPrefix={`v${version}`}>
             <div slot="head">
               <h2 class="release__heading-wrap">
                 <a href={`#${anchor}`} class="release__heading no-underline">v{version}</a>
