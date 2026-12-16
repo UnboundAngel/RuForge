@@ -27,10 +27,11 @@
     "Music: the Playlists and Artists filters stretch across the whole sidebar, and the one you pick slides over and grows to fill the row",
     "Music: you can send a playlist file to RuForge from any terminal and it opens in the import review, so nothing downloads until you save it. Works whether RuForge is closed, open or in the tray, and the installer sets the command up for your account only, no admin needed",
     "App: Click the logo at the top left to open the System Center, with app info, health checks, storage use and recovery tools",
+    "System Center: My RuForge lets you copy any detail with one click, like your version or app data folder",
     "System Center: the Version tab shows the release notes for this version and every one before it, same look as the website changelog",
-    "System Center: Health tells you in one line if anything needs a look, with a tile for each download tool",
-    "System Center: Recovery says what each fix does and what it leaves alone before you press anything",
-    "System Center: Storage opens straight away with the last scan and only rechecks the folders that changed",
+    "System Center: Health tells you in one line if anything needs a look",
+    "System Center: Storage shows how full every drive on your PC is and how much of it is RuForge, and opens straight away with the last scan",
+    "System Center: Recovery says what each fix does and what it leaves alone, and puts your newest settings backup up top",
     "Library: give a tag its own icon and color when you make it, or later with Edit on the tag page; the icon list has real app icons like YouTube, Twitch, TikTok, Reddit and Spotify and suggests ones that fit the name",
     "Library: app icons on tags look like the real apps everywhere they show up, Instagram in its gradient, TikTok in its colors, Chrome and Figma in full color, and X, Threads, Patreon, Tumblr and the other dark ones on their own app tile; the No color swatch at the end of the color row brings that back after you pick a color",
     "Library: hide a tag's videos from the main library with the switch next to Save in Edit; they stay on the tag page and under Tags on library home",
@@ -65,7 +66,9 @@
     "Library: the Tags list in a video's right-click menu could grow taller than the window; it now scrolls with the search box kept on top",
     "Library: videos added by a folder scan never got auto-tagged, and fresh downloads could miss rules that depend on the channel",
     "Explorer: tooltips that reach over the YouTube page in Explorer and Music Explore show in full instead of getting cut off behind it",
-    "Library: uploader pages for videos from X and other sites show your downloads from them instead of a YouTube error, Follow no longer shows up for them, and the tabs up top no longer flash Home and Videos while it opens"
+    "Library: uploader pages for videos from X and other sites show your downloads from them instead of a YouTube error, Follow no longer shows up for them, and the tabs up top no longer flash Home and Videos while it opens",
+    "Window: close, minimize and maximize stay visible and clickable while Settings, System Center or any other dialog is open",
+    "Window: the rounded window corners no longer turn square when a dialog opens"
   ],
   "groups": [
     {
@@ -118,6 +121,19 @@
       ]
     },
     {
+      "headline": "System Center behind the logo",
+      "tag": "look",
+      "additions": [
+        "App: Click the logo at the top left to open the System Center, with app info, health checks, storage use and recovery tools",
+        "System Center: My RuForge lets you copy any detail with one click, like your version or app data folder",
+        "System Center: the Version tab shows the release notes for this version and every one before it, same look as the website changelog",
+        "System Center: Health tells you in one line if anything needs a look",
+        "System Center: Storage shows how full every drive on your PC is and how much of it is RuForge, and opens straight away with the last scan",
+        "System Center: Recovery says what each fix does and what it leaves alone, and puts your newest settings backup up top"
+      ],
+      "fixes": []
+    },
+    {
       "headline": "Your Library sidebar",
       "tag": "look",
       "additions": [
@@ -126,18 +142,6 @@
         "Music: the + next to Your Library can start a playlist from your On repeat songs, a copy of Liked Songs, or likes you forgot about, next to the two imports",
         "Music: the library icon at the top of Your Library slides in on hover now, like the one on the right panel",
         "Music: the Playlists and Artists filters stretch across the whole sidebar, and the one you pick slides over and grows to fill the row"
-      ],
-      "fixes": []
-    },
-    {
-      "headline": "System Center behind the logo",
-      "tag": "look",
-      "additions": [
-        "App: Click the logo at the top left to open the System Center, with app info, health checks, storage use and recovery tools",
-        "System Center: the Version tab shows the release notes for this version and every one before it, same look as the website changelog",
-        "System Center: Health tells you in one line if anything needs a look, with a tile for each download tool",
-        "System Center: Recovery says what each fix does and what it leaves alone before you press anything",
-        "System Center: Storage opens straight away with the last scan and only rechecks the folders that changed"
       ],
       "fixes": []
     },
@@ -221,6 +225,15 @@
         "Music: drag songs out of the RuForge window the same way to drop the files into another app, up to 1000 at a time"
       ],
       "fixes": []
+    },
+    {
+      "headline": "Window buttons stay on top of every dialog",
+      "tag": "under-the-hood",
+      "additions": [],
+      "fixes": [
+        "Window: close, minimize and maximize stay visible and clickable while Settings, System Center or any other dialog is open",
+        "Window: the rounded window corners no longer turn square when a dialog opens"
+      ]
     },
     {
       "headline": "Albums stop doubling up songs",
