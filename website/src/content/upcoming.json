@@ -17,8 +17,13 @@
     "Linux: RuForge now runs on Linux as a beta (.deb and AppImage) with downloads, library, player, Music and YouTube",
     "Linux: media keys and desktop widgets control playback",
     "Linux: drop files and folders from your file manager into RuForge",
+    "Linux: the dock or launcher icon shows download progress and a count of active downloads",
+    "Linux: drag tracks and videos out of your library into the file manager or other apps",
+    "Games: Linux detects running games, including Proton ones, and shows the Games tab again",
+    "Games: Linux finds your installed Steam games, native, Flatpak and extra library folders",
+    "System Center: on Linux the Storage tab lists your drives with free space and PC info shows your distro, CPU, RAM and graphics card",
     "Linux: System Tray in Settings > General turns itself off with a note when your desktop has no tray",
-    "Linux: codec pack in Settings > Downloads installs H.264 and AAC playback support",
+    "Linux: video codec pack in Settings > Downloads > Linux installs H.264 and AAC playback support",
     "Install: RuForge can come from the Microsoft Store now, and the Store keeps that copy updated for you (Settings > Advanced > Updates opens its Store page)",
     "Install: Launch at startup works in the Store version too",
     "Music: the Queue and Recent panels are calmer, extra info only shows when you hover a song, and you can grab any song in the Queue to drag it, it lifts off as a solid card",
@@ -291,11 +296,20 @@
       ]
     },
     {
+      "headline": "Games on Linux",
+      "tag": "look",
+      "additions": [
+        "Games: Linux detects running games, including Proton ones, and shows the Games tab again",
+        "Games: Linux finds your installed Steam games, native, Flatpak and extra library folders"
+      ],
+      "fixes": []
+    },
+    {
       "headline": "Linux tray and codec pack",
       "tag": "under-the-hood",
       "additions": [
         "Linux: System Tray in Settings > General turns itself off with a note when your desktop has no tray",
-        "Linux: codec pack in Settings > Downloads installs H.264 and AAC playback support"
+        "Linux: video codec pack in Settings > Downloads > Linux installs H.264 and AAC playback support"
       ],
       "fixes": []
     },
@@ -382,6 +396,30 @@
       "fixes": [
         "Notifications: opening or closing a creator's uploads in the island no longer stretches the island past the list or makes its bottom edge bounce"
       ]
+    },
+    {
+      "headline": "Download progress on the Linux dock",
+      "tag": "look",
+      "additions": [
+        "Linux: the dock or launcher icon shows download progress and a count of active downloads"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "Drag files out of RuForge on Linux",
+      "tag": "look",
+      "additions": [
+        "Linux: drag tracks and videos out of your library into the file manager or other apps"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "System Center on Linux",
+      "tag": "under-the-hood",
+      "additions": [
+        "System Center: on Linux the Storage tab lists your drives with free space and PC info shows your distro, CPU, RAM and graphics card"
+      ],
+      "fixes": []
     },
     {
       "headline": "No loading logo in tooltips over YouTube",
