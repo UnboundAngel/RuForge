@@ -94,6 +94,7 @@
     "Explorer: Tooltips over YouTube no longer flash the RuForge loading logo while they open",
     "Pages: Downloads, Settings and the rest now fade out when you leave them instead of cutting away",
     "Music: the Queue panel no longer shows a second scrollbar left over from the Recent tab",
+    "Library: a video with progress could start from the beginning when opened right after jumping around in another video, or when the file reported its length late",
     "Music: Expand panel and Minimize panel on the right sit in the same spot, so you can open and close the panel without moving the mouse",
     "Title bar: hovering maximize opens the Windows snap layouts under the button again after you maximize or resize the window, instead of somewhere near the middle of the title bar",
     "Library: the tag marker in the corner of a video stays put when you right-click the video, and fades in and out when you add or remove a tag instead of popping",
@@ -464,6 +465,14 @@
         "Music: you can send a playlist file to RuForge from any terminal and it opens in the import review, so nothing downloads until you save it. Works whether RuForge is closed, open or in the tray, and the installer sets the command up for your account only, no admin needed"
       ],
       "fixes": []
+    },
+    {
+      "headline": "Videos pick up where you left off more reliably",
+      "tag": "under-the-hood",
+      "additions": [],
+      "fixes": [
+        "Library: a video with progress could start from the beginning when opened right after jumping around in another video, or when the file reported its length late"
+      ]
     },
     {
       "headline": "Right panel button stays in one spot",
