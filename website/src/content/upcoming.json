@@ -59,6 +59,7 @@
     "Music: round buttons like collapse and back no longer flash a red circle on hover",
     "Lists: hover highlights no longer run under the scrollbar",
     "Music: text in menus like Sort by no longer hops up a pixel the first time you hover it",
+    "Explorer: Tooltips over YouTube no longer flash the RuForge loading logo while they open",
     "Music: the Queue panel no longer shows a second scrollbar left over from the Recent tab",
     "Title bar: hovering maximize opens the Windows snap layouts under the button again after you maximize or resize the window, instead of somewhere near the middle of the title bar",
     "Library: the tag marker in the corner of a video stays put when you right-click the video, and fades in and out when you add or remove a tag instead of popping",
@@ -258,6 +259,14 @@
         "Downloads: a one-time tip after a finished download asks for a GitHub star, and once you answer it it's gone for good"
       ],
       "fixes": []
+    },
+    {
+      "headline": "No loading logo in tooltips over YouTube",
+      "tag": "look",
+      "additions": [],
+      "fixes": [
+        "Explorer: Tooltips over YouTube no longer flash the RuForge loading logo while they open"
+      ]
     },
     {
       "headline": "Import playlists from a terminal",
