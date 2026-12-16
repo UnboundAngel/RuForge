@@ -21,6 +21,7 @@
     "Linux: drag tracks and videos out of your library into the file manager or other apps",
     "Games: Linux detects running games, including Proton ones, and shows the Games tab again",
     "Games: Linux finds your installed Steam games, native, Flatpak and extra library folders",
+    "Linux: the Dynamic Island now floats over other apps on X11 desktops with a compositor, and Settings > Appearance explains why it is off on Wayland",
     "System Center: on Linux the Storage tab lists your drives with free space and PC info shows your distro, CPU, RAM and graphics card",
     "Linux: System Tray in Settings > General turns itself off with a note when your desktop has no tray",
     "Linux: video codec pack in Settings > Downloads > Linux installs H.264 and AAC playback support",
@@ -410,6 +411,14 @@
       "tag": "look",
       "additions": [
         "Linux: drag tracks and videos out of your library into the file manager or other apps"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "Dynamic Island over other apps on Linux",
+      "tag": "under-the-hood",
+      "additions": [
+        "Linux: the Dynamic Island now floats over other apps on X11 desktops with a compositor, and Settings > Appearance explains why it is off on Wayland"
       ],
       "fixes": []
     },
