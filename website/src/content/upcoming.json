@@ -4,6 +4,8 @@
     "Library: right-click a video and pick Copy path to grab where the file lives",
     "Downloads: a failed download says plainly when the drive is full, the folder is gone, the path is too long for Windows or another program has the file open",
     "Downloads: Ctrl+V pastes your link right in, no need to click the link box first",
+    "Equalizer: videos and Music now each remember their own style and strength, so a vocal boost for videos never touches your bass boost in Music",
+    "Equalizer: switch between the Videos and Music equalizer in Settings > Playback, and your old equalizer carries over to both",
     "Games: Epic games like Fortnite get real cover art instead of a blank tile",
     "Games: the full source for Games mode is now in the public repo with the rest of the app",
     "Downloads: a one-time tip after a finished download asks for a GitHub star, and once you answer it it's gone for good",
@@ -25,6 +27,8 @@
     "Music: the + next to Your Library can start a playlist from your On repeat songs, a copy of Liked Songs, or likes you forgot about, next to the two imports",
     "Music: the library icon at the top of Your Library slides in on hover now, like the one on the right panel",
     "Music: the Playlists and Artists filters stretch across the whole sidebar, and the one you pick slides over and grows to fill the row",
+    "Player: the More controls menu puts subtitles, the equalizer and Up next up top, with folder skips, transcripts and SponsorBlock tucked under More",
+    "Player: set the equalizer for videos right from the More controls menu, even in fullscreen",
     "Music: you can send a playlist file to RuForge from any terminal and it opens in the import review, so nothing downloads until you save it. Works whether RuForge is closed, open or in the tray, and the installer sets the command up for your account only, no admin needed",
     "App: Click the logo at the top left to open the System Center, with app info, health checks, storage use and recovery tools",
     "System Center: My RuForge lets you copy any detail with one click, like your version or app data folder",
@@ -51,9 +55,11 @@
     "Music: albums you downloaded twice show each song once, in album order, and the song count on the album card matches",
     "Downloads: a download you paused while it was still starting, or hit Retry on after it timed out, now finishes as done instead of flipping to paused at the end and losing its file",
     "Settings > Downloads: updating yt-dlp gives up with an error when the connection dies instead of spinning forever, and stops cleanly if a download starts while it updates",
+    "Menus: submenus like Add to playlist now open centered on the row you hover instead of hanging off its top edge",
     "Games: newer Steam games like How to Fish and MECCHA CHAMELEON showed no cover art",
     "Games: adding a game only worked while it was running",
     "Games: picking a game you already have in Add game opens its page instead of adding it twice",
+    "Notifications: opening or closing a creator's uploads in the island no longer stretches the island past the list or makes its bottom edge bounce",
     "Music: the collapse and open button at the top of Your Library stays in the same spot, so you can click it again without moving the mouse",
     "Music: covers in Your Library no longer jump up when you collapse the sidebar",
     "Music: the search icon in Your Library opens and closes the search in one click instead of closing on press and reopening on release",
@@ -63,7 +69,6 @@
     "Music: round buttons like collapse and back no longer flash a red circle on hover",
     "Lists: hover highlights no longer run under the scrollbar",
     "Music: text in menus like Sort by no longer hops up a pixel the first time you hover it",
-    "Notifications: opening or closing a creator's uploads in the bell over the YouTube tab no longer cuts the panel off or leaves a tall empty box under it while the bottom edge catches up",
     "Explorer: Tooltips over YouTube no longer flash the RuForge loading logo while they open",
     "Pages: Downloads, Settings and the rest now fade out when you leave them instead of cutting away",
     "Music: the Queue panel no longer shows a second scrollbar left over from the Recent tab",
@@ -159,6 +164,18 @@
       "fixes": []
     },
     {
+      "headline": "Small visual fixes",
+      "tag": "look",
+      "additions": [],
+      "fixes": [
+        "Menus: submenus like Add to playlist now open centered on the row you hover instead of hanging off its top edge",
+        "Icons: overlapping lines in dimmed icons no longer show a brighter seam where they cross",
+        "Music: round buttons like collapse and back no longer flash a red circle on hover",
+        "Lists: hover highlights no longer run under the scrollbar",
+        "Music: text in menus like Sort by no longer hops up a pixel the first time you hover it"
+      ]
+    },
+    {
       "headline": "Title bar and tooltips",
       "tag": "look",
       "additions": [
@@ -168,17 +185,6 @@
       "fixes": [
         "Title bar: the app logo is bigger and sits centered in its corner of the window frame",
         "Explorer: tooltips that reach over the YouTube page in Explorer and Music Explore show in full instead of getting cut off behind it"
-      ]
-    },
-    {
-      "headline": "Small visual fixes",
-      "tag": "look",
-      "additions": [],
-      "fixes": [
-        "Icons: overlapping lines in dimmed icons no longer show a brighter seam where they cross",
-        "Music: round buttons like collapse and back no longer flash a red circle on hover",
-        "Lists: hover highlights no longer run under the scrollbar",
-        "Music: text in menus like Sort by no longer hops up a pixel the first time you hover it"
       ]
     },
     {
@@ -212,6 +218,15 @@
       "fixes": []
     },
     {
+      "headline": "Videos and Music each keep their own equalizer",
+      "tag": "look",
+      "additions": [
+        "Equalizer: videos and Music now each remember their own style and strength, so a vocal boost for videos never touches your bass boost in Music",
+        "Equalizer: switch between the Videos and Music equalizer in Settings > Playback, and your old equalizer carries over to both"
+      ],
+      "fixes": []
+    },
+    {
       "headline": "Games",
       "tag": "look",
       "additions": [
@@ -227,6 +242,15 @@
       "additions": [
         "Install: RuForge can come from the Microsoft Store now, and the Store keeps that copy updated for you (Settings > Advanced > Updates opens its Store page)",
         "Install: Launch at startup works in the Store version too"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "Cleaner More controls menu in the player",
+      "tag": "look",
+      "additions": [
+        "Player: the More controls menu puts subtitles, the equalizer and Up next up top, with folder skips, transcripts and SponsorBlock tucked under More",
+        "Player: set the equalizer for videos right from the More controls menu, even in fullscreen"
       ],
       "fixes": []
     },
@@ -273,11 +297,11 @@
       "fixes": []
     },
     {
-      "headline": "Bell panel stops jumping when you expand",
+      "headline": "Island notifications stop overshooting",
       "tag": "under-the-hood",
       "additions": [],
       "fixes": [
-        "Notifications: opening or closing a creator's uploads in the bell over the YouTube tab no longer cuts the panel off or leaves a tall empty box under it while the bottom edge catches up"
+        "Notifications: opening or closing a creator's uploads in the island no longer stretches the island past the list or makes its bottom edge bounce"
       ]
     },
     {
