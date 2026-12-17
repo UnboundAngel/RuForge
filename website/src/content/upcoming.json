@@ -46,6 +46,30 @@
     "Music: the + next to Your Library can start a playlist from your On repeat songs, a copy of Liked Songs, or likes you forgot about, next to the two imports",
     "Music: the library icon at the top of Your Library slides in on hover now, like the one on the right panel",
     "Music: the Playlists and Artists filters stretch across the whole sidebar, and the one you pick slides over and grows to fill the row",
+    "Achievements: a new Starter tier with four easy badges, first download, first listen, first playlist and first follow",
+    "Achievements: your first badge pops up with a small card that links to the Achievements page",
+    "Achievements: if you already use RuForge, the Starter badges you earned land quietly with no pop-up",
+    "Library: an empty library now has Paste link and Browse YouTube buttons",
+    "Download tab: when the tools are missing, it offers to download them right there",
+    "Welcome: paste a youtube link and download it right there, with an audio side quest, or browse first and finish from a small quest card in the corner",
+    "Welcome: a download that fails says so in plain words and offers another link or a tools update",
+    "Tips: a short hint points at the bell when your first notification lands",
+    "Tips: hover a finished download for a moment and RuForge tells you it can be dragged out into other apps",
+    "Tips: after a few launches RuForge mentions Ctrl+/ opens every shortcut",
+    "Games: adding your first game explains how ranks work",
+    "Music Home: a short inked guide for new users with three stops, find something in Explore, save it with Auto-save, and play it in the app, ending in a First Listen badge",
+    "Music Home: users who already have songs but haven't played any see the guide pre-checked with their first song and a Play button, and \"I'll figure it out\" closes it",
+    "Sidebar: a small 2/4 chip lists four first steps (tools, first download, play it in Music, make a playlist), ticks them off on its own and goes away when you finish or hide it",
+    "Settings > General: Replay the welcome opens the first-run welcome again",
+    "Settings > General: Show tips again brings back tips you dismissed",
+    "Tips: the first sessions show one tip at most, starting with the Alt tip after your first download",
+    "Tips: the playlist import tip waits until you have 5 songs or open Music a second time",
+    "First run: the welcome opens in about three seconds and any click or key finishes the writing at once",
+    "First run: stops are now Tools, your first download and your ink, and the ink colors are a reward after the first download",
+    "First run: Keep going lets the tools download while you move on, and Later skips only that stop",
+    "First run: if the tools fail you get a plain reason, a Try again button and details, and the welcome carries on without them",
+    "First run: after your first download you can play it or open your library, with the way out underlined",
+    "First run: Skip setup or Escape leaves, and quitting midway picks up at the stop you were on",
     "Player: the More controls menu puts subtitles, the equalizer and Up next up top, with Previous video and Next video right under them, and transcripts and SponsorBlock tucked under More",
     "Player: set the equalizer for videos right from the More controls menu, even in fullscreen",
     "Music: you can send a playlist file to RuForge from any terminal and it opens in the import review, so nothing downloads until you save it. Works whether RuForge is closed, open or in the tray, and the installer sets the command up for your account only, no admin needed",
@@ -116,6 +140,35 @@
     "Window: the rounded window corners no longer turn square when a dialog opens"
   ],
   "groups": [
+    {
+      "headline": "New first run",
+      "tag": "look",
+      "additions": [
+        "Achievements: a new Starter tier with four easy badges, first download, first listen, first playlist and first follow",
+        "Achievements: your first badge pops up with a small card that links to the Achievements page",
+        "Achievements: if you already use RuForge, the Starter badges you earned land quietly with no pop-up",
+        "Library: an empty library now has Paste link and Browse YouTube buttons",
+        "Download tab: when the tools are missing, it offers to download them right there",
+        "Welcome: paste a youtube link and download it right there, with an audio side quest, or browse first and finish from a small quest card in the corner",
+        "Welcome: a download that fails says so in plain words and offers another link or a tools update",
+        "Tips: a short hint points at the bell when your first notification lands",
+        "Tips: hover a finished download for a moment and RuForge tells you it can be dragged out into other apps",
+        "Tips: after a few launches RuForge mentions Ctrl+/ opens every shortcut",
+        "Games: adding your first game explains how ranks work",
+        "Music Home: a short inked guide for new users with three stops, find something in Explore, save it with Auto-save, and play it in the app, ending in a First Listen badge",
+        "Music Home: users who already have songs but haven't played any see the guide pre-checked with their first song and a Play button, and \"I'll figure it out\" closes it",
+        "Sidebar: a small 2/4 chip lists four first steps (tools, first download, play it in Music, make a playlist), ticks them off on its own and goes away when you finish or hide it",
+        "Settings > General: Replay the welcome opens the first-run welcome again",
+        "Settings > General: Show tips again brings back tips you dismissed",
+        "First run: the welcome opens in about three seconds and any click or key finishes the writing at once",
+        "First run: stops are now Tools, your first download and your ink, and the ink colors are a reward after the first download",
+        "First run: Keep going lets the tools download while you move on, and Later skips only that stop",
+        "First run: if the tools fail you get a plain reason, a Try again button and details, and the welcome carries on without them",
+        "First run: after your first download you can play it or open your library, with the way out underlined",
+        "First run: Skip setup or Escape leaves, and quitting midway picks up at the stop you were on"
+      ],
+      "fixes": []
+    },
     {
       "headline": "Tags",
       "tag": "look",
@@ -351,6 +404,15 @@
       "additions": [
         "Install: RuForge can come from the Microsoft Store now, and the Store keeps that copy updated for you (Settings > Advanced > Updates opens its Store page)",
         "Install: Launch at startup works in the Store version too"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "New first run",
+      "tag": "under-the-hood",
+      "additions": [
+        "Tips: the first sessions show one tip at most, starting with the Alt tip after your first download",
+        "Tips: the playlist import tip waits until you have 5 songs or open Music a second time"
       ],
       "fixes": []
     },
