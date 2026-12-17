@@ -1,0 +1,818 @@
+/* ClientRouter: keep page chrome below persisted header; do not block clicks on live UI. */
+@layer components {
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  ::view-transition-group(page-main),
+  ::view-transition-group(built-with-main),
+  ::view-transition-group(built-with-chrome),
+  ::view-transition-group(built-with-sidebar) {
+    z-index: 1;
+  }
+
+  ::view-transition-old(page-main),
+  ::view-transition-new(page-main),
+  ::view-transition-old(built-with-main),
+  ::view-transition-new(built-with-main),
+  ::view-transition-old(built-with-chrome),
+  ::view-transition-new(built-with-chrome),
+  ::view-transition-old(built-with-sidebar),
+  ::view-transition-new(built-with-sidebar) {
+    pointer-events: none;
+  }
+}
+
+/* Built-with tool pages: directional main column (ClientRouter + transition:name). */
+@layer components {
+  html[data-bw-direction='forward']::view-transition-old(built-with-main) {
+    animation: rf-nav-exit-to-left 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  html[data-bw-direction='forward']::view-transition-new(built-with-main) {
+    animation: rf-nav-enter-from-right 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  html[data-bw-direction='back']::view-transition-old(built-with-main) {
+    animation: rf-nav-exit-to-right 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  html[data-bw-direction='back']::view-transition-new(built-with-main) {
+    animation: rf-nav-enter-from-left 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  html[data-bw-direction='forward']::view-transition-old(built-with-chrome),
+  html[data-bw-direction='back']::view-transition-old(built-with-chrome) {
+    animation: rf-bw-chrome-out 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  html[data-bw-direction='forward']::view-transition-new(built-with-chrome),
+  html[data-bw-direction='back']::view-transition-new(built-with-chrome) {
+    animation: rf-bw-chrome-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  ::view-transition-old(built-with-sidebar),
+  ::view-transition-new(built-with-sidebar) {
+    animation-duration: 0ms;
+  }
+
+  .rf-built-with-nav-link.is-active {
+    @apply text-rf-text;
+  }
+
+  @keyframes rf-bw-chrome-in {
+    from {
+      opacity: 0;
+      filter: blur(6px);
+    }
+
+    to {
+      opacity: 1;
+      filter: blur(0);
+    }
+  }
+
+  @keyframes rf-bw-chrome-out {
+    from {
+      opacity: 1;
+      filter: blur(0);
+    }
+
+    to {
+      opacity: 0;
+      filter: blur(6px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html[data-bw-direction]::view-transition-old(built-with-main),
+    html[data-bw-direction]::view-transition-new(built-with-main),
+    html[data-bw-direction]::view-transition-old(built-with-chrome),
+    html[data-bw-direction]::view-transition-new(built-with-chrome) {
+      animation: rf-bw-fade-cross 180ms ease both;
+    }
+  }
+
+  @keyframes rf-bw-fade-cross {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Download page (/download) — Obsidian-style hero + App panel */
+  .rf-dl-flow {
+    display: flex;
+    justify-content: center;
+    min-height: calc(100vh - 12rem);
+    padding: 0 1.25rem 4rem;
+  }
+
+  .rf-dl-page {
+    width: 100%;
+    max-width: 42rem;
+    margin-inline: auto;
+  }
+
+  html.rf-dl-owl-page,
+  html.rf-dl-owl-page body {
+    background: #101010 !important;
+  }
+
+  /* Hero: generous space below fixed header pill */
+  .rf-dl-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-top: clamp(2.5rem, 8vh, 4.5rem);
+    padding-bottom: clamp(3rem, 10vh, 5rem);
+  }
+
+  /* Download hero mark (pattern from obsidian.md/download: card-shimmer + moving facet light) */
+  .rf-dl-hero-mark {
+    --spot-lx: 0;
+    --spot-ly: 0;
+    --mouse-x: 50%;
+    --mouse-y: 50%;
+    margin-bottom: 1.75rem;
+  }
+
+  .rf-dl-hero-mark-btn {
+    position: relative;
+    display: block;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .rf-dl-hero-mark-btn--static {
+    cursor: default;
+  }
+
+  .rf-dl-hero-mark-btn:focus-visible {
+    outline: 2px solid rgb(var(--rf-ink-rgb) / 0.45);
+    outline-offset: 4px;
+    border-radius: 1.85rem;
+  }
+
+  .rf-dl-hero-mark-card {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.125rem;
+    border-radius: 1.75rem;
+    background: #121212;
+    box-shadow:
+      inset 0 1px 0 1px rgb(255 255 255 / 0.025),
+      0 1.5rem 3rem rgb(0 0 0 / 0.52),
+      0 0.35rem 0.85rem rgb(0 0 0 / 0.32);
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .rf-dl-hero-mark-card::after {
+    content: '';
+    position: absolute;
+    bottom: 15%;
+    left: 50%;
+    z-index: 1;
+    width: 45%;
+    height: 30%;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.5);
+    box-shadow: 0 0 50px 15px rgb(0 0 0 / 0.5);
+    transform: translateX(-50%);
+    transition: all 0.2s ease;
+    pointer-events: none;
+  }
+
+  .rf-dl-logo-shimmer .rf-dl-hero-mark-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    background: radial-gradient(
+      10rem circle at var(--mouse-x) var(--mouse-y),
+      rgb(var(--rf-ink-rgb) / 0.06),
+      transparent 60%
+    );
+    mix-blend-mode: normal;
+  }
+
+  .rf-dl-logo-shimmer:hover .rf-dl-hero-mark-card::before {
+    opacity: 1;
+  }
+
+  .rf-dl-logo-shimmer:hover .rf-dl-hero-mark-card {
+    transform: scale(1.02);
+  }
+
+  .rf-dl-logo-shimmer:hover .rf-dl-hero-mark-card::after {
+    width: 50%;
+    height: 35%;
+  }
+
+  .rf-dl-hero-mark-noise {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0.34;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+    background-size: 140px 140px;
+  }
+
+  .rf-dl-hero-mark-stack {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 10.5rem;
+    height: 10.5rem;
+  }
+
+  .rf-dl-hero-mark-logo-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .rf-dl-hero-mark-logo-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .rf-dl-hero-mark-logo-svg svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0.2rem 0.45rem rgb(0 0 0 / 0.38));
+  }
+
+  .rf-dl-hero-mark-logo {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 0.2rem 0.45rem rgb(0 0 0 / 0.38));
+  }
+
+  .rf-dl-hero-title {
+    margin: 0 0 1.75rem;
+    font-family: var(--font-display, 'Cabinet Grotesk', system-ui, sans-serif);
+    font-size: clamp(2.125rem, 5vw, 2.75rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--color-rf-text);
+  }
+
+  .rf-dl-hero-title-btn {
+    appearance: none;
+    border: none;
+    background: none;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    transition: color 0.15s ease;
+  }
+
+  .rf-dl-hero-title-btn:hover {
+    color: var(--color-rf-accent);
+  }
+
+  .rf-dl-hero-cta {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: auto;
+    margin: 0;
+    padding: 0.75rem 1.25rem;
+    border: 0;
+    border-radius: 0.625rem;
+    background: var(--color-rf-accent);
+    color: var(--color-rf-bg);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: filter 0.15s ease;
+    box-shadow: none;
+  }
+
+  .rf-dl-hero-cta:hover:not(:disabled) {
+    filter: brightness(1.05);
+  }
+
+  .rf-dl-hero-cta:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    filter: none;
+  }
+
+  .rf-dl-hero-hint {
+    margin: 0.875rem 0 0;
+    max-width: 18rem;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: rgb(237 201 100 / 0.9);
+  }
+
+  .rf-dl-hero-meta {
+    margin: 1.125rem 0 0;
+    font-size: 0.8125rem;
+    color: rgb(var(--rf-muted-rgb) / 0.42);
+  }
+
+  /* ── App panel ─────────────────────────────────── */
+  .rf-dl-panel {
+    border-radius: 1.25rem;
+    border: 1px solid rgb(var(--rf-ink-rgb) / 0.06);
+    background: rgb(22 22 22 / 0.5);
+    padding: 2.75rem 2.5rem 3rem;
+  }
+
+  .rf-dl-panel-title {
+    margin: 0 0 2.25rem;
+    font-family: var(--font-display, 'Cabinet Grotesk', system-ui, sans-serif);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgb(var(--rf-muted-rgb) / 0.36);
+  }
+
+  .rf-dl-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .rf-dl-row {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    align-items: first baseline;
+    gap: 1.5rem;
+    padding: 1.25rem 0;
+  }
+
+  .rf-dl-row:first-child { padding-top: 0; }
+  .rf-dl-row:last-child { padding-bottom: 0; }
+
+  .rf-dl-row-label {
+    font-family: var(--font-display, 'Cabinet Grotesk', system-ui, sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: rgb(var(--rf-muted-rgb) / 0.28);
+  }
+
+  .rf-dl-row--active .rf-dl-row-label {
+    color: var(--color-rf-text);
+  }
+
+  .rf-dl-row-links {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .rf-dl-row-link {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3125rem 0.75rem;
+    margin: -0.3125rem -0.75rem;
+    border: 0;
+    border-radius: 0.4rem;
+    background: transparent;
+    font-family: var(--font-sans, 'Satoshi', system-ui, sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-rf-accent);
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.15s ease;
+    box-shadow: none;
+  }
+
+  .rf-dl-row-link:hover {
+    background-color: rgb(var(--rf-ink-rgb) / 0.07);
+  }
+
+  .rf-dl-row-link-icon {
+    opacity: 0.5;
+    flex-shrink: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .rf-dl-row-link:hover .rf-dl-row-link-icon {
+    opacity: 0.8;
+  }
+
+  .rf-dl-soon {
+    font-size: 0.8125rem;
+    font-weight: 400;
+    font-style: italic;
+    color: rgb(var(--rf-muted-rgb) / 0.2);
+  }
+
+  .rf-dl-row--linux {
+    align-items: first baseline;
+  }
+
+  .rf-dl-linux-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .rf-dl-format-list {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    gap: 0.25rem 1.25rem;
+    justify-content: start;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .rf-dl-format-list > li {
+    display: flex;
+    align-items: center;
+    gap: 0.1875rem;
+  }
+
+  .rf-dl-format-opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: rgb(var(--rf-muted-rgb) / 0.2);
+    pointer-events: none;
+  }
+
+  .rf-dl-format-opt-icon {
+    opacity: 0.3;
+  }
+
+  .rf-dl-format-note {
+    font-size: 0.6875rem;
+    color: rgb(var(--rf-muted-rgb) / 0.14);
+  }
+
+  .rf-dl-soon--linux {
+    margin-top: 0;
+  }
+
+  .rf-dl-github {
+    margin: 1.75rem 0 0;
+    text-align: center;
+    font-size: 0.75rem;
+  }
+
+  .rf-dl-github a {
+    color: rgb(var(--rf-muted-rgb) / 0.2);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .rf-dl-github a:hover {
+    color: var(--color-rf-text-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rf-dl-hero-mark-card {
+      transition: none;
+    }
+
+    .rf-dl-logo-shimmer .rf-dl-hero-mark-card::before {
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 540px) {
+    .rf-dl-panel {
+      padding: 2rem 1.5rem 2.25rem;
+    }
+
+    .rf-dl-row {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+
+    .rf-dl-format-list {
+      grid-template-columns: repeat(2, auto);
+    }
+  }
+
+  .rf-dl-btn-primary,
+  .rf-dl-btn-secondary {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    box-shadow: none;
+  }
+
+  .rf-dl-btn-primary {
+    border: 0;
+    background: var(--color-rf-accent);
+    color: var(--color-rf-bg);
+  }
+
+  .rf-dl-btn-primary:hover {
+    filter: brightness(1.04);
+    box-shadow: none;
+  }
+
+  .rf-dl-btn-secondary {
+    border: 1px solid rgb(var(--rf-ink-rgb) / 0.2);
+    background: transparent;
+    color: var(--color-rf-text-muted);
+  }
+
+  .rf-dl-btn-secondary:hover {
+    color: var(--color-rf-text);
+    border-color: rgb(var(--rf-ink-rgb) / 0.35);
+    background: rgb(var(--rf-surface-rgb) / 0.5);
+    box-shadow: none;
+  }
+
+  .rf-dl-btn-secondary--link {
+    padding-inline: 1rem;
+  }
+
+  .rf-dl-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    background: rgb(12 12 12 / 0.78);
+    backdrop-filter: blur(8px);
+  }
+
+  .rf-dl-modal {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 22rem;
+    max-height: min(32rem, calc(100vh - 2.5rem));
+    overflow: hidden;
+    background: var(--color-rf-raised);
+    border: 1px solid rgb(var(--rf-ink-rgb) / 0.16);
+    border-radius: 1rem;
+    box-shadow: 0 16px 48px rgb(0 0 0 / 0.45);
+  }
+
+  .rf-dl-modal--reduced .rf-dl-bar-fill {
+    transition: none !important;
+  }
+
+  .rf-dl-modal-header {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 1rem 1.25rem 0;
+  }
+
+  .rf-dl-modal-logo {
+    border-radius: 0.375rem;
+    flex-shrink: 0;
+  }
+
+  .rf-dl-modal-titles {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .rf-dl-modal-app-name {
+    font-family: var(--font-display, 'Cabinet Grotesk', system-ui, sans-serif);
+    font-weight: 700;
+    font-size: 0.875rem;
+    color: var(--color-rf-text);
+  }
+
+  .rf-dl-modal-version {
+    font-size: 0.6875rem;
+    color: rgb(var(--rf-muted-rgb) / 0.5);
+    font-family: ui-monospace, monospace;
+  }
+
+  .rf-dl-modal-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0.75rem 1.25rem 1.25rem;
+  }
+
+  .rf-dl-modal-heading {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--color-rf-text);
+    margin-bottom: 0.25rem;
+  }
+
+  .rf-dl-modal-filename {
+    font-family: ui-monospace, monospace;
+    font-size: 0.75rem;
+    color: rgb(var(--rf-muted-rgb) / 0.55);
+    margin-bottom: 1rem;
+    word-break: break-all;
+  }
+
+  .rf-dl-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin-bottom: 0.625rem;
+  }
+
+  .rf-dl-bar-track {
+    flex: 1;
+    height: 0.375rem;
+    border-radius: 999px;
+    background: rgb(var(--rf-ink-rgb) / 0.1);
+    overflow: hidden;
+  }
+
+  .rf-dl-bar-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-rf-accent);
+    transition: width 0.2s ease;
+  }
+
+  .rf-dl-bar-fill--done {
+    background: #7fc66a;
+  }
+
+  .rf-dl-bar-pct {
+    flex-shrink: 0;
+    width: 2.25rem;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    color: var(--color-rf-text-muted);
+  }
+
+  .rf-dl-modal-stat {
+    font-size: 0.75rem;
+    line-height: 1.45;
+    color: rgb(var(--rf-muted-rgb) / 0.55);
+    min-height: 1.1rem;
+    margin-bottom: 1rem;
+  }
+
+  .rf-dl-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .rf-dl-modal-actions .rf-dl-btn-primary,
+  .rf-dl-modal-actions .rf-dl-btn-secondary {
+    flex: 1;
+    min-width: 6rem;
+  }
+
+  .rf-dl-trouble {
+    text-align: center;
+    margin: 0;
+  }
+
+  .rf-dl-trouble a {
+    font-size: 0.75rem;
+    color: rgb(var(--rf-muted-rgb) / 0.45);
+    text-decoration: none;
+  }
+
+  .rf-dl-trouble a:hover {
+    color: var(--color-rf-text-muted);
+    text-decoration: underline;
+  }
+
+  /* ---- Progress ring (downloading phase) ---- */
+
+  .rf-dl-ring-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 1rem auto 0.75rem;
+    width: 96px;
+    height: 96px;
+  }
+
+  .rf-dl-ring-svg {
+    display: block;
+  }
+
+  .rf-dl-ring-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-rf-text);
+    pointer-events: none;
+  }
+
+  /* ---- Flash confirmation (checkmark + saved text) ---- */
+
+  .rf-dl-flash {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 1.5rem 2rem;
+    gap: 1rem;
+  }
+
+  .rf-dl-flash-check {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .rf-dl-checkmark-svg {
+    display: block;
+    width: 80px;
+    height: 80px;
+  }
+
+  .rf-dl-ring-active {
+    stroke: var(--color-rf-accent);
+  }
+
+  .rf-dl-checkmark-ring,
+  .rf-dl-checkmark-path {
+    stroke: #4caf50;
+  }
+
+  .rf-dl-checkmark-ring {
+    stroke-dasharray: 145;
+    stroke-dashoffset: 145;
+    transition: none;
+  }
+
+  .rf-dl-checkmark-ring--fill {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  .rf-dl-checkmark-path {
+    stroke-dasharray: 40;
+    stroke-dashoffset: 40;
+    transition: none;
+  }
+
+  .rf-dl-checkmark-path--draw {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.4s cubic-bezier(0.65, 0, 0.35, 1) 0.4s;
+  }
+
+  .rf-dl-flash-text {
+    font-size: 0.8125rem;
+    color: var(--color-rf-text-muted);
+    text-align: center;
+  }
+
+}

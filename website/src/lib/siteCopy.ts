@@ -5,12 +5,16 @@
  */
 import { SITE } from './site';
 
-/** Home hero line under the headline. */
-export const PITCH =
-  'a free, open-source Windows app that saves YouTube videos and music to your PC, keeps them in one library, and plays them offline';
+/** Home hero: bold line under the headline, then the pitch with the honest catch. */
+export const HERO_TAGLINE = 'Download YouTube videos and music to your PC';
 
-export const FOOTER_PITCH =
-  'a free, open-source Windows app for saving YouTube videos and music and playing them offline';
+export const PITCH =
+  "RuForge keeps them in one library and plays them offline. It's free and open source under Apache-2.0, and Windows only for now. The installer isn't signed yet, so SmartScreen will warn you, and yt-dlp and FFmpeg download the first time you open it.";
+
+export const FOOTER_PITCH = 'A free, open-source Windows app for saving YouTube videos and music to your PC.';
+
+/** Mobile home: the privacy card's expand toggle. */
+export const LOGIN_TOGGLE = { closed: 'How sign-in works', open: 'Show less' } as const;
 
 export const ROADMAP_LEDE = "everything RuForge has shipped, what's being built now, and what comes after that";
 

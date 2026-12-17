@@ -11,6 +11,7 @@ import {
   directInstallerDownloadUrl,
   windowsInstallerFilename,
   releaseNotesUrl,
+  linuxDownloads,
 } from '../../lib/downloadRelease';
 import { softwareApplicationSchema } from '../../lib/structuredData';
 import { APPLE_ICON_PATH } from '../../lib/downloadPlatformIcons';
@@ -20,6 +21,11 @@ const version = SITE.latestVersion;
 const directUrl = directInstallerDownloadUrl(version);
 const filename = windowsInstallerFilename(version);
 const releaseUrl = releaseNotesUrl(version);
+const linux = linuxDownloads(version);
+const linuxFiles = [
+  linux.deb && { ...linux.deb, label: '.deb' },
+  linux.appImage && { ...linux.appImage, label: 'AppImage' },
+].filter((f): f is NonNullable<typeof f> => Boolean(f));
 ---
 
 <MobileShell
@@ -110,9 +116,29 @@ const releaseUrl = releaseNotesUrl(version);
             </svg>
             <span class="text-[15px] font-medium text-rf-text-muted/70">Linux</span>
           </div>
-          <span class="text-xs text-rf-text-muted/50 font-medium">Coming soon</span>
+          {linuxFiles.length ? (
+            <div class="flex items-center gap-2">
+              {linuxFiles.map((f) => (
+                <a
+                  href={f.url}
+                  download={f.filename}
+                  data-linux-file
+                  class="rf-m-btn inline-flex items-center px-3 py-1.5 rounded-lg bg-rf-accent/15 text-rf-accent text-xs font-semibold no-underline hover:bg-rf-accent/25"
+                >
+                  {f.label}
+                </a>
+              ))}
+            </div>
+          ) : (
+            <span class="text-xs text-rf-text-muted/50 font-medium">Coming soon</span>
+          )}
         </li>
       </ul>
+      {linuxFiles.length > 0 && (
+        <p class="px-4 py-3 border-t border-rf-border/20 text-xs text-rf-text-muted/60">
+          Linux is in beta and the files are not signed. .deb is for Debian and Ubuntu.
+        </p>
+      )}
     </section>
 
     <div class="space-y-3 text-center">
@@ -163,14 +189,21 @@ const releaseUrl = releaseNotesUrl(version);
         note.className = 'text-xs text-rf-text-muted/60 mt-2';
         note.textContent = 'macOS is not available yet. Use the Windows installer for now.';
         cta.parentElement?.insertBefore(note, cta.nextSibling);
-      } else if (plat.includes('linux') || ua.includes('linux') || ua.includes('android')) {
-        label.textContent = 'Download for Linux';
-        cta.removeAttribute('download');
-        cta.setAttribute('href', '#');
-        cta.classList.add('opacity-50', 'pointer-events-none');
+      } else if (!ua.includes('android') && (plat.includes('linux') || ua.includes('linux'))) {
+        const first = document.querySelector<HTMLAnchorElement>('[data-linux-file]');
+        label.textContent = first ? `Download ${first.textContent?.trim()} for Linux (beta)` : 'Download for Linux';
         const note = document.createElement('p');
         note.className = 'text-xs text-rf-text-muted/60 mt-2';
-        note.textContent = 'Linux builds are coming soon. Use the Windows installer for now.';
+        if (first) {
+          cta.setAttribute('href', first.href);
+          cta.setAttribute('download', first.getAttribute('download') ?? '');
+          note.textContent = 'Linux is in beta and the file is not signed.';
+        } else {
+          cta.removeAttribute('download');
+          cta.setAttribute('href', '#');
+          cta.classList.add('opacity-50', 'pointer-events-none');
+          note.textContent = 'Linux builds are coming soon. Use the Windows installer for now.';
+        }
         cta.parentElement?.insertBefore(note, cta.nextSibling);
       }
     }

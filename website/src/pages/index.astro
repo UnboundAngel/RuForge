@@ -15,7 +15,7 @@ import landingGrain from '../assets/landing-grain.webp';
 import { softwareApplicationSchema, organizationSchema } from '../lib/structuredData';
 import { SITE } from '../lib/site';
 import { PAGE_SEO } from '../lib/seoMeta';
-import { PITCH } from '../lib/siteCopy';
+import { HERO_TAGLINE, PITCH } from '../lib/siteCopy';
 import { landingLoginTrust } from '../lib/landingFeatures';
 
 const loginTrust = landingLoginTrust('');
@@ -35,7 +35,7 @@ const loginTrust = landingLoginTrust('');
         </div>
 
         <div class="hero-subcopy space-y-3">
-          <p class="text-2xl font-semibold tracking-tight text-rf-text">yt-dlp quality, no setup</p>
+          <p class="text-2xl font-semibold tracking-tight text-rf-text">{HERO_TAGLINE}</p>
           <p class="max-w-xl mx-auto text-lg leading-relaxed text-rf-text-muted/90">
             {PITCH}
           </p>

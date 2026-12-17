@@ -12,6 +12,7 @@ import {
   formatEta,
 } from '../../lib/downloadProgress';
 import { SITE } from '../../lib/site';
+import type { LinuxDownloads } from '../../lib/downloadRelease';
 
 type VisualPhase = 'idle' | 'downloading' | 'flash' | 'done' | 'error';
 
@@ -153,6 +154,7 @@ export type DownloadOwlFlowProps = {
   filename: string;
   autoStart?: boolean;
   troubleHref: string;
+  linux: LinuxDownloads;
 };
 
 export default function DownloadOwlFlow({
@@ -162,6 +164,7 @@ export default function DownloadOwlFlow({
   filename,
   autoStart = false,
   troubleHref,
+  linux,
 }: DownloadOwlFlowProps) {
   const [visualPhase, setVisualPhase] = useState<VisualPhase>(
     autoStart ? 'downloading' : 'idle',
@@ -297,6 +300,8 @@ export default function DownloadOwlFlow({
           <DownloadOwlHero
             version={version}
             onDownload={() => runDownload(false)}
+            linux={linux}
+            releaseNotesHref={`${SITE.releases}/tag/v${version}`}
           />
         )}
 

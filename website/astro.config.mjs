@@ -10,7 +10,14 @@ import { qrcode } from 'vite-plugin-qrcode';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const updaterPath = join(repoRoot, 'updater.json');
-const shippedVersion = JSON.parse(readFileSync(updaterPath, 'utf-8')).version;
+const updaterJson = JSON.parse(readFileSync(updaterPath, 'utf-8'));
+const shippedVersion = updaterJson.version;
+// Linux downloads show only for files the release really has: a platforms entry plus the optional sha256 block.
+const linuxRelease = {
+  appImage: Boolean(updaterJson.platforms?.['linux-x86_64-appimage']?.url),
+  deb: Boolean(updaterJson.platforms?.['linux-x86_64-deb']?.url),
+  sha256: updaterJson.linux ?? {},
+};
 
 // Astro only reloads `__APP_VERSION__` when this config file changes, so a release would leave a running dev server on the old version.
 function restartOnRelease() {
@@ -57,6 +64,7 @@ export default defineConfig({
   vite: {
     define: {
       __APP_VERSION__: JSON.stringify(shippedVersion),
+      __LINUX_RELEASE__: JSON.stringify(linuxRelease),
     },
     plugins: [tailwindcss(), qrcode(), restartOnRelease()],
     server: {

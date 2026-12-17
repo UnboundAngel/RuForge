@@ -159,7 +159,7 @@ const BUILT_WITH_PAGE_DEFS: BuiltWithPage[] = [
       'ffprobe warms a disk cache (`ffprobe-hints` under app data). The player UI does not show codec strings today. Delete and replace flows cancel in-flight ffmpeg work via the per-file lock so files are not left locked on disk.',
     ],
     touchpoints: [
-      'First-launch download in `src-tauri/src/tools/` (build pinned in `website/public/tools.json`)',
+      'First-launch download in `src-tauri/src/tools/` (build pinned in `website/public/tools-v2.json`)',
       '`src-tauri/src/commands/media.rs` sprites, posters, ffprobe cache',
       '`useScrubberThumbs.ts`, `ChapterScrubber.tsx`, `ScrubHoverPreview.tsx`',
       'Settings → Downloads auto-preview toggle (`autoScrubPreviews` in store settings)',

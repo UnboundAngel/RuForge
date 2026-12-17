@@ -1,3 +1,4 @@
+import { LINUX_RELEASE } from './appVersion';
 import { SITE } from './site';
 
 export function releaseTag(version: string): string {
@@ -27,6 +28,25 @@ export function installerFetchUrls(version: string = SITE.latestVersion): string
 /** Browser navigation fallback when `fetch` cannot stream (GitHub CORS). */
 export function directInstallerDownloadUrl(version: string = SITE.latestVersion): string {
   return windowsInstallerDownloadUrl(version);
+}
+
+export type LinuxDownloads = {
+  appImage: { url: string; filename: string } | null;
+  deb: { url: string; filename: string } | null;
+};
+
+function linuxAsset(version: string, ext: 'AppImage' | 'deb', published: boolean) {
+  if (!published) return null;
+  const filename = `RuForge_${version}_amd64.${ext}`;
+  return { url: `${SITE.releases}/download/${releaseTag(version)}/${filename}`, filename };
+}
+
+/** A Linux file is offered only when updater.json lists it for this release; null means "coming soon". */
+export function linuxDownloads(version: string = SITE.latestVersion): LinuxDownloads {
+  return {
+    appImage: linuxAsset(version, 'AppImage', LINUX_RELEASE.appImage),
+    deb: linuxAsset(version, 'deb', LINUX_RELEASE.deb),
+  };
 }
 
 export function releaseNotesUrl(version: string = SITE.latestVersion): string {

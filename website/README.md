@@ -20,6 +20,13 @@ npm run build
 
 Output: `website/dist/`.
 
+```bash
+npm run check            # fast: astro check, emdash text rule, file size (what the pre-push hook runs)
+npm run check -- --full  # same plus the full build and SEO check (what `commit and push website` and CI run)
+```
+
+From the repo root, `commit and push website` stages only website files and runs the full check. Rules in [`AGENTS.md`](AGENTS.md).
+
 ## Two page trees
 
 Every desktop route has a mobile twin under `/m/` (`src/pages/m/`). A visible change usually means editing both.
@@ -97,6 +104,10 @@ See `public/screenshots/README.md` for full steps and `unlock()` when done.
 3. Build command: `npm run build`
 4. Build output directory: `dist`
 5. Node version: 22.12 or newer (see `package.json` engines).
+
+Cloudflare Pages project `ruforge` (not in the repo, set through the Cloudflare API and checked there): root directory `website`, build command `npm run build`, output `dist`, build watch paths `website/*`, `docs/ruforge/legal/*`, `updater.json`. The site reads the last two at build time, so a push that touches none of them does not rebuild it.
+
+Publishing: `node scripts/publish-snapshot.mjs --only website --dry-run` first, then `RUFORGE_PUBLISH=1 node scripts/publish-snapshot.mjs --only website "<message>"` once the site work is ready. Sync pushes never deploy; only a public snapshot does.
 
 `wrangler.toml` sets `pages_build_output_dir = "dist"` for optional Wrangler deploys.
 

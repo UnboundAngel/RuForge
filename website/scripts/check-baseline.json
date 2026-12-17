@@ -1,0 +1,10 @@
+{
+  "astro-check-errors": 9,
+  "file-size": {},
+  "text": {
+    "src/lib/testimonials.ts": 6,
+    "src/styles/global/02.css": 1,
+    "src/styles/global/03.css": 1,
+    "src/styles/global/05.css": 1
+  }
+}
