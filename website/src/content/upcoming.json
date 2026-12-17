@@ -49,6 +49,7 @@
     "Player: the More controls menu puts subtitles, the equalizer and Up next up top, with Previous video and Next video right under them, and transcripts and SponsorBlock tucked under More",
     "Player: set the equalizer for videos right from the More controls menu, even in fullscreen",
     "Music: you can send a playlist file to RuForge from any terminal and it opens in the import review, so nothing downloads until you save it. Works whether RuForge is closed, open or in the tray, and the installer sets the command up for your account only, no admin needed",
+    "Install: the installer and the app are now signed, so Windows shows a verified publisher when you install or update instead of an unknown one",
     "App: Click the logo at the top left to open the System Center, with app info, health checks, storage use and recovery tools",
     "System Center: My RuForge lets you copy any detail with one click, like your version or app data folder",
     "System Center: the Version tab shows the release notes for this version and every one before it, same look as the website changelog",
@@ -68,7 +69,8 @@
     "Title bar: notifications get their own anvil icon, and each new one lights a spark on it so you can see how many are waiting at a glance",
     "Library: drag a video out of the RuForge window and drop the real file into a folder, Discord, a chat or an upload box, with its card following your cursor the whole way",
     "Music: drag songs out of the RuForge window the same way to drop the files into another app, up to 1000 at a time",
-    "Library: the right-click menu on a video is shorter; Previews, Export, transcripts, Open folder and Copy path now sit behind the small ... button next to Delete"
+    "Library: the right-click menu on a video is shorter; Previews, Export, transcripts, Open folder and Copy path now sit behind the small ... button next to Delete",
+    "Title bar: minimize, maximize and close now show a soft box when you hover them, red-tinted on close"
   ],
   "fixes": [
     "Music: albums you downloaded twice show each song once, in album order, and the song count on the album card matches",
@@ -508,6 +510,14 @@
       ]
     },
     {
+      "headline": "Installer and app signed by a verified publisher",
+      "tag": "under-the-hood",
+      "additions": [
+        "Install: the installer and the app are now signed, so Windows shows a verified publisher when you install or update instead of an unknown one"
+      ],
+      "fixes": []
+    },
+    {
       "headline": "Snap layouts open in the right spot",
       "tag": "under-the-hood",
       "additions": [],
@@ -538,6 +548,14 @@
       "fixes": [
         "Library: uploader pages for videos from X and other sites show your downloads from them instead of a YouTube error, Follow no longer shows up for them, and the tabs up top no longer flash Home and Videos while it opens"
       ]
+    },
+    {
+      "headline": "Window buttons get a hover box",
+      "tag": "look",
+      "additions": [
+        "Title bar: minimize, maximize and close now show a soft box when you hover them, red-tinted on close"
+      ],
+      "fixes": []
     }
   ],
   "updated": "2026-12-17"
