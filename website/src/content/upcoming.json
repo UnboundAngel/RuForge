@@ -8,6 +8,10 @@
     "Downloads: Ctrl+V pastes your link right in, no need to click the link box first",
     "Equalizer: videos and Music now each remember their own style and strength, so a vocal boost for videos never touches your bass boost in Music",
     "Equalizer: switch between the Videos and Music equalizer in Settings > Playback, and your old equalizer carries over to both",
+    "Welcome: opening RuForge for the first time writes you a welcome and walks you through three quick quests, instead of dropping you on a popup",
+    "Welcome: the download tools come down right there, and the pen draws the path to the next quest as they arrive",
+    "Welcome: pick your accent color and paste your first link before you even hit the app",
+    "Welcome: on linux the codec pack is a side quest next to the tools, so every video / audio format plays from the start",
     "Games: Epic games like Fortnite get real cover art instead of a blank tile",
     "Games: the full source for Games mode is now in the public repo with the rest of the app",
     "Downloads: a one-time tip after a finished download asks for a GitHub star, and once you answer it it's gone for good",
@@ -94,6 +98,7 @@
     "Explorer: Tooltips over YouTube no longer flash the RuForge loading logo while they open",
     "Pages: Downloads, Settings and the rest now fade out when you leave them instead of cutting away",
     "Music: the Queue panel no longer shows a second scrollbar left over from the Recent tab",
+    "Alt menu: on Linux, hovering a slice threw its icon way off the dial. It stays put now",
     "Library: a video with progress could start from the beginning when opened right after jumping around in another video, or when the file reported its length late",
     "Music: Expand panel and Minimize panel on the right sit in the same spot, so you can open and close the panel without moving the mouse",
     "Title bar: hovering maximize opens the Windows snap layouts under the button again after you maximize or resize the window, instead of somewhere near the middle of the title bar",
@@ -102,6 +107,7 @@
     "Library: the Tags list in a video's right-click menu could grow taller than the window; it now scrolls with the search box kept on top",
     "Library: videos added by a folder scan never got auto-tagged, and fresh downloads could miss rules that depend on the channel",
     "Taskbar: the window could lock up, unable to drag or focus, while music kept playing, after the taskbar preview buttons refreshed",
+    "Download tools: the progress ring on the Download icon dropped to 0% while ffmpeg unpacked, so it looked stuck. It holds its place now",
     "Explorer: tooltips that reach over the YouTube page in Explorer and Music Explore show in full instead of getting cut off behind it",
     "Library: uploader pages for videos from X and other sites show your downloads from them instead of a YouTube error, Follow no longer shows up for them, and the tabs up top no longer flash Home and Videos while it opens",
     "Window: close, minimize and maximize stay visible and clickable while Settings, System Center or any other dialog is open",
@@ -198,6 +204,17 @@
         "Lists: hover highlights no longer run under the scrollbar",
         "Music: text in menus like Sort by no longer hops up a pixel the first time you hover it"
       ]
+    },
+    {
+      "headline": "A real welcome on first launch",
+      "tag": "look",
+      "additions": [
+        "Welcome: opening RuForge for the first time writes you a welcome and walks you through three quick quests, instead of dropping you on a popup",
+        "Welcome: the download tools come down right there, and the pen draws the path to the next quest as they arrive",
+        "Welcome: pick your accent color and paste your first link before you even hit the app",
+        "Welcome: on linux the codec pack is a side quest next to the tools, so every video / audio format plays from the start"
+      ],
+      "fixes": []
     },
     {
       "headline": "Title bar and tooltips",
@@ -467,6 +484,14 @@
       "fixes": []
     },
     {
+      "headline": "Alt menu icons stay on the dial",
+      "tag": "under-the-hood",
+      "additions": [],
+      "fixes": [
+        "Alt menu: on Linux, hovering a slice threw its icon way off the dial. It stays put now"
+      ]
+    },
+    {
       "headline": "Videos pick up where you left off more reliably",
       "tag": "under-the-hood",
       "additions": [],
@@ -499,6 +524,14 @@
       ]
     },
     {
+      "headline": "Tools download no longer jumps back to 0%",
+      "tag": "under-the-hood",
+      "additions": [],
+      "fixes": [
+        "Download tools: the progress ring on the Download icon dropped to 0% while ffmpeg unpacked, so it looked stuck. It holds its place now"
+      ]
+    },
+    {
       "headline": "Uploader pages for X and other sites",
       "tag": "under-the-hood",
       "additions": [],
@@ -507,5 +540,5 @@
       ]
     }
   ],
-  "updated": "2026-12-16"
+  "updated": "2026-12-17"
 }
