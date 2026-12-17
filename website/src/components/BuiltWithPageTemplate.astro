@@ -10,8 +10,7 @@ import {
   getBuiltWithNavItems,
 } from '../lib/builtWithPages';
 import { SITE } from '../lib/site';
-import { readCodeSnippet } from '../lib/readCodeSnippet';
-import { highlightCode } from '../lib/highlightCode';
+import { resolveCodeSnippets } from '../lib/readCodeSnippet';
 
 interface Props {
   page: BuiltWithPage;
@@ -20,13 +19,7 @@ interface Props {
 const { page } = Astro.props;
 const navItems = getBuiltWithNavItems();
 
-const resolvedSnippets = await Promise.all(
-  (page.codeExamples ?? []).map(async (example) => {
-    const snippet = readCodeSnippet(example);
-    const html = await highlightCode(snippet.code, snippet.language);
-    return { ...snippet, html };
-  }),
-);
+const resolvedSnippets = await resolveCodeSnippets(page.codeExamples);
 ---
 
 <article class="rf-container space-y-10 pb-6">

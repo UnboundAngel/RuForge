@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { highlightCode } from './highlightCode';
 
 /** Astro build cwd is `website/`; repo root is one level up. */
 const REPO_ROOT = path.resolve(process.cwd(), '..');
@@ -12,7 +13,7 @@ export interface CodeSnippetSource {
   caption: string;
 }
 
-export interface ResolvedCodeSnippet {
+interface ResolvedCodeSnippet {
   file: string;
   language: string;
   languageLabel: string;
@@ -59,9 +60,21 @@ function formatLineHint(startLine: number, endLine: number): string {
   return `L${startLine}-${endLine}`;
 }
 
-export function readCodeSnippet(source: CodeSnippetSource): ResolvedCodeSnippet {
+export async function resolveCodeSnippets(sources: CodeSnippetSource[] = []) {
+  const snippets = sources.map(readCodeSnippet).filter((snippet) => snippet !== null);
+  return Promise.all(
+    snippets.map(async (snippet) => ({ ...snippet, html: await highlightCode(snippet.code, snippet.language) })),
+  );
+}
+
+function readCodeSnippet(source: CodeSnippetSource): ResolvedCodeSnippet | null {
   const absPath = path.join(REPO_ROOT, source.file);
   if (!fs.existsSync(absPath)) {
+    // Website-only publishes reach public before the app code they quote; Cloudflare drops the snippet instead of failing the deploy.
+    if (process.env.CF_PAGES) {
+      console.warn(`Code snippet file not found, skipped: ${source.file}`);
+      return null;
+    }
     throw new Error(`Code snippet file not found: ${source.file}`);
   }
 

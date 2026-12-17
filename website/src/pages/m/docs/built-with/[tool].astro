@@ -13,9 +13,8 @@ import {
   getBuiltWithStaticPaths,
   builtWithHref,
 } from '../../../../lib/builtWithPages';
-import { readCodeSnippet } from '../../../../lib/readCodeSnippet';
+import { resolveCodeSnippets } from '../../../../lib/readCodeSnippet';
 import { seoFor } from '../../../../lib/seoMeta';
-import { highlightCode } from '../../../../lib/highlightCode';
 
 export function getStaticPaths() {
   return getBuiltWithStaticPaths().map(({ tool }) => ({
@@ -33,13 +32,7 @@ if (!page) {
 const logoImage = await getImage({ src: ruforgeLogo, width: 64 });
 const [firstParagraph, ...moreParagraphs] = page.paragraphs;
 
-const resolvedSnippets = await Promise.all(
-  (page.codeExamples ?? []).map(async (example) => {
-    const snippet = readCodeSnippet(example);
-    const html = await highlightCode(snippet.code, snippet.language);
-    return { ...snippet, html };
-  }),
-);
+const resolvedSnippets = await resolveCodeSnippets(page.codeExamples);
 ---
 
 <MobileShell {...seoFor('builtWith', slug, { title: page.title, description: page.lead })}>
