@@ -20,6 +20,7 @@
     "Games: games you installed through Steam, Epic Games or GOG show up in your games list on their own",
     "Games: adding a game finds where it's installed, so it doesn't have to be running",
     "Settings > Games: Add installed games automatically lets you turn that off",
+    "Island: a finished download now turns into a check right in the download pill, and a run of fast downloads counts up instead of popping a new notice for every song",
     "Music: the Create your first playlist tip in Your Library sits in a thin frame like the Settings window, so it stands apart from the list",
     "Linux: RuForge now runs on Linux as a beta (.deb and AppImage) with downloads, library, player, Music and YouTube",
     "Linux: media keys and desktop widgets control playback",
@@ -124,6 +125,7 @@
     "Games: newer Steam games like How to Fish and MECCHA CHAMELEON showed no cover art",
     "Games: adding a game only worked while it was running",
     "Games: picking a game you already have in Add game opens its page instead of adding it twice",
+    "Island: downloading a bunch of songs no longer makes the island flicker between the download and a finished notice",
     "Notifications: opening or closing a creator's uploads in the island no longer stretches the island past the list or makes its bottom edge bounce",
     "Music: the collapse and open button at the top of Your Library stays in the same spot, so you can click it again without moving the mouse",
     "Music: covers in Your Library no longer jump up when you collapse the sidebar",
@@ -397,6 +399,16 @@
       ],
       "fixes": [
         "Games: newer Steam games like How to Fish and MECCHA CHAMELEON showed no cover art"
+      ]
+    },
+    {
+      "headline": "Finished downloads stop flashing the island",
+      "tag": "look",
+      "additions": [
+        "Island: a finished download now turns into a check right in the download pill, and a run of fast downloads counts up instead of popping a new notice for every song"
+      ],
+      "fixes": [
+        "Island: downloading a bunch of songs no longer makes the island flicker between the download and a finished notice"
       ]
     },
     {
