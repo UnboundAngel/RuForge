@@ -72,6 +72,7 @@
     "Getting started: progress is a pen line that writes itself in, and finished steps get struck through by hand",
     "Getting started: while the tools download, the Tools step says what's happening and a sketch beside it follows along",
     "Downloads: Queued downloads shows how much space the whole queue takes, and turns red when part of it won't fit on your drive or under your storage limit",
+    "Downloads: Remove from queue next to Download drops a queued video or the whole playlist, and each queued row has its own X",
     "Downloads: the download ring in the sidebar has a play button when a queue is waiting, and its count turns into a pause button when you hover it while downloads run",
     "Install: the installer and the app are now signed, so Windows shows a verified publisher when you install or update instead of an unknown one",
     "App: Click the logo at the top left to open My RuForge, with app info, health checks, storage use and recovery tools",
@@ -131,6 +132,7 @@
     "Music: the Queue panel no longer shows a second scrollbar left over from the Recent tab",
     "Downloads: videos a restart paused mid-download stay in Queued downloads and start again with the rest when you hit Download, so its count matches the sidebar",
     "Downloads: a queued playlist keeps its name at the top after a restart or after you start it, instead of turning into Queued downloads",
+    "Downloads: a queued playlist keeps its link at the top left after a restart, so its X still removes it",
     "Library: a video with progress could start from the beginning when opened right after jumping around in another video, or when the file reported its length late",
     "Music: Expand panel and Minimize panel on the right sit in the same spot, so you can open and close the panel without moving the mouse",
     "Notifications: collapsing Earlier or marking things read while scrolled down no longer leaves the list cut off at the top with empty space under it",
@@ -395,6 +397,16 @@
         "Player: set the equalizer for videos right from the More controls menu, even in fullscreen"
       ],
       "fixes": []
+    },
+    {
+      "headline": "Remove a queued download",
+      "tag": "look",
+      "additions": [
+        "Downloads: Remove from queue next to Download drops a queued video or the whole playlist, and each queued row has its own X"
+      ],
+      "fixes": [
+        "Downloads: a queued playlist keeps its link at the top left after a restart, so its X still removes it"
+      ]
     },
     {
       "headline": "Drag videos and songs out of RuForge",
