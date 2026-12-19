@@ -56,7 +56,7 @@
     "First run: the welcome opens in about three seconds and any click or key finishes the writing at once",
     "First run: stops are now Tools, your first download and your ink, and the ink colors are a reward after the first download",
     "First run: Keep going lets the tools download while you move on, and Later skips only that stop",
-    "First run: if the tools fail you get a plain reason, a Try again button and details, and the welcome carries on without them",
+    "First run: if the tools fail you get one plain line and a Try again button (hover the line for the exact error), and the welcome carries on without them",
     "First run: after your first download you can play it or open your library, with the way out underlined",
     "First run: Skip setup or Escape leaves, and quitting midway picks up at the stop you were on",
     "First run: every stop has one line and a small Skip, so you can wander off whenever",
@@ -92,6 +92,7 @@
     "Library: drag a video out of the RuForge window and drop the real file into a folder, Discord, a chat or an upload box, with its card following your cursor the whole way",
     "Music: drag songs out of the RuForge window the same way to drop the files into another app, up to 1000 at a time",
     "Library: the right-click menu on a video is shorter; Previews, Export, transcripts, Open folder and Copy path now sit behind the small ... button next to Delete",
+    "What's new: Shows the few biggest changes, and Full release notes opens every change in System Center > Version",
     "Title bar: minimize, maximize and close now show a soft box when you hover them, red-tinted on close"
   ],
   "fixes": [
@@ -162,7 +163,7 @@
         "First run: the welcome opens in about three seconds and any click or key finishes the writing at once",
         "First run: stops are now Tools, your first download and your ink, and the ink colors are a reward after the first download",
         "First run: Keep going lets the tools download while you move on, and Later skips only that stop",
-        "First run: if the tools fail you get a plain reason, a Try again button and details, and the welcome carries on without them",
+        "First run: if the tools fail you get one plain line and a Try again button (hover the line for the exact error), and the welcome carries on without them",
         "First run: after your first download you can play it or open your library, with the way out underlined",
         "First run: Skip setup or Escape leaves, and quitting midway picks up at the stop you were on",
         "First run: every stop has one line and a small Skip, so you can wander off whenever",
@@ -521,6 +522,14 @@
       "fixes": [
         "Library: uploader pages for videos from X and other sites show your downloads from them instead of a YouTube error, Follow no longer shows up for them, and the tabs up top no longer flash Home and Videos while it opens"
       ]
+    },
+    {
+      "headline": "What's new keeps to the big things",
+      "tag": "look",
+      "additions": [
+        "What's new: Shows the few biggest changes, and Full release notes opens every change in System Center > Version"
+      ],
+      "fixes": []
     },
     {
       "headline": "Window buttons get a hover box",
