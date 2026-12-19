@@ -94,7 +94,7 @@
     "Music: drag songs out of the RuForge window the same way to drop the files into another app, up to 1000 at a time",
     "Library: the right-click menu on a video is shorter; Previews, Export, transcripts, Open folder and Copy path now sit behind the small ... button next to Delete",
     "What's new: Shows the few biggest changes, and Full release notes opens every change in System Center > Version",
-    "What's new: Each change is pictured with your own videos, songs, tags and games, and the System Center card lists each tab with what it knows about your PC, one click from opening it",
+    "What's new: Each change is pictured with your own videos, songs, tags and games, and the System Center card runs its checks on your PC right there",
     "Title bar: minimize, maximize and close now show a soft box when you hover them, red-tinted on close"
   ],
   "fixes": [
@@ -387,7 +387,7 @@
       "tag": "look",
       "additions": [
         "What's new: Shows the few biggest changes, and Full release notes opens every change in System Center > Version",
-        "What's new: Each change is pictured with your own videos, songs, tags and games, and the System Center card lists each tab with what it knows about your PC, one click from opening it"
+        "What's new: Each change is pictured with your own videos, songs, tags and games, and the System Center card runs its checks on your PC right there"
       ],
       "fixes": []
     },
