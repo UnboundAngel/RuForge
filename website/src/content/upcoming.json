@@ -54,6 +54,7 @@
     "Downloads: Remove from queue next to Download drops a queued video or the whole playlist, and each queued row has its own X",
     "Downloads: the download ring in the sidebar has a play button when a queue is waiting, and a pause button on hover while downloads run",
     "Install: the installer and app are signed now, so Windows shows a verified publisher instead of an unknown one",
+    "Logo: the small icon in Task Manager, the taskbar and the title bar is the same logo as the big one",
     "My RuForge: click the logo at the top left to open it, with app info, health checks, storage use and recovery tools",
     "My RuForge: About lets you copy any detail with one click, like your version or app data folder",
     "My RuForge: Version shows the release notes for this version and every one before it",
@@ -310,6 +311,15 @@
       ]
     },
     {
+      "headline": "A new RuForge logo",
+      "tag": "look",
+      "additions": [
+        "Logo: RuForge has a new logo that stays sharp at every size, on the phone companion too",
+        "Logo: the small icon in Task Manager, the taskbar and the title bar is the same logo as the big one"
+      ],
+      "fixes": []
+    },
+    {
       "headline": "RuForge from the Microsoft Store",
       "tag": "under-the-hood",
       "additions": [
@@ -454,14 +464,6 @@
       "fixes": [
         "Notifications: opening or closing a creator's uploads in the island no longer overshoots and bounces"
       ]
-    },
-    {
-      "headline": "A new RuForge logo",
-      "tag": "look",
-      "additions": [
-        "Logo: RuForge has a new logo that stays sharp at every size, on the phone companion too"
-      ],
-      "fixes": []
     },
     {
       "headline": "Fewer tips in your first week",
