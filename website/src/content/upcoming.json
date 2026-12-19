@@ -21,6 +21,7 @@
     "Settings > Games: Add installed games automatically lets you turn that off",
     "Island: a finished download now turns into a check right in the download pill, and a run of fast downloads counts up instead of popping a new notice for every song",
     "Music: the Create your first playlist tip in Your Library sits in a thin frame like the Settings window, so it stands apart from the list",
+    "Look: the RuForge logo's outline runs all the way round and its arrow is filled in",
     "Install: RuForge can come from the Microsoft Store now, and the Store keeps that copy updated for you (Settings > Advanced > Updates opens its Store page)",
     "Install: Launch at startup works in the Store version too",
     "Music: the Queue and Recent panels are calmer, extra info only shows when you hover a song, and you can grab any song in the Queue to drag it, it lifts off as a solid card",
@@ -468,6 +469,14 @@
       "fixes": [
         "Notifications: opening or closing a creator's uploads in the island no longer stretches the island past the list or makes its bottom edge bounce"
       ]
+    },
+    {
+      "headline": "A cleaner RuForge logo",
+      "tag": "look",
+      "additions": [
+        "Look: the RuForge logo's outline runs all the way round and its arrow is filled in"
+      ],
+      "fixes": []
     },
     {
       "headline": "No loading logo in tooltips over YouTube",
