@@ -97,6 +97,7 @@
   ],
   "fixes": [
     "Music: albums you downloaded twice show each song once, in album order, and the song count on the album card matches",
+    "Alt menu: opening it near the edge of the window with your cursor already on a slice now highlights that slice right away, no need to wiggle the mouse first",
     "Downloads: a download you paused while it was still starting, or hit Retry on after it timed out, now finishes as done instead of flipping to paused at the end and losing its file",
     "Settings > Downloads: updating yt-dlp gives up with an error when the connection dies instead of spinning forever, and stops cleanly if a download starts while it updates",
     "Menus: submenus like Add to playlist now open centered on the row you hover instead of hanging off its top edge",
@@ -393,6 +394,14 @@
       "additions": [],
       "fixes": [
         "Music: albums you downloaded twice show each song once, in album order, and the song count on the album card matches"
+      ]
+    },
+    {
+      "headline": "Alt menu picks the slice under your cursor",
+      "tag": "under-the-hood",
+      "additions": [],
+      "fixes": [
+        "Alt menu: opening it near the edge of the window with your cursor already on a slice now highlights that slice right away, no need to wiggle the mouse first"
       ]
     },
     {
