@@ -4,8 +4,10 @@
     "Player: click the chapter name next to the time to see every chapter and jump straight to one",
     "Library: right-click a video and pick Copy path to grab where the file lives",
     "Downloads: a failed download says plainly when the drive is full, the folder is gone, the path is too long for Windows or another program has the file open",
+    "Downloads: when YouTube wants you signed in, the failed download says so and has a Sign in button, in the toast and in the bell, that retries once you're in",
     "Download: before the download tools are in, the tab is a short setup screen with the steps left instead of a link field that can't work yet",
     "Download: while the tools come in, each step says what it's doing in plain words with a little sketch beside it, checks itself off and moves on to the next",
+    "Downloads: the runtime, video count and size above a video or playlist flip digit by digit when they change, and only the digits that changed move",
     "Downloads: Ctrl+V pastes your link right in, no need to click the link box first",
     "Equalizer: videos and Music now each remember their own style and strength, so a vocal boost for videos never touches your bass boost in Music",
     "Equalizer: switch between the Videos and Music equalizer in Settings > Playback, and your old equalizer carries over to both",
@@ -68,13 +70,15 @@
     "Getting started: click any step and it takes you there or starts it, with what it'll do shown on hover",
     "Getting started: progress is a pen line that writes itself in, and finished steps get struck through by hand",
     "Getting started: while the tools download, the Tools step says what's happening and a sketch beside it follows along",
+    "Downloads: Queued downloads shows how much space the whole queue takes, and turns red when part of it won't fit on your drive or under your storage limit",
+    "Downloads: the download ring in the sidebar has a play button when a queue is waiting, and its count turns into a pause button when you hover it while downloads run",
     "Install: the installer and the app are now signed, so Windows shows a verified publisher when you install or update instead of an unknown one",
-    "App: Click the logo at the top left to open the System Center, with app info, health checks, storage use and recovery tools",
-    "System Center: My RuForge lets you copy any detail with one click, like your version or app data folder",
-    "System Center: the Version tab shows the release notes for this version and every one before it, same look as the website changelog",
-    "System Center: Health tells you in one line if anything needs a look",
-    "System Center: Storage shows how full every drive on your PC is and how much of it is RuForge, and opens straight away with the last scan",
-    "System Center: Recovery says what each fix does and what it leaves alone, and puts your newest settings backup up top",
+    "App: Click the logo at the top left to open My RuForge, with app info, health checks, storage use and recovery tools",
+    "My RuForge: About lets you copy any detail with one click, like your version or app data folder",
+    "My RuForge: the Version tab shows the release notes for this version and every one before it, same look as the website changelog",
+    "My RuForge: Health tells you in one line if anything needs a look, and Install missing tools shows each tool downloading right in its row",
+    "My RuForge: Storage shows how full every drive on your PC is and how much of it is RuForge, and opens straight away with the last scan",
+    "My RuForge: Recovery says what each fix does and what it leaves alone, and puts your newest settings backup up top",
     "Library: give a tag its own icon and color when you make it, or later with Edit on the tag page; the icon list has real app icons like YouTube, Twitch, TikTok, Reddit and Spotify and suggests ones that fit the name",
     "Library: app icons on tags look like the real apps everywhere they show up, Instagram in its gradient, TikTok in its colors, Chrome and Figma in full color, and X, Threads, Patreon, Tumblr and the other dark ones on their own app tile; the No color swatch at the end of the color row brings that back after you pick a color",
     "Library: hide a tag's videos from the main library with the switch next to Save in Edit; they stay on the tag page and under Tags on library home",
@@ -87,19 +91,21 @@
     "Tips: a tip about something on screen sits in free space next to it and draws a dotted ink trail over, with a loop around the thing it means",
     "Tips: the drag-out hint in your Library circles the video you're hovering",
     "Title bar: the profile picture stays a clean circle on hover and shows your handle in a tooltip, and the icons sit evenly on both sides of the divider before the window buttons",
-    "Title bar: notifications get their own anvil icon, and each new one lights a spark on it so you can see how many are waiting at a glance",
+    "Title bar: notifications get a bell that fills in when something new lands, with the count hanging under it so you can see how many are waiting at a glance",
     "Tips: when ffmpeg or yt-dlp is missing at launch, the download offer comes in as a tip pointing at Download instead of blocking the app",
     "Tips: the Deno install offer after a YouTube download fails comes in as a tip too",
     "Library: drag a video out of the RuForge window and drop the real file into a folder, Discord, a chat or an upload box, with its card following your cursor the whole way",
     "Music: drag songs out of the RuForge window the same way to drop the files into another app, up to 1000 at a time",
     "Library: the right-click menu on a video is shorter; Previews, Export, transcripts, Open folder and Copy path now sit behind the small ... button next to Delete",
-    "What's new: Shows the few biggest changes, and Full release notes opens every change in System Center > Version",
-    "What's new: Each change is pictured with your own videos, songs, tags and games, and the System Center card is a poster of the RuForge logo with your launches, library size and version, and clicking it flies the logo into System Center",
+    "What's new: Shows the few biggest changes, and Full release notes opens every change in My RuForge > Version",
+    "What's new: Each change is pictured with your own videos, songs, tags and games, and the My RuForge card is a poster of the RuForge logo with your launches, library size and version, and clicking it flies the logo into My RuForge",
     "Title bar: minimize, maximize and close now show a soft box when you hover them, red-tinted on close"
   ],
   "fixes": [
     "Music: albums you downloaded twice show each song once, in album order, and the song count on the album card matches",
     "Alt menu: the slice under your cursor lights up as soon as the menu shows, even if you moved onto it while the menu was still popping in, no need to wiggle the mouse first",
+    "Downloads: failed downloads no longer show yt-dlp's raw error text, they say why in plain words (bot check, age limit, members only, rate limit, missing quality)",
+    "Downloads: when a playlist fails for one reason you get one message with a count instead of one per video",
     "Downloads: a download you paused while it was still starting, or hit Retry on after it timed out, now finishes as done instead of flipping to paused at the end and losing its file",
     "Settings > Downloads: updating yt-dlp gives up with an error when the connection dies instead of spinning forever, and stops cleanly if a download starts while it updates",
     "Menus: submenus like Add to playlist now open centered on the row you hover instead of hanging off its top edge",
@@ -121,6 +127,8 @@
     "Explorer: Tooltips over YouTube no longer flash the RuForge loading logo while they open",
     "Pages: Downloads, Settings and the rest now fade out when you leave them instead of cutting away",
     "Music: the Queue panel no longer shows a second scrollbar left over from the Recent tab",
+    "Downloads: videos a restart paused mid-download stay in Queued downloads and start again with the rest when you hit Download, so its count matches the sidebar",
+    "Downloads: a queued playlist keeps its name at the top after a restart or after you start it, instead of turning into Queued downloads",
     "Library: a video with progress could start from the beginning when opened right after jumping around in another video, or when the file reported its length late",
     "Music: Expand panel and Minimize panel on the right sit in the same spot, so you can open and close the panel without moving the mouse",
     "Notifications: collapsing Earlier or marking things read while scrolled down no longer leaves the list cut off at the top with empty space under it",
@@ -134,7 +142,7 @@
     "Download tools: the progress ring on the Download icon dropped to 0% while ffmpeg unpacked, so it looked stuck. It holds its place now",
     "Explorer: tooltips that reach over the YouTube page in Explorer and Music Explore show in full instead of getting cut off behind it",
     "Library: uploader pages for videos from X and other sites show your downloads from them instead of a YouTube error, Follow no longer shows up for them, and the tabs up top no longer flash Home and Videos while it opens",
-    "Window: close, minimize and maximize stay visible and clickable while Settings, System Center or any other dialog is open",
+    "Window: close, minimize and maximize stay visible and clickable while Settings, My RuForge or any other dialog is open",
     "Window: the rounded window corners no longer turn square when a dialog opens"
   ],
   "groups": [
@@ -223,6 +231,20 @@
       ]
     },
     {
+      "headline": "Downloads",
+      "tag": "under-the-hood",
+      "additions": [
+        "Downloads: a failed download says plainly when the drive is full, the folder is gone, the path is too long for Windows or another program has the file open",
+        "Downloads: when YouTube wants you signed in, the failed download says so and has a Sign in button, in the toast and in the bell, that retries once you're in"
+      ],
+      "fixes": [
+        "Downloads: failed downloads no longer show yt-dlp's raw error text, they say why in plain words (bot check, age limit, members only, rate limit, missing quality)",
+        "Downloads: when a playlist fails for one reason you get one message with a count instead of one per video",
+        "Downloads: a download you paused while it was still starting, or hit Retry on after it timed out, now finishes as done instead of flipping to paused at the end and losing its file",
+        "Settings > Downloads: updating yt-dlp gives up with an error when the connection dies instead of spinning forever, and stops cleanly if a download starts while it updates"
+      ]
+    },
+    {
       "headline": "Games",
       "tag": "under-the-hood",
       "additions": [
@@ -251,15 +273,15 @@
       ]
     },
     {
-      "headline": "System Center behind the logo",
+      "headline": "My RuForge behind the logo",
       "tag": "look",
       "additions": [
-        "App: Click the logo at the top left to open the System Center, with app info, health checks, storage use and recovery tools",
-        "System Center: My RuForge lets you copy any detail with one click, like your version or app data folder",
-        "System Center: the Version tab shows the release notes for this version and every one before it, same look as the website changelog",
-        "System Center: Health tells you in one line if anything needs a look",
-        "System Center: Storage shows how full every drive on your PC is and how much of it is RuForge, and opens straight away with the last scan",
-        "System Center: Recovery says what each fix does and what it leaves alone, and puts your newest settings backup up top"
+        "App: Click the logo at the top left to open My RuForge, with app info, health checks, storage use and recovery tools",
+        "My RuForge: About lets you copy any detail with one click, like your version or app data folder",
+        "My RuForge: the Version tab shows the release notes for this version and every one before it, same look as the website changelog",
+        "My RuForge: Health tells you in one line if anything needs a look, and Install missing tools shows each tool downloading right in its row",
+        "My RuForge: Storage shows how full every drive on your PC is and how much of it is RuForge, and opens straight away with the last scan",
+        "My RuForge: Recovery says what each fix does and what it leaves alone, and puts your newest settings backup up top"
       ],
       "fixes": []
     },
@@ -280,22 +302,11 @@
       "tag": "look",
       "additions": [
         "Title bar: the profile picture stays a clean circle on hover and shows your handle in a tooltip, and the icons sit evenly on both sides of the divider before the window buttons",
-        "Title bar: notifications get their own anvil icon, and each new one lights a spark on it so you can see how many are waiting at a glance"
+        "Title bar: notifications get a bell that fills in when something new lands, with the count hanging under it so you can see how many are waiting at a glance"
       ],
       "fixes": [
         "Title bar: the app logo is bigger and sits centered in its corner of the window frame",
         "Explorer: tooltips that reach over the YouTube page in Explorer and Music Explore show in full instead of getting cut off behind it"
-      ]
-    },
-    {
-      "headline": "Downloads",
-      "tag": "under-the-hood",
-      "additions": [
-        "Downloads: a failed download says plainly when the drive is full, the folder is gone, the path is too long for Windows or another program has the file open"
-      ],
-      "fixes": [
-        "Downloads: a download you paused while it was still starting, or hit Retry on after it timed out, now finishes as done instead of flipping to paused at the end and losing its file",
-        "Settings > Downloads: updating yt-dlp gives up with an error when the connection dies instead of spinning forever, and stops cleanly if a download starts while it updates"
       ]
     },
     {
@@ -386,8 +397,8 @@
       "headline": "What's new keeps to the big things",
       "tag": "look",
       "additions": [
-        "What's new: Shows the few biggest changes, and Full release notes opens every change in System Center > Version",
-        "What's new: Each change is pictured with your own videos, songs, tags and games, and the System Center card is a poster of the RuForge logo with your launches, library size and version, and clicking it flies the logo into System Center"
+        "What's new: Shows the few biggest changes, and Full release notes opens every change in My RuForge > Version",
+        "What's new: Each change is pictured with your own videos, songs, tags and games, and the My RuForge card is a poster of the RuForge logo with your launches, library size and version, and clicking it flies the logo into My RuForge"
       ],
       "fixes": []
     },
@@ -396,7 +407,7 @@
       "tag": "under-the-hood",
       "additions": [],
       "fixes": [
-        "Window: close, minimize and maximize stay visible and clickable while Settings, System Center or any other dialog is open",
+        "Window: close, minimize and maximize stay visible and clickable while Settings, My RuForge or any other dialog is open",
         "Window: the rounded window corners no longer turn square when a dialog opens"
       ]
     },
@@ -421,6 +432,14 @@
       "tag": "look",
       "additions": [
         "Player: click the chapter name next to the time to see every chapter and jump straight to one"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "Download stats flip like a desk calendar",
+      "tag": "look",
+      "additions": [
+        "Downloads: the runtime, video count and size above a video or playlist flip digit by digit when they change, and only the digits that changed move"
       ],
       "fixes": []
     },
@@ -469,6 +488,38 @@
       "tag": "under-the-hood",
       "additions": [
         "Music: you can send a playlist file to RuForge from any terminal and it opens in the import review, so nothing downloads until you save it. Works whether RuForge is closed, open or in the tray, and the installer sets the command up for your account only, no admin needed"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "Queued downloads keeps videos a restart paused",
+      "tag": "under-the-hood",
+      "additions": [],
+      "fixes": [
+        "Downloads: videos a restart paused mid-download stay in Queued downloads and start again with the rest when you hit Download, so its count matches the sidebar"
+      ]
+    },
+    {
+      "headline": "Queued downloads shows the total size",
+      "tag": "look",
+      "additions": [
+        "Downloads: Queued downloads shows how much space the whole queue takes, and turns red when part of it won't fit on your drive or under your storage limit"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "Queued playlists keep their name",
+      "tag": "under-the-hood",
+      "additions": [],
+      "fixes": [
+        "Downloads: a queued playlist keeps its name at the top after a restart or after you start it, instead of turning into Queued downloads"
+      ]
+    },
+    {
+      "headline": "Start or pause downloads from the sidebar",
+      "tag": "look",
+      "additions": [
+        "Downloads: the download ring in the sidebar has a play button when a queue is waiting, and its count turns into a pause button when you hover it while downloads run"
       ],
       "fixes": []
     },
