@@ -4,22 +4,22 @@
     "Player: click the chapter name next to the time to see every chapter and jump straight to one",
     "Library: right-click a video and pick Copy path to grab where the file lives",
     "Downloads: a failed download says plainly when the drive is full, the folder is gone, the path is too long for Windows or another program has the file open",
-    "Downloads: when YouTube wants you signed in, the failed download says so and has a Sign in button, in the toast and in the bell, that retries once you're in",
+    "Downloads: when YouTube wants you signed in, the failed download says so and has a Sign in button, in the toast and in the bell, that retries once you are in",
     "Download: before the download tools are in, the tab is a short setup screen with the steps left instead of a link field that can't work yet",
-    "Download: while the tools come in, each step says what it's doing in plain words with a little sketch beside it, checks itself off and moves on to the next",
-    "Downloads: the runtime, video count and size above a video or playlist flip digit by digit when they change, and only the digits that changed move",
+    "Downloads: before the download tools are in, the Download tab is a short setup screen that gets them for you, and each step says what it's doing with a little sketch beside it",
+    "Downloads: the runtime, video count and size above a video or playlist flip digit by digit when they change",
     "Downloads: Ctrl+V pastes your link right in, no need to click the link box first",
     "Equalizer: videos and Music now each remember their own style and strength, so a vocal boost for videos never touches your bass boost in Music",
     "Equalizer: switch between the Videos and Music equalizer in Settings > Playback, and your old equalizer carries over to both",
-    "Welcome: opening RuForge for the first time writes you a welcome and walks you through three quick stops, instead of dropping you on a popup",
-    "Welcome: the download tools come down right there, and the pen draws the path to the next stop as they arrive",
+    "Welcome: opening RuForge for the first time writes you a welcome and walks you through three quick stops, the tools, your first download and your ink color, instead of dropping you on a popup",
+    "Welcome: the download tools come down right there while the pen draws the path to the next stop, and Keep going lets them finish while you move on",
     "Games: Epic games like Fortnite get real cover art instead of a blank tile",
     "Games: the full source for Games mode is now in the public repo with the rest of the app",
     "Downloads: a one-time tip after a finished download asks for a GitHub star, and once you answer it it's gone for good",
-    "Games: games you installed through Steam, Epic Games or GOG show up in your games list on their own",
+    "Games: games you installed through Steam, Epic Games or GOG show up in your games list on their own; Add installed games automatically in Settings > Games turns that off",
     "Games: adding a game finds where it's installed, so it doesn't have to be running",
     "Settings > Games: Add installed games automatically lets you turn that off",
-    "Island: a finished download now turns into a check right in the download pill, and a run of fast downloads counts up instead of popping a new notice for every song",
+    "Island: a finished download turns into a check right in the download pill, and a run of fast downloads counts up instead of popping a new notice for every song",
     "Music: the Create your first playlist tip in Your Library sits in a thin frame like the Settings window, so it stands apart from the list",
     "Look: RuForge has a new logo, with a smooth outline and a filled arrow, sharp at every size, on the phone companion too",
     "Install: RuForge can come from the Microsoft Store now, and the Store keeps that copy updated for you (Settings > Advanced > Updates opens its Store page)",
@@ -38,86 +38,86 @@
     "Music: the library icon at the top of Your Library slides in on hover now, like the one on the right panel",
     "Music: the Playlists and Artists filters stretch across the whole sidebar, and the one you pick slides over and grows to fill the row",
     "Achievements: a new Starter tier with four easy badges, first download, first listen, first playlist and first follow",
-    "Achievements: your first badge pops up with a small card that links to the Achievements page",
+    "Achievements: your first badge pops up with a small card that links to the Achievements page; if you already use RuForge, the Starter badges you earned land quietly",
     "Achievements: if you already use RuForge, the Starter badges you earned land quietly with no pop-up",
     "Library: an empty library now has Paste link and Browse YouTube buttons",
     "Download tab: when the tools are missing, it offers to download them right there",
-    "Welcome: paste a YouTube link and download it right there, flip Audio only to send it to Music, or skip and finish from a small quest card in the corner",
+    "Welcome: paste a YouTube link and download it right there, flip Audio only to send it to Music, then play it or open your library",
     "Welcome: a download that fails says so in plain words and offers another link, a tools update or a skip",
     "Tips: a short hint points at the bell when your first notification lands",
-    "Tips: hover a finished download for a moment and RuForge tells you it can be dragged out into other apps",
+    "Tips: hover a finished download for a moment and RuForge tells you it can be dragged out into other apps, circling the video you're on",
     "Tips: after a few launches RuForge mentions Ctrl+/ opens every shortcut",
     "Games: adding your first game explains how ranks work",
-    "Music Home: a short hand-drawn guide for new users with three one-line steps, open Explore, listen to anything, and find it waiting in your library. The step you're on is raised with its button right on the line, a pen trail runs from its number up to the Explore button and circles it, and it ends in a Done stamp",
+    "Music Home: new users get a short hand-drawn guide with three steps, open Explore, listen to anything and find it waiting in your library, and it ends in a Done stamp",
     "Music Home: the playlist import tip in the island waits until the first listen guide is gone, so only one guide shows at a time",
-    "Music Home: users who already have songs but haven't played any see the guide pre-checked with their first song and a Play button, and \"I'll figure it out\" closes it",
-    "Sidebar: a small 2/4 chip lists four first steps (tools, first download, play it in Music, make a playlist), ticks them off on its own and goes away when you finish or hide it",
-    "Settings > General: Replay the welcome opens the first-run welcome again",
-    "Settings > General: Show tips again brings back tips you dismissed",
+    "Music Home: if you already have songs but haven't played any, the guide starts pre-checked with your first song and a Play button, and I'll figure it out closes it",
+    "Getting started: a small 2/4 chip in the sidebar lists four first steps, tools, first download, play it in Music and make a playlist, and goes away when you finish or hide it",
+    "Welcome: Replay the welcome in Settings > General opens it again",
+    "Tips: Show tips again in Settings > General brings back tips you dismissed",
     "Tips: the first sessions show one tip at most, starting with the Alt tip after your first download",
-    "Tips: the playlist import tip waits until you have 5 songs or open Music a second time",
-    "First run: the welcome opens in about three seconds and any click or key finishes the writing at once",
+    "Tips: the first sessions show one tip at most, starting with the Alt tip after your first download, and the playlist import tip waits until you have 5 songs or open Music a second time",
+    "Welcome: it opens in about three seconds, and any click or key finishes the writing at once",
     "First run: stops are now Tools, your first download and your ink, and the ink colors are a reward after the first download",
     "First run: Keep going lets the tools download while you move on, and Later skips only that stop",
-    "First run: if the tools fail you get one plain line and a Try again button (hover the line for the exact error), and the welcome carries on without them",
+    "Welcome: if the tools fail you get one plain line and Try again (hover the line for the exact error), and a first download that fails asks for another link or a tools update, and the welcome carries on either way",
     "First run: after your first download you can play it or open your library, with the way out underlined",
-    "First run: skip the first download and the last stop still has your ink, plus Find a video to go pick one, and the map shows that stop as skipped instead of checked off",
-    "First run: Skip setup or Escape leaves, and quitting midway picks up at the stop you were on",
+    "Welcome: skip the first download and the last stop still has your ink, plus Find a video to go pick one, and the map shows that stop as skipped instead of checked off",
+    "Welcome: every stop has one line and a small Skip, Skip setup or Escape leaves, and quitting midway picks up at the stop you were on",
     "First run: every stop has one line and a small Skip, so you can wander off whenever",
-    "First run: at the end a star draws itself over your first download and flies into a little card in the corner to ask, once, for a star on GitHub",
+    "Welcome: at the end a star draws itself over your first download and flies into a little card in the corner to ask, once, for a star on GitHub",
     "Player: the More controls menu puts subtitles, the equalizer and Up next up top, with Previous video and Next video right under them, and transcripts and SponsorBlock tucked under More",
     "Player: set the equalizer for videos right from the More controls menu, even in fullscreen",
-    "Music: you can send a playlist file to RuForge from any terminal and it opens in the import review, so nothing downloads until you save it. Works whether RuForge is closed, open or in the tray, and the installer sets the command up for your account only, no admin needed",
+    "Music: send a playlist file to RuForge from any terminal and it opens in the import review, so nothing downloads until you save it; works whether RuForge is closed, open or in the tray, and the installer sets the command up for your account only, no admin needed",
     "Getting started: click any step and it takes you there or starts it, with what it'll do shown on hover",
-    "Getting started: progress is a pen line that writes itself in, and finished steps get struck through by hand",
+    "Getting started: click any step and it takes you there or starts it, progress is a pen line that writes itself in, and finished steps get struck through by hand",
     "Getting started: while the tools download, the Tools step says what's happening and a sketch beside it follows along",
     "Downloads: Queued downloads shows how much space the whole queue takes, and turns red when part of it won't fit on your drive or under your storage limit",
     "Downloads: Remove from queue next to Download drops a queued video or the whole playlist, and each queued row has its own X",
     "Downloads: the download ring in the sidebar has a play button when a queue is waiting, and its count turns into a pause button when you hover it while downloads run",
     "Install: the installer and the app are now signed, so Windows shows a verified publisher when you install or update instead of an unknown one",
-    "App: Click the logo at the top left to open My RuForge, with app info, health checks, storage use and recovery tools",
+    "My RuForge: click the logo at the top left to open it, with app info, health checks, storage use and recovery tools",
     "My RuForge: About lets you copy any detail with one click, like your version or app data folder",
     "My RuForge: the Version tab shows the release notes for this version and every one before it, same look as the website changelog",
     "My RuForge: Health tells you in one line if anything needs a look, and Install missing tools shows each tool downloading right in its row",
     "My RuForge: Storage shows how full every drive on your PC is and how much of it is RuForge, and opens straight away with the last scan",
     "My RuForge: Recovery says what each fix does and what it leaves alone, and puts your newest settings backup up top",
     "Library: give a tag its own icon and color when you make it, or later with Edit on the tag page; the icon list has real app icons like YouTube, Twitch, TikTok, Reddit and Spotify and suggests ones that fit the name",
-    "Library: app icons on tags look like the real apps everywhere they show up, Instagram in its gradient, TikTok in its colors, Chrome and Figma in full color, and X, Threads, Patreon, Tumblr and the other dark ones on their own app tile; the No color swatch at the end of the color row brings that back after you pick a color",
+    "Library: app icons on tags look like the real apps everywhere they show up, Instagram in its gradient, TikTok in its colors, and the dark ones like X and Threads on their own app tile; No color at the end of the color row takes the color off again",
     "Library: hide a tag's videos from the main library with the switch next to Save in Edit; they stay on the tag page and under Tags on library home",
     "Library: tag pages have a cleaner header with Edit and Auto-tag in one row, and each auto-tag rule sits there as a small chip you can pause or remove",
     "Library: drag a video onto a tag under Tags on library home to tag it",
-    "Library: auto-tag rules on a tag page can match the site a video came from, picked from a list like YouTube, X, TikTok, Instagram, Reddit, Twitch, SoundCloud or Local files",
+    "Library: auto-tag rules can match the site a video came from, picked from a list like YouTube, X, TikTok, Instagram, Reddit, Twitch, SoundCloud or Local files",
     "Library: hover an auto-tag rule and press + to add a second condition, so both have to match before the tag goes on",
     "Library: channel rules also match a creator's @handle, so TikTok and Instagram videos get tagged either way",
     "Library: a new tag named after a site, like YouTube or Twitter, starts with a rule that tags every video from that site",
     "Tips: a tip about something on screen sits in free space next to it and draws a dotted ink trail over, with a loop around the thing it means",
     "Tips: the drag-out hint in your Library circles the video you're hovering",
-    "Title bar: the profile picture stays a clean circle on hover and shows your handle in a tooltip, and the icons sit evenly on both sides of the divider before the window buttons",
+    "Title bar: the profile picture stays a clean circle on hover and shows your handle in a tooltip, and the icons sit evenly on both sides of the divider",
     "Title bar: notifications get a bell that fills in when something new lands, with the count hanging under it so you can see how many are waiting at a glance",
-    "Tips: when ffmpeg or yt-dlp is missing at launch, the download offer comes in as a tip pointing at Download instead of blocking the app",
+    "Tips: when ffmpeg or yt-dlp is missing at launch, or a YouTube download needs Deno, the offer comes in as a tip instead of blocking the app",
     "Tips: the Deno install offer after a YouTube download fails comes in as a tip too",
     "Library: drag a video out of the RuForge window and drop the real file into a folder, Discord, a chat or an upload box, with its card following your cursor the whole way",
     "Music: drag songs out of the RuForge window the same way to drop the files into another app, up to 1000 at a time",
-    "Library: the right-click menu on a video is shorter; Previews, Export, transcripts, Open folder and Copy path now sit behind the small ... button next to Delete",
-    "What's new: Shows the few biggest changes, and Full release notes opens every change in My RuForge > Version",
+    "Library: the right-click menu on a video is shorter; Previews, Export, transcripts, Open folder and the new Copy path sit behind the small ... button next to Delete",
+    "What's new: shows only the few biggest changes, and Full release notes opens every change in My RuForge > Version",
     "What's new: Each change is pictured with your own videos, songs, tags and games, and the My RuForge card is a poster of the RuForge logo with your launches, library size and version, and clicking it flies the logo into My RuForge",
     "What's new: The Games card opens Games right at All games",
-    "Title bar: minimize, maximize and close now show a soft box when you hover them, red-tinted on close"
+    "Title bar: minimize, maximize and close show a soft box when you hover them, red-tinted on close"
   ],
   "fixes": [
     "Music: albums you downloaded twice show each song once, in album order, and the song count on the album card matches",
     "Alt menu: the slice under your cursor lights up as soon as the menu shows, even if you moved onto it while the menu was still popping in, no need to wiggle the mouse first",
-    "Downloads: failed downloads no longer show yt-dlp's raw error text, they say why in plain words (bot check, age limit, members only, rate limit, missing quality)",
+    "Downloads: failed downloads no longer show the raw error text, they say why in plain words (bot check, age limit, members only, rate limit, missing quality)",
     "Downloads: when a playlist fails for one reason you get one message with a count instead of one per video",
     "Downloads: a download you paused while it was still starting, or hit Retry on after it timed out, now finishes as done instead of flipping to paused at the end and losing its file",
-    "Settings > Downloads: updating yt-dlp gives up with an error when the connection dies instead of spinning forever, and stops cleanly if a download starts while it updates",
-    "Menus: submenus like Add to playlist now open centered on the row you hover instead of hanging off its top edge",
+    "Downloads: updating yt-dlp in Settings > Downloads gives up with an error when the connection dies instead of spinning forever, and stops cleanly if a download starts while it updates",
+    "Menus: submenus like Add to playlist open centered on the row you hover instead of hanging off its top edge",
     "Games: newer Steam games like How to Fish and MECCHA CHAMELEON showed no cover art",
     "Games: adding a game only worked while it was running",
     "Games: picking a game you already have in Add game opens its page instead of adding it twice",
     "Island: downloading a bunch of songs no longer makes the island flicker between the download and a finished notice",
     "Notifications: opening or closing a creator's uploads in the island no longer stretches the island past the list or makes its bottom edge bounce",
-    "Music: the collapse and open button at the top of Your Library stays in the same spot, so you can click it again without moving the mouse",
+    "Music: the collapse and open button at the top of Your Library and Expand panel on the right stay in the same spot, so you can click them again without moving the mouse",
     "Music: covers in Your Library no longer jump up when you collapse the sidebar",
     "Music: Liked Songs only shows in Your Library once you've liked a song, instead of sitting there empty",
     "Music: the search icon in Your Library opens and closes the search in one click instead of closing on press and reopening on release",
@@ -126,9 +126,9 @@
     "Icons: overlapping lines in dimmed icons no longer show a brighter seam where they cross",
     "Music: round buttons like collapse and back no longer flash a red circle on hover",
     "Lists: hover highlights no longer run under the scrollbar",
-    "Music: text in menus like Sort by no longer hops up a pixel the first time you hover it",
+    "Music: round buttons like collapse and back no longer flash a red circle on hover, and text in menus like Sort by no longer hops up a pixel the first time you hover it",
     "Explorer: Tooltips over YouTube no longer flash the RuForge loading logo while they open",
-    "Pages: Downloads, Settings and the rest now fade out when you leave them instead of cutting away",
+    "Pages: Downloads, Settings and the rest fade out when you leave them instead of cutting away",
     "Music: the Queue panel no longer shows a second scrollbar left over from the Recent tab",
     "Downloads: videos a restart paused mid-download stay in Queued downloads and start again with the rest when you hit Download, so its count matches the sidebar",
     "Downloads: a queued playlist keeps its name at the top after a restart or after you start it, instead of turning into Queued downloads",
@@ -136,61 +136,37 @@
     "Library: a video with progress could start from the beginning when opened right after jumping around in another video, or when the file reported its length late",
     "Music: Expand panel and Minimize panel on the right sit in the same spot, so you can open and close the panel without moving the mouse",
     "Notifications: collapsing Earlier or marking things read while scrolled down no longer leaves the list cut off at the top with empty space under it",
-    "Title bar: hovering maximize opens the Windows snap layouts under the button again after you maximize or resize the window, instead of somewhere near the middle of the title bar",
+    "Title bar: hovering maximize opens the Windows snap layouts under the button again after you maximize or resize the window",
     "Drag and drop: a file or link dropped on a part of the window that doesn't take it, like the title bar, no longer swaps RuForge for that file or page",
     "Library: the tag marker in the corner of a video stays put when you right-click the video, and fades in and out when you add or remove a tag instead of popping",
     "Library: game tags showed a plain icon instead of the game's own icon for almost every game",
     "Library: the Tags list in a video's right-click menu could grow taller than the window; it now scrolls with the search box kept on top",
     "Library: videos added by a folder scan never got auto-tagged, and fresh downloads could miss rules that depend on the channel",
     "Taskbar: the window could lock up, unable to drag or focus, while music kept playing, after the taskbar preview buttons refreshed",
-    "Download tools: the progress ring on the Download icon dropped to 0% while ffmpeg unpacked, so it looked stuck. It holds its place now",
-    "Explorer: tooltips that reach over the YouTube page in Explorer and Music Explore show in full instead of getting cut off behind it",
+    "Downloads: the progress ring on the Download icon no longer drops to 0% while ffmpeg unpacks, so it doesn't look stuck",
+    "Explorer: tooltips that reach over the YouTube page in Explorer and Music Explore show in full instead of getting cut off, and no longer flash the RuForge loading logo while they open",
     "Library: uploader pages for videos from X and other sites show your downloads from them instead of a YouTube error, Follow no longer shows up for them, and the tabs up top no longer flash Home and Videos while it opens",
     "Window: close, minimize and maximize stay visible and clickable while Settings, My RuForge or any other dialog is open",
     "Window: the rounded window corners no longer turn square when a dialog opens"
   ],
   "groups": [
     {
-      "headline": "New first run",
+      "headline": "A real welcome on first launch",
       "tag": "look",
       "additions": [
-        "Download: before the download tools are in, the tab is a short setup screen with the steps left instead of a link field that can't work yet",
-        "Download: while the tools come in, each step says what it's doing in plain words with a little sketch beside it, checks itself off and moves on to the next",
-        "Welcome: opening RuForge for the first time writes you a welcome and walks you through three quick stops, instead of dropping you on a popup",
-        "Welcome: the download tools come down right there, and the pen draws the path to the next stop as they arrive",
-        "Achievements: a new Starter tier with four easy badges, first download, first listen, first playlist and first follow",
-        "Achievements: your first badge pops up with a small card that links to the Achievements page",
-        "Achievements: if you already use RuForge, the Starter badges you earned land quietly with no pop-up",
-        "Library: an empty library now has Paste link and Browse YouTube buttons",
-        "Download tab: when the tools are missing, it offers to download them right there",
-        "Welcome: paste a YouTube link and download it right there, flip Audio only to send it to Music, or skip and finish from a small quest card in the corner",
+        "Welcome: opening RuForge for the first time writes you a welcome and walks you through three quick stops, the tools, your first download and your ink color, instead of dropping you on a popup",
+        "Welcome: the download tools come down right there while the pen draws the path to the next stop, and Keep going lets them finish while you move on",
+        "Welcome: paste a YouTube link and download it right there, flip Audio only to send it to Music, then play it or open your library",
         "Welcome: a download that fails says so in plain words and offers another link, a tools update or a skip",
-        "Tips: a short hint points at the bell when your first notification lands",
-        "Tips: hover a finished download for a moment and RuForge tells you it can be dragged out into other apps",
-        "Tips: after a few launches RuForge mentions Ctrl+/ opens every shortcut",
-        "Games: adding your first game explains how ranks work",
-        "Music Home: a short hand-drawn guide for new users with three one-line steps, open Explore, listen to anything, and find it waiting in your library. The step you're on is raised with its button right on the line, a pen trail runs from its number up to the Explore button and circles it, and it ends in a Done stamp",
-        "Music Home: the playlist import tip in the island waits until the first listen guide is gone, so only one guide shows at a time",
-        "Music Home: users who already have songs but haven't played any see the guide pre-checked with their first song and a Play button, and \"I'll figure it out\" closes it",
-        "Sidebar: a small 2/4 chip lists four first steps (tools, first download, play it in Music, make a playlist), ticks them off on its own and goes away when you finish or hide it",
-        "Settings > General: Replay the welcome opens the first-run welcome again",
-        "Settings > General: Show tips again brings back tips you dismissed",
-        "First run: the welcome opens in about three seconds and any click or key finishes the writing at once",
+        "Welcome: it opens in about three seconds, and any click or key finishes the writing at once",
         "First run: stops are now Tools, your first download and your ink, and the ink colors are a reward after the first download",
         "First run: Keep going lets the tools download while you move on, and Later skips only that stop",
-        "First run: if the tools fail you get one plain line and a Try again button (hover the line for the exact error), and the welcome carries on without them",
+        "Welcome: if the tools fail you get one plain line and Try again (hover the line for the exact error), and a first download that fails asks for another link or a tools update, and the welcome carries on either way",
         "First run: after your first download you can play it or open your library, with the way out underlined",
-        "First run: skip the first download and the last stop still has your ink, plus Find a video to go pick one, and the map shows that stop as skipped instead of checked off",
-        "First run: Skip setup or Escape leaves, and quitting midway picks up at the stop you were on",
+        "Welcome: skip the first download and the last stop still has your ink, plus Find a video to go pick one, and the map shows that stop as skipped instead of checked off",
+        "Welcome: every stop has one line and a small Skip, Skip setup or Escape leaves, and quitting midway picks up at the stop you were on",
         "First run: every stop has one line and a small Skip, so you can wander off whenever",
-        "First run: at the end a star draws itself over your first download and flies into a little card in the corner to ask, once, for a star on GitHub",
-        "Getting started: click any step and it takes you there or starts it, with what it'll do shown on hover",
-        "Getting started: progress is a pen line that writes itself in, and finished steps get struck through by hand",
-        "Getting started: while the tools download, the Tools step says what's happening and a sketch beside it follows along",
-        "Tips: a tip about something on screen sits in free space next to it and draws a dotted ink trail over, with a loop around the thing it means",
-        "Tips: the drag-out hint in your Library circles the video you're hovering",
-        "Tips: when ffmpeg or yt-dlp is missing at launch, the download offer comes in as a tip pointing at Download instead of blocking the app",
-        "Tips: the Deno install offer after a YouTube download fails comes in as a tip too"
+        "Welcome: at the end a star draws itself over your first download and flies into a little card in the corner to ask, once, for a star on GitHub"
       ],
       "fixes": []
     },
@@ -199,11 +175,11 @@
       "tag": "look",
       "additions": [
         "Library: give a tag its own icon and color when you make it, or later with Edit on the tag page; the icon list has real app icons like YouTube, Twitch, TikTok, Reddit and Spotify and suggests ones that fit the name",
-        "Library: app icons on tags look like the real apps everywhere they show up, Instagram in its gradient, TikTok in its colors, Chrome and Figma in full color, and X, Threads, Patreon, Tumblr and the other dark ones on their own app tile; the No color swatch at the end of the color row brings that back after you pick a color",
+        "Library: app icons on tags look like the real apps everywhere they show up, Instagram in its gradient, TikTok in its colors, and the dark ones like X and Threads on their own app tile; No color at the end of the color row takes the color off again",
         "Library: hide a tag's videos from the main library with the switch next to Save in Edit; they stay on the tag page and under Tags on library home",
         "Library: tag pages have a cleaner header with Edit and Auto-tag in one row, and each auto-tag rule sits there as a small chip you can pause or remove",
         "Library: drag a video onto a tag under Tags on library home to tag it",
-        "Library: auto-tag rules on a tag page can match the site a video came from, picked from a list like YouTube, X, TikTok, Instagram, Reddit, Twitch, SoundCloud or Local files",
+        "Library: auto-tag rules can match the site a video came from, picked from a list like YouTube, X, TikTok, Instagram, Reddit, Twitch, SoundCloud or Local files",
         "Library: hover an auto-tag rule and press + to add a second condition, so both have to match before the tag goes on",
         "Library: channel rules also match a creator's @handle, so TikTok and Instagram videos get tagged either way",
         "Library: a new tag named after a site, like YouTube or Twitter, starts with a rule that tags every video from that site"
@@ -227,7 +203,7 @@
         "Music: the Playlists and Artists filters stretch across the whole sidebar, and the one you pick slides over and grows to fill the row"
       ],
       "fixes": [
-        "Music: the collapse and open button at the top of Your Library stays in the same spot, so you can click it again without moving the mouse",
+        "Music: the collapse and open button at the top of Your Library and Expand panel on the right stay in the same spot, so you can click them again without moving the mouse",
         "Music: covers in Your Library no longer jump up when you collapse the sidebar",
         "Music: Liked Songs only shows in Your Library once you've liked a song, instead of sitting there empty",
         "Music: the search icon in Your Library opens and closes the search in one click instead of closing on press and reopening on release",
@@ -235,17 +211,32 @@
       ]
     },
     {
+      "headline": "Tips show up when they help",
+      "tag": "look",
+      "additions": [
+        "Tips: a short hint points at the bell when your first notification lands",
+        "Tips: hover a finished download for a moment and RuForge tells you it can be dragged out into other apps, circling the video you're on",
+        "Tips: after a few launches RuForge mentions Ctrl+/ opens every shortcut",
+        "Games: adding your first game explains how ranks work",
+        "Tips: a tip about something on screen sits in free space next to it and draws a dotted ink trail over, with a loop around the thing it means",
+        "Tips: the drag-out hint in your Library circles the video you're hovering",
+        "Tips: when ffmpeg or yt-dlp is missing at launch, or a YouTube download needs Deno, the offer comes in as a tip instead of blocking the app",
+        "Tips: the Deno install offer after a YouTube download fails comes in as a tip too"
+      ],
+      "fixes": []
+    },
+    {
       "headline": "Downloads",
       "tag": "under-the-hood",
       "additions": [
         "Downloads: a failed download says plainly when the drive is full, the folder is gone, the path is too long for Windows or another program has the file open",
-        "Downloads: when YouTube wants you signed in, the failed download says so and has a Sign in button, in the toast and in the bell, that retries once you're in"
+        "Downloads: when YouTube wants you signed in, the failed download says so and has a Sign in button, in the toast and in the bell, that retries once you are in"
       ],
       "fixes": [
-        "Downloads: failed downloads no longer show yt-dlp's raw error text, they say why in plain words (bot check, age limit, members only, rate limit, missing quality)",
+        "Downloads: failed downloads no longer show the raw error text, they say why in plain words (bot check, age limit, members only, rate limit, missing quality)",
         "Downloads: when a playlist fails for one reason you get one message with a count instead of one per video",
         "Downloads: a download you paused while it was still starting, or hit Retry on after it timed out, now finishes as done instead of flipping to paused at the end and losing its file",
-        "Settings > Downloads: updating yt-dlp gives up with an error when the connection dies instead of spinning forever, and stops cleanly if a download starts while it updates"
+        "Downloads: updating yt-dlp in Settings > Downloads gives up with an error when the connection dies instead of spinning forever, and stops cleanly if a download starts while it updates"
       ]
     },
     {
@@ -253,7 +244,7 @@
       "tag": "under-the-hood",
       "additions": [
         "Games: the full source for Games mode is now in the public repo with the rest of the app",
-        "Games: games you installed through Steam, Epic Games or GOG show up in your games list on their own",
+        "Games: games you installed through Steam, Epic Games or GOG show up in your games list on their own; Add installed games automatically in Settings > Games turns that off",
         "Games: adding a game finds where it's installed, so it doesn't have to be running",
         "Settings > Games: Add installed games automatically lets you turn that off"
       ],
@@ -280,7 +271,7 @@
       "headline": "My RuForge behind the logo",
       "tag": "look",
       "additions": [
-        "App: Click the logo at the top left to open My RuForge, with app info, health checks, storage use and recovery tools",
+        "My RuForge: click the logo at the top left to open it, with app info, health checks, storage use and recovery tools",
         "My RuForge: About lets you copy any detail with one click, like your version or app data folder",
         "My RuForge: the Version tab shows the release notes for this version and every one before it, same look as the website changelog",
         "My RuForge: Health tells you in one line if anything needs a look, and Install missing tools shows each tool downloading right in its row",
@@ -294,24 +285,46 @@
       "tag": "look",
       "additions": [],
       "fixes": [
-        "Menus: submenus like Add to playlist now open centered on the row you hover instead of hanging off its top edge",
+        "Menus: submenus like Add to playlist open centered on the row you hover instead of hanging off its top edge",
         "Icons: overlapping lines in dimmed icons no longer show a brighter seam where they cross",
         "Music: round buttons like collapse and back no longer flash a red circle on hover",
         "Lists: hover highlights no longer run under the scrollbar",
-        "Music: text in menus like Sort by no longer hops up a pixel the first time you hover it"
+        "Music: round buttons like collapse and back no longer flash a red circle on hover, and text in menus like Sort by no longer hops up a pixel the first time you hover it"
       ]
+    },
+    {
+      "headline": "Empty screens show the way",
+      "tag": "look",
+      "additions": [
+        "Download: before the download tools are in, the tab is a short setup screen with the steps left instead of a link field that can't work yet",
+        "Downloads: before the download tools are in, the Download tab is a short setup screen that gets them for you, and each step says what it's doing with a little sketch beside it",
+        "Library: an empty library now has Paste link and Browse YouTube buttons",
+        "Download tab: when the tools are missing, it offers to download them right there"
+      ],
+      "fixes": []
     },
     {
       "headline": "Title bar and tooltips",
       "tag": "look",
       "additions": [
-        "Title bar: the profile picture stays a clean circle on hover and shows your handle in a tooltip, and the icons sit evenly on both sides of the divider before the window buttons",
+        "Title bar: the profile picture stays a clean circle on hover and shows your handle in a tooltip, and the icons sit evenly on both sides of the divider",
         "Title bar: notifications get a bell that fills in when something new lands, with the count hanging under it so you can see how many are waiting at a glance"
       ],
       "fixes": [
         "Title bar: the app logo is bigger and sits centered in its corner of the window frame",
-        "Explorer: tooltips that reach over the YouTube page in Explorer and Music Explore show in full instead of getting cut off behind it"
+        "Explorer: tooltips that reach over the YouTube page in Explorer and Music Explore show in full instead of getting cut off, and no longer flash the RuForge loading logo while they open"
       ]
+    },
+    {
+      "headline": "Getting started checklist",
+      "tag": "look",
+      "additions": [
+        "Getting started: a small 2/4 chip in the sidebar lists four first steps, tools, first download, play it in Music and make a playlist, and goes away when you finish or hide it",
+        "Getting started: click any step and it takes you there or starts it, with what it'll do shown on hover",
+        "Getting started: click any step and it takes you there or starts it, progress is a pen line that writes itself in, and finished steps get struck through by hand",
+        "Getting started: while the tools download, the Tools step says what's happening and a sketch beside it follows along"
+      ],
+      "fixes": []
     },
     {
       "headline": "Recent and Segments",
@@ -324,10 +337,30 @@
       "fixes": []
     },
     {
+      "headline": "Starter achievements for your first moves",
+      "tag": "look",
+      "additions": [
+        "Achievements: a new Starter tier with four easy badges, first download, first listen, first playlist and first follow",
+        "Achievements: your first badge pops up with a small card that links to the Achievements page; if you already use RuForge, the Starter badges you earned land quietly",
+        "Achievements: if you already use RuForge, the Starter badges you earned land quietly with no pop-up"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "Music walks you to your first listen",
+      "tag": "look",
+      "additions": [
+        "Music Home: new users get a short hand-drawn guide with three steps, open Explore, listen to anything and find it waiting in your library, and it ends in a Done stamp",
+        "Music Home: the playlist import tip in the island waits until the first listen guide is gone, so only one guide shows at a time",
+        "Music Home: if you already have songs but haven't played any, the guide starts pre-checked with your first song and a Play button, and I'll figure it out closes it"
+      ],
+      "fixes": []
+    },
+    {
       "headline": "What's new keeps to the big things",
       "tag": "look",
       "additions": [
-        "What's new: Shows the few biggest changes, and Full release notes opens every change in My RuForge > Version",
+        "What's new: shows only the few biggest changes, and Full release notes opens every change in My RuForge > Version",
         "What's new: Each change is pictured with your own videos, songs, tags and games, and the My RuForge card is a poster of the RuForge logo with your launches, library size and version, and clicking it flies the logo into My RuForge",
         "What's new: The Games card opens Games right at All games"
       ],
@@ -338,7 +371,7 @@
       "tag": "look",
       "additions": [
         "Library: right-click a video and pick Copy path to grab where the file lives",
-        "Library: the right-click menu on a video is shorter; Previews, Export, transcripts, Open folder and Copy path now sit behind the small ... button next to Delete"
+        "Library: the right-click menu on a video is shorter; Previews, Export, transcripts, Open folder and the new Copy path sit behind the small ... button next to Delete"
       ],
       "fixes": []
     },
@@ -352,7 +385,7 @@
       "fixes": []
     },
     {
-      "headline": "Games",
+      "headline": "Cover art for newer Steam and Epic games",
       "tag": "look",
       "additions": [
         "Games: Epic games like Fortnite get real cover art instead of a blank tile"
@@ -365,7 +398,7 @@
       "headline": "Finished downloads stop flashing the island",
       "tag": "look",
       "additions": [
-        "Island: a finished download now turns into a check right in the download pill, and a run of fast downloads counts up instead of popping a new notice for every song"
+        "Island: a finished download turns into a check right in the download pill, and a run of fast downloads counts up instead of popping a new notice for every song"
       ],
       "fixes": [
         "Island: downloading a bunch of songs no longer makes the island flicker between the download and a finished notice"
@@ -381,11 +414,20 @@
       "fixes": []
     },
     {
-      "headline": "New first run",
+      "headline": "Replay the welcome and tips from Settings",
+      "tag": "look",
+      "additions": [
+        "Welcome: Replay the welcome in Settings > General opens it again",
+        "Tips: Show tips again in Settings > General brings back tips you dismissed"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "Fewer tips in your first week",
       "tag": "under-the-hood",
       "additions": [
         "Tips: the first sessions show one tip at most, starting with the Alt tip after your first download",
-        "Tips: the playlist import tip waits until you have 5 songs or open Music a second time"
+        "Tips: the first sessions show one tip at most, starting with the Alt tip after your first download, and the playlist import tip waits until you have 5 songs or open Music a second time"
       ],
       "fixes": []
     },
@@ -454,7 +496,7 @@
       "headline": "Download stats flip like a desk calendar",
       "tag": "look",
       "additions": [
-        "Downloads: the runtime, video count and size above a video or playlist flip digit by digit when they change, and only the digits that changed move"
+        "Downloads: the runtime, video count and size above a video or playlist flip digit by digit when they change"
       ],
       "fixes": []
     },
@@ -503,14 +545,14 @@
       "tag": "look",
       "additions": [],
       "fixes": [
-        "Pages: Downloads, Settings and the rest now fade out when you leave them instead of cutting away"
+        "Pages: Downloads, Settings and the rest fade out when you leave them instead of cutting away"
       ]
     },
     {
       "headline": "Import playlists from a terminal",
       "tag": "under-the-hood",
       "additions": [
-        "Music: you can send a playlist file to RuForge from any terminal and it opens in the import review, so nothing downloads until you save it. Works whether RuForge is closed, open or in the tray, and the installer sets the command up for your account only, no admin needed"
+        "Music: send a playlist file to RuForge from any terminal and it opens in the import review, so nothing downloads until you save it; works whether RuForge is closed, open or in the tray, and the installer sets the command up for your account only, no admin needed"
       ],
       "fixes": []
     },
@@ -583,7 +625,7 @@
       "tag": "under-the-hood",
       "additions": [],
       "fixes": [
-        "Title bar: hovering maximize opens the Windows snap layouts under the button again after you maximize or resize the window, instead of somewhere near the middle of the title bar"
+        "Title bar: hovering maximize opens the Windows snap layouts under the button again after you maximize or resize the window"
       ]
     },
     {
@@ -607,7 +649,7 @@
       "tag": "under-the-hood",
       "additions": [],
       "fixes": [
-        "Download tools: the progress ring on the Download icon dropped to 0% while ffmpeg unpacked, so it looked stuck. It holds its place now"
+        "Downloads: the progress ring on the Download icon no longer drops to 0% while ffmpeg unpacks, so it doesn't look stuck"
       ]
     },
     {
@@ -622,7 +664,7 @@
       "headline": "Window buttons get a hover box",
       "tag": "look",
       "additions": [
-        "Title bar: minimize, maximize and close now show a soft box when you hover them, red-tinted on close"
+        "Title bar: minimize, maximize and close show a soft box when you hover them, red-tinted on close"
       ],
       "fixes": []
     }
