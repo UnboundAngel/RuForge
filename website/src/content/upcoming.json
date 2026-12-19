@@ -21,7 +21,7 @@
     "Logo: RuForge has a new logo that stays sharp at every size, on the phone companion too",
     "Install: get RuForge from the Microsoft Store, and the Store keeps it updated (Settings > Advanced > Updates opens its Store page)",
     "Install: Launch at startup works in the Store version too",
-    "Music: the Queue and Recent panels are calmer, with extra info only when you hover a song",
+    "Music: the Queue and Recent panels are cleaner and show extra info only when you hover a song",
     "Music: drag songs in the Queue to reorder them, or onto Now playing to play one right away",
     "Music: Now playing in the Queue has a progress line with time played and time left",
     "Music: song names in the Queue and Recent drop the repeated artist name and tags like Official Video",
@@ -245,7 +245,7 @@
       "headline": "The Queue",
       "tag": "look",
       "additions": [
-        "Music: the Queue and Recent panels are calmer, with extra info only when you hover a song",
+        "Music: the Queue and Recent panels are cleaner and show extra info only when you hover a song",
         "Music: drag songs in the Queue to reorder them, or onto Now playing to play one right away",
         "Music: Now playing in the Queue has a progress line with time played and time left",
         "Music: song names in the Queue and Recent drop the repeated artist name and tags like Official Video"
