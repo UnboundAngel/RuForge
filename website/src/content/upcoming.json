@@ -69,7 +69,7 @@
     "Getting started: progress is a pen line that writes itself in, and finished steps get struck through by hand",
     "Getting started: while the tools download, the Tools step says what's happening and a sketch beside it follows along",
     "Install: the installer and the app are now signed, so Windows shows a verified publisher when you install or update instead of an unknown one",
-    "App: Click the logo at the top left to open the System Center, with app info, health checks, storage use and recovery tools",
+    "App: Click the logo at the top left and the System Center opens out of it, with app info, health checks, storage use and recovery tools",
     "System Center: My RuForge lets you copy any detail with one click, like your version or app data folder",
     "System Center: the Version tab shows the release notes for this version and every one before it, same look as the website changelog",
     "System Center: Health tells you in one line if anything needs a look",
@@ -254,7 +254,7 @@
       "headline": "System Center behind the logo",
       "tag": "look",
       "additions": [
-        "App: Click the logo at the top left to open the System Center, with app info, health checks, storage use and recovery tools",
+        "App: Click the logo at the top left and the System Center opens out of it, with app info, health checks, storage use and recovery tools",
         "System Center: My RuForge lets you copy any detail with one click, like your version or app data folder",
         "System Center: the Version tab shows the release notes for this version and every one before it, same look as the website changelog",
         "System Center: Health tells you in one line if anything needs a look",
