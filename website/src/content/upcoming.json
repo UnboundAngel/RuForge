@@ -2,7 +2,6 @@
   "version": "0.13.0",
   "additions": [
     "Player: click the chapter name next to the time to see every chapter and jump straight to one",
-    "Companion: Recently played opens as a bottom drawer over the sidebar with your full history, swipe down or tap outside to close",
     "Library: right-click a video and pick Copy path to grab where the file lives",
     "Downloads: a failed download says plainly when the drive is full, the folder is gone, the path is too long for Windows or another program has the file open",
     "Download: before the download tools are in, the tab is a short setup screen with the steps left instead of a link field that can't work yet",
@@ -10,10 +9,8 @@
     "Downloads: Ctrl+V pastes your link right in, no need to click the link box first",
     "Equalizer: videos and Music now each remember their own style and strength, so a vocal boost for videos never touches your bass boost in Music",
     "Equalizer: switch between the Videos and Music equalizer in Settings > Playback, and your old equalizer carries over to both",
-    "Welcome: opening RuForge for the first time writes you a welcome and walks you through three quick quests, instead of dropping you on a popup",
-    "Welcome: the download tools come down right there, and the pen draws the path to the next quest as they arrive",
-    "Welcome: pick your accent color and paste your first link before you even hit the app",
-    "Welcome: on linux the codec pack is a side quest next to the tools, so every video / audio format plays from the start",
+    "Welcome: opening RuForge for the first time writes you a welcome and walks you through three quick stops, instead of dropping you on a popup",
+    "Welcome: the download tools come down right there, and the pen draws the path to the next stop as they arrive",
     "Games: Epic games like Fortnite get real cover art instead of a blank tile",
     "Games: the full source for Games mode is now in the public repo with the rest of the app",
     "Downloads: a one-time tip after a finished download asks for a GitHub star, and once you answer it it's gone for good",
@@ -22,19 +19,6 @@
     "Settings > Games: Add installed games automatically lets you turn that off",
     "Island: a finished download now turns into a check right in the download pill, and a run of fast downloads counts up instead of popping a new notice for every song",
     "Music: the Create your first playlist tip in Your Library sits in a thin frame like the Settings window, so it stands apart from the list",
-    "Linux: RuForge now runs on Linux as a beta (.deb and AppImage) with downloads, library, player, Music and YouTube",
-    "Linux: media keys and desktop widgets control playback",
-    "Linux: drop files and folders from your file manager into RuForge",
-    "Linux: RuForge offers the codec pack with an Install button when audio or video can't play, and shows the progress ring in the title bar",
-    "Linux: if the password prompt isn't available, the install opens in your terminal, or shows three steps to follow by hand, and retries the track when it finishes",
-    "Linux: the dock or launcher icon shows download progress and a count of active downloads",
-    "Linux: drag tracks and videos out of your library into the file manager or other apps",
-    "Games: Linux detects running games, including Proton ones, and shows the Games tab again",
-    "Games: Linux finds your installed Steam games, native, Flatpak and extra library folders",
-    "Linux: the Dynamic Island now floats over other apps on X11 desktops with a compositor, and Settings > Appearance explains why it is off on Wayland",
-    "System Center: on Linux the Storage tab lists your drives with free space and PC info shows your distro, CPU, RAM and graphics card",
-    "Linux: System Tray in Settings > General turns itself off with a note when your desktop has no tray",
-    "Linux: video codec pack in Settings > Downloads > Linux installs H.264 and AAC playback support",
     "Install: RuForge can come from the Microsoft Store now, and the Store keeps that copy updated for you (Settings > Advanced > Updates opens its Store page)",
     "Install: Launch at startup works in the Store version too",
     "Music: the Queue and Recent panels are calmer, extra info only shows when you hover a song, and you can grab any song in the Queue to drag it, it lifts off as a solid card",
@@ -112,13 +96,6 @@
   ],
   "fixes": [
     "Music: albums you downloaded twice show each song once, in album order, and the song count on the album card matches",
-    "Companion: reconnect and library checks, the playback clock, progress saves and the sleep timer all slow down or stop while the app is hidden, so it uses less battery with the screen off",
-    "Companion: looping animations pause and the menu stops pinging your PC while the app is hidden or the phone is locked, so it uses less battery in the background",
-    "Companion: the home screen icon download is no longer fetched up front",
-    "Companion: the help button on Saved on this phone sits inside the card and no longer covers the storage figure",
-    "Companion: the player flip between audio and video keeps the cover and info in place, and the speed menu opens without the blur morph",
-    "Companion: switching tabs or Home filters no longer replays the vinyl slide-out and thumbnail fades or drops shadows",
-    "Companion: changing Search scope no longer reloads the results page",
     "Downloads: a download you paused while it was still starting, or hit Retry on after it timed out, now finishes as done instead of flipping to paused at the end and losing its file",
     "Settings > Downloads: updating yt-dlp gives up with an error when the connection dies instead of spinning forever, and stops cleanly if a download starts while it updates",
     "Menus: submenus like Add to playlist now open centered on the row you hover instead of hanging off its top edge",
@@ -140,10 +117,11 @@
     "Explorer: Tooltips over YouTube no longer flash the RuForge loading logo while they open",
     "Pages: Downloads, Settings and the rest now fade out when you leave them instead of cutting away",
     "Music: the Queue panel no longer shows a second scrollbar left over from the Recent tab",
-    "Alt menu: on Linux, hovering a slice threw its icon way off the dial. It stays put now",
     "Library: a video with progress could start from the beginning when opened right after jumping around in another video, or when the file reported its length late",
     "Music: Expand panel and Minimize panel on the right sit in the same spot, so you can open and close the panel without moving the mouse",
+    "Notifications: collapsing Earlier or marking things read while scrolled down no longer leaves the list cut off at the top with empty space under it",
     "Title bar: hovering maximize opens the Windows snap layouts under the button again after you maximize or resize the window, instead of somewhere near the middle of the title bar",
+    "Drag and drop: a file or link dropped on a part of the window that doesn't take it, like the title bar, no longer swaps RuForge for that file or page",
     "Library: the tag marker in the corner of a video stays put when you right-click the video, and fades in and out when you add or remove a tag instead of popping",
     "Library: game tags showed a plain icon instead of the game's own icon for almost every game",
     "Library: the Tags list in a video's right-click menu could grow taller than the window; it now scrolls with the search box kept on top",
@@ -162,6 +140,8 @@
       "additions": [
         "Download: before the download tools are in, the tab is a short setup screen with the steps left instead of a link field that can't work yet",
         "Download: while the tools come in, each step says what it's doing in plain words with a little sketch beside it, checks itself off and moves on to the next",
+        "Welcome: opening RuForge for the first time writes you a welcome and walks you through three quick stops, instead of dropping you on a popup",
+        "Welcome: the download tools come down right there, and the pen draws the path to the next stop as they arrive",
         "Achievements: a new Starter tier with four easy badges, first download, first listen, first playlist and first follow",
         "Achievements: your first badge pops up with a small card that links to the Achievements page",
         "Achievements: if you already use RuForge, the Starter badges you earned land quietly with no pop-up",
@@ -291,17 +271,6 @@
       ]
     },
     {
-      "headline": "A real welcome on first launch",
-      "tag": "look",
-      "additions": [
-        "Welcome: opening RuForge for the first time writes you a welcome and walks you through three quick quests, instead of dropping you on a popup",
-        "Welcome: the download tools come down right there, and the pen draws the path to the next quest as they arrive",
-        "Welcome: pick your accent color and paste your first link before you even hit the app",
-        "Welcome: on linux the codec pack is a side quest next to the tools, so every video / audio format plays from the start"
-      ],
-      "fixes": []
-    },
-    {
       "headline": "Title bar and tooltips",
       "tag": "look",
       "additions": [
@@ -311,17 +280,6 @@
       "fixes": [
         "Title bar: the app logo is bigger and sits centered in its corner of the window frame",
         "Explorer: tooltips that reach over the YouTube page in Explorer and Music Explore show in full instead of getting cut off behind it"
-      ]
-    },
-    {
-      "headline": "Companion recents drawer and sidebar fixes",
-      "tag": "look",
-      "additions": [
-        "Companion: Recently played opens as a bottom drawer over the sidebar with your full history, swipe down or tap outside to close"
-      ],
-      "fixes": [
-        "Companion: the help button on Saved on this phone sits inside the card and no longer covers the storage figure",
-        "Companion: the player flip between audio and video keeps the cover and info in place, and the speed menu opens without the blur morph"
       ]
     },
     {
@@ -336,16 +294,6 @@
       ]
     },
     {
-      "headline": "RuForge for Linux (beta)",
-      "tag": "look",
-      "additions": [
-        "Linux: RuForge now runs on Linux as a beta (.deb and AppImage) with downloads, library, player, Music and YouTube",
-        "Linux: media keys and desktop widgets control playback",
-        "Linux: drop files and folders from your file manager into RuForge"
-      ],
-      "fixes": []
-    },
-    {
       "headline": "Recent and Segments",
       "tag": "look",
       "additions": [
@@ -354,24 +302,6 @@
         "Music: Recent sorts Latest into Today, Yesterday and the days before, with when you played each song, and Most played shows your ranking"
       ],
       "fixes": []
-    },
-    {
-      "headline": "Companion rests while the phone is locked",
-      "tag": "under-the-hood",
-      "additions": [],
-      "fixes": [
-        "Companion: looping animations pause and the menu stops pinging your PC while the app is hidden or the phone is locked, so it uses less battery in the background",
-        "Companion: the home screen icon download is no longer fetched up front"
-      ]
-    },
-    {
-      "headline": "Companion keeps its animations on tab switch",
-      "tag": "under-the-hood",
-      "additions": [],
-      "fixes": [
-        "Companion: switching tabs or Home filters no longer replays the vinyl slide-out and thumbnail fades or drops shadows",
-        "Companion: changing Search scope no longer reloads the results page"
-      ]
     },
     {
       "headline": "The video menu",
@@ -410,33 +340,6 @@
       "fixes": [
         "Island: downloading a bunch of songs no longer makes the island flicker between the download and a finished notice"
       ]
-    },
-    {
-      "headline": "Codec pack setup on Linux",
-      "tag": "look",
-      "additions": [
-        "Linux: RuForge offers the codec pack with an Install button when audio or video can't play, and shows the progress ring in the title bar",
-        "Linux: if the password prompt isn't available, the install opens in your terminal, or shows three steps to follow by hand, and retries the track when it finishes"
-      ],
-      "fixes": []
-    },
-    {
-      "headline": "Games on Linux",
-      "tag": "look",
-      "additions": [
-        "Games: Linux detects running games, including Proton ones, and shows the Games tab again",
-        "Games: Linux finds your installed Steam games, native, Flatpak and extra library folders"
-      ],
-      "fixes": []
-    },
-    {
-      "headline": "Linux tray and codec pack",
-      "tag": "under-the-hood",
-      "additions": [
-        "Linux: System Tray in Settings > General turns itself off with a note when your desktop has no tray",
-        "Linux: video codec pack in Settings > Downloads > Linux installs H.264 and AAC playback support"
-      ],
-      "fixes": []
     },
     {
       "headline": "RuForge from the Microsoft Store",
@@ -500,14 +403,6 @@
       "fixes": []
     },
     {
-      "headline": "Companion idles harder in the background",
-      "tag": "under-the-hood",
-      "additions": [],
-      "fixes": [
-        "Companion: reconnect and library checks, the playback clock, progress saves and the sleep timer all slow down or stop while the app is hidden, so it uses less battery with the screen off"
-      ]
-    },
-    {
       "headline": "Paste a link from anywhere",
       "tag": "under-the-hood",
       "additions": [
@@ -530,38 +425,6 @@
       "fixes": [
         "Notifications: opening or closing a creator's uploads in the island no longer stretches the island past the list or makes its bottom edge bounce"
       ]
-    },
-    {
-      "headline": "Download progress on the Linux dock",
-      "tag": "look",
-      "additions": [
-        "Linux: the dock or launcher icon shows download progress and a count of active downloads"
-      ],
-      "fixes": []
-    },
-    {
-      "headline": "Drag files out of RuForge on Linux",
-      "tag": "look",
-      "additions": [
-        "Linux: drag tracks and videos out of your library into the file manager or other apps"
-      ],
-      "fixes": []
-    },
-    {
-      "headline": "Dynamic Island over other apps on Linux",
-      "tag": "under-the-hood",
-      "additions": [
-        "Linux: the Dynamic Island now floats over other apps on X11 desktops with a compositor, and Settings > Appearance explains why it is off on Wayland"
-      ],
-      "fixes": []
-    },
-    {
-      "headline": "System Center on Linux",
-      "tag": "under-the-hood",
-      "additions": [
-        "System Center: on Linux the Storage tab lists your drives with free space and PC info shows your distro, CPU, RAM and graphics card"
-      ],
-      "fixes": []
     },
     {
       "headline": "No loading logo in tooltips over YouTube",
@@ -588,14 +451,6 @@
       "fixes": []
     },
     {
-      "headline": "Alt menu icons stay on the dial",
-      "tag": "under-the-hood",
-      "additions": [],
-      "fixes": [
-        "Alt menu: on Linux, hovering a slice threw its icon way off the dial. It stays put now"
-      ]
-    },
-    {
       "headline": "Videos pick up where you left off more reliably",
       "tag": "under-the-hood",
       "additions": [],
@@ -612,6 +467,14 @@
       ]
     },
     {
+      "headline": "Lists stop scrolling into empty space",
+      "tag": "under-the-hood",
+      "additions": [],
+      "fixes": [
+        "Notifications: collapsing Earlier or marking things read while scrolled down no longer leaves the list cut off at the top with empty space under it"
+      ]
+    },
+    {
       "headline": "Installer and app signed by a verified publisher",
       "tag": "under-the-hood",
       "additions": [
@@ -625,6 +488,14 @@
       "additions": [],
       "fixes": [
         "Title bar: hovering maximize opens the Windows snap layouts under the button again after you maximize or resize the window, instead of somewhere near the middle of the title bar"
+      ]
+    },
+    {
+      "headline": "Dropped files no longer replace the app",
+      "tag": "under-the-hood",
+      "additions": [],
+      "fixes": [
+        "Drag and drop: a file or link dropped on a part of the window that doesn't take it, like the title bar, no longer swaps RuForge for that file or page"
       ]
     },
     {
@@ -660,5 +531,5 @@
       "fixes": []
     }
   ],
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
 }
