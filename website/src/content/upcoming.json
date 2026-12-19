@@ -69,7 +69,7 @@
     "Getting started: progress is a pen line that writes itself in, and finished steps get struck through by hand",
     "Getting started: while the tools download, the Tools step says what's happening and a sketch beside it follows along",
     "Install: the installer and the app are now signed, so Windows shows a verified publisher when you install or update instead of an unknown one",
-    "App: Click the logo at the top left and the System Center opens out of it, with app info, health checks, storage use and recovery tools",
+    "App: Click the logo at the top left to open the System Center, with app info, health checks, storage use and recovery tools",
     "System Center: My RuForge lets you copy any detail with one click, like your version or app data folder",
     "System Center: the Version tab shows the release notes for this version and every one before it, same look as the website changelog",
     "System Center: Health tells you in one line if anything needs a look",
@@ -94,7 +94,7 @@
     "Music: drag songs out of the RuForge window the same way to drop the files into another app, up to 1000 at a time",
     "Library: the right-click menu on a video is shorter; Previews, Export, transcripts, Open folder and Copy path now sit behind the small ... button next to Delete",
     "What's new: Shows the few biggest changes, and Full release notes opens every change in System Center > Version",
-    "What's new: Each change is pictured with your own videos, songs, tags and games, and the System Center card is a poster of your own logo with your launches, library size and version",
+    "What's new: Each change is pictured with your own videos, songs, tags and games, and the System Center card is a poster of the RuForge logo with your launches, library size and version, and clicking it flies the logo into System Center",
     "Title bar: minimize, maximize and close now show a soft box when you hover them, red-tinted on close"
   ],
   "fixes": [
@@ -254,7 +254,7 @@
       "headline": "System Center behind the logo",
       "tag": "look",
       "additions": [
-        "App: Click the logo at the top left and the System Center opens out of it, with app info, health checks, storage use and recovery tools",
+        "App: Click the logo at the top left to open the System Center, with app info, health checks, storage use and recovery tools",
         "System Center: My RuForge lets you copy any detail with one click, like your version or app data folder",
         "System Center: the Version tab shows the release notes for this version and every one before it, same look as the website changelog",
         "System Center: Health tells you in one line if anything needs a look",
@@ -387,7 +387,7 @@
       "tag": "look",
       "additions": [
         "What's new: Shows the few biggest changes, and Full release notes opens every change in System Center > Version",
-        "What's new: Each change is pictured with your own videos, songs, tags and games, and the System Center card is a poster of your own logo with your launches, library size and version"
+        "What's new: Each change is pictured with your own videos, songs, tags and games, and the System Center card is a poster of the RuForge logo with your launches, library size and version, and clicking it flies the logo into System Center"
       ],
       "fixes": []
     },
