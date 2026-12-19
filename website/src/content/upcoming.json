@@ -55,6 +55,8 @@
     "Downloads: the download ring in the sidebar has a play button when a queue is waiting, and a pause button on hover while downloads run",
     "Install: the installer and app are signed now, so Windows shows a verified publisher instead of an unknown one",
     "Logo: the small icon in Task Manager, the taskbar and the title bar is the same logo as the big one",
+    "Library: songs stay out of your video library and live in Music, no switch needed",
+    "Music: every song you download gets its artist's genres filled in on its own, no switch needed",
     "My RuForge: click the logo at the top left to open it, with app info, health checks, storage use and recovery tools",
     "My RuForge: About lets you copy any detail with one click, like your version or app data folder",
     "My RuForge: Version shows the release notes for this version and every one before it",
@@ -379,6 +381,15 @@
       "additions": [
         "Player: the More controls menu puts subtitles, the equalizer and Up next up top, with transcripts and SponsorBlock tucked under More",
         "Player: set the equalizer for videos right from the More controls menu, even in fullscreen"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "Songs stay out of your video library",
+      "tag": "under-the-hood",
+      "additions": [
+        "Library: songs stay out of your video library and live in Music, no switch needed",
+        "Music: every song you download gets its artist's genres filled in on its own, no switch needed"
       ],
       "fixes": []
     },
