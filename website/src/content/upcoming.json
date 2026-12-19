@@ -94,6 +94,7 @@
     "Music: drag songs out of the RuForge window the same way to drop the files into another app, up to 1000 at a time",
     "Library: the right-click menu on a video is shorter; Previews, Export, transcripts, Open folder and Copy path now sit behind the small ... button next to Delete",
     "What's new: Shows the few biggest changes, and Full release notes opens every change in System Center > Version",
+    "What's new: Each change is pictured with your own videos, songs, tags and games, and the System Center card shows your real free space",
     "Title bar: minimize, maximize and close now show a soft box when you hover them, red-tinted on close"
   ],
   "fixes": [
@@ -382,6 +383,15 @@
       "fixes": []
     },
     {
+      "headline": "What's new keeps to the big things",
+      "tag": "look",
+      "additions": [
+        "What's new: Shows the few biggest changes, and Full release notes opens every change in System Center > Version",
+        "What's new: Each change is pictured with your own videos, songs, tags and games, and the System Center card shows your real free space"
+      ],
+      "fixes": []
+    },
+    {
       "headline": "Window buttons stay on top of every dialog",
       "tag": "under-the-hood",
       "additions": [],
@@ -533,14 +543,6 @@
       "fixes": [
         "Library: uploader pages for videos from X and other sites show your downloads from them instead of a YouTube error, Follow no longer shows up for them, and the tabs up top no longer flash Home and Videos while it opens"
       ]
-    },
-    {
-      "headline": "What's new keeps to the big things",
-      "tag": "look",
-      "additions": [
-        "What's new: Shows the few biggest changes, and Full release notes opens every change in System Center > Version"
-      ],
-      "fixes": []
     },
     {
       "headline": "Window buttons get a hover box",
