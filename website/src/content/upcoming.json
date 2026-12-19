@@ -213,6 +213,31 @@
       "fixes": []
     },
     {
+      "headline": "Small visual fixes",
+      "tag": "look",
+      "additions": [],
+      "fixes": [
+        "Menus: submenus like Add to playlist open centered on the row you hover",
+        "Icons: dimmed icons no longer show a brighter seam where their lines cross",
+        "Lists: hover highlights no longer run under the scrollbar",
+        "Music: round buttons like collapse and back no longer flash a red circle on hover, and menu text no longer hops a pixel",
+        "Music: Expand panel and Minimize panel on the right sit in one spot, so you can open and close it without moving the mouse"
+      ]
+    },
+    {
+      "headline": "Title bar and tooltips",
+      "tag": "look",
+      "additions": [
+        "Title bar: your profile picture shows your handle on hover, and the icons sit evenly on both sides of the divider",
+        "Title bar: the bell fills in when something new lands, with a count of how many are waiting under it"
+      ],
+      "fixes": [
+        "Title bar: the logo is bigger and centered in its corner",
+        "Explorer: tooltips over YouTube no longer flash the RuForge loading logo while they open",
+        "Explorer: tooltips over the YouTube page in Explorer and Music Explore show in full instead of getting cut off"
+      ]
+    },
+    {
       "headline": "The Queue",
       "tag": "look",
       "additions": [
@@ -226,17 +251,6 @@
       ]
     },
     {
-      "headline": "Small visual fixes",
-      "tag": "look",
-      "additions": [],
-      "fixes": [
-        "Menus: submenus like Add to playlist open centered on the row you hover",
-        "Icons: dimmed icons no longer show a brighter seam where their lines cross",
-        "Lists: hover highlights no longer run under the scrollbar",
-        "Music: round buttons like collapse and back no longer flash a red circle on hover, and menu text no longer hops a pixel"
-      ]
-    },
-    {
       "headline": "Games",
       "tag": "under-the-hood",
       "additions": [
@@ -246,18 +260,6 @@
       ],
       "fixes": [
         "Games: picking a game you already have in Add game opens its page instead of adding it twice"
-      ]
-    },
-    {
-      "headline": "Title bar and tooltips",
-      "tag": "look",
-      "additions": [
-        "Title bar: your profile picture shows your handle on hover, and the icons sit evenly on both sides of the divider",
-        "Title bar: the bell fills in when something new lands, with a count of how many are waiting under it"
-      ],
-      "fixes": [
-        "Title bar: the logo is bigger and centered in its corner",
-        "Explorer: tooltips over the YouTube page in Explorer and Music Explore show in full instead of getting cut off"
       ]
     },
     {
@@ -470,14 +472,6 @@
       "fixes": []
     },
     {
-      "headline": "No loading logo in tooltips over YouTube",
-      "tag": "look",
-      "additions": [],
-      "fixes": [
-        "Explorer: tooltips over YouTube no longer flash the RuForge loading logo while they open"
-      ]
-    },
-    {
       "headline": "Pages and dialogs fade out when you leave",
       "tag": "look",
       "additions": [],
@@ -539,14 +533,6 @@
       "additions": [],
       "fixes": [
         "Library: a video you'd started could open from the beginning instead of where you left off"
-      ]
-    },
-    {
-      "headline": "Right panel button stays in one spot",
-      "tag": "look",
-      "additions": [],
-      "fixes": [
-        "Music: Expand panel and Minimize panel on the right sit in one spot, so you can open and close it without moving the mouse"
       ]
     },
     {
