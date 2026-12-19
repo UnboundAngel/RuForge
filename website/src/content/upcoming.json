@@ -109,6 +109,7 @@
     "Music: the Queue panel no longer shows a second scrollbar",
     "Downloads: videos a restart paused mid-download stay in Queued downloads and start again with the rest when you hit Download",
     "Downloads: a queued playlist keeps its name after a restart or once you start it, instead of turning into Queued downloads",
+    "Downloads: removing videos from the queue now clears them from the sidebar ring too",
     "Library: a video you'd started could open from the beginning instead of where you left off",
     "Music: Expand panel and Minimize panel on the right sit in one spot, so you can open and close it without moving the mouse",
     "Notifications: collapsing Earlier or marking things read while scrolled down no longer leaves the list cut off with empty space under it",
@@ -539,6 +540,14 @@
         "Downloads: the download ring in the sidebar has a play button when a queue is waiting, and a pause button on hover while downloads run"
       ],
       "fixes": []
+    },
+    {
+      "headline": "Removed videos clear from the sidebar ring",
+      "tag": "under-the-hood",
+      "additions": [],
+      "fixes": [
+        "Downloads: removing videos from the queue now clears them from the sidebar ring too"
+      ]
     },
     {
       "headline": "Videos pick up where you left off more reliably",
