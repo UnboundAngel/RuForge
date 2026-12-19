@@ -55,8 +55,6 @@
     "Downloads: the download ring in the sidebar has a play button when a queue is waiting, and a pause button on hover while downloads run",
     "Install: the installer and app are signed now, so Windows shows a verified publisher instead of an unknown one",
     "Logo: the small icon in Task Manager, the taskbar and the title bar is the same logo as the big one",
-    "Library: songs stay out of your video library and live in Music, no switch needed",
-    "Music: every song you download gets its artist's genres filled in on its own, no switch needed",
     "My RuForge: click the logo at the top left to open it, with app info, health checks, storage use and recovery tools",
     "My RuForge: About lets you copy any detail with one click, like your version or app data folder",
     "My RuForge: Version shows the release notes for this version and every one before it",
@@ -122,8 +120,8 @@
     "Taskbar: the window could freeze up, unable to drag or focus, while music kept playing",
     "Downloads: the progress ring on the Download icon no longer drops to 0% while ffmpeg unpacks",
     "Explorer: tooltips over the YouTube page in Explorer and Music Explore show in full instead of getting cut off",
-    "Tips: the Discord tip's Open General step opens Settings > General and scrolls to the Discord section when you click it, and only finishes once you are there",
-    "Tips: the island tip sizes to its text and the collapsed pill shows an icon for each step instead of empty circles",
+    "Tips: clicking the Discord tip opens Settings > General right at the Discord section, and it only checks off once you get there",
+    "Tips: the island tip fits its text and shows the step's icon instead of three empty circles",
     "Library: uploader pages for X and other sites show your downloads from them instead of a YouTube error",
     "Window: close, minimize and maximize stay clickable while Settings or any other dialog is open",
     "Window: the rounded window corners no longer turn square when a dialog opens"
@@ -388,21 +386,12 @@
       "fixes": []
     },
     {
-      "headline": "Songs stay out of your video library",
-      "tag": "under-the-hood",
-      "additions": [
-        "Library: songs stay out of your video library and live in Music, no switch needed",
-        "Music: every song you download gets its artist's genres filled in on its own, no switch needed"
-      ],
-      "fixes": []
-    },
-    {
       "headline": "Tour tips act on click and fit their text",
       "tag": "look",
       "additions": [],
       "fixes": [
-        "Tips: the Discord tip's Open General step opens Settings > General and scrolls to the Discord section when you click it, and only finishes once you are there",
-        "Tips: the island tip sizes to its text and the collapsed pill shows an icon for each step instead of empty circles"
+        "Tips: clicking the Discord tip opens Settings > General right at the Discord section, and it only checks off once you get there",
+        "Tips: the island tip fits its text and shows the step's icon instead of three empty circles"
       ]
     },
     {
