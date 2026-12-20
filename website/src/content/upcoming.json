@@ -80,6 +80,7 @@
     "What's new: shows only the few biggest changes, and Full release notes opens every change in My RuForge > Version",
     "What's new: each change is pictured with your own videos, songs, tags and games",
     "What's new: the My RuForge poster lands its logo and counts up your numbers, and every change shows its title without scrolling",
+    "What's new: tucks into a small pill when you click outside it, and a click on the pill opens it back up, one smooth motion both ways",
     "Title bar: minimize, maximize and close show a soft box on hover, red on close"
   ],
   "fixes": [
@@ -273,7 +274,8 @@
       "additions": [
         "What's new: shows only the few biggest changes, and Full release notes opens every change in My RuForge > Version",
         "What's new: each change is pictured with your own videos, songs, tags and games",
-        "What's new: the My RuForge poster lands its logo and counts up your numbers, and every change shows its title without scrolling"
+        "What's new: the My RuForge poster lands its logo and counts up your numbers, and every change shows its title without scrolling",
+        "What's new: tucks into a small pill when you click outside it, and a click on the pill opens it back up, one smooth motion both ways"
       ],
       "fixes": []
     },
