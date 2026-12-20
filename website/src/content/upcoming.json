@@ -11,6 +11,7 @@
     "Games: Game Variety says how many games on your shelf you've played",
     "My RuForge: the logo flying between the title bar and the panel no longer snaps to a darker picture at the end",
     "App icon: the middle of the logo was a lighter charcoal than its ring, so the icon showed two shades of black on the taskbar, desktop and Start. It's one black now",
+    "Settings: opening it no longer stutters on the first frame, even with a big library on screen behind it",
     "My RuForge > Version: after updating, the notes show one card per change instead of a single long What's new list"
   ],
   "groups": [
@@ -49,6 +50,14 @@
       "additions": [],
       "fixes": [
         "App icon: the middle of the logo was a lighter charcoal than its ring, so the icon showed two shades of black on the taskbar, desktop and Start. It's one black now"
+      ]
+    },
+    {
+      "headline": "Settings opens without a hitch",
+      "tag": "under-the-hood",
+      "additions": [],
+      "fixes": [
+        "Settings: opening it no longer stutters on the first frame, even with a big library on screen behind it"
       ]
     },
     {
