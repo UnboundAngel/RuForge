@@ -79,6 +79,7 @@
     "Library: the video right-click menu is shorter, with Previews, Export, transcripts and Open folder behind the ... next to Delete",
     "What's new: shows only the few biggest changes, and Full release notes opens every change in My RuForge > Version",
     "What's new: each change is pictured with your own videos, songs, tags and games",
+    "What's new: the My RuForge poster lands its logo and counts up your numbers, and every change shows its title without scrolling",
     "Title bar: minimize, maximize and close show a soft box on hover, red on close"
   ],
   "fixes": [
@@ -267,6 +268,16 @@
       ]
     },
     {
+      "headline": "What's new keeps to the big things",
+      "tag": "look",
+      "additions": [
+        "What's new: shows only the few biggest changes, and Full release notes opens every change in My RuForge > Version",
+        "What's new: each change is pictured with your own videos, songs, tags and games",
+        "What's new: the My RuForge poster lands its logo and counts up your numbers, and every change shows its title without scrolling"
+      ],
+      "fixes": []
+    },
+    {
       "headline": "The video menu",
       "tag": "look",
       "additions": [
@@ -400,15 +411,6 @@
       "additions": [
         "Library: drag a video out of RuForge and drop the real file into a folder, Discord, a chat or an upload box",
         "Music: drag songs out the same way, up to 1000 at a time"
-      ],
-      "fixes": []
-    },
-    {
-      "headline": "What's new keeps to the big things",
-      "tag": "look",
-      "additions": [
-        "What's new: shows only the few biggest changes, and Full release notes opens every change in My RuForge > Version",
-        "What's new: each change is pictured with your own videos, songs, tags and games"
       ],
       "fixes": []
     },
