@@ -1,5 +1,5 @@
 {
-  "version": "0.13.0",
+  "version": "0.14.0",
   "additions": [
     "Player: click the chapter name next to the time to see every chapter and jump straight to one",
     "Library: Copy path in a video's right-click menu grabs where the file lives",
