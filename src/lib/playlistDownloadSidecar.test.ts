@@ -5,6 +5,7 @@ import {
   mergePlaylistSidecarMetadata,
   playlistSidecarLocationFromTrackPath,
 } from "@/lib/playlistDownloadSidecar";
+import { playlistLocalCoverPath } from "@/albumCoverPath";
 
 describe("isStalePlaylistCoverUrl", () => {
   it("treats bare maxresdefault as stale", () => {
@@ -74,7 +75,24 @@ describe("playlistSidecarLocationFromTrackPath", () => {
       playlistSidecarLocationFromTrackPath(
         "C:/RuForge/Media/Playlists/Meteora/01 - Numb/track.mp3",
       ),
-    ).toEqual({ outputDir: "C:/RuForge/Media", folderName: "Meteora" });
+    ).toEqual({ outputDir: "C:/RuForge/Media", folderName: "Meteora", bucket: "Playlists" });
+  });
+
+  it("keeps the folder's own spelling so a Linux cover path still hits", () => {
+    const loc = playlistSidecarLocationFromTrackPath("/home/u/x/playlists/Road/01.mp3");
+    expect(loc).toEqual({ outputDir: "/home/u/x", folderName: "Road", bucket: "playlists" });
+    expect(playlistLocalCoverPath(loc!)).toBe("/home/u/x/playlists/Road/.ruforge-playlist-cover.jpg");
+  });
+
+  it("keeps a backslash in a Linux folder name", () => {
+    const loc = playlistSidecarLocationFromTrackPath(String.raw`/home/u/My\Dl/Playlists/AC\DC/01.mp3`);
+    expect(loc).toEqual({ outputDir: String.raw`/home/u/My\Dl`, folderName: String.raw`AC\DC`, bucket: "Playlists" });
+    expect(playlistLocalCoverPath(loc!)).toBe(String.raw`/home/u/My\Dl/Playlists/AC\DC/.ruforge-playlist-cover.jpg`);
+  });
+
+  it("joins a Windows cover path with the separator the folder uses", () => {
+    const loc = { outputDir: "C:\\Downloads\\", folderName: "Road", bucket: "Playlists" };
+    expect(playlistLocalCoverPath(loc)).toBe("C:\\Downloads\\Playlists\\Road\\.ruforge-playlist-cover.jpg");
   });
 });
 

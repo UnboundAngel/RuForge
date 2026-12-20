@@ -40,6 +40,7 @@ export function useBackgroundUpdateChecks(
       lastAttempt = Date.now();
       const kind = await checkRef.current().catch(() => "error" as const);
       inFlight = false;
+      if (kind === "store") return;
       if (!disposed) timer = setTimeout(run, kind === "error" ? RETRY_MS : RECHECK_MS);
     };
     const runIfStale = () => {

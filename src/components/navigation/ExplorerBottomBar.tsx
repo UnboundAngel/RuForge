@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Download, Link2, ListVideo, Loader2, Pause, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { RippleBtn } from "@/components/music/MusicRippleButton";
-import { EXPLORE_BAR_BTN, ExploreBarFrame, ExploreBarPasteForm } from "@/components/ui/ExploreBar";
+import { ExploreBarFrame, ExploreBarPasteForm } from "@/components/ui/ExploreBar";
+import { EXPLORE_BAR_BTN } from "@/components/ui/exploreBarBtn";
 import { explorerPageLabel, resolveExplorerPasteUrl } from "./explorerPageLabel";
 import { useExplorerPageDownload, type ExplorerVideoStatus } from "./useExplorerPageDownload";
 

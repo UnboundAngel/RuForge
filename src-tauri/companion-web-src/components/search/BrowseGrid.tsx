@@ -1,4 +1,5 @@
 import { Art } from "../Cards";
+import { BlurBackdrop } from "../BlurBackdrop";
 import type { CompanionItem } from "../../types";
 import type { SearchIndex, Scope } from "./searchIndex";
 
@@ -37,7 +38,7 @@ export function BrowseGrid({ index, saved, onPick }: { index: SearchIndex; saved
       <div className="ph-browse-grid">
         {tiles.map((t) => (
           <button key={t.id} type="button" className={`ph-btile ph-btile--${t.id}`} onClick={() => onPick(t.id)}>
-            <Art item={t.art} className="ph-btile-bg" iconSize={0} />
+            <BlurBackdrop item={t.art} className="ph-btile-bg" saturate={1.5} brightness={0.62} />
             <Art item={t.art} className="ph-btile-art" iconSize={28} />
             <span className="ph-btile-text">
               <span className="ph-btile-label">{t.label}</span>

@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { create } from "zustand";
+import { keepAcrossHmr } from "@/store/keepAcrossHmr";
 import type { ChannelsUiState } from "./types";
 import { followChannel, resolveChannel, setAutoDownload, unfollowChannel } from "./watchlistActions";
 import { useWatchlistStore } from "./watchlistStore";
@@ -8,12 +9,12 @@ import { useWatchlistStore } from "./watchlistStore";
 export const CHECK_NOW_COOLDOWN_MS = 120_000;
 const FALLBACK_FOLLOW_ERROR = "Could not find that channel.";
 
-export const useChannelsUiStore = create<ChannelsUiState>(() => ({
+export const useChannelsUiStore = keepAcrossHmr(import.meta.hot, () => create<ChannelsUiState>(() => ({
   followPending: false,
   followMessage: null,
   followSeq: 0,
   checkNowUntil: 0,
-}));
+})));
 
 export function errorText(e: unknown, fallback: string): string {
   if (typeof e === "string" && e.trim()) return e;

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { keepAcrossHmr } from "@/store/keepAcrossHmr";
 import { invoke } from "@tauri-apps/api/core";
 import type { PlaylistCollection } from "@/types";
 import { isVirtualPlaylistPath } from "@/virtualPlaylists";
@@ -6,7 +7,7 @@ import { isVirtualPlaylistPath } from "@/virtualPlaylists";
 /** When each playlist was last opened, keyed by playlist path. Lives in `app_data/playlist-seen.json`. */
 type SeenState = { seen: Record<string, number>; loaded: boolean };
 
-export const usePlaylistSeen = create<SeenState>(() => ({ seen: {}, loaded: false }));
+export const usePlaylistSeen = keepAcrossHmr(import.meta.hot, () => create<SeenState>(() => ({ seen: {}, loaded: false })));
 
 let writing = false;
 let pending: string | null = null;

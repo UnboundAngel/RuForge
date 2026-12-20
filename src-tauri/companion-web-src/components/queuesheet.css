@@ -1,46 +1,7 @@
-/* Up next sheet */
+/* Up next sheet: the shared sheet, sized to just under the status bar. */
 
-.ph-queue {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 100%;
-  z-index: 70;
-  pointer-events: none;
-}
-
-.ph-queue--open {
-  pointer-events: auto;
-}
-
-.ph-queue-scrim {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  background: #000;
-  opacity: 0;
-  cursor: default;
-}
-
-.ph-queue-panel {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  top: calc(env(safe-area-inset-top) + 48px);
-  display: flex;
-  flex-direction: column;
-  border-radius: 28px 28px var(--ph-screen-r) var(--ph-screen-r);
-  background: #121212;
-  color: rgba(255, 255, 255, 0.6);
-  padding-bottom: env(safe-area-inset-bottom);
-  transform: translateY(100%);
-  --ph-text: #fff;
-  --ph-text-2: rgba(255, 255, 255, 0.6);
-  --ph-text-3: rgba(255, 255, 255, 0.35);
-  --ph-surface-2: #1a1a1a;
-  --ph-cover-bg: #0c0a09;
+.ph-queue .ph-sheet-panel {
+  top: calc(var(--ph-safe-top) + 48px);
 }
 
 .ph-queue-head,
@@ -53,12 +14,10 @@
 }
 
 .ph-queue-head {
-  position: relative;
-  touch-action: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 24px;
+  padding-top: 8px;
   padding-bottom: 8px;
 }
 
@@ -71,10 +30,6 @@
 }
 
 .ph-queue-scroll {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
   padding-bottom: 24px;
 }
 

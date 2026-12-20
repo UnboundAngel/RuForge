@@ -4,30 +4,19 @@ import type { CSSProperties, MouseEvent } from "react";
 
 import { HoverMarqueeText } from "@/components/music/HoverMarqueeText";
 import type { IslandDownload, IslandDownloadJob } from "./IslandDownloadContent";
+import { DOWNLOAD_EXPANDED, islandDownloadTitle } from "./islandLayout";
 
-const PAD = 14;
-const HEADER_H = 20;
-const HEADER_GAP = 10;
-const ROW_H = 44;
-const ROW_GAP = 4;
-
-export function islandDownloadExpandedDims(rows: number) {
-  const n = Math.max(1, rows);
-  return {
-    width: 350,
-    height: PAD * 2 + HEADER_H + HEADER_GAP + n * ROW_H + (n - 1) * ROW_GAP,
-    borderRadius: 24,
-  };
-}
+const { pad: PAD, headerH: HEADER_H, headerGap: HEADER_GAP, rowH: ROW_H, rowGap: ROW_GAP } = DOWNLOAD_EXPANDED;
 
 function statusLabel(job: IslandDownloadJob): string {
+  if (job.status === "done") return "Done";
   if (job.status === "paused") return "Paused";
   if (job.status === "queued") return "Queued";
   return job.pct != null ? `${Math.round(job.pct)}%` : "Starting";
 }
 
 function DownloadRow({ job }: { job: IslandDownloadJob }) {
-  const live = job.status === "downloading" && job.pct != null;
+  const live = (job.status === "downloading" || job.status === "done") && job.pct != null;
   return (
     <li className="flex min-w-0 items-center gap-2.5" style={{ height: ROW_H }}>
       <span className="flex h-9 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white/[0.06] text-stone-500">
@@ -61,6 +50,13 @@ function DownloadRow({ job }: { job: IslandDownloadJob }) {
   );
 }
 
+function expandedHeading(download: IslandDownload, total: number): string {
+  const done = download.doneCount ?? 0;
+  if (done > 0 && download.remaining === 0) return done > 1 ? islandDownloadTitle(download) : "Download finished";
+  const left = done > 0 ? download.remaining : total;
+  return left === 1 ? "Downloading" : `Downloading ${left}`;
+}
+
 export function IslandDownloadExpandedContent({
   download,
   accentColor,
@@ -89,7 +85,7 @@ export function IslandDownloadExpandedContent({
     >
       <header className="flex shrink-0 items-center gap-2" style={{ height: HEADER_H, marginBottom: HEADER_GAP }}>
         <p className="min-w-0 flex-1 truncate text-[13px] font-bold text-stone-100">
-          {total === 1 ? "Downloading" : `Downloading ${total}`}
+          {expandedHeading(download, total)}
           {hidden > 0 ? <span className="ml-1.5 font-medium text-stone-500">+{hidden} more</span> : null}
         </p>
         <button

@@ -1,8 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { MotionValue } from "motion/react";
-import { BOW_HOVER, drawBow, poseAt } from "./bowRibbon";
-
-export { BOW_HOVER };
+import { drawBow, poseAt } from "./bowRibbon";
 
 const W = 224;
 const H = 186;

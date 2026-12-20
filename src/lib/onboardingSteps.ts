@@ -6,10 +6,26 @@ import playlistsOpenPoster from "@/assets/onboarding/playlists-open-poster.webp"
 import playlistsReorderMp4 from "@/assets/onboarding/playlists-reorder.mp4";
 import playlistsReorderPoster from "@/assets/onboarding/playlists-reorder-poster.webp";
 
-import { GripVertical, ListVideo, type LucideIcon } from "lucide-react";
+import {
+  BellRing,
+  ClipboardCopy,
+  ClipboardPaste,
+  GripVertical,
+  ListChecks,
+  ListPlus,
+  ListVideo,
+  Settings,
+  SlidersHorizontal,
+  ToggleRight,
+  UserPlus,
+  type LucideIcon,
+} from "lucide-react";
 
 import type { OnboardingCondition } from "./onboardingConditions";
+import type { OnboardingActionId } from "./onboardingActions";
+import { restoreStarterTips } from "./starterProgress";
 import {
+  clearOnboardingDoneSteps,
   markOnboardingStepDone,
   readOnboardingDoneSteps,
   readOnboardingLastSeenVersion,
@@ -35,6 +51,8 @@ export type OnboardingGuidePhase = {
   progressHint?: string;
   /** While true and the beat is not complete yet, the pill shows `progressHint`. */
   progressWhen?: OnboardingGuideCompleteWhen;
+  /** Clicking the island on this beat does this, with a hint line under the caption. */
+  action?: OnboardingActionId;
   /** Looping muted clip shown at the top of the expanded card, with a still for reduced motion. */
   clip?: { src: string; poster: string };
 };
@@ -58,6 +76,8 @@ export type OnboardingIslandStep = {
   mediaObjectFit?: "cover" | "contain";
   /** Wait for this before showing; later steps whose condition holds may go first. */
   showWhen?: OnboardingCondition;
+  /** Another guide owns the screen while this holds: the step hides, and comes back as it was once it clears. */
+  holdWhen?: OnboardingCondition;
   /** The step counts as finished once this holds: skipped if already true, ended early if it turns true. */
   doneWhen?: OnboardingCondition;
   /** Larger center popup media (mp4/gif). Click island media to open. */
@@ -87,7 +107,7 @@ export const ONBOARDING_STEPS: readonly OnboardingStep[] = [
     compactFollowUp: "to change modes",
     compactVariant: "alt-hold",
     expandedCaption:
-      "Hold Alt to navigate around the app. It's the only way to access different modes.",
+      "Hold Alt to jump anywhere. Click the center to flip between Videos and Music",
     mediaSrc: altRadialDemoGif,
     mediaAlt: "Alt radial navigation demo",
     defaultExpanded: true,
@@ -108,24 +128,28 @@ export const ONBOARDING_STEPS: readonly OnboardingStep[] = [
     guidePhases: [
       {
         id: "open-settings",
+        icon: Settings,
         compact: "Go to Settings",
         expandedCaption: "Open Settings from the sidebar gear.",
+        action: "open-settings",
         skipWhen: "on-settings",
         completeWhen: "on-settings",
       },
       {
         id: "open-general",
+        icon: SlidersHorizontal,
         compact: "General → Discord",
-        expandedCaption:
-          "Open General, then scroll to the Discord section.",
-        skipWhen: "on-general",
-        completeWhen: "on-general",
+        expandedCaption: "Open General, then scroll to the Discord section.",
+        action: "discord-section",
+        skipWhen: "discord-section-visible",
+        completeWhen: "discord-section-visible",
       },
       {
         id: "enable-discord",
+        icon: ToggleRight,
         compact: "Turn on Discord",
         expandedCaption:
-          "Turn on Show activity on Discord. Turn on Include browsing status too if you want friends to see you in the library when nothing is playing.",
+          "Turn on Show activity on Discord. Include browsing status also shows you in the library.",
         skipWhen: "discord-on",
         completeWhen: "discord-on",
       },
@@ -144,6 +168,7 @@ export const ONBOARDING_STEPS: readonly OnboardingStep[] = [
     guidePhases: [
       {
         id: "follow",
+        icon: UserPlus,
         compact: "Follow a creator",
         expandedCaption:
           "Right-click a video and pick Follow, or open a creator's page and click Follow.",
@@ -152,6 +177,7 @@ export const ONBOARDING_STEPS: readonly OnboardingStep[] = [
       },
       {
         id: "auto-download",
+        icon: BellRing,
         compact: "Turn on auto-download",
         expandedCaption:
           "Open the bell, then Channels, and turn on Auto-download to save their new uploads on their own.",
@@ -168,11 +194,13 @@ export const ONBOARDING_STEPS: readonly OnboardingStep[] = [
     compactFollowUp: "to continue",
     compactVariant: "tap-settings",
     expandedCaption: "Import a playlist from another app with a few screenshots.",
-    showWhen: "music-mode",
+    showWhen: "music-import-ready",
+    holdWhen: "music-chapter-open",
     doneWhen: "music-playlist-made",
     guidePhases: [
       {
         id: "open-import",
+        icon: ListPlus,
         compact: "Open import",
         expandedCaption: "Click + in the sidebar, then Import from screenshots.",
         skipWhen: "import-open",
@@ -180,6 +208,7 @@ export const ONBOARDING_STEPS: readonly OnboardingStep[] = [
       },
       {
         id: "copy-prompt",
+        icon: ClipboardCopy,
         compact: "Copy the prompt",
         expandedCaption:
           "Screenshot a playlist in another app. Click Copy prompt, then paste it and your screenshots into any chatbot.",
@@ -188,6 +217,7 @@ export const ONBOARDING_STEPS: readonly OnboardingStep[] = [
       },
       {
         id: "paste-reply",
+        icon: ClipboardPaste,
         compact: "Paste the reply",
         expandedCaption: "Paste the chatbot's reply into the box and click Continue.",
         skipWhen: "import-review",
@@ -195,6 +225,7 @@ export const ONBOARDING_STEPS: readonly OnboardingStep[] = [
       },
       {
         id: "review-save",
+        icon: ListChecks,
         compact: "Review and save",
         expandedCaption: "Check the matches, untick any you don't want, then click Save.",
         completeWhen: "music-playlist-made",
@@ -262,13 +293,51 @@ export function markOnboardingStepFinished(id: string): void {
   if (reached) writeOnboardingLastSeenVersion(reached);
 }
 
+/** What's-new tours: a fresh install has nothing new to be told about. */
+const UPDATE_NEWS_STEP_IDS: readonly string[] = [DISCORD_PRESENCE_ONBOARDING_ID, "video-playlists"];
+
+export function markFreshInstallTipsSeen(): void {
+  for (const id of UPDATE_NEWS_STEP_IDS) markOnboardingStepFinished(id);
+}
+
+/** Settings > General > Show tips again: the first-run tips come back, the update news does not. */
+export function showTipsAgain(): void {
+  const ids = ONBOARDING_STEPS.map((s) => s.id).filter((id) => !UPDATE_NEWS_STEP_IDS.includes(id));
+  clearOnboardingDoneSteps(ids);
+  // Resolution compares introducedIn to this marker, so a recent one would hide every tip again.
+  writeOnboardingLastSeenVersion("0.0.0");
+  restoreStarterTips();
+  // App owns the island's open state; this lets the tips come back now instead of next launch.
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(TIPS_RESTORED_EVENT));
+}
+
+export const TIPS_RESTORED_EVENT = "ruforge-tips-restored";
+
+/**
+ * Debugging > Replay the whole tour runs every step for this launch only. Resetting the saved progress instead
+ * left the tips it never reached armed for real, so they surfaced in a later session out of nowhere.
+ */
+let replayAll = false;
+/** A single-tour replay plays only this step; the whole-tour flag never survives into it. */
+let replayOnly: string | null = null;
+
+/** `true` replays every step, a step id replays just that one, `false` ends the replay. */
+export function setOnboardingReplay(on: boolean | string): void {
+  replayAll = on !== false;
+  replayOnly = typeof on === "string" ? on : null;
+}
+
+export function onboardingReplayActive(): boolean {
+  return replayAll;
+}
+
 export function resolveOnboardingSteps(
   lastSeen: string | null,
   devReplayAll: boolean,
 ): OnboardingStep[] {
   const done = readOnboardingDoneSteps();
   return ONBOARDING_STEPS.filter((step) => {
-    if (devReplayAll) return true;
+    if (devReplayAll) return replayOnly === null || step.id === replayOnly;
     if (done.has(step.id)) return false;
     if (!lastSeen) return true;
     return semverGreater(step.introducedIn, lastSeen);

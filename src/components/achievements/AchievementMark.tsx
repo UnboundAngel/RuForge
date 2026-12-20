@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import type { AchievementFamily } from "./achievementCatalog";
+import type { MarkKey } from "./achievementCatalog";
 
 const W = "#fff";
 const B = "#000";
@@ -7,7 +7,16 @@ const soft = { fill: W, stroke: W, strokeWidth: 1.6, strokeLinejoin: "round" } a
 const CAL_CELLS: [number, number][] = [[11, 26], [26, 26], [41, 26], [11, 41], [26, 41], [41, 41]];
 
 /** Shapes in white, cut-outs in black: inside the mask black becomes a hole the texture shows through. */
-const GLYPHS: Record<AchievementFamily, ReactNode> = {
+const GLYPHS: Record<MarkKey, ReactNode> = {
+  // A channel's round face with a plus badge, the way a follow reads everywhere else.
+  follow: (
+    <>
+      <circle {...soft} cx="27" cy="22" r="13" />
+      <path {...soft} d="M3 58a24 20 0 0 1 48 0z" />
+      <circle fill={W} stroke={B} strokeWidth={3.4} paintOrder="stroke" cx="49" cy="43" r="12" />
+      <path fill="none" stroke={B} strokeWidth={3.4} strokeLinecap="round" d="M49 37v12M43 43h12" />
+    </>
+  ),
   // A video drops into the inbox tray; black strokes keep a gap between the tile and the tray front.
   downloads: (
     <>
@@ -100,7 +109,7 @@ const GLYPHS: Record<AchievementFamily, ReactNode> = {
 };
 
 /** The flat white family mark with real holes, so the face's texture reads through the glyph. */
-export function AchievementMark({ family, className }: { family: AchievementFamily; className?: string }) {
+export function AchievementMark({ family, className }: { family: MarkKey; className?: string }) {
   const id = useId();
   return (
     <svg viewBox="0 0 64 64" aria-hidden className={className} overflow="visible">

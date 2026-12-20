@@ -192,7 +192,7 @@ async function loadImageDataFromSrc(src: string): Promise<Uint8ClampedArray | nu
   });
 }
 
-function parseHex(hex: string): [number, number, number] | null {
+export function parseHex(hex: string): [number, number, number] | null {
   if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return null;
   return [
     parseInt(hex.slice(1, 3), 16),
@@ -209,11 +209,11 @@ function pixelAt(data: Uint8ClampedArray, w: number, x: number, y: number): [num
   return [data[i], data[i + 1], data[i + 2], data[i + 3]];
 }
 
-function pixelLuminance(r: number, g: number, b: number): number {
+export function pixelLuminance(r: number, g: number, b: number): number {
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 }
 
-function isExtremeBackdropHex(hex: string | null): boolean {
+export function isExtremeBackdropHex(hex: string | null): boolean {
   if (!hex || !/^#[0-9a-fA-F]{6}$/.test(hex)) return true;
   const r = parseInt(hex.slice(1, 3), 16);
   const g = parseInt(hex.slice(3, 5), 16);
@@ -356,78 +356,6 @@ function pickBackdropHex(imageData: Uint8ClampedArray): string | null {
     const bestLum = pixelLuminance(bestRgb[0], bestRgb[1], bestRgb[2]);
     return lum > bestLum ? hex : best;
   });
-}
-
-export type CoverAmbienceTheme = {
-  canvasColor: string;
-  headerScrim: string;
-  onCanvasPrimary: string;
-  onCanvasMuted: string;
-  rowHoverBg: string;
-  chipBg: string;
-};
-
-const FALLBACK_AMBIENCE: CoverAmbienceTheme = {
-  canvasColor: "#161010",
-  headerScrim: "linear-gradient(180deg, rgba(0,0,0,0.45) 0%, transparent 38%, #161010 94%)",
-  onCanvasPrimary: "#ffffff",
-  onCanvasMuted: "rgba(255, 255, 255, 0.55)",
-  rowHoverBg: "rgba(255, 255, 255, 0.08)",
-  chipBg: "rgba(255, 255, 255, 0.14)",
-};
-
-function headerScrimForCanvas(canvas: string): string {
-  const rgb = parseHex(canvas);
-  const lum = rgb ? pixelLuminance(rgb[0], rgb[1], rgb[2]) : 0.15;
-  if (lum > 0.55) {
-    return `linear-gradient(180deg, rgba(255,255,255,0.12) 0%, transparent 42%, ${canvas} 94%)`;
-  }
-  return `linear-gradient(180deg, rgba(0,0,0,0.5) 0%, transparent 36%, ${canvas} 94%)`;
-}
-
-function primaryTextForCanvas(hex: string): string {
-  const rgb = parseHex(hex);
-  if (!rgb) return "#ffffff";
-  return pixelLuminance(rgb[0], rgb[1], rgb[2]) > 0.55 ? "#111111" : "#ffffff";
-}
-
-function hoverOverlayForCanvas(hex: string): string {
-  const rgb = parseHex(hex);
-  if (!rgb) return "rgba(255, 255, 255, 0.1)";
-  const lum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
-  return lum > 0.58 ? "rgba(0, 0, 0, 0.08)" : "rgba(255, 255, 255, 0.1)";
-}
-
-function chipOverlayForCanvas(hex: string): string {
-  const rgb = parseHex(hex);
-  if (!rgb) return "rgba(255, 255, 255, 0.14)";
-  const lum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
-  return lum > 0.58 ? "rgba(0, 0, 0, 0.12)" : "rgba(255, 255, 255, 0.16)";
-}
-
-function mutedTextForCanvas(hex: string): string {
-  const rgb = parseHex(hex);
-  if (!rgb) return "rgba(255, 255, 255, 0.55)";
-  const lum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
-  return lum > 0.58 ? "rgba(0, 0, 0, 0.52)" : "rgba(255, 255, 255, 0.58)";
-}
-
-export function buildCoverAmbienceTheme(hex: string | null): CoverAmbienceTheme {
-  if (!hex || isExtremeBackdropHex(hex)) return FALLBACK_AMBIENCE;
-
-  const rgb = parseHex(hex);
-  if (!rgb) return FALLBACK_AMBIENCE;
-
-  const canvas = hex;
-
-  return {
-    canvasColor: canvas,
-    headerScrim: headerScrimForCanvas(canvas),
-    onCanvasPrimary: primaryTextForCanvas(canvas),
-    onCanvasMuted: mutedTextForCanvas(canvas),
-    rowHoverBg: hoverOverlayForCanvas(canvas),
-    chipBg: chipOverlayForCanvas(canvas),
-  };
 }
 
 export async function extractCoverBackdropFromPath(filePath: string): Promise<string | null> {

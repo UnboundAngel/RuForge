@@ -198,19 +198,31 @@ fn unix_fast_copy(
     dest: &Path,
     opts: FastCopyOptions<'_>,
 ) -> Result<(), String> {
+    // A destination that was there before this copy (an earlier export, or the user's own file)
+    // is never deleted on failure; only a file this copy created is cleaned up.
+    let dest_existed = dest.symlink_metadata().is_ok();
     if opts.progress.is_none() {
-        std::fs::copy(src, dest).map_err(|e| io_err(src, dest, e))?;
-        return Ok(());
+        return std::fs::copy(src, dest).map(|_| ()).map_err(|e| {
+            remove_if_created(dest, dest_existed);
+            io_err(src, dest, e)
+        });
     }
 
     #[cfg(target_os = "linux")]
-    match linux_copy_file_range(src, dest, &opts) {
+    match linux_copy_file_range(src, dest, &opts, dest_existed) {
         Ok(()) => return Ok(()),
         Err(ref e) if e == CROSS_DEVICE_FALLBACK => {}
         Err(e) => return Err(e),
     }
 
-    buffered_copy_with_progress(src, dest, &opts)
+    buffered_copy_with_progress(src, dest, &opts, dest_existed)
+}
+
+#[cfg(not(windows))]
+fn remove_if_created(dest: &Path, dest_existed: bool) {
+    if !dest_existed {
+        let _ = std::fs::remove_file(dest);
+    }
 }
 
 #[cfg(target_os = "linux")]
@@ -218,14 +230,12 @@ fn linux_copy_file_range(
     src: &Path,
     dest: &Path,
     opts: &FastCopyOptions<'_>,
+    dest_existed: bool,
 ) -> Result<(), String> {
     use std::os::fd::AsRawFd;
 
     let src_f = File::open(src).map_err(|e| io_err(src, dest, e))?;
-    let dest_f = File::create(dest).map_err(|e| {
-        let _ = std::fs::remove_file(dest);
-        io_err(src, dest, e)
-    })?;
+    let dest_f = File::create(dest).map_err(|e| io_err(src, dest, e))?;
     let len = src_f.metadata().map_err(|e| io_err(src, dest, e))?.len();
 
     let mut src_off: libc::off64_t = 0;
@@ -236,7 +246,7 @@ fn linux_copy_file_range(
     while transferred < len {
         if opts.cancel.load(Ordering::SeqCst) {
             drop(dest_f);
-            let _ = std::fs::remove_file(dest);
+            remove_if_created(dest, dest_existed);
             return Err("Export cancelled.".into());
         }
 
@@ -262,7 +272,7 @@ fn linux_copy_file_range(
 
         match result {
             Ok(0) => {
-                let _ = std::fs::remove_file(dest);
+                remove_if_created(dest, dest_existed);
                 return Err(CROSS_DEVICE_FALLBACK.into());
             }
             Ok(n) => {
@@ -278,10 +288,14 @@ fn linux_copy_file_range(
                     ) =>
             {
                 drop(dest_f);
-                let _ = std::fs::remove_file(dest);
+                remove_if_created(dest, dest_existed);
                 return Err(CROSS_DEVICE_FALLBACK.into());
             }
-            Err(e) => return Err(io_err(src, dest, e)),
+            Err(e) => {
+                drop(dest_f);
+                remove_if_created(dest, dest_existed);
+                return Err(io_err(src, dest, e));
+            }
         }
     }
 
@@ -293,12 +307,10 @@ fn buffered_copy_with_progress(
     src: &Path,
     dest: &Path,
     opts: &FastCopyOptions<'_>,
+    dest_existed: bool,
 ) -> Result<(), String> {
     let mut src_f = File::open(src).map_err(|e| io_err(src, dest, e))?;
-    let mut dest_f = File::create(dest).map_err(|e| {
-        let _ = std::fs::remove_file(dest);
-        io_err(src, dest, e)
-    })?;
+    let mut dest_f = File::create(dest).map_err(|e| io_err(src, dest, e))?;
     let len = src_f.metadata().map_err(|e| io_err(src, dest, e))?.len();
 
     let mut buf = vec![0u8; IO_COPY_BUF_BYTES];
@@ -308,17 +320,22 @@ fn buffered_copy_with_progress(
     loop {
         if opts.cancel.load(Ordering::SeqCst) {
             drop(dest_f);
-            let _ = std::fs::remove_file(dest);
+            remove_if_created(dest, dest_existed);
             return Err("Export cancelled.".into());
         }
 
-        let n = src_f.read(&mut buf).map_err(|e| io_err(src, dest, e))?;
+        let step = src_f.read(&mut buf).and_then(|n| dest_f.write_all(&buf[..n]).map(|_| n));
+        let n = match step {
+            Ok(n) => n,
+            Err(e) => {
+                drop(dest_f);
+                remove_if_created(dest, dest_existed);
+                return Err(io_err(src, dest, e));
+            }
+        };
         if n == 0 {
             break;
         }
-        dest_f
-            .write_all(&buf[..n])
-            .map_err(|e| io_err(src, dest, e))?;
         transferred = transferred.saturating_add(n as u64);
         emit_bytes(opts, len, transferred, &mut last_pct);
     }
@@ -366,5 +383,46 @@ mod tests {
     fn export_cancelled_err_is_recognized() {
         assert!(is_export_cancelled_err("Export cancelled."));
         assert!(!is_export_cancelled_err("disk full"));
+    }
+
+    #[cfg(target_os = "linux")]
+    unsafe fn no_progress(_: u64, _: u64, _: *mut ()) {}
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn failed_copy_removes_only_files_it_created() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let d = std::env::temp_dir().join(format!("ruforge-export-copy-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let src = d.join("src.mp4");
+        std::fs::write(&src, b"media").unwrap();
+
+        let cancelled = AtomicBool::new(true);
+        let fresh = d.join("fresh.mp4");
+        let opts = FastCopyOptions::with_progress(&cancelled, no_progress, std::ptr::null_mut());
+        assert!(is_export_cancelled_err(&fast_copy(&src, &fresh, opts).unwrap_err()));
+        assert!(!fresh.exists());
+
+        let earlier = d.join("earlier.mp4");
+        std::fs::write(&earlier, b"old").unwrap();
+        let opts = FastCopyOptions::with_progress(&cancelled, no_progress, std::ptr::null_mut());
+        assert!(fast_copy(&src, &earlier, opts).is_err());
+        assert!(earlier.exists());
+
+        // The user's read-only file: opening it for writing fails and it must survive.
+        let mine = d.join("mine.mp4");
+        std::fs::write(&mine, b"keep").unwrap();
+        std::fs::set_permissions(&mine, std::fs::Permissions::from_mode(0o444)).unwrap();
+        let go = AtomicBool::new(false);
+        let blocked = std::fs::OpenOptions::new().write(true).open(&mine).is_err();
+        if blocked {
+            let opts = FastCopyOptions::with_progress(&go, no_progress, std::ptr::null_mut());
+            assert!(fast_copy(&src, &mine, opts).is_err());
+            assert!(fast_copy(&src, &mine, FastCopyOptions::new(&go)).is_err());
+            assert_eq!(std::fs::read(&mine).unwrap(), b"keep");
+        }
+        let _ = std::fs::remove_dir_all(&d);
     }
 }

@@ -1,28 +1,19 @@
-import { useState, useEffect, useRef, memo } from "react";
+import { useState, useEffect, useId, useRef, memo } from "react";
 import { motion } from "motion/react";
-import { MoreVertical, Loader2, Trash2, Image as ImageIcon, Video, Volume2, VolumeX, Play, Music, FileText, FolderOutput, FolderOpen, Clock, UserCheck, UserPlus, CircleUserRound, ListStart, ListEnd, AlignLeft, ListTree, type LucideIcon } from "lucide-react";
+import { MoreVertical, Loader2, Trash2, Video, Volume2, VolumeX, Play, Music, Clock, UserCheck, UserPlus, CircleUserRound, ListStart, ListEnd } from "lucide-react";
 import { addToQueue, playNext } from "@/lib/videoQueue";
-import { convertFileSrc } from "@tauri-apps/api/core";
+import { mediaSrc } from "@/lib/mediaSrc";
 import { localImageSrc } from "@/lib/localImageSrc";
-import { TRANSCRIPT_BY_CHAPTER_LABEL, copyTranscriptForFile, hasTranscriptChapters, type TranscriptVariant } from "@/copyTranscript";
 import { isAudioOnlyPath } from "@/mediaKind";
 import type { MediaFile } from "@/types";
 import { formatStorageSize } from "@/formatStorageSize";
-import { openInFileManager } from "@/openInFileManager";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { usePreviewOutput } from "@/playback/loudness/usePreviewOutput";
 import { formatDuration } from "@/components/downloader/downloaderFormat";
 import { useGalleryScrubExtracting } from "@/scrubSpriteGallerySync";
-import {
-  MUSIC_MENU_ICON_SIZE,
-  MUSIC_MENU_TONES,
-  MusicFloatingMenu,
-  MusicMenuRow,
-  MusicMenuSection,
-  menuAnchorPoint,
-  type MenuAt,
-} from "@/components/music/musicMenuUi";
-import { MusicMenuFlyoutRow } from "@/components/music/musicMenuFlyout";
+import { MusicFloatingMenu, MusicMenuRow, MusicMenuSection, menuAnchorPoint, type MenuAt } from "@/components/music/musicMenuUi";
+import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
+import { showDragOutHint } from "@/components/tips/laterHints";
 import { useChannelFollow } from "@/components/watchlist/useChannelFollow";
 import { cn } from "@/lib/utils";
 import { formatAge, formatViewCount } from "./youtubeFeed";
@@ -32,7 +23,9 @@ import { useLibraryArrivalFlight } from "./useLibraryArrivalFlight";
 import { TagBadge } from "./tags/TagChips";
 import { VideoTagsFlyoutRow } from "./tags/VideoTagsFlyoutRow";
 import { SaveToPlaylistFlyoutRow } from "./SaveToPlaylistFlyoutRow";
+import { VideoMoreFlyoutNotch } from "./VideoMoreFlyoutRow";
 import { useVideoTags } from "./tags/useVideoTags";
+import { videoTagDragProps } from "./tags/videoTagDrag";
 
 export type ThumbnailBar = { show: boolean; widthPct: number; completed: boolean };
 
@@ -41,13 +34,7 @@ function mediaDisplayTitle(file: MediaFile): string {
 }
 
 const PREVIEW_HOVER_DELAY_MS = 420;
-const TRANSCRIPT_FLYOUT_WIDTH = 168;
-
-const TRANSCRIPT_FORMATS: ReadonlyArray<readonly [TranscriptVariant, string, LucideIcon]> = [
-  ["plain", "Plain text", AlignLeft],
-  ["timestamped", "With timestamps", Clock],
-  ["markdown", TRANSCRIPT_BY_CHAPTER_LABEL, ListTree],
-];
+const DRAG_HINT_HOVER_MS = 1200;
 
 export const VideoCard = memo(function VideoCard({
   file,
@@ -65,7 +52,6 @@ export const VideoCard = memo(function VideoCard({
   inWatchLater: boolean;
 }) {
   const handlePlayFile = useRuforgeStore((s) => s.handlePlayFile);
-  const openExportPanel = useRuforgeStore((s) => s.openExportPanel);
   const menuOpen = useRuforgeStore(
     (s) => s.activeMenu?.path === file.path && !s.activeMenu?.floating,
   );
@@ -84,8 +70,11 @@ export const VideoCard = memo(function VideoCard({
   });
   const videoRef = useRef<HTMLVideoElement>(null);
   const coverRef = useRef<HTMLDivElement>(null);
+  // Per card, so the drag-out hint circles the one under the cursor and not the first card on the page.
+  const tipAnchor = `card-${useId()}`;
   const arriving = useLibraryArrivalFlight(file.path, coverRef);
   const previewTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stillPoster = file.thumbnailPath ?? file.ruforgePosterPath;
   const isAudioItem = isAudioOnlyPath(file.path);
   usePreviewOutput(videoRef, previewActive && !isAudioItem && !menuOpen);
@@ -112,7 +101,20 @@ export const VideoCard = memo(function VideoCard({
     }
   };
 
-  useEffect(() => () => clearPreviewTimer(), []);
+  const clearHintTimer = () => {
+    if (hintTimerRef.current != null) {
+      clearTimeout(hintTimerRef.current);
+      hintTimerRef.current = null;
+    }
+  };
+
+  useEffect(
+    () => () => {
+      clearPreviewTimer();
+      clearHintTimer();
+    },
+    [],
+  );
 
   useEffect(() => {
     if (menuOpen) stopPreview();
@@ -140,7 +142,13 @@ export const VideoCard = memo(function VideoCard({
     }, PREVIEW_HOVER_DELAY_MS);
   };
 
+  const handleMouseEnterHint = () => {
+    handleMouseEnter();
+    if (hintTimerRef.current == null) hintTimerRef.current = setTimeout(() => showDragOutHint(tipAnchor), DRAG_HINT_HOVER_MS);
+  };
+
   const handleMouseLeave = () => {
+    clearHintTimer();
     setIsHovered(false);
     if (!menuOpen) stopPreview();
   };
@@ -177,9 +185,10 @@ export const VideoCard = memo(function VideoCard({
   return (
     <div
       className={`group relative z-0 cursor-pointer ${menuOpen ? "z-30" : "hover:z-20"}`}
-      onMouseEnter={handleMouseEnter}
+      onMouseEnter={handleMouseEnterHint}
       onMouseLeave={handleMouseLeave}
       onClick={handlePlayAction}
+      {...videoTagDragProps(file, mediaDisplayTitle(file), channelName ?? "")}
       onContextMenu={(e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -201,6 +210,7 @@ export const VideoCard = memo(function VideoCard({
         <div
           ref={coverRef}
           data-squish-cover
+          data-tip-anchor={tipAnchor}
           className={cn(
             "rf-art-clip relative aspect-video bg-[color:var(--rf-well-raised)] transition-transform duration-150 ease-out",
             arriving && "invisible",
@@ -225,7 +235,7 @@ export const VideoCard = memo(function VideoCard({
           {previewActive && !isAudioItem && !menuOpen && (
             <video
               ref={videoRef} crossOrigin="anonymous"
-              src={`${convertFileSrc(file.path)}#t=0.1`}
+              src={`${mediaSrc(file.path)}#t=0.1`}
               preload="metadata"
               muted={previewMuted}
               playsInline
@@ -247,7 +257,7 @@ export const VideoCard = memo(function VideoCard({
             </button>
           )}
 
-          {!menuOpen && !extracting ? <TagBadge tags={tags} expanded={isHovered} /> : null}
+          <TagBadge tags={tags} expanded={isHovered} hidden={extracting} />
 
           {isAudioItem && (
             <div
@@ -408,53 +418,18 @@ export const VideoCard = memo(function VideoCard({
           </MusicMenuSection>
         )}
         <MusicMenuSection label="File" tone={MUSIC_MENU_TONES.file}>
-          <MusicMenuRow
-            tone={MUSIC_MENU_TONES.file}
-            label="Previews"
-            icon={<ImageIcon size={icon} strokeWidth={2.25} />}
-            onClick={act(() => onExtract(file))}
-          />
-          <MusicMenuRow
-            tone={MUSIC_MENU_TONES.file}
-            label="Export"
-            icon={<FolderOutput size={icon} strokeWidth={2.25} />}
-            onClick={act(() => openExportPanel({ paths: [file.path], label: file.name }))}
-          />
-          {file.subtitlePath && (
-            <MusicMenuFlyoutRow
-              tone={MUSIC_MENU_TONES.file}
-              label="Copy transcript"
-              ariaLabel="Copy transcript"
-              icon={<FileText size={icon} strokeWidth={2.25} />}
-              flyoutWidth={TRANSCRIPT_FLYOUT_WIDTH}
-              renderFlyout={() => (
-                <MusicMenuSection label="Format" tone={MUSIC_MENU_TONES.file}>
-                  {TRANSCRIPT_FORMATS.filter(([v]) => v !== "markdown" || hasTranscriptChapters(file)).map(([variant, label, FormatIcon]) => (
-                    <MusicMenuRow
-                      key={variant}
-                      tone={MUSIC_MENU_TONES.file}
-                      label={label}
-                      icon={<FormatIcon size={icon} strokeWidth={2.25} />}
-                      onClick={act(() => void copyTranscriptForFile(file, variant))}
-                    />
-                  ))}
-                </MusicMenuSection>
-              )}
-            />
-          )}
-          <MusicMenuRow
-            tone={MUSIC_MENU_TONES.file}
-            label="Open folder"
-            icon={<FolderOpen size={icon} strokeWidth={2.25} />}
-            onClick={act(() => void openInFileManager(file.path))}
-          />
-          <MusicMenuRow
-            tone={MUSIC_MENU_TONES.file}
-            label="Delete"
-            variant="danger"
-            icon={<Trash2 size={icon} strokeWidth={2.25} />}
-            onClick={act(() => onDelete(file))}
-          />
+          <div className="flex items-center gap-1">
+            <div className="min-w-0 flex-1">
+              <MusicMenuRow
+                tone={MUSIC_MENU_TONES.file}
+                label="Delete"
+                variant="danger"
+                icon={<Trash2 size={icon} strokeWidth={2.25} />}
+                onClick={act(() => onDelete(file))}
+              />
+            </div>
+            <VideoMoreFlyoutNotch file={file} onExtract={onExtract} onClose={() => setMenuOpen(false)} />
+          </div>
         </MusicMenuSection>
       </MusicFloatingMenu>
     </div>

@@ -58,7 +58,7 @@
   width: 116px;
   height: 116px;
   border-radius: 999px;
-  animation: ph-spot-disc-out 900ms var(--pair-ease) 180ms both;
+  animation: ph-spot-disc-out 500ms var(--pair-ease) 80ms both;
 }
 
 /* Sheen stays put while the vinyl turns under it. */
@@ -339,4 +339,13 @@
   .ph-acircle-art {
     transition: none;
   }
+}
+
+/* Parked, never display:none: that cancels every running animation inside, so the hero disc and
+   thumb fades would replay when the filter comes back. */
+.ph-home-body[data-parked] {
+  height: 0;
+  padding: 0;
+  overflow: hidden;
+  pointer-events: none;
 }

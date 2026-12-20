@@ -4,7 +4,7 @@ import { ArtistCircle } from "./ArtistCircle";
 import { HomeHero } from "./HomeHero";
 import { QuickGrid } from "./QuickGrid";
 import type { HomeData } from "./homeData";
-import type { CompanionItem, HomeChip } from "../../types";
+import type { CompanionItem } from "../../types";
 import { collection, type Group } from "../../library";
 
 const SHELF_MAX = 12;
@@ -15,7 +15,6 @@ type Props = {
   showVideos: boolean;
   activeId: string | null;
   paused: boolean;
-  onChip: (c: HomeChip) => void;
   onPlay: (item: CompanionItem, list: CompanionItem[], context: string) => void;
   onToggle: () => void;
   onOpen: (group: Group) => void;
@@ -53,7 +52,7 @@ function Lead({ data, quickPicks, activeId, paused, onPlay, onToggle }: Pick<Pro
 
 /** Music and All chips: the hero leads, then shelves ordered by how likely each is to be wanted now. */
 export function MusicHome(props: Props) {
-  const { data, showVideos, activeId, onChip, onPlay, onOpen } = props;
+  const { data, showVideos, activeId, onPlay, onOpen } = props;
   return (
     <>
       {data.artists.length > 0 ? (
@@ -78,7 +77,7 @@ export function MusicHome(props: Props) {
           title="Videos"
           action={
             data.videos.length > SHELF_MAX ? (
-              <button type="button" className="ph-see-all" onClick={() => onChip("videos")}>
+              <button type="button" className="ph-see-all" data-swipe-open onClick={() => onOpen(collection("videos", "Videos", data.videos))}>
                 See all
               </button>
             ) : undefined
@@ -108,7 +107,7 @@ export function VideoHome({ data, activeId, onPlay, onOpen }: Pick<Props, "data"
         <div className="ph-shelf-head">
           <h2 className="ph-shelf-title">Latest downloads</h2>
           {data.videos.length > 0 ? (
-            <button type="button" className="ph-see-all" onClick={() => onOpen(collection("videos", "Videos", data.videos))}>
+            <button type="button" className="ph-see-all" data-swipe-open onClick={() => onOpen(collection("videos", "Videos", data.videos))}>
               {data.videos.length} videos
             </button>
           ) : null}

@@ -20,13 +20,8 @@ import { openInFileManager } from "@/openInFileManager";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { useMainAudioCurrentTime } from "@/playback/mainAudioPlaybackContext";
 import { artistKeyFromFile, primaryArtist } from "./musicArtist";
-import {
-  MUSIC_MENU_ICON_SIZE,
-  MUSIC_MENU_TONES,
-  MusicFloatingMenu,
-  MusicMenuRow,
-  MusicMenuSection,
-} from "./musicMenuUi";
+import { MusicFloatingMenu, MusicMenuRow, MusicMenuSection } from "./musicMenuUi";
+import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "./musicMenuTokens";
 
 export type MusicExpandedContextMenuState = {
   x: number;

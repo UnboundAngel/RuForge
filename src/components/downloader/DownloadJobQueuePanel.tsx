@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Music, Video } from "lucide-react";
+import { DOWNLOAD_CARD_SIZE_CLASS } from "./downloadCardSize";
 
 /** Marquee text that animates when title overflows its container boundaries. */
 export const MarqueeText = ({
@@ -58,9 +59,6 @@ export const MarqueeText = ({
     </div>
   );
 };
-
-export const DOWNLOAD_CARD_SIZE_CLASS =
-  "aspect-video w-80 shrink-0 sm:w-96 lg:w-[26rem]";
 
 const HYDRATE_FADE_EASE = [0.16, 1, 0.3, 1] as const;
 

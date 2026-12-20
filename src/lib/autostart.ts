@@ -1,6 +1,28 @@
-import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
+import { invoke } from "@tauri-apps/api/core";
+import * as runKey from "@tauri-apps/plugin-autostart";
 
+import { isLinuxPlatform } from "../platformPaths";
 import type { RuforgeSettings } from "../store/types";
+import { isStoreInstall } from "./storeInstall";
+
+/** A Store install's Run key lands inside the package where Windows never reads it; its manifest StartupTask is the real switch. */
+async function startupTask(want?: boolean): Promise<boolean> {
+  return invoke<boolean>("store_autostart", { want: want ?? null });
+}
+
+async function isEnabled(): Promise<boolean> {
+  return (await isStoreInstall()) ? startupTask() : runKey.isEnabled();
+}
+
+async function enable(): Promise<void> {
+  if (await isStoreInstall()) await startupTask(true);
+  else await runKey.enable();
+}
+
+async function disable(): Promise<void> {
+  if (await isStoreInstall()) await startupTask(false);
+  else await runKey.disable();
+}
 
 type SettingsStore = {
   getState(): { settings: RuforgeSettings };
@@ -38,6 +60,8 @@ export async function mirrorAutostart(store: SettingsStore): Promise<void> {
     return;
   }
   const enabled = await isEnabled();
+  // The Linux entry stores the AppImage's path ($APPIMAGE), which goes stale when the user moves the file.
+  if (enabled && isLinuxPlatform()) await enable();
   if (enabled !== store.getState().settings.launchAtStartup) {
     patchSettings(store, { launchAtStartup: enabled });
   }

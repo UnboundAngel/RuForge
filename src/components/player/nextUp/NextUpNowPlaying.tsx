@@ -1,9 +1,9 @@
 import { useRef, useState } from "react";
 import { HoverMarqueeText } from "@/components/music/HoverMarqueeText";
 import type { MediaFile } from "../../../types";
-import { NextUpThumb, nextUpMeta, nextUpTitle } from "./NextUpCard";
-
-export const SECTION_LABEL = "text-[10px] font-bold uppercase tracking-widest text-white/40";
+import { NextUpThumb } from "./NextUpCard";
+import { SECTION_LABEL } from "./sectionLabel";
+import { nextUpMeta, nextUpTitle } from "./nextUpText";
 
 /** The item that is playing: a full-width frame with its title underneath. No hover plate, it is not a target. */
 export function NextUpNowPlaying({ item }: { item: MediaFile }) {

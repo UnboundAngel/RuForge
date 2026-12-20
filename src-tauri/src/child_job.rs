@@ -1,12 +1,18 @@
 //! Each yt-dlp / ffmpeg / ffprobe child gets its own kill-on-close job object. Dropping the
 //! guard kills the whole tree (PyInstaller's second interpreter, yt-dlp's ffmpeg), and if
 //! RuForge dies by any means the OS closes the handle and does the same.
+//!
+//! On Linux the guard is the child's pid and dropping it kills the tree, so a timed-out run takes
+//! yt-dlp's python, deno and ffmpeg along, not just yt-dlp. It cannot cover a crash; the
+//! parent-death signal below does that for the direct child.
 
 use std::process::{Command, Output, Stdio};
 
 pub struct ChildJob {
     #[cfg(windows)]
     handle: windows::Win32::Foundation::HANDLE,
+    #[cfg(target_os = "linux")]
+    pid: u32,
 }
 
 // SAFETY: a job handle is a kernel object reference usable from any thread.
@@ -48,9 +54,31 @@ impl ChildJob {
         }
     }
 
-    #[cfg(not(windows))]
+    /// The child must stay unreaped until `exited`: the guard signals its pid on drop.
+    #[cfg(target_os = "linux")]
+    pub fn adopt(pid: u32) -> Option<ChildJob> {
+        Some(ChildJob { pid })
+    }
+
+    #[cfg(all(not(windows), not(target_os = "linux")))]
     pub fn adopt(_pid: u32) -> Option<ChildJob> {
         None
+    }
+
+    /// Call once the child has been waited on, whatever the result: from then on its pid may
+    /// name another process, which the Linux guard would kill on drop.
+    pub fn exited(job: Option<ChildJob>) {
+        #[cfg(target_os = "linux")]
+        std::mem::forget(job);
+        #[cfg(not(target_os = "linux"))]
+        drop(job);
+    }
+}
+
+#[cfg(target_os = "linux")]
+impl Drop for ChildJob {
+    fn drop(&mut self) {
+        crate::process_tree::kill_tree(self.pid);
     }
 }
 
@@ -62,6 +90,68 @@ impl Drop for ChildJob {
             let _ = windows::Win32::Foundation::CloseHandle(self.handle);
         }
     }
+}
+
+/// Linux stand-in for the job object: the kernel SIGKILLs the child when RuForge dies by any
+/// means (crash, kill -9), which a graceful-exit sweep cannot cover. The signal follows the
+/// *thread* that forked, so only call this on spawns made from async tasks or the main thread;
+/// a `spawn_blocking` thread retires after idle and would take its child with it.
+pub trait DieWithParent {
+    fn die_with_parent(&mut self) -> &mut Self;
+}
+
+#[cfg(target_os = "linux")]
+fn arm_parent_death_signal(parent: libc::pid_t) -> std::io::Result<()> {
+    // SAFETY: prctl and getppid are async-signal-safe, which is all that may run between
+    // fork and exec.
+    unsafe {
+        if libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGKILL as libc::c_ulong, 0, 0, 0) == -1 {
+            return Err(std::io::Error::last_os_error());
+        }
+        // The parent may already be gone: the signal only fires for deaths after the prctl.
+        if libc::getppid() != parent {
+            return Err(std::io::Error::from_raw_os_error(libc::ESRCH));
+        }
+    }
+    Ok(())
+}
+
+impl DieWithParent for Command {
+    fn die_with_parent(&mut self) -> &mut Self {
+        #[cfg(target_os = "linux")]
+        {
+            use std::os::unix::process::CommandExt;
+            let parent = std::process::id() as libc::pid_t;
+            // SAFETY: the closure only calls async-signal-safe functions.
+            unsafe { self.pre_exec(move || arm_parent_death_signal(parent)) };
+        }
+        self
+    }
+}
+
+impl DieWithParent for tokio::process::Command {
+    fn die_with_parent(&mut self) -> &mut Self {
+        #[cfg(target_os = "linux")]
+        {
+            let parent = std::process::id() as libc::pid_t;
+            // SAFETY: the closure only calls async-signal-safe functions.
+            unsafe { self.pre_exec(move || arm_parent_death_signal(parent)) };
+        }
+        self
+    }
+}
+
+/// Exit and termination-signal sweep for children no helper above could arm, like shell-plugin
+/// spawns. At exit everything RuForge started is expendable.
+#[cfg(unix)]
+pub fn kill_all_children() {
+    #[cfg(target_os = "linux")]
+    {
+        crate::process_group::kill_owned_groups();
+        crate::process_tree::kill_own_descendants();
+    }
+    #[cfg(not(target_os = "linux"))]
+    crate::process_tree::kill_descendants(std::process::id());
 }
 
 /// Like `tauri_plugin_shell::process::Command::output`, but the child tree dies if this future
@@ -83,13 +173,20 @@ pub async fn output_idle(cmd: impl Into<Command>) -> std::io::Result<Output> {
 }
 
 async fn run_output(mut cmd: tokio::process::Command) -> std::io::Result<Output> {
-    cmd.stdin(Stdio::null())
+    use crate::no_console::HostEnv;
+    cmd.host_env()
+        .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
-        .kill_on_drop(true);
+        // On Linux the guard kills the tree; tokio killing the root first would re-parent the
+        // grandchildren out of the guard's reach.
+        .kill_on_drop(cfg!(not(target_os = "linux")))
+        .die_with_parent();
     let child = cmd.spawn()?;
-    let _job = child.id().and_then(ChildJob::adopt);
-    child.wait_with_output().await
+    let job = child.id().and_then(ChildJob::adopt);
+    let output = child.wait_with_output().await;
+    ChildJob::exited(job);
+    output
 }
 
 /// `output` on its own task: a caller that goes away (an HTTP client hanging up) no longer
@@ -98,6 +195,55 @@ pub async fn output_detached(cmd: impl Into<Command>) -> std::io::Result<Output>
     tokio::spawn(output(cmd.into()))
         .await
         .map_err(std::io::Error::other)?
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod linux_tests {
+    use super::*;
+    use crate::process_tree::gone_within;
+
+    #[test]
+    fn armed_child_still_runs_to_completion() {
+        let out = Command::new("echo").arg("ok").die_with_parent().output().unwrap();
+        assert_eq!(out.stdout, b"ok\n");
+    }
+
+    #[test]
+    fn dropping_the_guard_kills_child_and_grandchild() {
+        use std::io::BufRead;
+        use std::os::unix::process::ExitStatusExt;
+        let mut sh = Command::new("sh")
+            .args(["-c", "sleep 30 & echo $!; wait"])
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut line = String::new();
+        std::io::BufReader::new(sh.stdout.take().unwrap()).read_line(&mut line).unwrap();
+        let grandchild: u32 = line.trim().parse().unwrap();
+
+        drop(ChildJob::adopt(sh.id()));
+
+        assert_eq!(sh.wait().unwrap().signal(), Some(libc::SIGKILL));
+        assert!(gone_within(grandchild, std::time::Duration::from_secs(5)), "grandchild {grandchild} survived");
+    }
+
+    #[test]
+    fn timed_out_output_kills_the_tree() {
+        use std::time::Duration;
+        let marker = std::env::temp_dir().join(format!("rf_child_job_tree_{}", std::process::id()));
+        let _ = std::fs::remove_file(&marker);
+        let mut cmd = Command::new("sh");
+        cmd.arg("-c").arg(format!("sleep 30 & echo $! > '{}'; wait", marker.display()));
+        let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
+        let timed_out = rt.block_on(async {
+            let run = tokio::time::timeout(Duration::from_secs(1), output(cmd)).await;
+            run.is_err()
+        });
+        let grandchild: u32 = std::fs::read_to_string(&marker).unwrap().trim().parse().unwrap();
+        let _ = std::fs::remove_file(&marker);
+        assert!(timed_out, "sh should have hit the timeout");
+        assert!(gone_within(grandchild, Duration::from_secs(5)), "grandchild {grandchild} survived");
+    }
 }
 
 #[cfg(all(test, windows))]

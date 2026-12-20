@@ -1,6 +1,6 @@
 import { Music } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { CoverLayer, TrackDirection } from "./useMusicMiniPlayback";
+import type { CoverLayer, TrackDirection } from "./playback/miniPlaybackHelpers";
 
 type Props = {
   layers: CoverLayer[];

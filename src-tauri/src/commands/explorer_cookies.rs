@@ -15,7 +15,7 @@ use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindowBuilder};
 use tempfile::NamedTempFile;
 use tokio::sync::Mutex;
 
-use crate::hardware_acceleration::HardwareAccelerationDisk;
+use crate::app_window::build_app_window;
 
 const YOUTUBE_URL: &str = "https://www.youtube.com";
 const MUSIC_YOUTUBE_URL: &str = "https://music.youtube.com";
@@ -225,14 +225,9 @@ fn build_hidden_profile_window(app: &AppHandle) -> Result<tauri::WebviewWindow, 
         .map_err(|e| e.to_string())?
         .join("explorer-data");
 
-    // WebView2 rejects a second webview on the same user data folder whose environment
-    // options differ, which would break Explorer or Music Explore opening later. Take the
-    // browser args from the same source they use.
-    let prefs = HardwareAccelerationDisk::load(&app.config().identifier);
-
     // about:blank keeps the probe off the network and silent; the cookie store is per
     // profile, so no YouTube page load is needed to read it.
-    let mut builder = WebviewWindowBuilder::new(
+    let builder = WebviewWindowBuilder::new(
         app,
         COOKIE_PROBE_LABEL,
         WebviewUrl::External(Url::parse("about:blank").map_err(|e| e.to_string())?),
@@ -249,13 +244,9 @@ fn build_hidden_profile_window(app: &AppHandle) -> Result<tauri::WebviewWindow, 
     .user_agent(EXPLORER_USER_AGENT)
     .data_directory(data_dir);
 
-    if let Some(browser_args) = prefs.webview_additional_browser_args() {
-        builder = builder.additional_browser_args(&browser_args);
-    }
-
-    builder
-        .build()
-        .map_err(|e| format!("{COOKIE_PROBE_LABEL}: {e}"))
+    // Windows: same args as Explorer and Music Explore, or WebView2 refuses the shared data folder
+    // later. WebKitGTK ignores browser args, so on Linux this only applies the shared builder.
+    build_app_window(app, builder).map_err(|e| format!("{COOKIE_PROBE_LABEL}: {e}"))
 }
 
 fn format_empty_export_error(probes: &[WebviewCookieProbe], missing: &[String]) -> String {
@@ -319,6 +310,38 @@ fn cookie_export_lock() -> &'static Mutex<()> {
     LOCK.get_or_init(|| Mutex::new(()))
 }
 
+/// wry's WebKitGTK cookies_for_url loops forever when the webview has no cookie manager, so the
+/// Linux read is bounded. Only the read is, not the wait for the gate, so queued exports are not
+/// failed early. Windows keeps no limit: its read can include a cold WebView2 start.
+#[cfg(target_os = "linux")]
+async fn bounded_cookie_read<F: std::future::Future>(read: F) -> Result<F::Output, String> {
+    const COOKIE_EXPORT_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
+    tokio::time::timeout(COOKIE_EXPORT_TIMEOUT, read).await.map_err(|_| {
+        "Reading the RuForge Internal cookies took too long. Restart RuForge and try again, or pick another cookie source."
+            .to_string()
+    })
+}
+
+#[cfg(not(target_os = "linux"))]
+async fn bounded_cookie_read<F: std::future::Future>(read: F) -> Result<F::Output, String> {
+    Ok(read.await)
+}
+
+/// A `.txt` name with no leading dot: `check_cookie_file_path` refuses anything else. On Linux
+/// /tmp is often a disk folder shared by every user; the runtime dir is a per-user 0700 tmpfs,
+/// so the signed-in session never touches disk.
+fn create_cookie_temp_file() -> std::io::Result<NamedTempFile> {
+    let mut builder = tempfile::Builder::new();
+    builder.prefix("ruforge-cookies-").suffix(".txt");
+    #[cfg(target_os = "linux")]
+    if let Some(dir) = dirs::runtime_dir() {
+        if let Ok(file) = builder.tempfile_in(dir) {
+            return Ok(file);
+        }
+    }
+    builder.tempfile()
+}
+
 pub async fn export_ruforge_cookies_for_ytdlp(
     app: &AppHandle,
 ) -> Result<RuforgeCookieExport, String> {
@@ -327,11 +350,10 @@ pub async fn export_ruforge_cookies_for_ytdlp(
     let _export_gate = cookie_export_lock().lock().await;
 
     let app = app.clone();
-    let (cookies, probes, missing, raw_before_dedupe) = tauri::async_runtime::spawn_blocking(move || {
-        collect_cookies_sync(&app)
-    })
-    .await
-    .map_err(|e| format!("Cookie export task failed: {e}"))??;
+    let collect = tauri::async_runtime::spawn_blocking(move || collect_cookies_sync(&app));
+    let (cookies, probes, missing, raw_before_dedupe) = bounded_cookie_read(collect)
+        .await?
+        .map_err(|e| format!("Cookie export task failed: {e}"))??;
 
     if cookies.is_empty() {
         return Err(format_empty_export_error(&probes, &missing));
@@ -352,7 +374,7 @@ pub async fn export_ruforge_cookies_for_ytdlp(
         ));
     }
 
-    let mut file = NamedTempFile::new()
+    let mut file = create_cookie_temp_file()
         .map_err(|e| format!("Failed to create temporary cookies file: {e}"))?;
     let written_cookie_count = write_netscape_cookies(&mut file, &writable)?;
     file.flush()

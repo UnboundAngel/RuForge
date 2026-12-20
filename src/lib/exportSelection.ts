@@ -1,5 +1,6 @@
 import type { ExportPanelPreset } from "./exportTypes";
 import type { GalleryEntry, MediaFile } from "../types";
+import { isPathInside, pathBaseName } from "./pathKey";
 
 export type ExportSidecarSummary = {
   hasSubs: boolean;
@@ -33,18 +34,6 @@ export function mediaSidecarFlags(file: MediaFile): ExportSidecarSummary {
   };
 }
 
-function basename(path: string): string {
-  const parts = path.split(/[/\\]/);
-  return parts[parts.length - 1] || path;
-}
-
-function pathUnderSelection(filePath: string, selectionPath: string): boolean {
-  if (filePath === selectionPath) return true;
-  const normFile = filePath.replace(/\\/g, "/");
-  const normSel = selectionPath.replace(/\\/g, "/");
-  return normFile.startsWith(`${normSel}/`);
-}
-
 export function resolveExportMediaPaths(
   selectionPaths: string[],
   entries: GalleryEntry[],
@@ -53,7 +42,7 @@ export function resolveExportMediaPaths(
   const resolved = new Set<string>();
 
   for (const sel of selectionPaths) {
-    const underSel = flat.filter((f) => pathUnderSelection(f.path, sel));
+    const underSel = flat.filter((f) => isPathInside(f.path, sel));
     if (underSel.length > 0) {
       for (const f of underSel) resolved.add(f.path);
       continue;
@@ -81,10 +70,7 @@ export function summarizeExportSelection(
   label?: string,
 ): ExportSelectionSummary {
   const flat = flattenGalleryEntries(entries);
-  const matched = flat.filter((f) =>
-    paths.some((p) => f.path === p || f.path.startsWith(`${p}\\`) || f.path.startsWith(`${p}/`)),
-  );
-  const files = matched.length > 0 ? matched : paths.length === 1 ? flat.filter((f) => f.path === paths[0]) : matched;
+  const files = flat.filter((f) => paths.some((p) => isPathInside(f.path, p)));
   const sidecars: ExportSidecarSummary = {
     hasSubs: files.some((f) => mediaSidecarFlags(f).hasSubs),
     hasChapters: files.some((f) => mediaSidecarFlags(f).hasChapters),
@@ -97,7 +83,7 @@ export function summarizeExportSelection(
 
   if (paths.length === 1) {
     const single = files[0];
-    const title = single?.name || basename(paths[0]);
+    const title = single?.name || pathBaseName(paths[0]) || paths[0];
     return { title, fileCount: Math.max(files.length, 1), sidecars };
   }
 

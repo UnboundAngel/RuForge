@@ -1,19 +1,79 @@
-/* Opaque so the tip stays readable over thumbnails and video; the arrow shares the class so it blends in. */
-.rf-tip-card {
+/* Opaque so the note stays readable over thumbnails and video; the shadow says it floats over the page. */
+.rf-tip-note {
+  --rf-tip-ink: var(--accent);
   background: var(--rf-field-raised);
-  border-color: rgb(255 255 255 / 0.08);
+  border-radius: 22px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
 }
 
-.rf-tip-reply-primary {
-  background: var(--accent);
-  color: var(--rf-on-accent, #0a0a0a);
+.rf-tip-go {
+  color: var(--accent);
 }
 
-[data-music-mode="true"] .rf-tip-card {
+/* The trail and loop cover the window but never take a click. */
+.rf-tip-ink {
+  --rf-tip-ink: var(--accent);
+  position: fixed;
+  inset: 0;
+  z-index: 349;
+  width: 100vw;
+  height: 100vh;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.rf-tip-under {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.rf-tip-ink path,
+.rf-tip-under path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Hidden until the pen writes them (inkIn), so nothing flashes complete for a frame first. */
+.rf-tip-pen {
+  opacity: 0;
+}
+
+.rf-tip-under path,
+.rf-tip-loop {
+  stroke: var(--rf-tip-ink);
+  stroke-width: 2.4;
+}
+
+.rf-tip-loop {
+  stroke-width: 2.8;
+}
+
+/* Dots along the trail; the mask path under it is what gets written on, so the dots appear in order. */
+.rf-tip-trail {
+  stroke: rgb(245 245 244 / 0.7);
+  stroke-width: 3.4;
+  stroke-dasharray: 0.1 11;
+}
+
+.rf-tip-ink-mask {
+  stroke: #fff;
+  stroke-width: 14;
+}
+
+[data-music-mode="true"] .rf-tip-note {
   background: #282828;
 }
 
-[data-music-mode="true"] .rf-tip-reply-primary {
-  background: #fff;
-  color: #000;
+[data-music-mode="true"] .rf-tip-note,
+[data-music-mode="true"] .rf-tip-ink {
+  --rf-tip-ink: #fff;
+}
+
+[data-music-mode="true"] .rf-tip-go {
+  color: #fff;
 }

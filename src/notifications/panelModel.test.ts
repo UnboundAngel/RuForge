@@ -45,10 +45,11 @@ describe("panelModel", () => {
     expect(actionClosesPopover("show-in-folder")).toBe(false);
   });
 
-  it("caps the badge at 9+", () => {
+  it("caps the bell count at 99+ and hides it at zero", () => {
+    expect(unreadBadgeLabel(0)).toBe("");
     expect(unreadBadgeLabel(1)).toBe("1");
-    expect(unreadBadgeLabel(9)).toBe("9");
-    expect(unreadBadgeLabel(10)).toBe("9+");
+    expect(unreadBadgeLabel(99)).toBe("99");
+    expect(unreadBadgeLabel(100)).toBe("99+");
   });
 
   it("splits unread from read and keeps order", () => {

@@ -1,6 +1,7 @@
 import type { MediaFile } from "@/types";
 import { primaryArtist, rawArtistFromFile } from "./musicArtist";
 import { trackTitle as sortTitle } from "./musicPlaylistSort";
+import { pathKey as filePathKey, pathBaseName, pathDirName, pathSegments, pathSeparator } from "@/lib/pathKey";
 
 export type M3u8Entry = {
   /** Absolute path (relative lines are resolved against the playlist file's folder). */
@@ -39,12 +40,12 @@ export function serializeM3u8(tracks: MediaFile[], playlistTitle: string): strin
 }
 
 function dirOf(path: string): string {
-  const i = Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\"));
-  return i >= 0 ? path.slice(0, i) : "";
+  if (pathBaseName(path) === path) return "";
+  return pathDirName(path) || path[0]!;
 }
 
 function stemOf(path: string): string {
-  const base = path.slice(Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\")) + 1);
+  const base = pathBaseName(path);
   const dot = base.lastIndexOf(".");
   return dot > 0 ? base.slice(0, dot) : base;
 }
@@ -54,7 +55,7 @@ function isAbsolute(p: string): boolean {
 }
 
 function fromFileUrl(line: string): string {
-  let rest = line.replace(/^file:\/\//i, "");
+  let rest = line.replace(/^file:\/\/(?:localhost(?=\/))?/i, "");
   // file:///C:/x -> C:/x ; file:///home/x -> /home/x
   if (/^\/[a-zA-Z]:[\\/]/.test(rest)) rest = rest.slice(1);
   try {
@@ -67,14 +68,16 @@ function fromFileUrl(line: string): string {
 function resolvePath(line: string, baseDir: string): string {
   const raw = /^file:\/\//i.test(line) ? fromFileUrl(line) : line;
   if (isAbsolute(raw) || !baseDir) return raw;
-  const sep = baseDir.includes("\\") ? "\\" : "/";
-  const parts = baseDir.split(/[\\/]/);
-  for (const seg of raw.split(/[\\/]/)) {
+  const sep = pathSeparator(baseDir);
+  const parts = pathSegments(baseDir);
+  while (parts.length > 1 && parts[parts.length - 1] === "") parts.pop();
+  for (const seg of pathSegments(raw)) {
     if (seg === "..") {
       if (parts.length > 1) parts.pop();
     } else if (seg !== "." && seg !== "") parts.push(seg);
   }
-  return parts.join(sep);
+  // A lone root ("" for "/", "C:") joins to nothing, so put its separator back.
+  return parts.length === 1 ? `${parts[0]}${sep}` : parts.join(sep);
 }
 
 function parseExtinf(rest: string): Omit<M3u8Entry, "path"> {
@@ -124,7 +127,7 @@ function norm(s: string | null | undefined): string {
 }
 
 function pathKey(path: string): string {
-  return path.replace(/\//g, "\\").toLowerCase();
+  return filePathKey(path);
 }
 
 /** Songs keyed the way `musicTrackIdentityKey` spells artist+title matches, minus the id prefixes. */

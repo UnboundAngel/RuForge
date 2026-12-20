@@ -149,36 +149,12 @@ fn linux_removable_mount_points(mounts: &str) -> Vec<String> {
     let mut roots: Vec<String> = mounts
         .lines()
         .filter_map(|line| line.split_whitespace().nth(1))
-        .map(unescape_proc_mounts_field)
+        .map(crate::commands::mount_points::unescape_octal)
         .filter(|mp| mp.starts_with("/media/") || mp.starts_with("/run/media/"))
         .collect();
     roots.sort();
     roots.dedup();
     roots
-}
-
-/// `/proc/mounts` writes space, tab, newline and backslash as three-digit octal escapes.
-#[cfg(target_os = "linux")]
-fn unescape_proc_mounts_field(field: &str) -> String {
-    let bytes = field.as_bytes();
-    let mut out = Vec::with_capacity(bytes.len());
-    let mut i = 0;
-    while i < bytes.len() {
-        if bytes[i] == b'\\' && i + 3 < bytes.len() {
-            let digits = &bytes[i + 1..i + 4];
-            let parsed = std::str::from_utf8(digits)
-                .ok()
-                .and_then(|d| u8::from_str_radix(d, 8).ok());
-            if let Some(v) = parsed {
-                out.push(v);
-                i += 4;
-                continue;
-            }
-        }
-        out.push(bytes[i]);
-        i += 1;
-    }
-    String::from_utf8_lossy(&out).into_owned()
 }
 
 /// Every mounted volume shows up in `/Volumes`; the boot volume is a symlink to `/`.

@@ -4,6 +4,7 @@ import { onMilestoneNotesDrained } from "@/lib/statsMilestonesHost";
 import {
   FAMILIES,
   FAMILY_ORDER,
+  STARTER_HINTS,
   TOTAL_ACHIEVEMENTS,
   type AchievementFamily,
   type AchievementTier,
@@ -31,9 +32,30 @@ export type AchievementsState = {
   total: number;
 };
 
-function familyProgress(family: AchievementFamily, value: number, crossed: Map<string, number>): FamilyProgress {
+/** The starters unlock in any order, so the chase is the first one still open, not the one after the latest. */
+function starterProgress(def: FamilyDef, reachedAt: (number | null)[]): FamilyProgress {
+  const done = reachedAt.filter((at) => at != null).length;
+  let bestIndex = -1;
+  reachedAt.forEach((at, i) => {
+    if (at != null && (bestIndex < 0 || at >= (reachedAt[bestIndex] ?? 0))) bestIndex = i;
+  });
+  const next = def.tiers[reachedAt.findIndex((at) => at == null)] ?? null;
+  return {
+    def,
+    value: done,
+    reachedAt,
+    best: bestIndex >= 0 ? def.tiers[bestIndex] : null,
+    bestAt: bestIndex >= 0 ? reachedAt[bestIndex] : null,
+    next,
+    progress: done / def.tiers.length,
+    toGo: next ? (STARTER_HINTS[next.id] ?? null) : null,
+  };
+}
+
+export function familyProgress(family: AchievementFamily, value: number, crossed: Map<string, number>): FamilyProgress {
   const def = FAMILIES[family];
   const reachedAt = def.tiers.map((t) => crossed.get(t.id) ?? null);
+  if (family === "starter") return starterProgress(def, reachedAt);
   let bestIndex = -1;
   reachedAt.forEach((at, i) => {
     if (at != null) bestIndex = i;
@@ -55,9 +77,10 @@ function familyProgress(family: AchievementFamily, value: number, crossed: Map<s
   };
 }
 
-/** Collected families lead, highest tier first; untouched families follow in catalog order. */
+/** Collected families lead, highest tier first; untouched families follow in catalog order. Starters rank below every ladder tier. */
 export function showcaseOrder(families: FamilyProgress[]): FamilyProgress[] {
-  return [...families].sort((a, b) => (b.best?.index ?? -1) - (a.best?.index ?? -1) || (b.bestAt ?? 0) - (a.bestAt ?? 0));
+  const rank = (f: FamilyProgress) => (f.def.family === "starter" ? -1 : (f.best?.index ?? -1));
+  return [...families].sort((a, b) => rank(b) - rank(a) || (b.bestAt ?? 0) - (a.bestAt ?? 0));
 }
 
 // The profile row and the full page read the same numbers; keeping the last load avoids an empty flash on the swap.
@@ -68,6 +91,7 @@ async function loadAchievements(): Promise<AchievementsState> {
   const crossed = new Map(rows.map((r) => [r.id, r.crossedAt]));
   const c = summary.current;
   const values: Record<AchievementFamily, number> = {
+    starter: 0,
     downloads: c.downloads.value,
     data: c.downloadBytes.value,
     watch: c.watchSec.value / 3600,

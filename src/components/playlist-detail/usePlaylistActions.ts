@@ -3,14 +3,14 @@ import { open } from "@tauri-apps/plugin-dialog";
 import type { PlaylistCollection } from "@/types";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { deleteLibraryMedia } from "@/deleteLibraryMedia";
-import { askConfirm } from "@/components/ConfirmDialog";
+import { askConfirm } from "@/components/confirmApi";
 import { findMovedVideo } from "@/lib/playlistSession/videoIdentities";
 import { mediaPathsMatch } from "@/lib/mediaPathMatch";
 import { noteOnboardingEvent } from "@/lib/onboardingConditions";
 import { isDemoPlaylistPath } from "@/lib/demoPlaylistPath";
 import { reorderDemoPlaylist } from "@/lib/useOnboardingMockPlaylists";
+import { pathBaseName } from "@/lib/pathKey";
 import {
-  fileNameOf,
   isLinkedToDiskPlaylist,
   linkToDiskPlaylist,
   orderFromFiles,
@@ -26,8 +26,9 @@ import {
   saveVirtualPlaylistRecords,
 } from "@/virtualPlaylists";
 import { moveInList, rowTitle, type FileRow, type MissingRow, type PlaylistRowModel } from "./playlistRows";
+import { pathKey as filePathKey } from "@/lib/pathKey";
 
-const pathKey = (p: string) => p.replace(/\//g, "\\").toLowerCase();
+const pathKey = (p: string) => filePathKey(p);
 const VIDEO_EXTENSIONS = ["mp4", "mkv", "webm", "mov", "avi", "m4v", "flv", "wmv", "ts"];
 
 /** Everything the detail screen changes in a playlist, for video playlists and folder playlists alike. */
@@ -171,7 +172,7 @@ export function usePlaylistActions(playlist: PlaylistCollection, rows: PlaylistR
       if (!inLibrary) {
         store
           .getState()
-          .notify(`${fileNameOf(picked)} is outside your library folders, so it still shows as missing.`, "warning");
+          .notify(`${pathBaseName(picked)} is outside your library folders, so it still shows as missing.`, "warning");
       }
     },
     [recordId, refresh, rows, store],

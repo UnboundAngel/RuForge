@@ -4,10 +4,7 @@ import type { CreatorSections } from "./creatorSections";
 import { CreatorShelf } from "./CreatorShelf";
 import { CreatorUploadsState } from "./CreatorUploadsState";
 import type { ChannelVideosStatus } from "./useChannelVideos";
-import type { FeedVideo, MixedGridItem } from "./youtubeFeed";
-
-export const asFeed = (videos: FeedVideo[]): MixedGridItem<MediaFile>[] => videos.map((video) => ({ kind: "feed", video }));
-export const asFiles = (files: MediaFile[]): MixedGridItem<MediaFile>[] => files.map((file) => ({ kind: "file", file }));
+import { asFeed, asFiles } from "./mixedGridItems";
 
 /**
  * Shelves sized by what they're worth: your downloads play here, so they get the biggest cards;

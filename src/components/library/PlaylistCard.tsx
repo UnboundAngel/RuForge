@@ -1,13 +1,12 @@
 import type { MouseEvent, ReactNode, Ref } from "react";
 import { ListVideo } from "lucide-react";
 import { localImageSrc } from "@/lib/localImageSrc";
-import { distinctChannels } from "@/components/playlist-detail/PlaylistAvatarStack";
+import { distinctChannels } from "@/components/playlist-detail/distinctChannels";
 import type { MediaFile } from "@/types";
 import { ChannelAvatar } from "./VideoByline";
 import { PlaylistEmptyThumb } from "@/components/PlaylistEmptyThumb";
+import { CARD_MARK } from "./cardMark";
 
-/** Marks carry their own ring (a box-shadow follows their shape) in the page colour, so round stays round. */
-export const CARD_MARK = "h-11 w-11 shrink-0 ring-4 ring-[color:var(--rf-well)]";
 
 type Action = { label: string; ariaLabel: string; icon: ReactNode; onClick: () => void };
 

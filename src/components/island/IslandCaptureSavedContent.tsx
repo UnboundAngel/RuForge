@@ -38,8 +38,3 @@ export function IslandCaptureSavedContent({
     </motion.div>
   );
 }
-
-export function captureIslandWidthForCaption(caption: string): number {
-  const text = caption.trim() || "Captured";
-  return Math.min(200, Math.max(136, Math.ceil(text.length * 6.5) + 40));
-}

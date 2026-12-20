@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type MouseEvent } from "react";
 import { getVersion } from "@tauri-apps/api/app";
-import { openUrl } from "@tauri-apps/plugin-opener";
+import { openExternalUrl } from "@/lib/openExternal";
 import { Copy, Check, ExternalLink } from "lucide-react";
 
 import { CodeSnippetPanel } from "@/components/ui/CodeSnippetPanel";
@@ -76,7 +76,7 @@ export function CrashErrorDetails({
 
   const handleReport = async (e: MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
-    await openUrl(await buildReportUrl(message, copyDetail ?? detail, errorName));
+    await openExternalUrl(await buildReportUrl(message, copyDetail ?? detail, errorName));
     setReported(true);
     setTimeout(() => setReported(false), 2200);
   };

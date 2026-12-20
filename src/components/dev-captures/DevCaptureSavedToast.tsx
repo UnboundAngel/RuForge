@@ -23,12 +23,14 @@ export function DevCaptureSavedToast({
   skipEntrance,
 }: {
   item: DevCaptureToastItem;
-  onOpen: (entry: DevCaptureEntry) => void;
+  onOpen: (entry: DevCaptureEntry, el: Element | null, toastId: string) => void;
   onDismiss: (id: string) => void;
   skipEntrance?: boolean;
 }) {
   const [hover, setHover] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const thumbRef = useRef<HTMLDivElement>(null);
+  const open = () => onOpen(item.entry, thumbRef.current, item.id);
   const { w, h } = toastThumbSize(item.width, item.height);
   const label = humanizeDevCaptureLabel(item.contextLabel);
 
@@ -63,17 +65,18 @@ export function DevCaptureSavedToast({
         clearTimer();
       }}
       onMouseLeave={() => setHover(false)}
-      onClick={() => onOpen(item.entry)}
+      onClick={open}
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          onOpen(item.entry);
+          open();
         }
       }}
     >
       <div
+        ref={thumbRef}
         className="shrink-0 overflow-hidden rounded-md"
         style={{ width: w, height: h }}
       >

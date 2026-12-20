@@ -1,0 +1,12 @@
+/* Music keeps its own red-on-black even inside the default palette's dialog. */
+.rf-wn-art-music {
+  background: #181111;
+}
+
+/* Icons float over busy art: a solid tile keeps transparent or tiny icons readable, and the dark edge plus soft drop shadow lift it off the photo. */
+.rf-wn-art-float {
+  background: var(--rf-field);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.5),
+    0 4px 12px rgb(0 0 0 / 0.6);
+}

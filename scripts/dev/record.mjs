@@ -4,27 +4,28 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright-core';
-import { HELP, fail, parseArgs } from './record/args.mjs';
+import { exitWith, setHint, useHints } from '../agent-hint.mjs';
+import { fileAgentCapture } from './agent-app/state.mjs';
+import { HELP, connectApp, fail, parseArgs, pickAppPage } from './record/args.mjs';
 import { startCapture } from './record/capture.mjs';
 import { Mouse, isModeOn, setMode } from './record/cursor.mjs';
 import { encode, findFfmpeg, jpegSize, poster } from './record/ffmpeg.mjs';
 import { createRunner, expandSteps } from './record/steps.mjs';
 
+useHints();
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const opts = parseArgs(process.argv.slice(2));
 if (opts.flags.has('--help') || opts.flags.has('-h') || (!opts.name && !opts.steps.length)) {
   console.log(HELP);
-  process.exit(0);
+  exitWith(0, 'Printed the recorder help; record only where the clicks change nothing you cannot undo, starting with `node scripts/dev/record.mjs <name> <steps>`.');
 }
-if (!opts.name) fail('give the clip a <name>');
+if (!opts.name) fail('give the clip a <name>', 'Nothing was recorded because the clip has no name; put a <name> before the steps and rerun.');
 
 const num = (v, d) => (v === undefined ? d : Number(v));
 const fps = num(opts.fps, 60);
 const crf = num(opts.crf, 20);
 const lead = num(opts.lead, 400);
 const tail = num(opts.tail, 600);
-const port = opts.port ?? process.env.RUFORGE_CDP_PORT ?? '9222';
 const outDir = opts.out ? join(process.cwd(), opts.out) : join(repoRoot, '.screenshots');
 
 let ffmpeg;
@@ -36,20 +37,12 @@ try {
   fail(e.message);
 }
 
-let browser;
-try {
-  browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`, { timeout: 5000 });
-} catch {
-  fail(`RuForge dev app not reachable on 127.0.0.1:${port}. Start it with: npm run dev:app:debug`);
-}
-
+const browser = await connectApp(opts);
 const pages = browser.contexts().flatMap((c) => c.pages());
-const SECONDARY = /explorer|island|music-mini|companion|rfWindow=/i;
-const APP = /^(https?:\/\/(localhost|127\.0\.0\.1|tauri\.localhost)[:/]|tauri:)/i;
-const page = opts.page
-  ? pages.find((p) => p.url().includes(opts.page))
-  : pages.find((p) => APP.test(p.url()) && !SECONDARY.test(p.url())) ?? pages[0];
-if (!page) fail(`no page matches ${opts.page ?? '(main)'}. Run shot.mjs --list`);
+const page = await pickAppPage(pages, opts.page);
+if (!page) {
+  fail(`no page matches ${opts.page ?? '(main)'}. Run shot.mjs --list`, 'No webview page matched, so nothing was recorded; run `node scripts/dev/shot.mjs --list` and pass part of the right url to --page.');
+}
 
 const start = opts['cursor-start']?.split(',').map(Number);
 const cursor = new Mouse(page, start ? { x: start[0], y: start[1] } : null);
@@ -106,6 +99,7 @@ try {
   mkdirSync(outDir, { recursive: true });
   const mp4 = join(outDir, `${opts.name}.mp4`);
   encode({ ffmpeg, frames, endTs, total, fps, crf, width, height, trimStart, trimEnd, listPath: join(tmp, 'frames.txt'), outPath: mp4 });
+  fileAgentCapture('record', opts.name, mp4);
 
   const seconds = (trimEnd ?? total) - trimStart;
   const posterAt = opts['poster-mark'] ? Math.min(Math.max(0, markAt(opts['poster-mark']) - trimStart), Math.max(0, seconds - 0.05)) : 0;
@@ -116,8 +110,10 @@ try {
   writeFileSync(join(outDir, `${opts.name}.marks.json`), JSON.stringify({ seconds: Number(seconds.toFixed(3)), fps, width, height, marks: outMarks }, null, 2));
   const show = (f) => relative(process.cwd(), join(outDir, f)).replaceAll('\\', '/');
   console.log([`${opts.name}.mp4`, `${opts.name}-poster.webp`, `${opts.name}.marks.json`].map(show).join('\n'));
+  setHint(`Recorded ${seconds.toFixed(1)}s to ${show(`${opts.name}.mp4`)} with its poster and marks; watch it before using it, and keep What's new clips under about 400 KB.`);
 } catch (e) {
   console.error(`record failed: ${e.message}`);
+  setHint(`No clip was written (${e.message.split('\n')[0].slice(0, 120)}); fix that step or option and rerun, and check the app is back the way you found it.`);
   process.exitCode = 1;
 } finally {
   if (!opts.flags.has('--keep-frames')) rmSync(tmp, { recursive: true, force: true });

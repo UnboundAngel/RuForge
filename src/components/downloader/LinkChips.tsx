@@ -60,6 +60,7 @@ export function DownloaderUrlChip({
   onPasteFromClipboard,
   onCopy,
   onClear,
+  clearLabel = "Clear link",
   audioWarning = false,
 }: {
   url: string;
@@ -68,6 +69,7 @@ export function DownloaderUrlChip({
   onPasteFromClipboard: () => void | Promise<void>;
   onCopy: () => void | Promise<void>;
   onClear: () => void;
+  clearLabel?: string;
   audioWarning?: boolean;
 }) {
   const [hovered, setHovered] = useState(false);
@@ -112,8 +114,8 @@ export function DownloaderUrlChip({
             e.stopPropagation();
             onClear();
           }}
-          aria-label="Clear link"
-          data-tooltip="Clear link"
+          aria-label={clearLabel}
+          data-tooltip={clearLabel}
           className={CLEAR_BUTTON}
         >
           <X size={12} strokeWidth={2.5} />

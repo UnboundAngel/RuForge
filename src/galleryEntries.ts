@@ -1,13 +1,11 @@
 import { downloadJobDisplayFileSizeBytes } from "./downloadJobFileSizes";
 import type { DownloadJob } from "./downloadQueue";
 import { mediaPathsMatch } from "./lib/mediaPathMatch";
+import { pathBaseName } from "./lib/pathKey";
+import { sourceFromUrl } from "./lib/tagRuleMatch";
 import type { GalleryEntry, MediaFile, PlaylistCollection, SingleMediaEntry } from "./types";
 import { extractYouTubeVideoId } from "./youtubeUrl";
 
-function pathBasename(path: string): string {
-  const parts = path.split(/[/\\]/);
-  return parts[parts.length - 1] || path;
-}
 
 export function removePathFromGalleryEntries(
   entries: GalleryEntry[],
@@ -89,7 +87,7 @@ export function mediaFileFromDownloadFinish(
   const url = (sourceUrl ?? job?.url ?? "").trim() || null;
   const meta = job?.metadata;
   const title = (job?.title ?? meta?.title ?? "").trim();
-  const base = pathBasename(path);
+  const base = pathBaseName(path) || path;
   const audioOnly = job?.options?.audioOnly === true;
   const size =
     (meta ? downloadJobDisplayFileSizeBytes(meta, audioOnly) : null) ??
@@ -108,6 +106,7 @@ export function mediaFileFromDownloadFinish(
     chapters: null,
     downloadMetadataHint: null,
     sourceUrl: url,
+    source: sourceFromUrl(url),
     sourceId: url ? extractYouTubeVideoId(url) : null,
     playlistIndex: job?.options?.playlistIndex ?? null,
     artist: meta?.uploader ?? meta?.channel ?? null,

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { loadPersistedDownloadJobs, type DownloadJob } from "./downloadQueue";
+import type { DownloadJob } from "./downloadQueue";
+import { loadPersistedDownloadJobs } from "./downloadQueuePersist";
 
 const job = (over: Partial<DownloadJob>): DownloadJob =>
   ({

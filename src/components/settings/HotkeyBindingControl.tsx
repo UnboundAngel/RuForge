@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { create } from "zustand";
 import { Plus, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import "@/styles/hotkey-control.css";
+import { useHotkeyRecorder, type RecordTarget } from "./hotkeyRecorder";
+import { MOUSE_DOUBLE_CLICK, MOUSE_DRAG, MOUSE_HOLD, MOUSE_RIGHT_CLICK, MOUSE_SCROLL } from "./hotkeyMouseTokens";
 import {
   chordFitsScope,
   chordFromEvent,
@@ -26,41 +27,9 @@ import {
   hotkeyActionLabel,
   resetHotkey,
   restoreHotkeyOverrides,
-  setHotkeyRecording,
   snapshotHotkeyOverrides,
   useHotkeyOverrides,
 } from "@/hooks/useHotkeys";
-
-type RecordTarget = { id: HotkeyActionId; slot: number };
-
-/** One row records at a time; starting another cancels the first. */
-const useHotkeyRecorder = create<{
-  target: RecordTarget | null;
-  start: (t: RecordTarget) => void;
-  stop: () => void;
-}>((set) => ({
-  target: null,
-  start: (target) => {
-    setHotkeyRecording(true);
-    set({ target });
-  },
-  stop: () => {
-    setHotkeyRecording(false);
-    set({ target: null });
-  },
-}));
-
-/** Settings calls this on close and tab change so a half-finished record never leaves hotkeys muted. */
-export function stopHotkeyRecording(): void {
-  if (useHotkeyRecorder.getState().target) useHotkeyRecorder.getState().stop();
-}
-
-/** Keycap tokens for mouse gestures; pass them in `labels` like any key name. */
-export const MOUSE_SCROLL = "mouse:scroll";
-export const MOUSE_DRAG = "mouse:drag";
-export const MOUSE_DOUBLE_CLICK = "mouse:doubleClick";
-export const MOUSE_RIGHT_CLICK = "mouse:rightClick";
-export const MOUSE_HOLD = "mouse:hold";
 
 type MousePart = "wheel" | "left" | "right";
 

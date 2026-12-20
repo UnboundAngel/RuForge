@@ -3,7 +3,7 @@ import { m } from "motion/react";
 import { NavBar } from "../NavBar";
 import { SaveAllButton } from "../SaveAllButton";
 import { useLargeTitle } from "../useLargeTitle";
-import { enterUp, pageTransition } from "../../motion";
+import { CONTENT_ENTER, enterUp } from "../../motion";
 import { useOfflineState } from "../../offlineStore";
 import { isAudio, type Group } from "../../library";
 import type { CompanionItem, LibrarySection, LibrarySort } from "../../types";
@@ -48,7 +48,7 @@ function GroupsBody({ section, titleRef, items, sort, playsHere, onSort, onOpen 
         sortText={groups.length > 0 ? sortLabel(section, sort) : null}
         onSort={() => onSort(nextSort(section, sort))}
       />
-      <m.div {...enterUp} transition={pageTransition}>
+      <m.div {...enterUp} transition={CONTENT_ENTER}>
         {groups.length > 0 ? <GroupGrid groups={groups} order={sort} onOpen={onOpen} /> : <SectionEmpty section={section} />}
       </m.div>
     </>
@@ -85,7 +85,7 @@ function ItemsBody({ section, titleRef, items, sort, activeId, playsHere, onSort
         play={playable.length > 0 ? { label: context, onPlay: () => onPlay(playable[0]!, playable, context), onShuffle: () => onShuffle(playable, context) } : null}
         tools={<SaveAllButton items={saveFrom} label={saveLabel} className="ph-lib-saveall" />}
       />
-      <m.div {...enterUp} transition={pageTransition}>
+      <m.div {...enterUp} transition={CONTENT_ENTER}>
         {empty && section === "saved" ? <SavedEmpty songs={saveFrom} /> : null}
         {empty && section !== "saved" ? <SectionEmpty section={section} /> : null}
         <ItemList section={section} items={list} order={sort} activeId={activeId} playsHere={playsHere} onPlayItem={(item) => onPlay(item, playable, context)} />

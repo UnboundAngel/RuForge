@@ -1,5 +1,5 @@
 import { ListPlus } from "lucide-react";
-import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "@/components/music/musicMenuUi";
+import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
 import { MusicMenuFlyoutRow } from "@/components/music/musicMenuFlyout";
 import { VideoPlaylistPicker } from "./VideoPlaylistPicker";
 

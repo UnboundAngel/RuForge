@@ -4,14 +4,16 @@ import { listen } from "@tauri-apps/api/event";
 import { Loader2 } from "lucide-react";
 import { releasePlaybackBeforeDelete } from "../releasePlaybackBeforeDelete";
 import { bumpLocalImageGeneration } from "../lib/localImageSrc";
+import { deleteMediaErrorNotice } from "../lib/deleteMediaErrorNotice";
 import { OVERLAY_Z_CLASS } from "../lib/overlayZIndex";
 import { cn } from "../lib/utils";
 import { recordActivity } from "../lib/activityLog";
 import { isAudioOnlyPath } from "../mediaKind";
 import { useRuforgeStore } from "../store/ruforgeStore";
 import { youtubeUrlsMatch } from "../youtubeUrl";
-import { askConfirm } from "./ConfirmDialog";
-import { CLEANUP_HEADER_H, CleanupListHeader } from "./CleanupListRow";
+import { askConfirm } from "./confirmApi";
+import { CleanupListHeader } from "./CleanupListRow";
+import { CLEANUP_HEADER_H } from "./cleanupLayout";
 import { CleanupSection } from "./CleanupSection";
 import { cleanupGroupMeta } from "./cleanupCategoryStyle";
 import { CleanupUsageBar } from "./CleanupUsageBar";
@@ -45,6 +47,7 @@ export function AuthorizeCleanupModal() {
   const open = useRuforgeStore((s) => s.cleanupModalOpen);
   const close = useRuforgeStore((s) => s.closeAuthorizeCleanupModal);
   const entries = useRuforgeStore((s) => s.entries);
+  const internalVault = useRuforgeStore((s) => s.internalVault);
   const libraryLoading = useRuforgeStore((s) => s.galleryLoading);
   const limitGB = useRuforgeStore((s) => s.settings.storageLimitGB);
   const storageStats = useRuforgeStore((s) => s.storageStats);
@@ -78,8 +81,8 @@ export function AuthorizeCleanupModal() {
   if (open) listedEntriesRef.current = entries;
   const listedEntries = listedEntriesRef.current;
   const candidates = useMemo(
-    () => (listedEntries ? buildCleanupCandidates(listedEntries, LIST_MODE) : []),
-    [listedEntries],
+    () => (listedEntries ? buildCleanupCandidates(listedEntries, LIST_MODE, internalVault) : []),
+    [listedEntries, internalVault],
   );
   const [sort, setSort] = useState<CleanupSort | null>(null);
   const groups = useMemo(
@@ -230,13 +233,9 @@ export function AuthorizeCleanupModal() {
       }
     } catch (e) {
       console.error(e);
-      const msg = e instanceof Error ? e.message : String(e);
       if (isMounted.current) {
-        if (/os error 32|being used by another process/i.test(msg)) {
-          notify("Close the video before deleting it.", "warning");
-        } else {
-          notify("Cleanup failed.", "error");
-        }
+        const notice = deleteMediaErrorNotice(e, "remaining videos");
+        notify(notice.type === "warning" ? notice.message : "Cleanup failed.", notice.type);
       }
     } finally {
       deleteProgressUnlistenRef.current?.();

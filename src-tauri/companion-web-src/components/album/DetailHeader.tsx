@@ -24,7 +24,7 @@ export function DetailHeader({ group, albums, titleRef, onOpenArtist }: Props) {
   if (group.kind === "artist") {
     return (
       <header className="ph-hero">
-        <Art item={group.cover} className="ph-hero-img" iconSize={64} />
+        <Art item={group.cover} className="ph-hero-img" iconSize={64} size={1024} />
         <span className="ph-hero-scrim" aria-hidden />
         <div className="ph-hero-text">
           <h1 className="ph-hero-title" ref={titleRef}>{group.title}</h1>

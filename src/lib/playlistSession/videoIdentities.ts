@@ -1,14 +1,14 @@
 import { isAudioOnlyPath } from "../../mediaKind";
 import type { GalleryEntry, MediaFile } from "../../types";
 import {
-  collectMediaIndex,
   loadVirtualPlaylistRecords,
   saveVirtualPlaylistRecords,
   type VirtualPlaylistRecord,
 } from "../../virtualPlaylists";
+import { collectMediaIndex } from "../../virtualPlaylistsMerge";
 import { videoItemKey, videoKeyCanRelocate } from "./itemKey";
+import { pathKey } from "@/lib/pathKey";
 
-const pathKey = (path: string) => path.replace(/\//g, "\\").toLowerCase();
 
 /** Video playlists only: stamps each item whose file is in the library with its identity key. */
 export function stampVideoIdentities(

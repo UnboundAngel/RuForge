@@ -77,6 +77,12 @@ export function GlanceHost(): null {
   return null;
 }
 
+export function revealAllGames(): void {}
+
+export function GamesTileArt(props: { fallback: ReactNode }): ReactNode {
+  return props.fallback;
+}
+
 export function GamesSettingsSection(): null {
   return null;
 }

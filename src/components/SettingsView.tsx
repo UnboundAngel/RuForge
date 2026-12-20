@@ -18,9 +18,9 @@ import { DownloadsTab } from "./settings/tabs/DownloadsTab";
 import { PlaybackTab } from "./settings/tabs/PlaybackTab";
 import { AppearanceTab } from "./settings/tabs/AppearanceTab";
 import { AdvancedTab } from "./settings/tabs/AdvancedTab";
-import { stopHotkeyRecording } from "./settings/HotkeyBindingControl";
+import { stopHotkeyRecording } from "./settings/hotkeyRecorder";
 import { OVERLAY_Z_CLASS } from "../lib/overlayZIndex";
-import { motionDuration, overlayFadeTransition, overlayPanelTransition } from "../lib/overlayMotion";
+import { exitTransition, motionDuration, overlayFadeTransition, overlayPanelTransition } from "../lib/overlayMotion";
 import { PageSwap } from "./motion/PageSwap";
 import { SettingsHeader, type SettingsNavGroup } from "./settings/SettingsHeader";
 import "@/styles/settings-dialog.css";
@@ -189,7 +189,7 @@ export const SettingsView: React.FC<{
       role="presentation"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+      exit={{ opacity: 0, transition: exitTransition(reduceMotion, overlayFadeTransition) }}
       transition={motionDuration(reduceMotion, overlayFadeTransition)}
       onAnimationComplete={() => setSettingsDismissReady(true)}
     >
@@ -205,7 +205,7 @@ export const SettingsView: React.FC<{
         aria-labelledby="rf-settings-dialog-title"
         initial={{ opacity: 0, y: 12, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 8, scale: 0.98 }}
+        exit={{ opacity: 0, y: 8, scale: 0.98, transition: exitTransition(reduceMotion, overlayPanelTransition) }}
         transition={motionDuration(reduceMotion, overlayPanelTransition)}
         className="rf-settings-dialog relative flex w-full max-w-[56rem] flex-col overflow-hidden rounded-[24px] bg-[color:var(--rf-set-rim)] shadow-dialog"
         onClick={(e) => e.stopPropagation()}

@@ -17,15 +17,8 @@ import {
 import { localImageSrc } from "@/lib/localImageSrc";
 import { getPlaybackThumbnailBar } from "@/playbackStorage";
 import { formatDuration } from "@/components/downloader/downloaderFormat";
-import {
-  MUSIC_MENU_ICON_SIZE,
-  MUSIC_MENU_TONES,
-  MusicFloatingMenu,
-  MusicMenuRow,
-  MusicMenuSection,
-  menuAnchorPoint,
-  type MenuAt,
-} from "@/components/music/musicMenuUi";
+import { MusicFloatingMenu, MusicMenuRow, MusicMenuSection, menuAnchorPoint, type MenuAt } from "@/components/music/musicMenuUi";
+import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
 import { OVERLAY_EASE } from "@/lib/overlayMotion";
 import { PlaylistRowMeta } from "./PlaylistRowMeta";
 import { formatAge, formatViewCount } from "@/components/library/youtubeFeed";

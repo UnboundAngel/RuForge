@@ -12,7 +12,8 @@ import { cn } from "@/lib/utils";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { useHotkeyLabel } from "@/hooks/useHotkeys";
 import { extractYouTubeVideoId } from "@/youtubeUrl";
-import { ToolsInstallRing, ToolsRailIcon, useToolsRailTooltip } from "./ToolsInstallRing";
+import { ToolsInstallRing, ToolsRailIcon } from "./ToolsInstallRing";
+import { railQueueMode, useToolsRailTooltip } from "./downloaderState";
 import { newestPendingArrival, useLibraryArrivals } from "@/components/library/libraryArrivals";
 import {
   isPlaylistRunJob,
@@ -21,6 +22,7 @@ import {
   usePlaylistArrivals,
 } from "@/lib/playlistFlyTargets";
 import { DownloadThumbStack } from "./DownloadThumbStack";
+import { RailQueueBadge } from "./RailQueueBadge";
 import { usePlaylistArrivalLanding } from "./usePlaylistArrivalLanding";
 
 const SIZE = 40;
@@ -128,71 +130,67 @@ export function VideoDownloadRailButton({
   const r = (SIZE - STROKE) / 2 - 1;
   const c = 2 * Math.PI * r;
   const dash = indeterminate ? c * 0.28 : (pct / 100) * c;
-  const count = stacked
-    ? activeJobs.length + pendingPlaylist.length
-    : waiting
-      ? waiting.count
-      : activeJobs.length;
+  // Matches the Videos stat in Queued downloads; finished videos count only once nothing is left to download.
+  const count = activeJobs.length || (stacked ? pendingPlaylist.length : (waiting?.count ?? 0));
 
   if (showChip) {
     return (
-      <button
-        type="button"
-        data-rail-tab="downloader"
-        data-tooltip="Expand downloads"
-        data-tooltip-side="right"
-        data-tooltip-shortcut={downloadKey}
-        onClick={onToggle}
-        disabled={disabled}
-        aria-label={`${title}. Expand preview.`}
-        className="group/rail relative flex h-[var(--rf-rail-btn)] w-[var(--rf-rail-btn)] items-center justify-center rounded-xl text-[color:var(--accent)]"
-      >
-        {stacked && stackSrcs.length > 0 ? (
-          <DownloadThumbStack srcs={stackSrcs} size={THUMB} count={count} />
-        ) : (
-        <span
-          className="relative flex items-center justify-center overflow-hidden rounded-full bg-[color:var(--rf-surface-deep)]"
-          style={{ width: THUMB, height: THUMB }}
+      <div className="relative">
+        <button
+          type="button"
+          data-rail-tab="downloader"
+          data-tip-anchor="downloads"
+          data-tooltip="Expand downloads"
+          data-tooltip-side="right"
+          data-tooltip-shortcut={downloadKey}
+          onClick={onToggle}
+          disabled={disabled}
+          aria-label={`${title}. Expand preview.`}
+          className="group/rail relative flex h-[var(--rf-rail-btn)] w-[var(--rf-rail-btn)] items-center justify-center rounded-xl text-[color:var(--accent)]"
         >
-          {thumbnail ? (
-            <img src={thumbnail} alt="" className="h-full w-full object-cover" />
+          {stacked && stackSrcs.length > 0 ? (
+            <DownloadThumbStack srcs={stackSrcs} size={THUMB} />
           ) : (
-            <Download size={14} className="text-stone-400" />
-          )}
-          {count > 1 ? (
-            <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-[9px] font-bold tabular-nums text-white">
-              {count > 99 ? "99+" : count}
+            <span
+              className="relative flex items-center justify-center overflow-hidden rounded-full bg-[color:var(--rf-surface-deep)]"
+              style={{ width: THUMB, height: THUMB }}
+            >
+              {thumbnail ? (
+                <img src={thumbnail} alt="" className="h-full w-full object-cover" />
+              ) : (
+                <Download size={14} className="text-stone-400" />
+              )}
             </span>
-          ) : null}
-        </span>
-        )}
-        <svg
-          width={SIZE}
-          height={SIZE}
-          className="pointer-events-none absolute -rotate-90"
-          aria-hidden
-        >
-          <circle
-            cx={SIZE / 2}
-            cy={SIZE / 2}
-            r={r}
-            fill="none"
-            stroke="rgb(255 255 255 / 0.12)"
-            strokeWidth={STROKE}
-          />
-          <circle
-            cx={SIZE / 2}
-            cy={SIZE / 2}
-            r={r}
-            fill="none"
-            stroke="var(--accent)"
-            strokeWidth={STROKE}
-            strokeLinecap="round"
-            strokeDasharray={`${dash} ${c}`}
-            className={indeterminate ? "origin-center animate-spin" : undefined}
-          />
-        </svg>
-      </button>
+          )}
+          <svg
+            width={SIZE}
+            height={SIZE}
+            className="pointer-events-none absolute -rotate-90"
+            aria-hidden
+          >
+            <circle
+              cx={SIZE / 2}
+              cy={SIZE / 2}
+              r={r}
+              fill="none"
+              stroke="rgb(255 255 255 / 0.12)"
+              strokeWidth={STROKE}
+            />
+            <circle
+              cx={SIZE / 2}
+              cy={SIZE / 2}
+              r={r}
+              fill="none"
+              stroke="var(--accent)"
+              strokeWidth={STROKE}
+              strokeLinecap="round"
+              strokeDasharray={`${dash} ${c}`}
+              className={indeterminate ? "origin-center animate-spin" : undefined}
+            />
+          </svg>
+        </button>
+        <RailQueueBadge count={count} mode={railQueueMode(activeJobs, celebrating != null)} />
+      </div>
     );
   }
 
@@ -200,6 +198,7 @@ export function VideoDownloadRailButton({
     <button
       type="button"
       data-rail-tab="downloader"
+      data-tip-anchor="downloads"
       data-tooltip={toolsTooltip ?? "Download"}
       data-tooltip-side="right"
       data-tooltip-shortcut={toolsTooltip ? undefined : downloadKey}

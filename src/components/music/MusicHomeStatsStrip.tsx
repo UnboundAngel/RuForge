@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useIntervalTick } from "@/hooks/useIntervalTick";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import {
   useListenSnapshotReady,
@@ -19,12 +20,7 @@ export function MusicHomeStatsStrip({ onSeeAll }: Props) {
   const playingPath = useRuforgeStore((s) => s.playingFile?.path);
   const listenReady = useListenSnapshotReady();
   const listenRevision = useListenSnapshotRevision();
-  const [tick, setTick] = useState(0);
-
-  useEffect(() => {
-    const id = window.setInterval(() => setTick((t) => t + 1), 15000);
-    return () => window.clearInterval(id);
-  }, []);
+  const tick = useIntervalTick(15000);
 
   const { topTracks, topArtists, totalLabel } = useMemo(() => {
     void tick;

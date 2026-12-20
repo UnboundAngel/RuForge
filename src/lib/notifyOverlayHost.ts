@@ -1,11 +1,8 @@
-import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { Webview } from "@tauri-apps/api/webview";
-import { getCurrentWindow, LogicalPosition, LogicalSize } from "@tauri-apps/api/window";
+import { LogicalPosition, LogicalSize } from "@tauri-apps/api/window";
 
 import { debugLog } from "@/debug/debugLog";
-import { MUSIC_EXPLORE_WEBVIEW_LABEL } from "@/explorerProfileScript";
-import { EMBEDDED_EXPLORER_WEBVIEW_LABEL } from "@/explorerWebviewLifecycle";
 import {
   NOTIFY_OVERLAY_ACTION_EVENT,
   NOTIFY_OVERLAY_CLOSE_EVENT,
@@ -22,6 +19,7 @@ import {
   type NotifyOverlayState,
 } from "@/lib/notifyOverlayEvents";
 import { NOTIFY_PANEL_EXIT_MS } from "@/lib/overlayMotion";
+import { overlayWebview } from "@/lib/overlayWebview";
 import { listenPrivateQueue, postPrivateState } from "@/lib/privateMailbox";
 import { activeRadialNavSurface } from "@/lib/radialNavOverlayHost";
 
@@ -32,17 +30,21 @@ export type NotifyOverlayShowResult = "shown" | "superseded" | "unavailable";
 
 type Handlers = { onAction: (action: NotifyOverlayAction) => void; onClose: () => void };
 
-const SURFACE_LABELS = [EMBEDDED_EXPLORER_WEBVIEW_LABEL, MUSIC_EXPLORE_WEBVIEW_LABEL];
 const OVERLAY_TARGET = { kind: "Webview", label: NOTIFY_OVERLAY_LABEL } as const;
 const WIDTH = NOTIFY_OVERLAY_PANEL_WIDTH + NOTIFY_OVERLAY_SHADOW_PAD * 2;
 /** Blur closes the overlay a beat before the bell's click lands; that click must not reopen it. */
 const BELL_REOPEN_GUARD_MS = 250;
 
-let overlay: Webview | null = null;
-// Child webviews stack in creation order, so the overlay only covers surfaces that existed before it.
-let stackedAbove = new Set<string>();
-let pendingEnsure: Promise<Webview | null> | null = null;
 let overlayReady = false;
+const host = overlayWebview({
+  label: NOTIFY_OVERLAY_LABEL,
+  query: NOTIFY_OVERLAY_QUERY,
+  side: WIDTH,
+  logCategory: "explorer.webview",
+  setReady: (ready) => {
+    overlayReady = ready;
+  },
+});
 let lastState: NotifyOverlayState | null = null;
 let visible = false;
 let visibilitySeq = 0;
@@ -73,7 +75,7 @@ function installListeners(): void {
   });
   void listen<NotifyOverlaySize>(NOTIFY_OVERLAY_SIZE_EVENT, (e) => {
     panelHeight = e.payload.height;
-    if (visible) void overlay?.setSize(sizeFor(panelHeight)).catch(() => {});
+    if (visible) void host.current()?.setSize(sizeFor(panelHeight)).catch(() => {});
   });
   void listen<NotifyOverlayClose>(NOTIFY_OVERLAY_CLOSE_EVENT, (e) => {
     if (!visible) return;
@@ -85,75 +87,10 @@ function installListeners(): void {
   });
 }
 
-async function liveSurfaceLabels(): Promise<string[]> {
-  const found = await Promise.all(
-    SURFACE_LABELS.map(async (label) =>
-      (await Webview.getByLabel(label).catch(() => null)) ? label : null,
-    ),
-  );
-  return found.filter((label): label is string => label !== null);
-}
-
-async function createOverlay(): Promise<Webview> {
-  const additionalBrowserArgs = await invoke<string | null>(
-    "get_hardware_acceleration_browser_args",
-  ).catch(() => null);
-  return new Promise((resolve, reject) => {
-    const webview = new Webview(getCurrentWindow(), NOTIFY_OVERLAY_LABEL, {
-      url: `index.html?rfWindow=${NOTIFY_OVERLAY_QUERY}`,
-      x: -WIDTH * 2,
-      y: -WIDTH * 2,
-      width: WIDTH,
-      height: WIDTH,
-      transparent: true,
-      focus: false,
-      ...(additionalBrowserArgs ? { additionalBrowserArgs } : {}),
-    });
-    // Only one of these fires; drop the other so each recreation does not strand a listener.
-    const onCreated = webview.once("tauri://created", () => {
-      void onError.then((un) => un());
-      void webview.hide().catch(() => {});
-      resolve(webview);
-    });
-    const onError = webview.once("tauri://error", (e) => {
-      void onCreated.then((un) => un());
-      reject(e.payload);
-    });
-  });
-}
-
 /** Create the overlay, or recreate it when a YouTube webview was created after it. */
 export function ensureNotifyOverlay(): Promise<Webview | null> {
   installListeners();
-  if (pendingEnsure) return pendingEnsure;
-  pendingEnsure = (async () => {
-    try {
-      const surfaces = await liveSurfaceLabels();
-      const existing =
-        overlay ?? (await Webview.getByLabel(NOTIFY_OVERLAY_LABEL).catch(() => null));
-      if (existing) {
-        if (!overlay) {
-          overlay = existing;
-          overlayReady = true;
-          stackedAbove = new Set(surfaces);
-        }
-        if (surfaces.every((label) => stackedAbove.has(label))) return existing;
-        overlay = null;
-        overlayReady = false;
-        await existing.close().catch(() => {});
-      }
-      const created = await createOverlay();
-      overlay = created;
-      stackedAbove = new Set(surfaces);
-      return created;
-    } catch (e) {
-      debugLog("explorer.webview", "warn", "notify overlay webview unavailable", e);
-      return null;
-    } finally {
-      pendingEnsure = null;
-    }
-  })();
-  return pendingEnsure;
+  return host.ensure();
 }
 
 function sendState(state: NotifyOverlayState): void {
@@ -197,8 +134,9 @@ export async function showNotifyOverlay(
 }
 
 export async function moveNotifyOverlay(anchor: NotifyOverlayAnchor): Promise<void> {
-  if (!visible || !overlay) return;
-  await overlay.setPosition(positionFor(anchor)).catch(() => {});
+  const webview = host.current();
+  if (!visible || !webview) return;
+  await webview.setPosition(positionFor(anchor)).catch(() => {});
 }
 
 /** `restoreFocus` hands keyboard focus back to the YouTube page unless the user already clicked elsewhere. */
@@ -207,7 +145,7 @@ export async function hideNotifyOverlay(restoreFocus: boolean): Promise<void> {
   const wasVisible = visible;
   visible = false;
   if (lastState?.open) pushNotifyOverlayState({ ...lastState, open: false });
-  const webview = overlay;
+  const webview = host.current();
   if (!webview || !wasVisible) return;
   await new Promise((resolve) => window.setTimeout(resolve, NOTIFY_PANEL_EXIT_MS));
   if (seq !== visibilitySeq) return;

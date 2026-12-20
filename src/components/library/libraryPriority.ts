@@ -1,8 +1,10 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { create } from "zustand";
+import { keepAcrossHmr } from "@/store/keepAcrossHmr";
 import { isVideoWatched, playbackPosKey, readFurthestPlaybackSec } from "@/playbackStorage";
 import { useRuforgeStore } from "@/store/ruforgeStore";
+import { mediaPathKey } from "@/lib/mediaPathMatch";
 import type { GalleryEntry, MediaFile } from "@/types";
 
 type PriorityPayload = { ready: boolean; complete: boolean; entries: GalleryEntry[] };
@@ -14,7 +16,7 @@ type PriorityState = { files: MediaFile[] };
  * and the videos left half watched). Kept out of the main `entries` so cleanup, backfills and
  * playlist sync never see a partial library.
  */
-export const useLibraryPriority = create<PriorityState>(() => ({ files: [] }));
+export const useLibraryPriority = keepAcrossHmr(import.meta.hot, () => create<PriorityState>(() => ({ files: [] })));
 
 const IN_PROGRESS_HINT_CAP = 24;
 const POS_PREFIX = playbackPosKey("");
@@ -44,7 +46,7 @@ async function pull(): Promise<void> {
   const files: MediaFile[] = [];
   for (const entry of res.entries) {
     for (const file of entry.kind === "media" ? [entry] : entry.items) {
-      const key = file.path.toLowerCase();
+      const key = mediaPathKey(file.path);
       if (seen.has(key)) continue;
       seen.add(key);
       files.push(file);

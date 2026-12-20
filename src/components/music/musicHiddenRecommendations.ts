@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { keepAcrossHmr } from "@/store/keepAcrossHmr";
 import { bestCoverPath } from "@/mediaKind";
 import { artistKeyFromFile, rawArtistFromFile, primaryArtist } from "./musicArtist";
 import { fileSongKey, fileVideoId, outsideSongKey } from "./musicOutsideRecommend";
@@ -49,8 +50,11 @@ function save(state: HiddenState): void {
   }
 }
 
-export const useHiddenRecommendations = create<HiddenState>(() => load());
-useHiddenRecommendations.subscribe(save);
+export const useHiddenRecommendations = keepAcrossHmr(import.meta.hot, () => {
+  const store = create<HiddenState>(() => load());
+  store.subscribe(save);
+  return store;
+});
 
 /** A title-only key would hide every cover of a song, so it only counts with an artist. */
 function usableSongKey(key: string): string | null {

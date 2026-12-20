@@ -1,314 +1,41 @@
-import { useState, useCallback, useEffect, useRef } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { invoke } from "@tauri-apps/api/core";
+import { useState, useCallback, useEffect } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { localImageSrc } from "@/lib/localImageSrc";
-import { listen } from "@tauri-apps/api/event";
-import { getCurrentWindow, LogicalPosition, LogicalSize } from "@tauri-apps/api/window";
-import { appDataDir, join } from "@tauri-apps/api/path";
-import { Webview } from "@tauri-apps/api/webview";
-import { MusicNav } from "./MusicNav";
-import { MusicHomeView } from "./MusicHomeView";
-import { MusicExploreView } from "./MusicExploreView";
-import { MusicLibraryView } from "./MusicLibraryView";
-import { MusicArtistView } from "./MusicArtistView";
-import { MusicAlbumView } from "./MusicAlbumView";
-import { MusicLikedView } from "./MusicLikedView";
-import { MusicPlaylistView } from "./MusicPlaylistView";
-import { LibrarySidebar } from "./library-sidebar/LibrarySidebar";
 import { MusicTopBar } from "./MusicTopBar";
-import { musicQueueSource, type MusicQueueSource } from "./musicQueueSource";
-import { MusicTrackView } from "./MusicTrackView";
-import { MusicProfileView } from "./MusicProfileView";
-import { MusicProfileSubpage } from "./MusicProfileSubpage";
 import { MusicExploreBottomBar } from "./MusicExploreBottomBar";
-import { MusicNavBackCell } from "./MusicNavBackCell";
-import { MusicExploreDownloadPanel } from "./MusicExploreDownloadPanel";
-import { ExploreDownloadDockChip } from "./MusicExploreDownloadCollapsed";
-import { useStoreDownloadCelebrations } from "@/hooks/useMusicDownloadCelebrations";
-import { NowPlayingBar } from "./NowPlayingBar";
-import { MusicLyricsView } from "./MusicLyricsView";
-import { MusicStorageStrip } from "./MusicStorageStrip";
-import { readLyrics, sidecarHasLyrics } from "@/lib/lyrics";
-import { useMainAudioCurrentTime, useMainAudioPlayback } from "@/playback/mainAudioPlaybackContext";
+import { useMainAudioPlayback } from "@/playback/mainAudioPlaybackContext";
 import { AudioHeroStage } from "@/components/player/AudioHeroStage";
-import { ExpandedTrackMeta } from "./ExpandedTrackMeta";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { bestCoverPath } from "@/mediaKind";
-import { type IslandSkipDir } from "@/components/island/islandSkipMotion";
-import { useMusicDetailSwapKey } from "./useMusicDetailSwapKey";
-import { takeIslandSkipDirForHero } from "@/lib/islandSkipDirection";
-import {
-  ensureEmbeddedExplorerWebview,
-  EXPLORER_PAUSE_MEDIA_SCRIPT,
-  explorerForceNavigateScript,
-  getEmbeddedExplorerWebview,
-  MUSIC_EXPLORE_RELOAD_IN_PLACE_SCRIPT,
-} from "@/explorerWebviewLifecycle";
-import {
-  youtubeMusicSearchUrl,
-  classifyMusicExploreUrl,
-  isYouTubeVideoId,
-} from "@/youtubeUrl";
-import { enqueuePastedExploreWatch } from "@/lib/enqueuePastedExploreWatch";
-import {
-  MUSIC_EXPLORE_INIT_SCRIPT,
-  MUSIC_EXPLORE_NOW_PLAYING_EVENT,
-  MUSIC_EXPLORE_NOW_PLAYING_INSTALL,
-  MUSIC_EXPLORE_PAGE_CONTEXT_EVENT,
-  MUSIC_EXPLORE_PAGE_CONTEXT_INSTALL,
-  MUSIC_EXPLORE_PROFILE_PROBE_SCRIPT,
-  MUSIC_EXPLORE_WEBVIEW_LABEL,
-} from "@/explorerProfileScript";
-import {
-  classifyMusicExplorePageFromUrl,
-  mergeMusicExplorePageContext,
-  resolveExplorePanelUrl,
-  type MusicExplorePageContext,
-  type MusicExplorePageContextPayload,
-} from "@/lib/musicExplorePageContext";
-import {
-  cancelAllMusicExploreAutoSave,
-  musicExploreWatchUrl,
-  noteMusicExploreJobRemoved,
-  runMusicExploreAutoSave,
-  scheduleMusicExploreAutoSave,
-  shouldMusicExploreAutoSave,
-} from "@/lib/musicExploreAutoSave";
-import { musicExploreAutoSaveQueue } from "@/lib/musicExploreAutoSaveQueue";
-import {
-  readExplorerHostBounds,
-  explorerBoundsEqual,
-  insetExplorerBoundsForRoundedWindow,
-  createExplorerBoundsRafScheduler,
-  runExplorerLayoutTransitionFollowUp,
-  type ExplorerBounds,
-} from "@/explorerBoundsSync";
-import { useMainWindowMaximized } from "@/hooks/useMainWindowMaximized";
-import type { MediaFile } from "@/types";
+import { youtubeMusicSearchUrl } from "@/youtubeUrl";
+import { MUSIC_EXPLORE_WEBVIEW_LABEL } from "@/explorerProfileScript";
 import { cn } from "@/lib/utils";
-import { MusicRightPanel, MusicRightPanelMini, type RightPanelTab } from "./MusicRightPanel";
+import { MusicRightPanel, MusicRightPanelMini } from "./MusicRightPanel";
 import { MusicTooltipLayer } from "@/components/ui/TooltipLayer";
-import {
-  MusicExpandedContextMenu,
-  type MusicExpandedContextMenuState,
-} from "./MusicExpandedContextMenu";
-import { useSponsorBlockPlayback } from "@/hooks/useSponsorBlockPlayback";
+import { MusicExpandedContextMenu } from "./MusicExpandedContextMenu";
 import type { SponsorBlockSegment } from "@/sponsorBlock";
-import { getRecentHistory, type PlayHistoryEntry } from "./musicPlayHistory";
-import { importLegacyListenDataIfNeeded } from "@/lib/musicListenLegacyImport";
-import { refreshListenIntegrity } from "@/lib/musicListenIntegrity";
-import { refreshListenSnapshot } from "@/lib/musicListenSnapshot";
-import { readMusicMeta, ensureMusicMeta, type MusicMetaSidecar } from "@/lib/musicMeta";
-import { flattenGalleryScanToMediaFiles } from "@/galleryScan";
-import { isAudioOnlyPath } from "@/mediaKind";
-import { formatListenDuration } from "./musicListenStats";
-import { primaryArtist } from "./musicArtist";
-import { musicTrackIdentityKey } from "./musicShelfDedup";
-import { setPendingListenEndReason } from "@/lib/musicListenSession";
 import { readMusicOnlySkip, writeMusicOnlySkip } from "./musicOnlySkipStorage";
-import { readNavCollapsed, readRightPanelPref, writeNavCollapsed, writeRightPanelPref } from "./musicPanelStorage";
-import { debugLog } from "@/debug/debugLog";
+import { readNavCollapsed, writeNavCollapsed } from "./musicPanelStorage";
 import { PendingPlaylistAddsResolver } from "./useMusicOutsideRecommendations";
 import { MusicPlaylistImport } from "./MusicPlaylistImport";
-import {
-  onYoutubeAuthSurfaceEnter,
-  onYoutubeAuthSurfaceLeave,
-} from "@/lib/youtubeAuthSurface";
-import { profileNeedsIdentityProbe } from "@/lib/youtubeProfileSession";
-import { matchHotkeyEvent } from "@/hooks/useHotkeys";
-import { useMusicAddToLastHotkey } from "./useMusicAddToLastHotkey";
-import {
-  ensureRadialNavOverlay,
-  setRadialNavSurfaceActive,
-} from "@/lib/radialNavOverlayHost";
-import {
-  profileNeedsAvatarProbe,
-  runMusicExploreProfileProbe,
-} from "@/lib/youtubeProfileProbeRunner";
-
-const MUSIC_EXPLORE_URL = "https://music.youtube.com";
-
-/** Emitted by the music webview on every navigation; carries the new URL. */
-const MUSIC_EXPLORE_URL_EVENT = "music-explore-url";
-
-function logMusicExploreNavigation(
-  source: string,
-  detail: Record<string, unknown>,
-): void {
-  debugLog("music.explore-nav", "info", source, detail);
-}
-
-const sidebarEase = [0.4, 0, 0.2, 1] as const;
-const MUSIC_SHELL_HOTKEYS = ["music.toggleNav", "music.newPlaylist", "music.goHome", "music.goExplore", "music.goLibrary"] as const;
-
-const SIDEBAR_FULL = "var(--music-sidebar-width)";
-const SIDEBAR_COLLAPSED = "var(--music-library-collapsed-width)";
-
-type ExpandedOverlayProps = {
-  coverSrc: string | null;
-  audioEl: HTMLAudioElement | null;
-  isPaused: boolean;
-  isMuted: boolean;
-  skipDir: IslandSkipDir;
-  lyricsOpen: boolean;
-  onSeek: (seconds: number) => void;
-  onTogglePlay: () => void;
-  onLyricsAvailabilityChange?: (available: boolean) => void;
-  onContextMenu?: (e: React.MouseEvent) => void;
-};
-
-function ExpandedOverlay({
-  coverSrc,
-  audioEl,
-  isPaused,
-  isMuted,
-  skipDir,
-  lyricsOpen,
-  onSeek,
-  onTogglePlay,
-  onLyricsAvailabilityChange,
-  onContextMenu,
-}: ExpandedOverlayProps) {
-  const playingFile = useRuforgeStore((s) => s.playingFile);
-  const reduceMotion = useReducedMotion();
-  const trackKey = playingFile?.path ?? "";
-  const artist = playingFile?.artist ?? playingFile?.albumArtist
-    ?? (playingFile?.name.includes(" - ") ? playingFile.name.split(" - ")[0].trim() : "");
-
-  const surfaceTransition = reduceMotion
-    ? { duration: 0 }
-    : { duration: 0.2, ease: [0.4, 0, 0.2, 1] as const };
-
-  return (
-    <div
-      className="absolute inset-0 z-[2] overflow-hidden"
-      onContextMenu={(e) => {
-        e.preventDefault();
-        onContextMenu?.(e);
-      }}
-    >
-      <AnimatePresence mode="wait" initial={false}>
-        {lyricsOpen && playingFile ? (
-          <motion.div
-            key="lyrics"
-            className="absolute inset-0"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={surfaceTransition}
-          >
-            <MusicLyricsView
-              mediaPath={playingFile.path}
-              audioEl={audioEl}
-              title={playingFile.name}
-              artist={artist}
-              onSeek={onSeek}
-              onAvailabilityChange={onLyricsAvailabilityChange}
-            />
-          </motion.div>
-        ) : (
-          <motion.div
-            key="preview"
-            className="absolute inset-0"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={surfaceTransition}
-          >
-            <AudioHeroStage
-              coverSrc={coverSrc}
-              audioEl={audioEl}
-              connectKey={trackKey}
-              skipDir={skipDir}
-              isPaused={isPaused}
-              isMuted={isMuted}
-              layer="foreground"
-              onTogglePlay={onTogglePlay}
-            />
-            <div className="absolute bottom-6 left-0 right-0 z-20 px-6 max-w-lg mx-auto w-full overflow-hidden">
-              <ExpandedTrackMeta
-                trackKey={trackKey}
-                title={playingFile?.name ?? ""}
-                artist={artist}
-                album={playingFile?.album ?? null}
-                skipDir={skipDir}
-              />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-}
+import { nativeSurfaceProps } from "@/lib/tooltipOverlayHost";
+import { useNativeSurfaceCovered } from "@/lib/nativeSurfaceCover";
+import { ExpandedOverlay } from "./shell/ExpandedOverlay";
+import { MusicSponsorBlockSync } from "./shell/MusicSponsorBlockSync";
+import { MusicDetailSwitch } from "./shell/MusicDetailSwitch";
+import { MusicBottomDock } from "./shell/MusicBottomDock";
+import { MusicShellLeftColumn } from "./shell/MusicShellLeftColumn";
+import { useMusicExploreShellStateLog } from "./shell/musicExploreNav";
+import { useMusicExploreEvents } from "./shell/useMusicExploreEvents";
+import { useMusicExploreWebview } from "./shell/useMusicExploreWebview";
+import { useExplorePanelUrl, useMusicExplorePanel } from "./shell/useMusicExplorePanel";
+import { useHeroSkipDir, useMusicExpandedPlayer } from "./shell/useMusicExpandedPlayer";
+import { useMusicRightPanel } from "./shell/useMusicRightPanel";
+import { useMusicShellListenData } from "./shell/useMusicShellListenData";
+import { useMusicShellHotkeys } from "./shell/useMusicShellHotkeys";
+import { useMusicPlayHandlers } from "./shell/useMusicPlayHandlers";
 
 const NO_SB_SEGMENTS: SponsorBlockSegment[] = [];
-
-/**
- * SponsorBlock skipping follows the playhead, so it lives in its own component: the time ticks
- * re-render this instead of the whole shell. The shell only hears about segment changes.
- */
-function MusicSponsorBlockSync({
-  musicOnlySkip,
-  onSegments,
-}: {
-  musicOnlySkip: boolean;
-  onSegments: (segments: SponsorBlockSegment[]) => void;
-}) {
-  const playback = useMainAudioPlayback();
-  const currentTime = useMainAudioCurrentTime();
-  const playingFile = useRuforgeStore((s) => s.playingFile);
-  const settings = useRuforgeStore((s) => s.settings);
-  const bumpSponsorBlockStat = useRuforgeStore((s) => s.bumpSponsorBlockStat);
-  const sbOwnedByMusic =
-    !!playingFile && isAudioOnlyPath(playingFile.path);
-  const sbPlayback = useSponsorBlockPlayback({
-    file: playingFile ?? ({ path: "", sourceId: null } as unknown as MediaFile),
-    currentTime,
-    enabled: sbOwnedByMusic && settings.sponsorBlockEnabled,
-    settings,
-    seekTo: playback.seek,
-    onManualSkip: (cat) => bumpSponsorBlockStat(cat, "manualSkips"),
-    onAppearance: (cat) => bumpSponsorBlockStat(cat, "appearances"),
-    onDemoteUndo: (cat) => bumpSponsorBlockStat(cat, "undoSignals"),
-  });
-  const segments = sbPlayback.segments;
-
-  useEffect(() => {
-    onSegments(segments);
-  }, [segments, onSegments]);
-
-  // Music-only skip: auto-seek past music_offtopic segments when toggle is on.
-  // segments is empty until loaded for the current path (no stale cross-track seeks).
-  const musicOnlySkippedRef = useRef<Set<string>>(new Set());
-  useEffect(() => {
-    if (!musicOnlySkip) return;
-    if (!playingFile) return;
-    const primary = playback.audioEl;
-    const ct =
-      primary && Number.isFinite(primary.currentTime)
-        ? primary.currentTime
-        : currentTime;
-    for (const seg of segments) {
-      if (seg.category !== "music_offtopic") continue;
-      if (seg.actionType !== "skip") continue;
-      const [start, end] = seg.segment;
-      if (ct >= start && ct < end - 0.25) {
-        const key = seg.UUID || `${start}-${end}`;
-        if (musicOnlySkippedRef.current.has(key)) continue;
-        musicOnlySkippedRef.current.add(key);
-        playback.seek(end);
-        return;
-      }
-    }
-  }, [musicOnlySkip, currentTime, playback.audioEl, segments, playingFile, playback.seek]);
-
-  // Reset music-only-skip seen-set when track changes
-  useEffect(() => {
-    musicOnlySkippedRef.current.clear();
-  }, [playingFile?.path]);
-
-  return null;
-}
 
 export function MusicShell({
   nativeSurfacesReady = true,
@@ -318,46 +45,19 @@ export function MusicShell({
   /** App UI (Settings) sits over Music: hide the native webview without pausing it. */
   nativeSurfacesCovered?: boolean;
 }) {
-  const nativeSurfacesCoveredRef = useRef(nativeSurfacesCovered);
-  nativeSurfacesCoveredRef.current = nativeSurfacesCovered;
-  const isMainMaximized = useMainWindowMaximized();
   const activeView = useRuforgeStore((s) => s.musicView);
   const setMusicView = useRuforgeStore((s) => s.setMusicView);
-  const [playerExpanded, setPlayerExpanded] = useState(false);
-  const [lyricsOpen, setLyricsOpen] = useState(false);
-  const [lyricsAvailable, setLyricsAvailable] = useState(false);
-  const [expandedMenu, setExpandedMenu] = useState<MusicExpandedContextMenuState | null>(null);
+  const cycleNavMode = useRuforgeStore((s) => s.cycleNavMode);
+  const musicDetail = useRuforgeStore((s) => s.musicDetail);
+  const playingFile = useRuforgeStore((s) => s.playingFile);
+  const isMuted = useRuforgeStore((s) => s.isMuted);
+  const ensureGalleryOnViewMount = useRuforgeStore((s) => s.ensureGalleryOnViewMount);
+  const folderAudioPlaylist = useRuforgeStore((s) => s.folderAudioPlaylist);
+  const playback = useMainAudioPlayback();
+  const pageUiCoversSurface = useNativeSurfaceCovered();
   const [navCollapsed, setNavCollapsed] = useState(readNavCollapsed);
-  const [currentMusicExploreUrl, setCurrentMusicExploreUrl] = useState("");
-  const [musicExplorePageContext, setMusicExplorePageContext] = useState<MusicExplorePageContext>(
-    () => classifyMusicExplorePageFromUrl(""),
-  );
-  const [panelOpen, setPanelOpen] = useState(false);
-  const [panelMode, setPanelMode] = useState<"pick" | "paste">("pick");
-  const [pasteUrl, setPasteUrl] = useState("");
-  const [dockMinimized, setDockMinimized] = useState(false);
-  const [dockPanelSession, setDockPanelSession] = useState(false);
-
-  // Right panel state
-  const [rightPanelOpen, setRightPanelOpen] = useState(() => readRightPanelPref()?.open ?? false);
-  const [rightPanelTab, setRightPanelTab] = useState<RightPanelTab>(() => {
-    const tab = readRightPanelPref()?.tab ?? "queue";
-    return tab === "segments" ? "queue" : tab;
-  });
-  const [rightPanelMiniHintKey, setRightPanelMiniHintKey] = useState(0);
-  const prevRightPanelOpenRef = useRef(rightPanelOpen);
-  const prevPlayingPathForNpRef = useRef<string | null>(null);
-  const npUserMinimizedRef = useRef(false);
-  const rightPanelTabRef = useRef(rightPanelTab);
-  rightPanelTabRef.current = rightPanelTab;
   const [musicOnlySkip, setMusicOnlySkipState] = useState(() => readMusicOnlySkip());
-  const [historyEntries, setHistoryEntries] = useState<PlayHistoryEntry[]>(() => getRecentHistory());
-  const [activeTrackMeta, setActiveTrackMeta] = useState<MusicMetaSidecar | null>(null);
-  const [activeTrackStats, setActiveTrackStats] = useState<{
-    plays: number;
-    lastPlayed: string;
-    listenTime: string;
-  } | null>(null);
+  const [sbSegments, setSbSegments] = useState<SponsorBlockSegment[]>(NO_SB_SEGMENTS);
 
   const toggleMusicOnlySkip = useCallback(() => {
     setMusicOnlySkipState((prev) => {
@@ -365,191 +65,59 @@ export function MusicShell({
       return !prev;
     });
   }, []);
-  const playback = useMainAudioPlayback();
 
-  const webviewHostRef = useRef<HTMLDivElement | null>(null);
-  const musicExploreWebviewRef = useRef<Webview | null>(null);
-  const musicExploreCreatingRef = useRef(false);
-  const musicExploreLastBoundsRef = useRef<ExplorerBounds | null>(null);
-  const musicExploreScheduleRef = useRef<(() => void) | null>(null);
-  const musicExploreNavigatePendingRef = useRef<string | null>(null);
-  const injectMusicExploreBridgeRef = useRef<
-    ((opts?: { includeInit?: boolean }) => Promise<void>) | null
-  >(null);
-  const runPendingMusicExploreNavigateRef = useRef<() => Promise<void>>(async () => {});
-  const prevExploreWebviewActiveRef = useRef(false);
-  runPendingMusicExploreNavigateRef.current = async () => {
-    const url = musicExploreNavigatePendingRef.current;
-    if (!url) return;
-    const wv =
-      musicExploreWebviewRef.current
-      ?? (await getEmbeddedExplorerWebview(MUSIC_EXPLORE_WEBVIEW_LABEL));
-    if (!wv) return;
-    try {
-      await invoke("eval_in_webview", {
-        label: MUSIC_EXPLORE_WEBVIEW_LABEL,
-        script: explorerForceNavigateScript(url),
-      });
-      musicExploreNavigatePendingRef.current = null;
-    } catch {
-      /* webview hidden or still attaching */
-    }
-  };
+  const {
+    playerExpanded,
+    setPlayerExpanded,
+    lyricsOpen,
+    setLyricsOpen,
+    lyricsAvailable,
+    setLyricsAvailable,
+    expandedMenu,
+    setExpandedMenu,
+    handleToggleExpand,
+    handleToggleLyrics,
+  } = useMusicExpandedPlayer(musicDetail, playingFile?.path);
+  const { handlePlayFile, handlePlayQueueRow, handlePlayHistoryRow } = useMusicPlayHandlers();
+  const { historyEntries, activeTrackMeta, activeTrackStats } = useMusicShellListenData(
+    musicDetail?.kind === "song" ? musicDetail.path : null,
+    playingFile?.path ?? null,
+  );
+  const { rightPanelOpen, rightPanelTab, rightPanelMiniHintKey, openRightPanel, closeRightPanel } =
+    useMusicRightPanel(playerExpanded, playingFile?.path ?? null);
 
-  const assignWebviewHostRef = useCallback((el: HTMLDivElement | null) => {
-    webviewHostRef.current = el;
-    if (el) {
-      musicExploreLastBoundsRef.current = null;
-      musicExploreScheduleRef.current?.();
-      runExplorerLayoutTransitionFollowUp(
-        musicExploreScheduleRef.current ?? (() => {}),
-        400,
-      );
-    }
-  }, []);
-
-  const downloadCelebrating = useStoreDownloadCelebrations();
-  const cycleNavMode = useRuforgeStore((s) => s.cycleNavMode);
-  const musicDetail = useRuforgeStore((s) => s.musicDetail);
-  const openMusicArtist = useRuforgeStore((s) => s.openMusicArtist);
-  const openMusicAlbum = useRuforgeStore((s) => s.openMusicAlbum);
-  const closeMusicDetail = useRuforgeStore((s) => s.closeMusicDetail);
-  const createMusicPlaylist = useRuforgeStore((s) => s.createMusicPlaylist);
-  const openMusicPlaylist = useRuforgeStore((s) => s.openMusicPlaylist);
-  const playingFile = useRuforgeStore((s) => s.playingFile);
-  const isMuted = useRuforgeStore((s) => s.isMuted);
-  const ensureGalleryOnViewMount = useRuforgeStore((s) => s.ensureGalleryOnViewMount);
-  const settings = useRuforgeStore((s) => s.settings);
-  const folderAudioPlaylist = useRuforgeStore((s) => s.folderAudioPlaylist);
-  const handlePlayFolderNeighbor = useRuforgeStore((s) => s.handlePlayFolderNeighbor);
-  const [sbSegments, setSbSegments] = useState<SponsorBlockSegment[]>(NO_SB_SEGMENTS);
-
-  // Refresh history tab when playback changes (snapshot updated by listen session).
-  useEffect(() => {
-    if (!playingFile) return;
-    void refreshListenSnapshot().then(() => setHistoryEntries(getRecentHistory()));
-  }, [playingFile?.path]);
-
-  useEffect(() => {
-    void importLegacyListenDataIfNeeded()
-      .then(() => Promise.all([refreshListenIntegrity(), refreshListenSnapshot()]))
-      .then(() => setHistoryEntries(getRecentHistory()));
-  }, []);
-
-  useEffect(() => {
-    if (musicDetail?.kind !== "song") {
-      setActiveTrackMeta(null);
-      setActiveTrackStats(null);
-      return;
-    }
-
-    const path = musicDetail.path;
-    let cancelled = false;
-
-    void (async () => {
-      const meta = await readMusicMeta(path);
-      if (cancelled) return;
-
-      if (meta) {
-        setActiveTrackMeta(meta);
-      } else {
-        setActiveTrackMeta(null);
-        void ensureMusicMeta(path, false, settings.stampTrackSidecarArtistTags !== false);
-      }
-
-      const snap = await refreshListenSnapshot();
-      if (cancelled) return;
-
-      const entries = useRuforgeStore.getState().entries;
-      const file = flattenGalleryScanToMediaFiles(entries)
-        .filter((f) => isAudioOnlyPath(f.path))
-        .find((f) => f.path === path);
-
-      const identityKey = file ? musicTrackIdentityKey(file, primaryArtist) : null;
-      const statRow =
-        snap.stats.find((s) => s.path === path)
-        ?? (identityKey ? snap.stats.find((s) => s.identityKey === identityKey) : undefined);
-
-      if (statRow) {
-        setActiveTrackStats({
-          plays: statRow.playCount,
-          lastPlayed: new Date(statRow.lastPlayed).toLocaleDateString(undefined, {
-            month: "long",
-            day: "numeric",
-            year: "numeric",
-          }),
-          listenTime: formatListenDuration(statRow.listenTimeSec),
-        });
-      } else {
-        setActiveTrackStats(null);
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [musicDetail?.kind === "song" ? musicDetail.path : null]);
-
-  const isPasteMode = panelMode === "paste";
   const showExploreStrip = activeView === "explore" && !musicDetail && !playerExpanded;
-  const showExplorePanel = activeView === "explore" && panelOpen;
-  const exploreWebviewActive = showExploreStrip && nativeSurfacesReady && !nativeSurfacesCovered;
-
-  useEffect(() => {
-    logMusicExploreNavigation("shell-state", {
-      activeView,
-      exploreWebviewActive,
-      showExploreStrip,
-      musicDetail: musicDetail ? musicDetail.kind : null,
-      playerExpanded,
-      currentUrl: currentMusicExploreUrl,
-      kind: musicExplorePageContext.kind,
-      pageTitle: musicExplorePageContext.pageTitle,
-      actionUrl: musicExplorePageContext.actionUrl,
-      canDownloadPlaylist: musicExplorePageContext.canDownloadPlaylist,
-      hint: musicExplorePageContext.hint,
-    });
-  }, [
+  // The bell or radial menu drawn in the page (Linux) only covers Music while Music is on screen.
+  const surfacesCovered = nativeSurfacesCovered || (pageUiCoversSurface && nativeSurfacesReady);
+  const exploreWebviewActive = showExploreStrip && nativeSurfacesReady && !surfacesCovered;
+  const { assignWebviewHostRef, resyncExploreWebview, handleReloadExplore, navigateExplore } =
+    useMusicExploreWebview(exploreWebviewActive, activeView, surfacesCovered);
+  const panel = useMusicExplorePanel(activeView, resyncExploreWebview, setNavCollapsed, setMusicView);
+  const { panelOpen, panelMode, pasteUrl, hasActiveDownloadJobs, downloadCelebrating } = panel;
+  const { currentMusicExploreUrl, musicExplorePageContext } = useMusicExploreEvents(
+    panel.setDockMinimized,
+    panel.setDockPanelSession,
+  );
+  const { explorePanelUrl, webviewHarvestUrls } = useExplorePanelUrl(
+    panel.showExplorePanel,
+    pasteUrl,
+    musicExplorePageContext,
+    currentMusicExploreUrl,
+  );
+  useMusicExploreShellStateLog({
     activeView,
     exploreWebviewActive,
     showExploreStrip,
     musicDetail,
     playerExpanded,
-    currentMusicExploreUrl,
-    musicExplorePageContext,
-  ]);
-  const hasActiveDownloadJobs = useRuforgeStore((s) =>
-    s.downloadJobs.some(
-      (j) => j.status === "queued" || j.status === "downloading" || j.status === "paused",
-    ),
-  );
-  const explorePanelDockMode = dockMinimized || !showExplorePanel;
+    currentUrl: currentMusicExploreUrl,
+    pageContext: musicExplorePageContext,
+  });
 
   useEffect(() => {
-    if (explorePanelDockMode && hasActiveDownloadJobs) {
-      setDockPanelSession(true);
-      return;
-    }
-    if (!hasActiveDownloadJobs && !downloadCelebrating && dockPanelSession) {
-      const t = window.setTimeout(() => setDockPanelSession(false), 2400);
-      return () => window.clearTimeout(t);
-    }
-  }, [
-    explorePanelDockMode,
-    hasActiveDownloadJobs,
-    downloadCelebrating,
-    dockPanelSession,
-  ]);
-
-  const keepExplorePanelMounted =
-    showExplorePanel ||
-    hasActiveDownloadJobs ||
-    downloadCelebrating != null ||
-    (explorePanelDockMode && dockPanelSession);
-  const showDownloadDockChip =
-    downloadCelebrating != null ||
-    hasActiveDownloadJobs ||
-    explorePanelDockMode;
+    if (!exploreWebviewActive) return;
+    resyncExploreWebview();
+  }, [musicDetail, playerExpanded, panelOpen, panelMode, navCollapsed, exploreWebviewActive, resyncExploreWebview]);
 
   const showMusicStorageStrip =
     !playingFile
@@ -563,638 +131,17 @@ export function MusicShell({
   }, [ensureGalleryOnViewMount]);
 
   useEffect(() => {
-    if (playerExpanded && rightPanelTab === "segments") setRightPanelTab("queue");
-  }, [playerExpanded, playingFile?.path]);
-
-  const detailSwapKey = useMusicDetailSwapKey();
-  useEffect(() => { if (musicDetail) { setPlayerExpanded(false); setLyricsOpen(false); } }, [musicDetail]);
-
-  useEffect(() => {
-    const wasOpen = prevRightPanelOpenRef.current;
-    prevRightPanelOpenRef.current = rightPanelOpen;
-    if (wasOpen && !rightPanelOpen) {
-      setRightPanelMiniHintKey((k) => k + 1);
-    }
-  }, [rightPanelOpen]);
-
-  useEffect(() => {
-    const path = playingFile?.path ?? null;
-    const prev = prevPlayingPathForNpRef.current;
-    prevPlayingPathForNpRef.current = path;
-
-    if (!path) {
-      npUserMinimizedRef.current = false;
-      if (rightPanelTabRef.current === "nowPlaying") {
-        setRightPanelOpen(false);
-        setRightPanelTab("queue");
-      }
-      return;
-    }
-
-    if (!prev && path) {
-      npUserMinimizedRef.current = false;
-      if (readRightPanelPref()?.open === false) return;
-      setRightPanelTab("nowPlaying");
-      setRightPanelOpen(true);
-    }
-  }, [playingFile?.path]);
-
-  useEffect(() => {
-    if (!playerExpanded) setExpandedMenu(null);
-  }, [playerExpanded]);
-
-  useEffect(() => {
     writeNavCollapsed(navCollapsed);
   }, [navCollapsed]);
-
-  /** Only user actions persist; auto open and close around playback must not overwrite the choice. */
-  const openRightPanel = useCallback((tab: RightPanelTab) => {
-    if (tab === "nowPlaying") npUserMinimizedRef.current = false;
-    setRightPanelTab(tab);
-    setRightPanelOpen(true);
-    writeRightPanelPref({ open: true, tab });
-  }, []);
-
-  const closeRightPanel = useCallback(() => {
-    if (rightPanelTabRef.current === "nowPlaying") npUserMinimizedRef.current = true;
-    setRightPanelOpen(false);
-    writeRightPanelPref({ open: false, tab: rightPanelTabRef.current });
-  }, []);
-
-  useEffect(() => {
-    setExpandedMenu(null);
-  }, [playingFile?.path]);
-
-  useEffect(() => {
-    const path = playingFile?.path;
-    if (!path) {
-      setLyricsAvailable(false);
-      return;
-    }
-    let cancelled = false;
-    void readLyrics(path).then((sidecar) => {
-      if (!cancelled) setLyricsAvailable(sidecarHasLyrics(sidecar));
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [playingFile?.path]);
-
-  const resyncExploreWebview = useCallback(() => {
-    musicExploreLastBoundsRef.current = null;
-    const schedule = musicExploreScheduleRef.current;
-    if (!schedule) return;
-    schedule();
-    runExplorerLayoutTransitionFollowUp(schedule, 400);
-  }, []);
-
-  const closeExplorePanel = useCallback(() => {
-    setPanelOpen(false);
-    setPanelMode("pick");
-    setPasteUrl("");
-    setDockMinimized(false);
-    resyncExploreWebview();
-  }, [resyncExploreWebview]);
-
-  // Freeze the panel URL when it is hidden so navigation in the webview does not trigger
-  // unnecessary doLoad calls inside MusicExploreDownloadPanel while it is off-screen.
-  const panelUrlRef = useRef(
-    resolveExplorePanelUrl(pasteUrl, musicExplorePageContext, currentMusicExploreUrl),
-  );
-  const currentPanelUrl = resolveExplorePanelUrl(
-    pasteUrl,
-    musicExplorePageContext,
-    currentMusicExploreUrl,
-  );
-  if (showExplorePanel) panelUrlRef.current = currentPanelUrl;
-  const explorePanelUrl = showExplorePanel ? currentPanelUrl : panelUrlRef.current;
-  const webviewHarvestUrls = [
-    currentMusicExploreUrl,
-    musicExplorePageContext.url,
-    musicExplorePageContext.actionUrl,
-    musicExplorePageContext.browseTargetUrl,
-  ].filter((u): u is string => Boolean(u?.trim()));
-
-  useEffect(() => {
-    void getEmbeddedExplorerWebview(MUSIC_EXPLORE_WEBVIEW_LABEL).then((webview) => {
-      if (webview) musicExploreWebviewRef.current = webview;
-    });
-  }, []);
-
-  useEffect(() => {
-    let alive = true;
-    let unlistenFn: (() => void) | undefined;
-    void listen<string>(MUSIC_EXPLORE_URL_EVENT, (ev) => {
-      if (!alive) return;
-      const url = ev.payload ?? "";
-      logMusicExploreNavigation("webview-url", { url });
-      setCurrentMusicExploreUrl(url);
-      // Only seed a URL-based context when the URL actually changed; the richer
-      // page-context event (which carries kind/playlistUrl/pageTitle) takes precedence
-      // and must not be overwritten when both events arrive for the same URL.
-      setMusicExplorePageContext((prev) => {
-        if (prev.url === url) {
-          logMusicExploreNavigation("webview-url-context-unchanged", {
-            url,
-            kind: prev.kind,
-            actionUrl: prev.actionUrl,
-          });
-          return prev;
-        }
-        const next = classifyMusicExplorePageFromUrl(url);
-        logMusicExploreNavigation("webview-url-classified", {
-          url,
-          kind: next.kind,
-          actionUrl: next.actionUrl,
-          canDownloadPlaylist: next.canDownloadPlaylist,
-          canPickTracks: next.canPickTracks,
-        });
-        return next;
-      });
-    }).then((fn) => {
-      if (!alive) {
-        fn();
-        return;
-      }
-      unlistenFn = fn;
-    });
-    return () => {
-      alive = false;
-      unlistenFn?.();
-    };
-  }, []);
-
-  useEffect(() => {
-    let alive = true;
-    let unlistenFn: (() => void) | undefined;
-    void listen<MusicExplorePageContextPayload>(MUSIC_EXPLORE_PAGE_CONTEXT_EVENT, (ev) => {
-      if (!alive) return;
-      const payload = ev.payload;
-      if (!payload?.url) {
-        logMusicExploreNavigation("webview-page-context-empty", { payload });
-        return;
-      }
-      logMusicExploreNavigation("webview-page-context", { payload });
-      setCurrentMusicExploreUrl(payload.url);
-      const merged = mergeMusicExplorePageContext(payload.url, payload);
-      logMusicExploreNavigation("webview-page-context-merged", {
-        url: merged.url,
-        kind: merged.kind,
-        pageTitle: merged.pageTitle,
-        actionUrl: merged.actionUrl,
-        canDownloadPlaylist: merged.canDownloadPlaylist,
-        canPickTracks: merged.canPickTracks,
-        hint: merged.hint,
-      });
-      setMusicExplorePageContext(merged);
-    }).then((fn) => {
-      if (!alive) {
-        fn();
-        return;
-      }
-      unlistenFn = fn;
-    });
-    return () => {
-      alive = false;
-      unlistenFn?.();
-    };
-  }, []);
-
-  useEffect(() => {
-    let alive = true;
-    let unlistenFn: (() => void) | undefined;
-    void listen<{ videoId: string; title?: string | null }>(
-      MUSIC_EXPLORE_NOW_PLAYING_EVENT,
-      (ev) => {
-        if (!alive) return;
-        const { videoId, title } = ev.payload ?? {};
-        if (!isYouTubeVideoId(videoId)) return;
-
-        const store = useRuforgeStore.getState();
-        if (store.settings.autoDownloadPlayingSongs === false) return;
-
-        const early = musicExploreAutoSaveQueue(videoId, title);
-        if (!shouldMusicExploreAutoSave(videoId, early.jobs(), early.inLibrary(musicExploreWatchUrl(videoId)))) {
-          return;
-        }
-
-        scheduleMusicExploreAutoSave({ videoId, title }, (payload) => {
-          if (!alive) return;
-          if (!runMusicExploreAutoSave(payload.videoId, musicExploreAutoSaveQueue(payload.videoId, payload.title))) {
-            return;
-          }
-          // Singles stay dock-only; do not expand the Explore download panel.
-          setDockMinimized(true);
-          setDockPanelSession(true);
-        });
-      },
-    ).then((fn) => {
-      if (!alive) {
-        fn();
-        return;
-      }
-      unlistenFn = fn;
-    });
-    return () => {
-      alive = false;
-      cancelAllMusicExploreAutoSave();
-      unlistenFn?.();
-    };
-  }, []);
-
-  // Subscribed rather than selected so download progress events don't re-render the shell.
-  useEffect(
-    () =>
-      useRuforgeStore.subscribe((s, prevState) => {
-        const downloadJobs = s.downloadJobs;
-        const prev = prevState.downloadJobs;
-        if (downloadJobs === prev) return;
-        for (const job of prev) {
-          if (!downloadJobs.some((j) => j.id === job.id)) noteMusicExploreJobRemoved(job);
-        }
-      }),
-    [],
-  );
-
-  const handlePasteUrlReady = useCallback((url: string) => {
-    const kind = classifyMusicExploreUrl(url);
-    if (kind === "watch") {
-      setPanelMode("pick");
-      setPasteUrl("");
-      setPanelOpen(false);
-      void enqueuePastedExploreWatch(url).then((decision) => {
-        if (decision === "enqueue") {
-          // Singles stay dock-only; do not expand the Explore download panel.
-          setDockMinimized(true);
-          setDockPanelSession(true);
-        }
-      });
-      return;
-    }
-
-    setPasteUrl(url);
-    setPanelMode("pick");
-    setPanelOpen(true);
-    setNavCollapsed(false);
-  }, []);
-
-  useEffect(() => {
-    if (activeView !== "explore") {
-      setPanelOpen(false);
-      setPanelMode("pick");
-      setPasteUrl("");
-    }
-  }, [activeView]);
-
-  const musicExploreProbeOnceRef = useRef(false);
-
-  useEffect(() => {
-    const was = prevExploreWebviewActiveRef.current;
-    prevExploreWebviewActiveRef.current = exploreWebviewActive;
-    if (!was && exploreWebviewActive) {
-      onYoutubeAuthSurfaceEnter();
-    }
-    if (was && !exploreWebviewActive) {
-      onYoutubeAuthSurfaceLeave();
-    }
-  }, [exploreWebviewActive]);
-
-  useEffect(() => {
-    if (!exploreWebviewActive) {
-      musicExploreProbeOnceRef.current = false;
-      return;
-    }
-    if (musicExploreProbeOnceRef.current) return;
-    const { youtubeExplorerProfile, youtubeSessionStatus } =
-      useRuforgeStore.getState();
-    if (
-      !profileNeedsAvatarProbe()
-      && !profileNeedsIdentityProbe(youtubeExplorerProfile, youtubeSessionStatus)
-    ) {
-      return;
-    }
-    musicExploreProbeOnceRef.current = true;
-    const t = window.setTimeout(() => {
-      void runMusicExploreProfileProbe("music-explore-open");
-    }, 1500);
-    return () => clearTimeout(t);
-  }, [exploreWebviewActive]);
-
-  useEffect(() => {
-    if (!exploreWebviewActive) return;
-    musicExploreLastBoundsRef.current = null;
-    const schedule = musicExploreScheduleRef.current;
-    if (!schedule) return;
-    schedule();
-    runExplorerLayoutTransitionFollowUp(schedule, 400);
-  }, [exploreWebviewActive]);
-
-  useEffect(() => {
-    if (!exploreWebviewActive) return;
-    let cancelled = false;
-    let frames = 0;
-    const tick = () => {
-      if (cancelled) return;
-      frames += 1;
-      if (webviewHostRef.current) {
-        musicExploreLastBoundsRef.current = null;
-        musicExploreScheduleRef.current?.();
-        return;
-      }
-      if (frames < 90) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-    return () => {
-      cancelled = true;
-    };
-  }, [exploreWebviewActive]);
-
-  useEffect(() => {
-    setRadialNavSurfaceActive(MUSIC_EXPLORE_WEBVIEW_LABEL, exploreWebviewActive);
-    return () => setRadialNavSurfaceActive(MUSIC_EXPLORE_WEBVIEW_LABEL, false);
-  }, [exploreWebviewActive]);
-
-  useEffect(() => {
-    if (!exploreWebviewActive) return;
-    resyncExploreWebview();
-  }, [musicDetail, playerExpanded, panelOpen, panelMode, navCollapsed, exploreWebviewActive, resyncExploreWebview]);
-
-  // Deps: exploreWebviewActive only. Layout churn schedules via musicExploreScheduleRef.
-  useEffect(() => {
-    let active = true;
-    const wasActive = prevExploreWebviewActiveRef.current;
-    prevExploreWebviewActiveRef.current = exploreWebviewActive;
-
-    const pauseMedia = async () => {
-      if (!active) return;
-      try {
-        await invoke("eval_in_webview", {
-          label: MUSIC_EXPLORE_WEBVIEW_LABEL,
-          script: EXPLORER_PAUSE_MEDIA_SCRIPT,
-        });
-      } catch { /* not mounted */ }
-    };
-
-    const injectMusicExploreBridge = async (opts?: { includeInit?: boolean }) => {
-      try {
-        if (opts?.includeInit) {
-          await invoke("eval_in_webview", {
-            label: MUSIC_EXPLORE_WEBVIEW_LABEL,
-            script: MUSIC_EXPLORE_INIT_SCRIPT,
-          });
-        }
-        await invoke("eval_in_webview", {
-          label: MUSIC_EXPLORE_WEBVIEW_LABEL,
-          script: MUSIC_EXPLORE_PAGE_CONTEXT_INSTALL,
-        });
-        await invoke("eval_in_webview", {
-          label: MUSIC_EXPLORE_WEBVIEW_LABEL,
-          script: MUSIC_EXPLORE_NOW_PLAYING_INSTALL,
-        });
-        logMusicExploreNavigation("webview-bridge-injected", {
-          label: MUSIC_EXPLORE_WEBVIEW_LABEL,
-          includeInit: Boolean(opts?.includeInit),
-        });
-      } catch (e) {
-        logMusicExploreNavigation("webview-bridge-inject-failed", {
-          label: MUSIC_EXPLORE_WEBVIEW_LABEL,
-          error: e instanceof Error ? e.message : String(e),
-        });
-      }
-    };
-    injectMusicExploreBridgeRef.current = injectMusicExploreBridge;
-
-    const applyMusicExploreBounds = async (bounds: ExplorerBounds) => {
-      if (!musicExploreWebviewRef.current) {
-        if (musicExploreCreatingRef.current) return;
-        musicExploreCreatingRef.current = true;
-        try {
-          const dataDir = await appDataDir();
-          const explorerDataPath = await join(dataDir, "explorer-data");
-          const extraBrowserArgs = await invoke<string | null>(
-            "get_hardware_acceleration_browser_args",
-          );
-          const appWindow = getCurrentWindow();
-          const pendingStartUrl = musicExploreNavigatePendingRef.current;
-          const webview = await ensureEmbeddedExplorerWebview({
-            window: appWindow,
-            label: MUSIC_EXPLORE_WEBVIEW_LABEL,
-            url: pendingStartUrl ?? MUSIC_EXPLORE_URL,
-            x: bounds.x,
-            y: bounds.y,
-            width: bounds.width,
-            height: bounds.height,
-            dataDirectory: explorerDataPath,
-            userAgent:
-              "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-            additionalBrowserArgs: extraBrowserArgs,
-          });
-          if (!active) return;
-          musicExploreWebviewRef.current = webview;
-          void ensureRadialNavOverlay();
-          if (pendingStartUrl) {
-            musicExploreNavigatePendingRef.current = null;
-          }
-          try {
-            await invoke("eval_in_webview", {
-              label: MUSIC_EXPLORE_WEBVIEW_LABEL,
-              script: MUSIC_EXPLORE_INIT_SCRIPT,
-            });
-            await invoke("eval_in_webview", {
-              label: MUSIC_EXPLORE_WEBVIEW_LABEL,
-              script: MUSIC_EXPLORE_PROFILE_PROBE_SCRIPT,
-            });
-            await injectMusicExploreBridge();
-          } catch { /* bridge injected lazily */ }
-        } catch (e) {
-          musicExploreLastBoundsRef.current = null;
-          debugLog("music.webview", "error", "Music explore webview error", e);
-          musicExploreScheduleRef.current?.();
-          return;
-        } finally {
-          musicExploreCreatingRef.current = false;
-        }
-      }
-
-      const wv = musicExploreWebviewRef.current;
-      if (!wv || !active) return;
-      await wv.show();
-      await Promise.all([
-        wv.setPosition(new LogicalPosition(bounds.x, bounds.y)),
-        wv.setSize(new LogicalSize(bounds.width, bounds.height)),
-      ]);
-    };
-
-    const syncWebview = async () => {
-      if (!active) return;
-
-      if (!exploreWebviewActive) {
-        musicExploreLastBoundsRef.current = null;
-        if (wasActive && !nativeSurfacesCoveredRef.current) {
-          await pauseMedia();
-        }
-        const wv = musicExploreWebviewRef.current;
-        if (wv) {
-          try {
-            await wv.hide();
-          } catch { /* ok */ }
-        }
-        return;
-      }
-
-      const host = webviewHostRef.current;
-      if (!host) return;
-
-      const raw = readExplorerHostBounds(host);
-      if (!raw) return;
-      const bounds = insetExplorerBoundsForRoundedWindow(
-        raw,
-        host,
-        !isMainMaximized,
-      );
-      const pendingNavigate = musicExploreNavigatePendingRef.current;
-      if (
-        !pendingNavigate
-        && explorerBoundsEqual(bounds, musicExploreLastBoundsRef.current)
-      ) {
-        return;
-      }
-      musicExploreLastBoundsRef.current = bounds;
-
-      try {
-        await applyMusicExploreBounds(bounds);
-        if (musicExploreNavigatePendingRef.current) {
-          await runPendingMusicExploreNavigateRef.current();
-        }
-      } catch (e) {
-        musicExploreLastBoundsRef.current = null;
-        debugLog("music.webview", "error", "Music explore bounds sync failed", e);
-      }
-    };
-
-    const { schedule, cancel } = createExplorerBoundsRafScheduler(() => {
-      void syncWebview();
-    });
-    musicExploreScheduleRef.current = schedule;
-    schedule();
-
-    window.addEventListener("resize", schedule);
-
-    let resizeObserver: ResizeObserver | undefined;
-    const attachResizeObserver = () => {
-      const el = webviewHostRef.current;
-      if (!el || !exploreWebviewActive) return;
-      resizeObserver?.disconnect();
-      resizeObserver = new ResizeObserver(schedule);
-      resizeObserver.observe(el);
-    };
-    attachResizeObserver();
-    const resizeObserverRaf = requestAnimationFrame(attachResizeObserver);
-
-    let unlistenWindowResize: (() => void) | undefined;
-    void getCurrentWindow().onResized(schedule).then((unlisten) => {
-      if (!active) {
-        unlisten();
-        return;
-      }
-      unlistenWindowResize = unlisten;
-    });
-
-    return () => {
-      active = false;
-      injectMusicExploreBridgeRef.current = null;
-      musicExploreCreatingRef.current = false;
-      musicExploreScheduleRef.current = null;
-      cancel();
-      window.removeEventListener("resize", schedule);
-      cancelAnimationFrame(resizeObserverRaf);
-      resizeObserver?.disconnect();
-      unlistenWindowResize?.();
-    };
-  }, [exploreWebviewActive, isMainMaximized]);
-
-  const playMusicQueue = useRuforgeStore((s) => s.playMusicQueue);
-  const handlePlayFile = useCallback((
-    file: MediaFile,
-    playlist?: MediaFile[],
-    source?: MusicQueueSource | null,
-    opts?: { shuffle?: boolean },
-  ) => {
-    setPendingListenEndReason("manual_switch");
-    playMusicQueue(file, playlist ?? [file], source ?? null, opts);
-  }, [playMusicQueue]);
-
-  const handlePlayQueueRow = useCallback((file: MediaFile) => {
-    handlePlayFolderNeighbor(file, { clearSessionLoop: true });
-  }, [handlePlayFolderNeighbor]);
-
-  const handlePlayHistoryRow = useCallback((file: MediaFile) => {
-    setPendingListenEndReason("manual_switch");
-    playMusicQueue(file, [file], musicQueueSource("recent", "Recently listened"));
-  }, [playMusicQueue]);
-
-  const handleToggleExpand = useCallback(() => {
-    setPlayerExpanded((prev) => {
-      if (prev) setLyricsOpen(false);
-      return !prev;
-    });
-  }, []);
-
-  const handleToggleLyrics = useCallback(() => {
-    setLyricsOpen((prev) => {
-      const next = !prev;
-      if (next) setPlayerExpanded(true);
-      return next;
-    });
-  }, []);
-
-  const handleReloadExplore = useCallback(async () => {
-    try {
-      await invoke("eval_in_webview", {
-        label: MUSIC_EXPLORE_WEBVIEW_LABEL,
-        script: MUSIC_EXPLORE_RELOAD_IN_PLACE_SCRIPT,
-      });
-    } catch {
-      /* webview not mounted */
-    }
-
-    for (const ms of [600, 1800, 3500]) {
-      window.setTimeout(() => {
-        void injectMusicExploreBridgeRef.current?.({ includeInit: true });
-      }, ms);
-    }
-  }, []);
-
-  const schedulePendingMusicExploreNavigate = useCallback(() => {
-    void runPendingMusicExploreNavigateRef.current();
-    runExplorerLayoutTransitionFollowUp(
-      () => { void runPendingMusicExploreNavigateRef.current(); },
-      400,
-    );
-    runExplorerLayoutTransitionFollowUp(
-      () => { void runPendingMusicExploreNavigateRef.current(); },
-      900,
-    );
-  }, []);
 
   const handleSearchYoutubeMusic = useCallback(
     (query: string) => {
       const url = youtubeMusicSearchUrl(query);
       if (!url) return;
-      musicExploreNavigatePendingRef.current = url;
-      musicExploreLastBoundsRef.current = null;
-      setMusicView("explore");
-      resyncExploreWebview();
-      schedulePendingMusicExploreNavigate();
+      navigateExplore(url, () => setMusicView("explore"));
     },
-    [setMusicView, resyncExploreWebview, schedulePendingMusicExploreNavigate],
+    [setMusicView, navigateExplore],
   );
-
-  useEffect(() => {
-    if (activeView !== "explore" || !exploreWebviewActive) return;
-    if (!musicExploreNavigatePendingRef.current) return;
-    schedulePendingMusicExploreNavigate();
-  }, [activeView, exploreWebviewActive, schedulePendingMusicExploreNavigate]);
 
   const coverPath = playingFile ? bestCoverPath(playingFile) : null;
   const coverSrc = coverPath ? localImageSrc(coverPath) : null;
@@ -1210,51 +157,10 @@ export function MusicShell({
   const showSegmentsTab = hasChaptersForPanel || hasSbSegmentsForPanel;
   const shellBlack = playerExpanded;
 
-  const heroTrackKey = playingFile?.path ?? "";
-  const heroSkipDirRef = useRef<IslandSkipDir>(1);
-  const heroTrackKeyRef = useRef(heroTrackKey);
-  if (!playerExpanded) {
-    heroTrackKeyRef.current = heroTrackKey;
-  } else if (heroTrackKey !== heroTrackKeyRef.current) {
-    if (heroTrackKeyRef.current !== "") {
-      heroSkipDirRef.current = takeIslandSkipDirForHero();
-    }
-    heroTrackKeyRef.current = heroTrackKey;
-  }
-  const heroSkipDir = heroSkipDirRef.current;
+  const heroSkipDir = useHeroSkipDir(playerExpanded, playingFile?.path ?? "");
 
-  const leftSlotWidth = navCollapsed ? SIDEBAR_COLLAPSED : SIDEBAR_FULL;
   const panelRadius = "var(--music-panel-radius)";
-  useMusicAddToLastHotkey();
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      const action = matchHotkeyEvent(e, MUSIC_SHELL_HOTKEYS);
-      if (!action) return;
-      e.preventDefault();
-      e.stopPropagation();
-      switch (action) {
-        case "music.toggleNav":
-          setNavCollapsed((c) => !c);
-          resyncExploreWebview();
-          break;
-        case "music.newPlaylist":
-          openMusicPlaylist(createMusicPlaylist());
-          break;
-        case "music.goHome":
-          setMusicView("home");
-          break;
-        case "music.goExplore":
-          setMusicView("explore");
-          break;
-        case "music.goLibrary":
-          setMusicView("library");
-          break;
-      }
-    };
-    document.addEventListener("keydown", onKeyDown, true);
-    return () => document.removeEventListener("keydown", onKeyDown, true);
-  }, [resyncExploreWebview, setMusicView, createMusicPlaylist, openMusicPlaylist]);
+  useMusicShellHotkeys(setNavCollapsed, resyncExploreWebview);
 
   return (
     <div
@@ -1290,67 +196,21 @@ export function MusicShell({
           className="flex flex-1 min-h-0 min-w-0 basis-0 overflow-hidden"
           style={{ gap: "var(--music-shell-gap)" }}
         >
-          {/* Left column: Spotify "Your Library" panel (expanded or cover rail), Back to RuForge at the bottom. */}
-          <div
-            className="flex flex-col shrink-0 min-h-0 overflow-hidden transition-[width] duration-200 ease-out"
-            style={{
-              width: leftSlotWidth,
-              background: shellBlack ? "var(--music-bg)" : "var(--music-surface)",
-              borderRadius: panelRadius,
+          <MusicShellLeftColumn
+            activeView={activeView}
+            onSelectView={setMusicView}
+            shellBlack={shellBlack}
+            navCollapsed={navCollapsed}
+            onToggleCollapse={() => {
+              setNavCollapsed((c) => !c);
+              resyncExploreWebview();
             }}
-          >
-            <div className="flex-1 min-h-0 basis-0 overflow-hidden">
-              <MusicNav
-                activeView={activeView}
-                onSelect={setMusicView}
-                collapsed={navCollapsed}
-                onToggleCollapse={() => {
-                  setNavCollapsed((c) => !c);
-                  resyncExploreWebview();
-                }}
-                footerSlot={
-                  showDownloadDockChip ? (
-                    <ExploreDownloadDockChip
-                      celebrating={downloadCelebrating}
-                      navCollapsed={navCollapsed}
-                      onClick={() => {
-                        setDockMinimized(false);
-                        if (activeView !== "explore") setMusicView("explore");
-                        if (!panelOpen) setPanelOpen(true);
-                      }}
-                    />
-                  ) : undefined
-                }
-                panelSlot={
-                  <>
-                    {(!showExplorePanel || navCollapsed) && <LibrarySidebar collapsed={navCollapsed} />}
-                    {keepExplorePanelMounted ? (
-                      <div className={cn("flex flex-1 min-h-0 flex-col", (!showExplorePanel || navCollapsed) && "hidden")}>
-                        <MusicExploreDownloadPanel
-                          url={explorePanelUrl}
-                          shelfLinks={musicExplorePageContext.shelfLinks}
-                          harvestedTracklist={musicExplorePageContext.harvestedTracklist}
-                          pageTitle={musicExplorePageContext.pageTitle}
-                          webviewHarvestUrls={webviewHarvestUrls}
-                          collapsed={navCollapsed}
-                          dockMinimized={explorePanelDockMode}
-                          onClose={closeExplorePanel}
-                          onMinimize={() => setDockMinimized(true)}
-                          celebrating={downloadCelebrating}
-                        />
-                      </div>
-                    ) : null}
-                  </>
-                }
-              />
-            </div>
-            <MusicNavBackCell
-              collapsed={navCollapsed}
-              shellBlack={shellBlack}
-              inLeftStack
-              onBack={cycleNavMode}
-            />
-          </div>
+            onBack={cycleNavMode}
+            panel={panel}
+            explorePanelUrl={explorePanelUrl}
+            pageContext={musicExplorePageContext}
+            webviewHarvestUrls={webviewHarvestUrls}
+          />
 
           {/* Center island: main panel + Explore boot bar (bottom row aligns with Back on the left). */}
           <div
@@ -1366,7 +226,7 @@ export function MusicShell({
                 !playerExpanded && activeView !== "explore" && activeView !== "home" && "rf-scrollbar overflow-y-auto",
               )}
             >
-              <div ref={assignWebviewHostRef} className="absolute inset-0 z-0" />
+              <div ref={assignWebviewHostRef} className="absolute inset-0 z-0" {...nativeSurfaceProps(MUSIC_EXPLORE_WEBVIEW_LABEL)} />
               <div className="relative z-[1] min-h-0 min-w-0 h-full w-full overflow-hidden">
                 {/*
                   Box-less scope for the hero's per-frame --hero-energy var: it reaches both hero
@@ -1431,87 +291,16 @@ export function MusicShell({
                 </AnimatePresence>
                 </div>
 
-                <AnimatePresence mode="wait" key={detailSwapKey}>
-                  {playerExpanded ? null : musicDetail?.kind === "artist" ? (
-                    <motion.div key={`artist-${musicDetail.key}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="absolute inset-0">
-                      <MusicArtistView
-                        artistKey={musicDetail.key}
-                        onPlayFile={handlePlayFile}
-                        onOpenAlbum={(albumKey) => openMusicAlbum(musicDetail.key, albumKey)}
-                        onBack={closeMusicDetail}
-                      />
-                    </motion.div>
-                  ) : musicDetail?.kind === "album" ? (
-                    <motion.div key={`album-${musicDetail.key}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="absolute inset-0">
-                      <MusicAlbumView
-                        artistKey={musicDetail.artistKey}
-                        albumKey={musicDetail.key}
-                        onPlayFile={handlePlayFile}
-                        onOpenArtist={openMusicArtist}
-                        onBack={closeMusicDetail}
-                      />
-                    </motion.div>
-                  ) : musicDetail?.kind === "liked" ? (
-                    <motion.div key="liked" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="absolute inset-0">
-                      <MusicLikedView
-                        onPlayFile={handlePlayFile}
-                        onBack={closeMusicDetail}
-                      />
-                    </motion.div>
-                  ) : musicDetail?.kind === "playlist" ? (
-                    <motion.div key={`playlist-${musicDetail.id}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="absolute inset-0">
-                      <MusicPlaylistView
-                        playlistId={musicDetail.id}
-                        onPlayFile={handlePlayFile}
-                        onBack={closeMusicDetail}
-                      />
-                    </motion.div>
-                  ) : musicDetail?.kind === "song" ? (
-                    <motion.div key={`song-${musicDetail.path}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="absolute inset-0">
-                      <MusicTrackView
-                        path={musicDetail.path}
-                        onPlayFile={handlePlayFile}
-                        onOpenArtist={openMusicArtist}
-                        onOpenAlbum={openMusicAlbum}
-                        onBack={closeMusicDetail}
-                        meta={activeTrackMeta ?? undefined}
-                        listenStats={activeTrackStats ?? undefined}
-                      />
-                    </motion.div>
-                  ) : musicDetail?.kind === "profile" ? (
-                    <motion.div key="profile" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="absolute inset-0 overflow-y-auto overflow-x-hidden rf-scrollbar">
-                      <MusicProfileView onBack={closeMusicDetail} />
-                    </motion.div>
-                  ) : musicDetail?.kind === "stats" || musicDetail?.kind === "achievements" ? (
-                    <motion.div key={musicDetail.kind} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="absolute inset-0 overflow-y-auto overflow-x-hidden rf-scrollbar">
-                      <MusicProfileSubpage kind={musicDetail.kind} onBack={closeMusicDetail} />
-                    </motion.div>
-                  ) : activeView === "home" ? (
-                    <motion.div key="home" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="absolute inset-0 overflow-hidden">
-                      <MusicHomeView
-                        onPlayFile={handlePlayFile}
-                        onOpenArtist={openMusicArtist}
-                        onOpenAlbum={openMusicAlbum}
-                        onSearchYoutubeMusic={handleSearchYoutubeMusic}
-                        historyEntries={historyEntries}
-                        reserveRightMiniPanel={!rightPanelOpen}
-                      />
-                    </motion.div>
-                  ) : activeView === "explore" ? (
-                    // The native webview hides at once and this placeholder is empty, so a fading exit is only dead air before the next view.
-                    <motion.div key="explore" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0 } }} transition={{ duration: 0.15 }} className="absolute inset-0 pointer-events-none">
-                      <MusicExploreView />
-                    </motion.div>
-                  ) : (
-                    <motion.div key="library" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="absolute inset-0 overflow-y-auto overflow-x-hidden rf-scrollbar">
-                      <MusicLibraryView
-                        onPlayFile={handlePlayFile}
-                        onOpenArtist={openMusicArtist}
-                        onOpenAlbum={openMusicAlbum}
-                      />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <MusicDetailSwitch
+                  playerExpanded={playerExpanded}
+                  activeView={activeView}
+                  onPlayFile={handlePlayFile}
+                  onSearchYoutubeMusic={handleSearchYoutubeMusic}
+                  historyEntries={historyEntries}
+                  activeTrackMeta={activeTrackMeta}
+                  activeTrackStats={activeTrackStats}
+                  rightPanelOpen={rightPanelOpen}
+                />
               </div>
             </div>
             {showExploreStrip && (
@@ -1519,26 +308,11 @@ export function MusicShell({
                 shellBlack={shellBlack}
                 currentUrl={currentMusicExploreUrl}
                 pageContext={musicExplorePageContext}
-                pasteMode={isPasteMode}
-                onPickTracks={() => {
-                  setPasteUrl("");
-                  setPanelMode("pick");
-                  setPanelOpen(true);
-                }}
-                onActivatePaste={() => {
-                  setPanelMode("paste");
-                  setPasteUrl("");
-                  setPanelOpen(false);
-                  setNavCollapsed(false);
-                }}
-                onDeactivatePaste={() => {
-                  setPanelMode("pick");
-                  setPasteUrl("");
-                  setPanelOpen(false);
-                  setDockMinimized(false);
-                  resyncExploreWebview();
-                }}
-                onPasteUrlReady={handlePasteUrlReady}
+                pasteMode={panelMode === "paste"}
+                onPickTracks={panel.pickTracks}
+                onActivatePaste={panel.activatePaste}
+                onDeactivatePaste={panel.deactivatePaste}
+                onPasteUrlReady={panel.handlePasteUrlReady}
                 onReload={() => void handleReloadExplore()}
               />
             )}
@@ -1583,81 +357,20 @@ export function MusicShell({
         </div>
       </div>
 
-      <motion.div
-        className="relative z-[50] shrink-0"
-        initial={false}
-        animate={{
-          height: playingFile
-            ? "var(--music-nowplaying-height)"
-            : showMusicStorageStrip
-              ? "var(--music-storage-strip-height)"
-              : "var(--music-bottom-idle)",
-        }}
-        transition={{ duration: 0.28, ease: sidebarEase }}
-      >
-        <AnimatePresence mode="wait">
-          {playingFile ? (
-            <motion.div
-              key="nowplaying"
-              className="h-full"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-            >
-              <NowPlayingBar
-                paused={playback.paused}
-                duration={playback.duration}
-                expanded={playerExpanded}
-                lyricsOpen={lyricsOpen}
-                lyricsAvailable={lyricsAvailable}
-                playbackSpeed={playback.playbackSpeed}
-                crossfadeSec={playback.crossfadeSec}
-                hasChapters={playback.hasChapters}
-                hasPrevInQueue={playback.hasPrevInQueue}
-                hasNextInQueue={playback.hasNextInQueue}
-                onTogglePlay={playback.togglePlay}
-                onSkipPrev={playback.skipPrev}
-                onSkipNext={playback.skipNext}
-                onJumpPrevChapter={playback.jumpPrevChapter}
-                onJumpNextChapter={playback.jumpNextChapter}
-                onSetPlaybackSpeed={playback.setPlaybackSpeed}
-                onSetCrossfadeSec={playback.setCrossfadeSec}
-                onBeginScrub={playback.beginScrub}
-                onReleaseScrub={playback.releaseScrub}
-                onToggleExpand={handleToggleExpand}
-                onToggleLyrics={handleToggleLyrics}
-                rightPanelOpen={rightPanelOpen}
-                onToggleRightPanel={() => {
-                  if (
-                    rightPanelOpen
-                    && (rightPanelTab === "queue"
-                      || rightPanelTab === "history"
-                      || rightPanelTab === "segments")
-                  ) {
-                    closeRightPanel();
-                    return;
-                  }
-                  openRightPanel("queue");
-                }}
-              />
-            </motion.div>
-          ) : showMusicStorageStrip ? (
-            <motion.div
-              key="storage"
-              className="h-full"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-            >
-              <MusicStorageStrip />
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
-      </motion.div>
+      <MusicBottomDock
+        showMusicStorageStrip={showMusicStorageStrip}
+        playerExpanded={playerExpanded}
+        lyricsOpen={lyricsOpen}
+        lyricsAvailable={lyricsAvailable}
+        rightPanelOpen={rightPanelOpen}
+        rightPanelTab={rightPanelTab}
+        onToggleExpand={handleToggleExpand}
+        onToggleLyrics={handleToggleLyrics}
+        openRightPanel={openRightPanel}
+        closeRightPanel={closeRightPanel}
+      />
 
-      <MusicTooltipLayer disabled={exploreWebviewActive} />
+      <MusicTooltipLayer />
       <MusicExpandedContextMenu
         menu={expandedMenu}
         file={playingFile}

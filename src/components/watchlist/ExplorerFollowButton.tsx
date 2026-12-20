@@ -2,7 +2,7 @@ import { Icon } from "@iconify/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { followTooltip } from "@/watchlist/explorerFollow";
-import { titlebarIconButtonClass } from "../TitlebarHoverButton";
+import { titlebarIconButtonClass } from "../titlebarButtonClasses";
 import { type FollowHint, useExplorerFollow } from "./useExplorerFollow";
 
 const LEFT_HINT_MS = 1700;

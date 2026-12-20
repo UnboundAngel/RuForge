@@ -20,7 +20,7 @@ export function CategoryList({ counts, onOpen }: Props) {
   return (
     <nav className="ph-lib-cats" aria-label="Library">
       {CATEGORIES.map(({ id, Icon }) => (
-        <button key={id} type="button" className="ph-lib-cat" data-cat-row onClick={() => onOpen(id)}>
+        <button key={id} type="button" className="ph-lib-cat" data-cat-row data-swipe-open onClick={() => onOpen(id)}>
           <span className="ph-lib-cat-glyph" data-cat-glyph>
             <Icon size={28} strokeWidth={1.75} />
           </span>

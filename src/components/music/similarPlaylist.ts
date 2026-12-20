@@ -1,4 +1,4 @@
-import { askConfirm } from "@/components/ConfirmDialog";
+import { askConfirm } from "@/components/confirmApi";
 import { mediaPathKey } from "@/lib/mediaPathMatch";
 import { bestCoverPath } from "@/mediaKind";
 import type { MediaFile } from "@/types";

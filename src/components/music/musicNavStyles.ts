@@ -1,5 +1,5 @@
-/** Accent-tinted hover for round icon buttons and chips in the Music chrome. */
-export const MUSIC_RED_HOVER = "hover:bg-[color-mix(in_srgb,var(--music-accent)_22%,#1f1f1f)]";
+/** Round icon buttons in the Music chrome: a quiet lift, never a red disc. */
+export const MUSIC_ICON_HOVER = "hover:bg-white/[0.1]";
 
 /** Your Library rows: resting hover, the open row, a row with its menu up, and a track drag over it. */
 export const LIBRARY_ROW_HOVER = "hover:bg-[color-mix(in_srgb,var(--music-accent)_9%,rgba(255,255,255,0.04))]";

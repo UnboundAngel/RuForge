@@ -1,4 +1,6 @@
 import { RuForgeCaptureTrigger } from "@/components/dev-captures/RuForgeCaptureTrigger";
+import { BuildIris, BuildPlate } from "@/components/navigation/BuildPlate";
+import { QuestLogChip } from "@/components/starter/QuestLogChip";
 import { UpdateAvailableButton } from "@/components/UpdateAvailableButton";
 import { VideoDownloadRailButton } from "@/components/downloader/VideoDownloadDockChip";
 import { StorageRailMeter } from "@/components/navigation/StorageRailMeter";
@@ -53,11 +55,22 @@ export function AppSidebarRail({
       style={{ width: SIDEBAR_RAIL_W }}
       data-nav-mode={navMode}
     >
-      <div className="pointer-events-auto relative z-[100] flex h-[var(--rf-titlebar-h)] shrink-0 items-center justify-center">
+      <BuildIris
+        hubX="calc(8px + var(--rf-rail-logo) / 2)"
+        hubY="calc(8px + var(--rf-rail-logo) / 2)"
+        rail="var(--rf-rail-w)"
+      />
+      {/* 8px off the window corner and out to the content panel's edges, so the panel's rounded corner frames the logo. */}
+      <div
+        className="pointer-events-auto relative z-[100] flex h-[var(--rf-titlebar-h)] shrink-0 items-center justify-center pl-[calc(16px+var(--rf-rail-logo)-var(--rf-rail-w))] pt-[calc(16px+var(--rf-rail-logo)-var(--rf-titlebar-h))]"
+        data-rf-brand
+      >
         <RuForgeCaptureTrigger
           screenLabel={captureScreenLabel}
-          imgClassName="h-[var(--rf-rail-logo)] w-[var(--rf-rail-logo)] rounded-lg object-cover"
+          imgClassName="h-[var(--rf-rail-logo)] w-[var(--rf-rail-logo)] object-cover"
         />
+        {/* The name starts where the content panel's top edge turns straight, past its 12px corner. */}
+        <BuildPlate className="absolute left-full top-1/2 ml-3 -translate-y-1/2" />
       </div>
 
       <nav className="flex flex-1 flex-col items-center gap-1 py-2">
@@ -106,6 +119,7 @@ export function AppSidebarRail({
       </nav>
 
       <div className="flex shrink-0 flex-col items-center pb-2">
+        <QuestLogChip />
         <UpdateAvailableButton surface="rail" className="mb-1" />
         <StorageRailMeter />
       </div>

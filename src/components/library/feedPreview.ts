@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { create } from "zustand";
+import { keepAcrossHmr } from "@/store/keepAcrossHmr";
 import { lruSet } from "@/lib/lruMap";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { type PreviewStream, previewStreamFresh } from "@/components/music/musicPreviewStream";
@@ -20,7 +21,7 @@ type FeedPreviewState = {
   muted: boolean;
 };
 
-export const useFeedPreview = create<FeedPreviewState>(() => ({
+export const useFeedPreview = keepAcrossHmr(import.meta.hot, () => create<FeedPreviewState>(() => ({
   id: null,
   status: null,
   src: null,
@@ -28,7 +29,7 @@ export const useFeedPreview = create<FeedPreviewState>(() => ({
   start: 0,
   progress: 0,
   muted: false,
-}));
+})));
 
 const cache = new Map<string, { stream: PreviewStream; at: number }>();
 const CACHE_LIMIT = 32;

@@ -1,0 +1,66 @@
+/* Offline saves */
+
+.ph-save {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ph-text-3);
+  cursor: pointer;
+  transition: transform 150ms var(--ph-ease), color 150ms;
+}
+
+.ph-save:active {
+  transform: scale(0.9);
+}
+
+.ph-save--on,
+.ph-save[aria-busy="true"] {
+  color: var(--ph-accent);
+}
+
+.ph-save--failed {
+  color: #e5484d;
+}
+
+.ph-save-ring {
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  transition: stroke-dashoffset 250ms linear;
+}
+
+.ph-saved-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--ph-pill);
+  color: var(--ph-text-2);
+  font-size: 12px;
+  font-weight: 600;
+  transition: transform 150ms var(--ph-ease), background-color 150ms, color 150ms;
+}
+
+.ph-saved-pill:active {
+  transform: scale(0.96);
+}
+
+.ph-save-all--done {
+  color: var(--ph-accent);
+}
+
+.ph-save-all--armed {
+  background: var(--ph-text);
+  color: var(--ph-bg);
+}
+
+.rf-offline .ph-row:not(.ph-row--saved),
+.rf-offline .ph-drow:not(.ph-drow--saved),
+.rf-offline .ph-vcard:not(.ph-vcard--saved) {
+  opacity: 0.45;
+}

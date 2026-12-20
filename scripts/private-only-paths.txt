@@ -8,30 +8,40 @@ docs/agents/PERSONAL.md
 docs/ruforge/archive/
 .claude/
 
+# AI agent instructions, agent plans, trigger phrases and agent scratch output.
+.agents/
+AGENTS.md
+CLAUDE.md
+STATE.md
+docs/agents/
+docs/ruforge/plans/
+scripts/triggers/
+website/AGENTS.md
+src/explorer/AGENTS.md
+src/components/island/AGENTS.md
+src/components/music-mini/AGENTS.md
+.tmp-verify-updater.py
+
 # Maintainer analytics Worker + Grafana dashboard.
 infra/stats/
 
-# Games (paid extra): real module + Rust + caps + Worker + plans. Stub stays public.
-src/games/
-src-tauri/src/games/
-src-tauri/test-harness/game-match/
-src-tauri/capabilities/glance-popout.json
-src-tauri/capabilities/games-windows.json
-src-tauri/capabilities/games-system-hotkeys.json
+# Social promo tooling: the weekly clip template.
+scripts/dev/weekly-clip/
+
+# Agent app library picks: titles and the path of the maintainer's own media library.
+scripts/dev/agent-app/picks.json
+
+# Games source is public since 2026-12-13. Still private: the guides Worker (infra, like
+# infra/stats) and the gate and pricing plans.
 infra/guides/
 docs/agents/GAMES.md
-docs/ruforge/plans/game-guides.plan.md
-docs/ruforge/plans/g5-g6-spec.md
 docs/ruforge/plans/games-monetization.md
+# Describes the scheduled end-of-year recap; publish with scheduled.mjs release.
+docs/ruforge/plans/stats-and-recap.md
+# Private baseline side: also holds unreleased scheduled features (baseline-lib privateSide).
 scripts/file-size-baseline.games.json
 scripts/dup-baseline.games.json
 scripts/knip-baseline.games.json
 scripts/lint-baseline.games.json
 scripts/text-baseline.games.json
 scripts/complexity-baseline.games.json
-docs/agents/release/shipped-games.jsonl
-docs/agents/release/changes/games/
-docs/ruforge/plans/game-detection.plan.md
-docs/ruforge/plans/gamer-update.plan.md
-docs/ruforge/plans/stats-and-recap.md
-docs/ruforge/design/achievements/

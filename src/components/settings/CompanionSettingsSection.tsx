@@ -3,7 +3,7 @@ import { SettingsDescription } from "./settingsDescription";
 import { SettingItem, SettingsSection } from "./settingsChrome";
 import { SettingsActionRow, SettingsButtonGroup } from "./SettingsButton";
 import { invoke } from "@tauri-apps/api/core";
-import { openUrl } from "@tauri-apps/plugin-opener";
+import { openExternalUrl } from "@/lib/openExternal";
 import { useRuforgeStore } from "../../store/ruforgeStore";
 import { Switch } from "../ui/Switch";
 import {
@@ -11,7 +11,7 @@ import {
   type CompanionQrPayload,
 } from "./CompanionPairingModal";
 
-const KEYWORDS = "companion browser phone iphone pair qr tailscale";
+const KEYWORDS = "mobile app browser companion phone iphone pair qr tailscale";
 
 type CompanionStatus = {
   running: boolean;
@@ -86,7 +86,7 @@ export const CompanionSettingsSection: React.FC<{ active: boolean }> = ({ active
   });
 
   const handleOpenWeb = runBusy("Could not open companion link.", async () => {
-    await openUrl((pairing ?? (await mintPairing())).url);
+    await openExternalUrl((pairing ?? (await mintPairing())).url);
   });
 
   const handleShowQr = runBusy("Could not show pairing QR.", async () => {
@@ -104,7 +104,7 @@ export const CompanionSettingsSection: React.FC<{ active: boolean }> = ({ active
 
   const handleOpenLocal = () => {
     if (!pairing?.url) return;
-    openUrl(pairing.url).catch(() => notify("Could not open companion link."));
+    openExternalUrl(pairing.url).catch(() => notify("Could not open companion link."));
   };
 
   const running = status?.running === true;
@@ -113,26 +113,26 @@ export const CompanionSettingsSection: React.FC<{ active: boolean }> = ({ active
     ? `${status?.browserUrl ?? `http://localhost:${status?.port ?? "?"}`} (${status?.sessionCount ?? 0} paired)`
     : "Stopped";
 
-  const introLong = `When enabled, RuForge runs a small HTTP server on this PC only (127.0.0.1). Your browser can browse and stream files you already downloaded. Nothing is exposed to your Wi-Fi or the internet. To use it on your phone, install Tailscale on this PC and the phone, run tailscale serve --bg ${status?.port ?? 8787} once on this PC, then use Pair a phone.`;
+  const introLong = `When on, RuForge runs a small server on this PC only (127.0.0.1), so a browser can play what you already downloaded. Nothing reaches your Wi-Fi or the internet. For your phone, install Tailscale on this PC and the phone, run tailscale serve --bg ${status?.port ?? 8787} once on this PC, then Pair a phone.`;
   const phoneLine = status?.phoneUrl
     ? `Phone address: ${status.phoneUrl}`
-    : "Tailscale is not running on this PC, so the QR falls back to the localhost link.";
+    : "Tailscale is off on this PC, so the QR code only works on this PC.";
 
   return (
     <SettingsSection
-      title="Browser companion"
+      title="Mobile app"
       keywords={KEYWORDS}
       intro={
         <>
-          <p>Local-only server for browsing your downloads from a browser or phone.</p>
+          <p>Play your downloads on your phone, or in a browser on this PC.</p>
           <SettingsDescription description={introLong} />
         </>
       }
     >
       {!acked ? (
         <SettingsActionRow
-          title="Companion server"
-          description="Read the note above, then show the controls."
+          title="Turn on the mobile app"
+          description="Read the note above first, then the controls show up."
           keywords={KEYWORDS}
           action="I understand"
           onAction={() => void updateSetting("companionServerDisclosureAcknowledged", true)}
@@ -140,7 +140,7 @@ export const CompanionSettingsSection: React.FC<{ active: boolean }> = ({ active
       ) : (
         <>
           <SettingItem
-            title="Companion server"
+            title="Mobile app server"
             description={statusLine}
             keywords={KEYWORDS}
             control={
@@ -148,15 +148,15 @@ export const CompanionSettingsSection: React.FC<{ active: boolean }> = ({ active
                 checked={running}
                 disabled={busy}
                 onChange={handleToggle}
-                label={running ? "Stop companion server" : "Start companion server"}
+                label={running ? "Stop the mobile app server" : "Start the mobile app server"}
               />
             }
           />
           {running ? (
             <>
               <SettingItem
-                title="Browser access"
-                description="Open the companion in your browser or copy a fresh link."
+                title="On this PC"
+                description="Open it in your browser, or copy a one-time link."
                 keywords={KEYWORDS}
                 control={
                   <SettingsButtonGroup
@@ -169,7 +169,7 @@ export const CompanionSettingsSection: React.FC<{ active: boolean }> = ({ active
                 }
               />
               <SettingItem
-                title="Phone"
+                title="On your phone"
                 description={phoneLine}
                 keywords={KEYWORDS}
                 control={

@@ -4,11 +4,17 @@
  * triggers it without racing JSX tree order.
  */
 export const OVERLAY_Z_CLASS = {
+  /** First-run welcome: over the app shell, under every dialog, so the codec steps sheet and confirms show above it. */
+  welcome: "z-[280]",
   settings: "z-[300]",
   downloader: "z-[300]",
+  /** Bug screenshots viewer: over Settings, under the toast host (z-350, same shell) so its Undo toast stays clickable. */
+  captureViewer: "z-[340]",
   fullscreen: "z-[400]",
   confirm: "z-[450]",
   updater: "z-[600]",
+  /** Title bar window controls: above every dialog tier so close / minimize / maximize never get covered. */
+  windowChrome: "z-[700]",
   menus: "z-[9999]",
   crash: "z-[100000]",
 } as const;

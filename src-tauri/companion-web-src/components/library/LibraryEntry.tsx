@@ -1,7 +1,7 @@
 import type { MouseEvent, ReactNode } from "react";
 import { m } from "motion/react";
 import { Art, NowPlayingMark } from "../Cards";
-import { markPageOrigin } from "../pageOrigin";
+import { GLIDE, markPageOrigin } from "../../motion";
 import { SaveButton } from "../SaveButton";
 import { useOfflineState } from "../../offlineStore";
 import { addedAgo, isVideo, type Group } from "../../library";
@@ -38,7 +38,6 @@ function entryClass(shape: Shape, active?: boolean, off?: boolean): string {
   return `ph-le ph-le--${shape}${active ? " ph-le--active" : ""}${off ? " ph-le--off" : ""}`;
 }
 
-const REORDER = { layout: { duration: 0.32, ease: [0.32, 0.72, 0, 1] } } as const;
 
 function open(e: MouseEvent<HTMLButtonElement>, props: EntryProps) {
   if (props.off) return;
@@ -58,10 +57,11 @@ function Entry(props: EntryProps) {
       type="button"
       className={entryClass(shape, active, off)}
       onClick={(e) => open(e, props)}
+      data-swipe-open={props.zoom || undefined}
       aria-disabled={off}
       layout={reorder === undefined ? false : "position"}
       layoutDependency={reorder}
-      transition={REORDER}
+      transition={GLIDE}
     >
       <span className={`ph-le-art ph-le-art--${shape}`}>{art}</span>
       <span className="ph-le-text">

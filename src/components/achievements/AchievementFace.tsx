@@ -1,9 +1,10 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import "../../styles/achievements.css";
-import { lookFor, type AchievementTier, type FaceSize } from "./achievementCatalog";
+import { lookFor, markFor, type AchievementTier, type FaceSize } from "./achievementCatalog";
 import { paintAchievementTexture } from "./achievementTextures";
 import { AchievementMark } from "./AchievementMark";
+import { reachedLabel } from "./reachedLabel";
 
 const DESIGN_WIDTH: Record<FaceSize, number> = { card: 200, banner: 360, emblem: 62 };
 
@@ -60,17 +61,12 @@ function Face({ tier, size, width, locked = false, ghost = false, hover = false,
       <canvas ref={canvas} className="ach-tex" aria-hidden />
       {size !== "emblem" ? <div className="ach-scrim" /> : null}
       <div className="ach-mark">
-        <AchievementMark family={tier.family} />
+        <AchievementMark family={markFor(tier)} />
       </div>
       {children}
       {hover && !locked ? <div className="ach-sheen" /> : null}
     </div>
   );
-}
-
-/** "Reached Dec 5, 2026" in the same words the milestone generator uses. */
-export function reachedLabel(ms: number): string {
-  return `Reached ${new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`;
 }
 
 type CardProps = {

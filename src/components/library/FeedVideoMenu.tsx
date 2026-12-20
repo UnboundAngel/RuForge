@@ -1,14 +1,7 @@
 import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { CircleUserRound, Compass, Download, Link, MoreVertical, UserCheck, UserPlus } from "lucide-react";
-import {
-  MUSIC_MENU_ICON_SIZE,
-  MUSIC_MENU_TONES,
-  MusicFloatingMenu,
-  MusicMenuRow,
-  MusicMenuSection,
-  menuAnchorPoint,
-  type MenuAt,
-} from "@/components/music/musicMenuUi";
+import { MusicFloatingMenu, MusicMenuRow, MusicMenuSection, menuAnchorPoint, type MenuAt } from "@/components/music/musicMenuUi";
+import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
 import { useChannelFollow } from "@/components/watchlist/useChannelFollow";
 import { cn } from "@/lib/utils";
 import { useRuforgeStore } from "@/store/ruforgeStore";

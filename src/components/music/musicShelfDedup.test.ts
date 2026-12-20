@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { MediaFile } from "@/types";
 import {
+  albumFromFolderPath,
   buildMultiTrackAlbumGroups,
   dedupeMusicTracks,
   diversifyTracksByArtist,
@@ -80,5 +81,10 @@ describe("musicShelfDedup", () => {
     expect(groups).toHaveLength(1);
     expect(groups[0]?.album).toBe("Eden");
     expect(groups[0]?.tracks).toHaveLength(2);
+  });
+
+  it("reads the album folder without splitting a Linux name on its backslash", () => {
+    expect(albumFromFolderPath("C:\\Music\\Hybrid Theory\\01.mp3")).toBe("Hybrid Theory");
+    expect(albumFromFolderPath(String.raw`/home/u/AC\DC Live/01.mp3`)).toBe(String.raw`AC\DC Live`);
   });
 });

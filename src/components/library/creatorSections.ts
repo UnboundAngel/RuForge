@@ -58,11 +58,30 @@ export function creatorPlaylists<P extends { items: WithYoutube[]; path?: string
 export type CreatorTab = "home" | "videos" | "downloaded" | "playlists";
 
 /** Tabs with nothing behind them stay hidden rather than open onto an empty page. */
-export function creatorTabs({ downloaded, playlists }: { downloaded: number; playlists: number }): CreatorTab[] {
+export function creatorTabs({
+  downloaded,
+  playlists,
+  youtube = true,
+}: {
+  downloaded: number;
+  playlists: number;
+  youtube?: boolean;
+}): CreatorTab[] {
+  // Off YouTube there is no uploads feed to ask, so the page is only what you downloaded.
+  if (!youtube) return playlists > 0 ? ["downloaded", "playlists"] : ["downloaded"];
   const tabs: CreatorTab[] = ["home", "videos"];
   if (downloaded > 0) tabs.push("downloaded");
   if (playlists > 0) tabs.push("playlists");
   return tabs;
+}
+
+const SITE_NAMES: Record<string, string> = { x: "X", twitter: "X", tiktok: "TikTok", twitch: "Twitch", vimeo: "Vimeo", reddit: "Reddit", instagram: "Instagram" };
+
+/** Where a non-YouTube creator's downloads came from, for the line under their name. */
+export function creatorSiteName(source: string | null | undefined): string | null {
+  const key = source?.trim().toLowerCase();
+  if (!key || key === "local" || key === "unknown" || key.startsWith("youtube")) return null;
+  return SITE_NAMES[key] ?? key.charAt(0).toUpperCase() + key.slice(1);
 }
 
 /** The dot line under the creator's name: handle, subscribers, uploads, then what's local. */

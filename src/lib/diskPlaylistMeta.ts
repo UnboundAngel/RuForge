@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { MediaFile, PlaylistCollection } from "@/types";
+import { baseNameKey, dirKey, fileNameKey, pathBaseName } from "@/lib/pathKey";
 
 /** View settings stored in the playlist's own folder (`.ruforge-playlist-user.json`). */
 export type DiskPlaylistMeta = {
@@ -17,15 +18,6 @@ const cache = new Map<string, DiskPlaylistMeta>();
 const linkedCopies = new WeakSet<MediaFile>();
 const attempted = new Set<string>();
 
-function folderKey(path: string): string {
-  return path.replace(/\//g, "\\").replace(/\\+$/, "").toLowerCase();
-}
-
-export function fileNameOf(path: string): string {
-  const slash = Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\"));
-  return path.slice(slash + 1);
-}
-
 /**
  * Puts files in the saved order. Files the order does not mention (downloaded later, by playlist
  * watch or a re-download) keep their scan order after the ordered ones, so new videos append.
@@ -33,14 +25,16 @@ export function fileNameOf(path: string): string {
 export function applyCustomOrder<T extends { path: string }>(items: T[], order: string[]): T[] {
   if (order.length === 0 || items.length < 2) return items;
   const rank = new Map<string, number>();
+  // Saved names are bare, so the folder's own paths say whether its file system ignores case.
+  const folder = items[0]!.path;
   order.forEach((name, i) => {
-    const key = name.toLowerCase();
+    const key = fileNameKey(name, folder);
     if (!rank.has(key)) rank.set(key, i);
   });
   const known: Array<{ item: T; rank: number }> = [];
   const fresh: T[] = [];
   for (const item of items) {
-    const r = rank.get(fileNameOf(item.path).toLowerCase());
+    const r = rank.get(baseNameKey(item.path));
     if (r === undefined) fresh.push(item);
     else known.push({ item, rank: r });
   }
@@ -49,7 +43,7 @@ export function applyCustomOrder<T extends { path: string }>(items: T[], order: 
 }
 
 export function getDiskPlaylistMeta(folderPath: string): DiskPlaylistMeta | undefined {
-  return cache.get(folderKey(folderPath));
+  return cache.get(dirKey(folderPath));
 }
 
 /** Linked videos found in the library and not already in the folder, in the order they were saved. */
@@ -59,12 +53,12 @@ function linkedFiles(
   findMedia: ((path: string) => MediaFile | undefined) | undefined,
 ): MediaFile[] {
   if (!added?.length || !findMedia) return [];
-  const held = new Set(entry.items.map((f) => folderKey(f.path)));
+  const held = new Set(entry.items.map((f) => dirKey(f.path)));
   const out: MediaFile[] = [];
   for (const path of added) {
     const file = findMedia(path);
-    if (!file || held.has(folderKey(file.path))) continue;
-    held.add(folderKey(file.path));
+    if (!file || held.has(dirKey(file.path))) continue;
+    held.add(dirKey(file.path));
     const copy = { ...file };
     linkedCopies.add(copy);
     out.push(copy);
@@ -73,22 +67,22 @@ function linkedFiles(
 }
 
 export function isLinkedToDiskPlaylist(folderPath: string, path: string): boolean {
-  const key = folderKey(path);
-  return cache.get(folderKey(folderPath))?.added?.some((p) => folderKey(p) === key) ?? false;
+  const key = dirKey(path);
+  return cache.get(dirKey(folderPath))?.added?.some((p) => dirKey(p) === key) ?? false;
 }
 
 export function linkToDiskPlaylist(folderPath: string, paths: string[]): Promise<void> {
   return saveDiskPlaylistMeta(folderPath, (prev) => {
     const added = prev.added ?? [];
-    const known = new Set(added.map(folderKey));
-    return { added: [...added, ...paths.filter((p) => !known.has(folderKey(p)))] };
+    const known = new Set(added.map(dirKey));
+    return { added: [...added, ...paths.filter((p) => !known.has(dirKey(p)))] };
   });
 }
 
 export function unlinkFromDiskPlaylist(folderPath: string, paths: string[]): Promise<void> {
-  const drop = new Set(paths.map(folderKey));
+  const drop = new Set(paths.map(dirKey));
   return saveDiskPlaylistMeta(folderPath, (prev) => ({
-    added: (prev.added ?? []).filter((p) => !drop.has(folderKey(p))),
+    added: (prev.added ?? []).filter((p) => !drop.has(dirKey(p))),
   }));
 }
 
@@ -97,7 +91,7 @@ export function applyDiskPlaylistMeta(
   entry: PlaylistCollection,
   findMedia?: (path: string) => MediaFile | undefined,
 ): PlaylistCollection {
-  const meta = cache.get(folderKey(entry.path));
+  const meta = cache.get(dirKey(entry.path));
   if (!meta) return entry;
   const stale = entry.items.filter((f) => linkedCopies.has(f));
   if (stale.length) {
@@ -128,9 +122,9 @@ export function applyDiskPlaylistMeta(
 
 /** Reads settings for folders not asked about yet. Resolves true when something new was found. */
 export async function loadDiskPlaylistMeta(folders: string[]): Promise<boolean> {
-  const wanted = folders.filter((f) => !attempted.has(folderKey(f)));
+  const wanted = folders.filter((f) => !attempted.has(dirKey(f)));
   if (wanted.length === 0) return false;
-  for (const f of wanted) attempted.add(folderKey(f));
+  for (const f of wanted) attempted.add(dirKey(f));
   try {
     const found = await invoke<Record<string, DiskPlaylistMeta>>("read_disk_playlist_user_meta", {
       folders: wanted,
@@ -138,13 +132,13 @@ export async function loadDiskPlaylistMeta(folders: string[]): Promise<boolean> 
     let changed = false;
     for (const [folder, meta] of Object.entries(found)) {
       // A save that landed while this read was in flight is newer than what the read saw.
-      if (cache.has(folderKey(folder))) continue;
-      cache.set(folderKey(folder), { ...meta, order: meta.order ?? [] });
+      if (cache.has(dirKey(folder))) continue;
+      cache.set(dirKey(folder), { ...meta, order: meta.order ?? [] });
       changed = true;
     }
     return changed;
   } catch (e) {
-    for (const f of wanted) attempted.delete(folderKey(f));
+    for (const f of wanted) attempted.delete(dirKey(f));
     console.warn("disk playlist settings read failed", e);
     return false;
   }
@@ -171,7 +165,7 @@ async function readOne(folderPath: string): Promise<DiskPlaylistMeta> {
  * A folder not read yet is read inside the queue first, so the patch never replaces the whole file.
  */
 export function saveDiskPlaylistMeta(folderPath: string, patch: MetaPatch): Promise<void> {
-  const key = folderKey(folderPath);
+  const key = dirKey(folderPath);
   const warm = cache.get(key);
   if (warm) cache.set(key, merge(warm, patch));
   writeChain = writeChain
@@ -191,5 +185,5 @@ export function saveDiskPlaylistMeta(folderPath: string, patch: MetaPatch): Prom
 }
 
 export function orderFromFiles(files: MediaFile[]): string[] {
-  return files.map((f) => fileNameOf(f.path));
+  return files.map((f) => pathBaseName(f.path));
 }

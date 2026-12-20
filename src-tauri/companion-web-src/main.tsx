@@ -2,21 +2,28 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { LazyMotion, MotionConfig, domMax } from "motion/react";
 import App from "./App";
-import { reloadWhenIdle } from "./shellUpdate";
+import { bootCatalog } from "./catalogCache";
+import { installMotionVars } from "./motion";
+import "./components/hidden.css";
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
   });
-  // The shell opens from cache, so a new build would otherwise wait for the launch after next.
-  navigator.serviceWorker.addEventListener("message", (e) => {
-    if (e.data?.type === "shell-updated") reloadWhenIdle();
-  });
 }
 
-const root =document.getElementById("root");
+installMotionVars(document.documentElement);
+
+const syncHidden = () => document.documentElement.toggleAttribute("data-page-hidden", document.hidden);
+document.addEventListener("visibilitychange", syncHidden);
+window.addEventListener("pagehide", () => document.documentElement.setAttribute("data-page-hidden", ""));
+window.addEventListener("pageshow", syncHidden);
+syncHidden();
+
+const root = document.getElementById("root");
 if (!root) throw new Error("No #root element");
-createRoot(root).render(
+// A new build lands in the cache and applies on the next cold launch or pull to refresh, never by reloading a page someone is looking at.
+void bootCatalog().finally(() => createRoot(root).render(
   <StrictMode>
     <LazyMotion features={domMax} strict>
       <MotionConfig reducedMotion="user">
@@ -24,4 +31,4 @@ createRoot(root).render(
       </MotionConfig>
     </LazyMotion>
   </StrictMode>,
-);
+));

@@ -1,7 +1,7 @@
 import { downloadJobDisplayFileSizeBytes } from "../downloadJobFileSizes";
 import type { DownloadJob } from "../downloadQueue";
 import { formatEtaSeconds } from "../downloadProgress";
-import type { RuforgeStore } from "../store/ruforgeStore";
+import type { RuforgeStore } from "../store/ruforgeStoreTypes";
 import type { ProgressPayload } from "../types";
 import {
   DEV_SIMULATE_PROCESSING_MS,

@@ -1,7 +1,7 @@
 import { RANK_NAME, type AchievementRank, type AchievementTier } from "../achievementCatalog";
 import { AchievementEmblem } from "../AchievementFace";
 
-const RANKS: AchievementRank[] = ["green", "blue", "purple", "orange", "gold", "crimson", "night", "prism"];
+const RANKS: AchievementRank[] = ["starter", "green", "blue", "purple", "orange", "gold", "crimson", "night", "prism"];
 
 const SAMPLES: AchievementTier[] = RANKS.map((rank) => ({
   id: `legend:${rank}`,

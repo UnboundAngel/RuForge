@@ -1,9 +1,8 @@
 import type { RefObject } from "react";
-import { useRuforgeStore } from "@/store/ruforgeStore";
 import { cn } from "@/lib/utils";
+import { EQ_PROFILE_SCOPE } from "@/playback/equalizer/eqProfiles";
 import { FadePresence } from "@/components/motion/PageSwap";
 import { MusicQuickPopover } from "@/components/music/MusicQuickPopover";
-import { revealAnchor } from "@/components/whats-new/revealAnchor";
 import { SettingsButton } from "../SettingsButton";
 import { EqCompareButton } from "./EqCompareButton";
 import { EqCurveEditor } from "./EqCurveEditor";
@@ -11,16 +10,10 @@ import { EqStrengthSlider } from "./EqStrengthSlider";
 import { EqPresetPicker } from "./EqPresetMenu";
 import { useEqualizerControls } from "./useEqualizerControls";
 import { hideInPlace } from "./hideInPlace";
+import { openEqualizerSettings } from "./openEqualizerSettings";
 
 const WIDTH = 340;
 const CURVE_H = 92;
-
-function openEqualizerSettings(): void {
-  const s = useRuforgeStore.getState();
-  s.setSettingsTab("playback");
-  s.openSettings();
-  revealAnchor("equalizer");
-}
 
 /** The equalizer from the player bar: the same controls as Settings > Playback, one click from the song. */
 export function EqQuickPopover({
@@ -32,7 +25,7 @@ export function EqQuickPopover({
   onClose: () => void;
   anchorRef: RefObject<HTMLElement | null>;
 }) {
-  const c = useEqualizerControls();
+  const c = useEqualizerControls("music");
 
   return (
     <MusicQuickPopover
@@ -44,6 +37,7 @@ export function EqQuickPopover({
       onEnabledChange={c.setEnabled}
       width={WIDTH}
     >
+      <p className="-mt-2 pb-3 text-[12px] text-stone-500">{EQ_PROFILE_SCOPE.music}</p>
       <div className="flex items-center gap-2">
         <EqPresetPicker value={c.eq.preset} label={c.label} onPick={c.pick} theme="music" />
         <span className="flex-1" />

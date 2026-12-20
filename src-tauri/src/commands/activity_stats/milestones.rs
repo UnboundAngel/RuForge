@@ -58,6 +58,33 @@ const MILESTONE_DEFS: &[MilestoneDef] = &[
     MilestoneDef { id: "playlists:100", kind: "playlists", threshold: 100.0 },
 ];
 
+/// The one-time "first" tier below Uncommon. Download, listen and playlist fall out of the rollups;
+/// follows never reach the activity log, so the app grants those through `stats_grant_starter`.
+const STARTER_DEFS: &[(&str, &str)] = &[
+    ("starter:download", "First download"),
+    ("starter:listen", "First listen"),
+    ("starter:playlist", "First playlist"),
+    ("starter:follow", "First follow"),
+];
+
+fn starter_title(id: &str) -> Option<&'static str> {
+    STARTER_DEFS.iter().find(|(i, _)| *i == id).map(|(_, t)| *t)
+}
+
+/// Earliest day the starter's activity shows up in the rollups.
+fn starter_cross_ts(rollups: &RollupsFile, id: &str) -> Option<i64> {
+    rollups
+        .days
+        .values()
+        .find(|d| match id {
+            "starter:download" => d.downloads > 0,
+            "starter:listen" => d.listen_sec > 0.0,
+            "starter:playlist" => d.playlist_imports + d.playlist_creates > 0,
+            _ => false,
+        })
+        .map(|d| if d.last_ts > 0 { d.last_ts } else { d.first_ts })
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct MilestoneRow {
@@ -82,6 +109,9 @@ pub(crate) struct MilestonesFile {
     v: i32,
     #[serde(default)]
     pub seeded: bool,
+    /// Files written before the starter tier existed lack this, so upgraders collect it without a bell row.
+    #[serde(default)]
+    starter_seeded: bool,
     #[serde(default)]
     pub crossed: Vec<MilestoneRow>,
     #[serde(default)]
@@ -195,6 +225,7 @@ pub(crate) fn evaluate_milestones_from(
     let bests = compute_bests(dir, app_data).ok();
     let mut new_notes = false;
     let seeded_before = file.seeded;
+    let starter_notify = seeded_before && file.starter_seeded;
     let week = 7 * 24 * 60 * 60 * 1000i64;
 
     let mut ensure_crossed = |id: &str,
@@ -246,6 +277,12 @@ pub(crate) fn evaluate_milestones_from(
         };
         // Seeding swallows the backlog; any later newly-crossed id notifies.
         ensure_crossed(def.id, milestone_title(def), ts, seeded_before, None, None, None);
+    }
+
+    for (id, title) in STARTER_DEFS {
+        if let Some(ts) = starter_cross_ts(rollups, id) {
+            ensure_crossed(id, (*title).into(), ts, starter_notify, None, None, None);
+        }
     }
 
     if let Some(bests) = bests {
@@ -301,9 +338,51 @@ pub(crate) fn evaluate_milestones_from(
         file.pending_notes.clear();
         new_notes = false;
     }
+    file.starter_seeded = true;
     file.crossed.sort_by_key(|r| r.crossed_at);
     let _ = save_milestones(dir, &file);
     new_notes
+}
+
+/// Records a starter the rollups cannot see. True when it posted a bell note.
+fn grant_starter_in(dir: &Path, id: &str) -> Result<bool, String> {
+    let title = starter_title(id).ok_or_else(|| format!("unknown starter: {id}"))?;
+    let mut file = load_milestones(dir);
+    if file.crossed.iter().any(|r| r.id == id) {
+        return Ok(false);
+    }
+    let ts = now_ms();
+    let row = MilestoneRow {
+        id: id.to_string(),
+        title: title.to_string(),
+        subtitle: reached_label(ts),
+        crossed_at: ts,
+        value: None,
+        previous: None,
+        titles: None,
+    };
+    let notify = file.seeded && file.starter_seeded;
+    file.crossed.push(row.clone());
+    if notify {
+        file.pending_notes.push(row);
+    }
+    file.crossed.sort_by_key(|r| r.crossed_at);
+    save_milestones(dir, &file)?;
+    Ok(notify)
+}
+
+#[tauri::command]
+pub async fn stats_grant_starter(app: AppHandle, webview: Webview, id: String) -> Result<(), String> {
+    reject_remote(&webview)?;
+    run_blocking(move || {
+        let dir = activity_dir(&app)?;
+        let _guard = lock_milestones();
+        if grant_starter_in(&dir, &id)? {
+            ping_milestones(&app);
+        }
+        Ok(())
+    })
+    .await
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -417,6 +496,86 @@ mod tests {
         assert!(ping);
         let file = load_milestones(path);
         assert!(file.pending_notes.iter().any(|n| n.id == "downloads:100"));
+    }
+
+    fn session_start() -> crate::commands::activity_log::ActivityBody {
+        crate::commands::activity_log::ActivityBody::AppSessionStart {}
+    }
+
+    #[test]
+    fn first_download_after_seed_notifies() {
+        let dir = tempdir().unwrap();
+        let path = dir.path();
+        let app_data = path.parent().unwrap_or(path);
+        let ts = now_ms() - 10_000;
+        write_event(path, &ev(ts, 0, false, session_start()));
+        let rollups = ensure_rollups(path, app_data).unwrap();
+        assert!(!evaluate_milestones_from(path, app_data, &rollups));
+        assert!(!load_milestones(path).crossed.iter().any(|r| r.id.starts_with("starter:")));
+
+        write_event(path, &ev(ts + 1_000, 0, false, finished(1_000, None)));
+        let rollups = ensure_rollups(path, app_data).unwrap();
+        assert!(evaluate_milestones_from(path, app_data, &rollups));
+        let file = load_milestones(path);
+        assert!(file.pending_notes.iter().any(|n| n.id == "starter:download"));
+        assert!(!file.pending_notes.iter().any(|n| n.id == "starter:listen"));
+    }
+
+    #[test]
+    fn starter_seed_for_an_older_file_posts_no_notes() {
+        let dir = tempdir().unwrap();
+        let path = dir.path();
+        let app_data = path.parent().unwrap_or(path);
+        write_event(path, &ev(now_ms() - 10_000, 0, false, finished(1_000, None)));
+        let rollups = ensure_rollups(path, app_data).unwrap();
+        evaluate_milestones_from(path, app_data, &rollups);
+
+        // A milestones file from before the starter tier: seeded, but no starter rows or flag.
+        let mut file = load_milestones(path);
+        file.crossed.retain(|r| !r.id.starts_with("starter:"));
+        file.starter_seeded = false;
+        save_milestones(path, &file).unwrap();
+
+        assert!(!evaluate_milestones_from(path, app_data, &rollups));
+        let file = load_milestones(path);
+        assert!(file.crossed.iter().any(|r| r.id == "starter:download"));
+        assert!(file.pending_notes.is_empty());
+        assert!(file.starter_seeded);
+    }
+
+    #[test]
+    fn music_playlist_counts_as_first_playlist() {
+        let dir = tempdir().unwrap();
+        let path = dir.path();
+        let app_data = path.parent().unwrap_or(path);
+        let ts = now_ms() - 10_000;
+        write_event(path, &ev(ts, 0, false, session_start()));
+        let rollups = ensure_rollups(path, app_data).unwrap();
+        evaluate_milestones_from(path, app_data, &rollups);
+
+        let made = crate::commands::activity_log::ActivityBody::MusicPlaylistCreated {
+            playlist_id: Some("p1".into()),
+        };
+        write_event(path, &ev(ts + 1_000, 0, false, made));
+        let rollups = ensure_rollups(path, app_data).unwrap();
+        assert!(evaluate_milestones_from(path, app_data, &rollups));
+        assert!(load_milestones(path).pending_notes.iter().any(|n| n.id == "starter:playlist"));
+    }
+
+    #[test]
+    fn grant_starter_notes_once_and_rejects_unknown_ids() {
+        let dir = tempdir().unwrap();
+        let path = dir.path();
+        let app_data = path.parent().unwrap_or(path);
+        write_event(path, &ev(now_ms() - 10_000, 0, false, session_start()));
+        let rollups = ensure_rollups(path, app_data).unwrap();
+        evaluate_milestones_from(path, app_data, &rollups);
+
+        assert!(grant_starter_in(path, "starter:follow").unwrap());
+        assert!(!grant_starter_in(path, "starter:follow").unwrap());
+        assert!(grant_starter_in(path, "downloads:100").is_err());
+        let file = load_milestones(path);
+        assert_eq!(file.pending_notes.iter().filter(|n| n.id == "starter:follow").count(), 1);
     }
 
     #[test]

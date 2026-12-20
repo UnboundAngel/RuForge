@@ -1,11 +1,13 @@
 import { invoke } from "@tauri-apps/api/core";
-import { useRuforgeStore, type RuforgeNotificationAction } from "@/store/ruforgeStore";
+import { useRuforgeStore } from "@/store/ruforgeStore";
+import type { RuforgeNotificationAction } from "@/store/ruforgeStoreTypes";
 import {
   useToolsInstallStore,
   type ToolsInstallProgress,
   type ToolsStatus,
 } from "@/store/toolsInstallStore";
 import { JS_RUNTIME_MISSING_PREFIX, TOOLS_MISSING_PREFIX } from "@/types";
+import { noteDenoProgress, noteToolsProgress } from "@/components/system-center/toolRowsStore";
 import { installDenoAndRetry } from "./denoInstallFlow";
 
 const DONE_FADE_MS = 1100;
@@ -73,6 +75,7 @@ export function scheduleToolsIdle(): void {
 
 export function applyToolsProgress(p: ToolsInstallProgress): void {
   if (useToolsInstallStore.getState().previewing) return;
+  noteToolsProgress(p);
   if (p.phase === "error") {
     failInstall(p.error ?? "Could not download the tools.");
     return;
@@ -117,6 +120,7 @@ export function applyYtdlpUpdateProgress(p: SelfUpdatePayload): void {
 }
 
 export async function applyDenoProgress(p: SelfUpdatePayload): Promise<void> {
+  noteDenoProgress(p);
   const s = useToolsInstallStore.getState();
   let kind = s.tool === "deno" && s.phase === "installing" ? s.kind : null;
   if (!kind) {

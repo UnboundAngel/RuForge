@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RuForge achievements</title>
+<style>
+@font-face {
+  font-family: "Cabinet Grotesk";
+  src: url("../../../../../website/public/fonts/cabinet-grotesk/CabinetGrotesk_Complete/Fonts/WEB/fonts/CabinetGrotesk-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Satoshi";
+  src: url("../../../../../website/public/fonts/satoshi/Satoshi_Complete/Fonts/WEB/fonts/Satoshi-Variable.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+@property --amt { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --cx { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+@property --ca { syntax: "<angle>"; inherits: true; initial-value: 112deg; }
+
+:root {
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --accent: #edcf9b;
+  --page: #161616;
+  --popover: #282828;
+  --raised: rgb(255 255 255 / 0.08);
+  --stone-50: #fafaf9;
+  --stone-300: #d6d3d1;
+  --stone-400: #a8a29e;
+  --stone-500: #78716c;
+  --stone-600: #57534e;
+  --display: "Cabinet Grotesk", Inter, system-ui, sans-serif;
+  --body: "Satoshi", Inter, system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--page); color-scheme: dark; }
+body { margin: 0; font-family: var(--body); color: var(--stone-300); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 14px; }
+
+.page { max-width: 1180px; margin: 0 auto; padding: 72px 32px 120px; }
+.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
+h1 {
+  font-family: var(--display); font-weight: 800; font-size: 56px; line-height: 1; letter-spacing: -0.02em;
+  color: var(--stone-50); margin: 14px 0;
+}
+.lede { font-size: 17px; color: var(--stone-400); max-width: 560px; margin: 0; line-height: 1.5; }
+section { margin-top: 88px; }
+h2.section { font-family: var(--display); font-weight: 800; font-size: 26px; color: var(--stone-50); margin: 0 0 6px; letter-spacing: -0.01em; }
+.section-note { font-size: 14px; color: var(--stone-500); margin: 0 0 28px; }
+
+/* ---------- Shared art ----------
+   One art stack, three shapes: banner (bell rows), card (big views), emblem (the collection).
+   Every size is in em, and 1em is 1/--w of the wrapper width, so the art scales as one piece. */
+.bw { container-type: inline-size; perspective: 900px; display: block; width: 100%; }
+.art {
+  --w: 360; --pat-o: 0.3; --rays-o: 0.5;
+  --gx: 50%; --gy: 50%; --gsz: 100% 100%; --rmask: 50% 50%;
+  --face: radial-gradient(var(--gsz) at var(--gx) var(--gy), var(--hi) 0%, var(--mid) 44%, var(--lo) 100%);
+  font-size: calc(100cqi / var(--w));
+  position: relative; overflow: hidden; isolation: isolate;
+  background: var(--face);
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 520ms var(--ease), --amt 520ms var(--ease), --cx 520ms var(--ease), --ca 520ms var(--ease);
+  will-change: transform;
+}
+.art.moving { transition: transform 90ms linear, --amt 90ms linear, --cx 90ms linear, --ca 90ms linear; }
+.art > * { position: absolute; inset: 0; pointer-events: none; }
+.a-rays {
+  background: repeating-conic-gradient(from 0deg at var(--gx) var(--gy), rgb(255 255 255 / 0.16) 0deg 4deg, transparent 4deg 13deg);
+  mask-image: radial-gradient(var(--rmask) at var(--gx) var(--gy), #000 0%, transparent 100%);
+  opacity: var(--rays-o);
+}
+.a-pat {
+  background-image: var(--pat); background-size: var(--pat-size);
+  mix-blend-mode: overlay; opacity: var(--pat-o);
+  mask-image: var(--pmask, none);
+}
+.a-glyph { inset: auto; aspect-ratio: 1; }
+.a-glyph svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.a-text { display: flex; flex-direction: column; justify-content: center; }
+.a-rank {
+  font-size: max(8.5em, 9px); font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase;
+  color: rgb(255 255 255 / 0.72);
+}
+.a-title { font-family: var(--display); font-weight: 800; line-height: 1.04; color: #fff; letter-spacing: -0.01em; text-wrap: balance; }
+.a-sub { font-weight: 500; color: rgb(255 255 255 / 0.74); font-variant-numeric: tabular-nums; }
+.a-bar { position: relative; height: 3.5em; border-radius: 4em; background: rgb(255 255 255 / 0.14); margin-top: 7em; overflow: hidden; }
+.a-bar i { position: absolute; inset: 0; border-radius: inherit; background: rgb(255 255 255 / 0.7); transform-origin: left; }
+
+/* Chrome only shows while tilted (--amt follows the tilt), and stays a soft sheen. */
+.a-chrome {
+  background: linear-gradient(var(--ca),
+    transparent 34%, rgb(255 255 255 / 0.42) 45%, rgb(255 255 255 / 0.1) 50%, rgb(255 255 255 / 0.3) 54%, transparent 64%);
+  background-size: 260% 100%; background-position: var(--cx) 0;
+  mix-blend-mode: soft-light; opacity: calc(var(--amt) * 0.55);
+}
+.art::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.1em; pointer-events: none;
+  background: linear-gradient(var(--ca), #ffffff, #a9b0bb 30%, #f4f7fb 50%, #7d8592 70%, #e6eaf0);
+  background-size: 200% 200%; background-position: var(--cx) 50%;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: calc(var(--amt) * 0.45);
+}
+
+.art.prism {
+  --rays-o: 0.7;
+  --face: radial-gradient(var(--gsz) at var(--gx) var(--gy), rgb(255 255 255 / 0.28) 0%, transparent 62%),
+    linear-gradient(115deg, #128fb4 0%, #4f43e0 34%, #b8389f 66%, #ea9a2f 100%);
+  background-size: 100% 100%, 160% 100%;
+  background-position: 0 0, var(--cx) 0;
+}
+.art.locked { --pat-o: 0.06; --rays-o: 0; }
+.art.locked .a-scrim { display: none; }
+.art.locked .a-rank { color: rgb(255 255 255 / 0.42); }
+.art.locked .a-title { color: rgb(255 255 255 / 0.55); }
+.art.locked .a-sub { color: rgb(255 255 255 / 0.42); }
+
+/* Banner: a notification row. */
+.art.banner {
+  --gx: 86%; --gy: 50%; --gsz: 70% 240%; --rmask: 22% 120%; --rays-o: 0.35; --pat-o: 0.22;
+  --pmask: linear-gradient(90deg, rgb(0 0 0 / 0.25) 0%, #000 55%);
+  aspect-ratio: 360 / 62; border-radius: 16em;
+}
+.art.banner:not(.prism, .locked) {
+  --face: radial-gradient(var(--gsz) at var(--gx) var(--gy), var(--hi) 0%, var(--mid) 48%, color-mix(in srgb, var(--mid) 62%, var(--lo)) 100%);
+}
+.art.banner.tall { aspect-ratio: 360 / 80; }
+.art.banner .a-scrim { background: linear-gradient(90deg, color-mix(in srgb, var(--lo) 55%, transparent) 0%, transparent 60%); }
+.art.banner .a-glyph { right: 16em; top: 50%; height: 86%; translate: 0 -50%; rotate: -6deg; }
+.art.banner .a-text { inset: 0 78em 0 14em; gap: 1em; }
+.art.banner .a-title { font-family: var(--body); font-size: 13.5em; font-weight: 700; letter-spacing: 0; }
+.art.banner .a-sub { font-size: 11em; }
+
+/* Card: portrait, emblem up top, name at the foot. */
+.art.card {
+  --w: 200; --gx: 50%; --gy: 34%; --gsz: 95% 75%; --rmask: 62% 46%;
+  --pmask: linear-gradient(180deg, #000 25%, rgb(0 0 0 / 0.15) 80%);
+  aspect-ratio: 200 / 280; border-radius: 14em;
+}
+.art.card .a-scrim {
+  background: linear-gradient(0deg,
+    color-mix(in srgb, var(--lo) 88%, transparent) 0%, color-mix(in srgb, var(--lo) 45%, transparent) 30%, transparent 52%);
+}
+.art.card.prism .a-scrim { background: linear-gradient(0deg, rgb(16 8 48 / 0.72) 0%, rgb(16 8 48 / 0.3) 30%, transparent 52%); }
+.art.card .a-glyph { left: 50%; top: 35%; height: 50%; translate: -50% -50%; rotate: -6deg; }
+.art.card .a-text { inset: auto 15em 15em 15em; gap: 3.5em; }
+.art.card .a-title { font-size: 19em; }
+.art.card .a-sub { font-size: max(10em, 11px); }
+
+/* Emblem: a round medallion, ring around a face. */
+.art.emblem {
+  --w: 100; --gy: 42%; --gsz: 80% 80%; --rmask: 50% 50%;
+  --ring: linear-gradient(160deg, var(--hi) 0%, var(--mid) 45%, var(--lo) 100%);
+  aspect-ratio: 1; border-radius: 50%;
+  background: var(--ring);
+}
+.art.emblem::before {
+  content: ""; position: absolute; inset: 7em; border-radius: 50%;
+  background: var(--face);
+  box-shadow: 0 0 0 1.6em color-mix(in srgb, var(--lo) 75%, transparent);
+}
+.art.emblem.prism { --ring: conic-gradient(from 200deg, #9ff3ff, #6a4cf0, #e05bb5, #ffb35c, #9ff3ff); background: var(--ring); }
+.art.emblem.prism::before { background-size: 100% 100%, 160% 100%; background-position: 0 0, var(--cx) 0; }
+.art.emblem.locked { --ring: linear-gradient(160deg, #4a4a4a 0%, #2c2c2c 45%, #1e1e1e 100%); }
+.art.emblem .a-rays, .art.emblem .a-pat { inset: 7em; border-radius: 50%; }
+.art.emblem .a-scrim { display: none; }
+.art.emblem .a-glyph { left: 50%; top: 50%; height: 50%; translate: -50% -48%; rotate: -4deg; }
+
+/* ---------- Bell preview ---------- */
+.bell-pair { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; }
+.bell-col { width: 380px; }
+.bell-label { font-size: 12px; font-weight: 700; color: var(--stone-500); margin: 0 0 10px 4px; }
+.popover { background: var(--popover); border-radius: 22px; padding: 8px; box-shadow: 0 24px 60px rgb(0 0 0 / 0.45); }
+.popover-head {
+  display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 10px;
+  font-family: var(--display); font-weight: 800; font-size: 17px; color: var(--stone-50);
+}
+.popover-head span { font-family: var(--body); font-size: 12px; font-weight: 600; color: var(--stone-500); }
+.rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.row {
+  display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 16px;
+  background: rgb(255 255 255 / 0.03);
+}
+.row-tile { width: 40px; height: 40px; border-radius: 12px; flex: none; display: grid; place-items: center; background: var(--raised); color: var(--accent); }
+.row-text { min-width: 0; flex: 1; }
+.row-title { margin: 0; font-size: 13px; font-weight: 600; color: var(--stone-50); }
+.row-sub { margin: 1px 0 0; font-size: 11px; color: var(--stone-500); }
+.streak-line { display: flex; align-items: baseline; gap: 6px; margin: 0; }
+.streak-line b { font-size: 14px; font-weight: 700; color: var(--stone-50); }
+.streak-line b em {
+  font-style: normal; font-family: var(--display); font-weight: 800; font-size: 22px; line-height: 1;
+  color: var(--accent); margin-right: 4px; font-variant-numeric: tabular-nums;
+}
+.streak-line span { font-size: 11px; font-weight: 500; color: var(--stone-600); }
+.week { display: flex; gap: 6px; margin-top: 6px; }
+.week i { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-style: normal; background: var(--accent); color: #1c1917; }
+.week i.today { background: var(--stone-50); }
+.flame-old { width: 44px; height: 44px; fill: var(--accent); flex: none; }
+
+.art .streak-line b { font-size: 13.5em; color: #fff; }
+.art .streak-line b em { font-size: 1.65em; color: #fff; margin-right: 0.3em; }
+.art .streak-line span { font-size: 11em; color: rgb(255 255 255 / 0.6); }
+.art .week { gap: 5em; margin-top: 5em; }
+.art .week i { width: 16em; height: 16em; background: rgb(255 255 255 / 0.9); color: var(--lo); }
+.art .week i svg { width: 10em; height: 10em; }
+.art .week i.today { background: #fff; color: var(--mid); }
+
+.open-btn { display: block; width: 100%; border-radius: 16px; }
+.open-btn:active .art { scale: 0.985; }
+
+.btn {
+  margin-top: 24px; display: inline-flex; align-items: center; gap: 8px;
+  height: 40px; padding: 0 18px; border-radius: 12px;
+  background: var(--accent); color: #1c1917; font-weight: 700; font-size: 14px;
+  transition: transform 150ms var(--ease), filter 150ms;
+}
+.btn:hover { filter: brightness(1.06); }
+.btn:active { transform: scale(0.97); }
+
+/* ---------- Your best ---------- */
+.best { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 18px; }
+.best .open-btn { border-radius: 14px; }
+
+/* ---------- Every achievement ---------- */
+.families { display: grid; gap: 48px; }
+.fam-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 18px; }
+.fam-name { font-family: var(--display); font-weight: 800; font-size: 18px; color: var(--stone-50); }
+.fam-count { font-size: 12px; color: var(--stone-500); font-variant-numeric: tabular-nums; }
+.emblems { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 24px 12px; }
+.em-cell { display: grid; justify-items: center; align-content: start; gap: 4px; text-align: center; border-radius: 14px; }
+.em-cell .bw { width: 92px; margin-bottom: 8px; }
+.em-cell:active .art { scale: 0.96; }
+.em-title { font-size: 13px; font-weight: 700; color: var(--stone-50); text-wrap: balance; }
+.em-sub { font-size: 11px; color: var(--stone-500); font-variant-numeric: tabular-nums; }
+.em-cell.locked .em-title { color: var(--stone-400); }
+.em-cell.next .em-sub { color: var(--stone-400); }
+.em-cell.locked:not(.next) .em-sub { color: var(--stone-600); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 52px; }
+.legend span { display: inline-flex; align-items: center; gap: 9px; font-size: 13px; color: var(--stone-400); }
+.legend i { width: 26px; height: 16px; border-radius: 6px; }
+
+/* ---------- Modal ---------- */
+.scrim {
+  position: fixed; inset: 0; z-index: 10; display: none; place-items: center; padding: 24px;
+  background: rgb(0 0 0 / 0.62); backdrop-filter: blur(6px);
+}
+.scrim.open { display: grid; }
+.dialog {
+  position: relative; width: min(760px, 100%); max-height: 100%; overflow: auto;
+  background: var(--popover); border-radius: 24px; padding: 24px;
+  display: grid; grid-template-columns: 250px 1fr; gap: 32px; align-items: center;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.55);
+}
+.dialog .bw { perspective: 1200px; }
+.m-side { display: grid; gap: 22px; padding-right: 8px; }
+.m-head { display: flex; align-items: center; gap: 12px; }
+.m-fam { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--stone-500); }
+.m-title {
+  margin: -12px 0 0; font-family: var(--display); font-weight: 800; font-size: 34px; line-height: 1.05;
+  letter-spacing: -0.01em; color: var(--stone-50); font-variant-numeric: tabular-nums;
+}
+.m-title span { color: var(--stone-500); }
+.m-next-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13px; margin-bottom: 8px; }
+.m-next-head b { color: var(--stone-50); font-weight: 700; }
+.m-next-head span { color: var(--stone-500); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar { height: 6px; border-radius: 6px; background: rgb(255 255 255 / 0.07); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transform-origin: left; }
+.ladder { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 2px; }
+.rung { display: grid; justify-items: center; gap: 6px; padding: 6px 2px 7px; border-radius: 14px; transition: background-color 150ms; }
+.rung:hover { background: rgb(255 255 255 / 0.04); }
+.rung.on { background: rgb(255 255 255 / 0.08); }
+.rung .bw { width: 100%; max-width: 42px; }
+.rung small { font-size: 11px; font-weight: 700; color: var(--stone-400); font-variant-numeric: tabular-nums; }
+.rung.locked small { color: var(--stone-600); }
+.close {
+  position: absolute; top: 14px; right: 14px; z-index: 1; width: 32px; height: 32px; border-radius: 999px;
+  display: grid; place-items: center; color: var(--stone-400); background: var(--raised);
+  transition: background-color 150ms, color 150ms;
+}
+.close:hover { background: rgb(255 255 255 / 0.14); color: var(--stone-50); }
+.new-tag { display: none; font-size: 11px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
+.dialog.unlock .new-tag { display: block; }
+@media (max-width: 680px) {
+  .dialog { grid-template-columns: 1fr; gap: 24px; }
+  .m-card { width: min(250px, 100%); justify-self: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art, .art.moving { transition: none; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+  <p class="eyebrow">Sneak peek</p>
+  <h1>Achievements</h1>
+  <p class="lede">Milestones in the bell become banners, your best show up as cards, and every milestone has its own emblem. The color climbs with the tier, all the way to prism.</p>
+
+  <section>
+    <h2 class="section">In the bell</h2>
+    <p class="section-note">The row itself becomes a banner. Click one to open its card.</p>
+    <div class="bell-pair">
+      <div class="bell-col">
+        <p class="bell-label">Today</p>
+        <div class="popover"><div class="popover-head">Notifications<span>2 new</span></div><ul class="rows" id="rows-old"></ul></div>
+      </div>
+      <div class="bell-col">
+        <p class="bell-label">With banners</p>
+        <div class="popover"><div class="popover-head">Notifications<span>2 new</span></div><ul class="rows" id="rows-new"></ul></div>
+      </div>
+    </div>
+    <button class="btn" type="button" id="play-unlock">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>
+      Play an unlock
+    </button>
+  </section>
+
+  <section>
+    <h2 class="section">Your best</h2>
+    <p class="section-note">Top card from each family. Tilt one with the mouse to catch the chrome.</p>
+    <div class="best" id="best"></div>
+  </section>
+
+  <section>
+    <h2 class="section">Every achievement</h2>
+    <p class="section-note">33 emblems across six families, matching the milestones the app already tracks.</p>
+    <div class="families" id="families"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+</main>
+
+<div class="scrim" id="scrim" aria-hidden="true">
+  <div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="m-title">
+    <button class="close" id="close" type="button" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="m-card" id="m-card"></div>
+    <div class="m-side" id="m-side">
+      <div class="m-head"><span class="m-fam" id="m-fam"></span><span class="new-tag">New</span></div>
+      <h2 class="m-title" id="m-title"></h2>
+      <div id="m-next">
+        <div class="m-next-head"><b id="m-next-title"></b><span id="m-next-count"></span></div>
+        <div class="bar"><i id="m-bar"></i></div>
+      </div>
+      <div class="ladder" id="ladder"></div>
+    </div>
+  </div>
+</div>
+
+<script src="art.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

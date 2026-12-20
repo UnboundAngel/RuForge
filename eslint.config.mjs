@@ -29,6 +29,13 @@ const BANNED = [
       "JSXOpeningElement[name.object.name='motion'] > JSXAttribute[name.name='key'] > JSXExpressionContainer > Identifier[name=/(tab|page|view|route|step|section)$/i]",
     message: 'Hand-keyed page swap: use PageSwap (src/components/motion/PageSwap.tsx).',
   },
+  {
+    selector: [
+      "Program:has(ImportDeclaration[source.value='zustand']) > VariableDeclaration > VariableDeclarator > CallExpression:matches([callee.name='create'], [callee.callee.name='create'])",
+      "Program:has(ImportDeclaration[source.value='zustand']) > ExportNamedDeclaration > VariableDeclaration > VariableDeclarator > CallExpression:matches([callee.name='create'], [callee.callee.name='create'])",
+    ].join(', '),
+    message: 'Module-level zustand store: wrap it in keepAcrossHmr(import.meta.hot, () => create(...)) (src/store/keepAcrossHmr.ts).',
+  },
 ];
 
 export default defineConfig(

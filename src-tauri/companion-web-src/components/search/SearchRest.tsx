@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { AnimatePresence, m } from "motion/react";
+import { FADE_OUT } from "../../motion";
 import { CoverCard } from "../Cards";
 import { Shelf } from "../SquishShelf";
 import { Clock, X } from "../icons";
@@ -32,17 +34,19 @@ function RecentTerms({ recent, onPick, onDrop, onClear }: Pick<Props, "recent" |
           Clear
         </button>
       </div>
-      {recent.slice(0, TERMS_MAX).map((term) => (
-        <div key={term} className="ph-find-term">
-          <button type="button" className="ph-find-term-go" onClick={() => onPick(term)}>
-            <Clock size={18} strokeWidth={2} />
-            <span className="ph-find-term-text">{term}</span>
-          </button>
-          <button type="button" className="ph-find-term-x" onClick={() => onDrop(term)} aria-label={`Remove ${term}`}>
-            <X size={16} strokeWidth={2.25} />
-          </button>
-        </div>
-      ))}
+      <AnimatePresence initial={false}>
+        {recent.slice(0, TERMS_MAX).map((term) => (
+          <m.div key={term} className="ph-find-term" exit={{ opacity: 0, x: -24, transition: FADE_OUT }}>
+            <button type="button" className="ph-find-term-go" onClick={() => onPick(term)}>
+              <Clock size={18} strokeWidth={2} />
+              <span className="ph-find-term-text">{term}</span>
+            </button>
+            <button type="button" className="ph-find-term-x" onClick={() => onDrop(term)} aria-label={`Remove ${term}`}>
+              <X size={16} strokeWidth={2.25} />
+            </button>
+          </m.div>
+        ))}
+      </AnimatePresence>
     </section>
   );
 }

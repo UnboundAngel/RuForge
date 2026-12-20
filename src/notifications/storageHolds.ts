@@ -1,5 +1,5 @@
 import { storageBlocksNewDownloads } from "@/lib/storageBlocks";
-import type { RuforgeStore } from "@/store/ruforgeStore";
+import type { RuforgeStore } from "@/store/ruforgeStoreTypes";
 import { extractYouTubeVideoId } from "@/youtubeUrl";
 import type { NotificationItem } from "./types";
 

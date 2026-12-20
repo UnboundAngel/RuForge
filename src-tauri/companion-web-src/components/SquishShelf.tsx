@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { scrollEdges } from "../motion/edgeFade";
 
 /** Put on the cover inside each card; covers scale toward the edge that clips them. */
 export const SQUISH_COVER = { "data-squish-cover": "" } as const;
@@ -30,11 +31,7 @@ function SquishRow({ children }: { children: ReactNode }) {
     if (!clip || !scroll) return;
     let last = "";
     const sync = () => {
-      const overflow = scroll.scrollWidth > scroll.clientWidth + 4;
-      const next = {
-        left: overflow && scroll.scrollLeft > 4,
-        right: overflow && scroll.scrollLeft < scroll.scrollWidth - scroll.clientWidth - 4,
-      };
+      const next = scrollEdges(scroll);
       const key = `${next.left}${next.right}`;
       if (key !== last) {
         last = key;

@@ -1,0 +1,95 @@
+.rf-capture-viewer-backdrop {
+  background: rgb(8 8 8 / 0.78);
+  backdrop-filter: blur(8px);
+}
+
+.rf-capture-viewer-pill {
+  background: rgb(24 24 24 / 0.82);
+  backdrop-filter: blur(16px);
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+}
+
+.rf-capture-viewer-btn,
+.rf-capture-viewer-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: rgb(214 211 209);
+  transition:
+    background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rf-capture-viewer-btn {
+  width: 36px;
+  height: 36px;
+  background: rgb(255 255 255 / 0.08);
+}
+
+.rf-capture-viewer-chevron {
+  width: 28px;
+  height: 28px;
+}
+
+.rf-capture-viewer-btn:hover:not([aria-disabled]),
+.rf-capture-viewer-chevron:hover:not(:disabled) {
+  color: #fff;
+  background: rgb(255 255 255 / 0.14);
+}
+
+.rf-capture-viewer-btn:active:not([aria-disabled]),
+.rf-capture-viewer-chevron:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.rf-capture-viewer-btn[aria-disabled],
+.rf-capture-viewer-chevron:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.rf-capture-viewer-clipbar {
+  opacity: 0;
+  transition: opacity 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rf-capture-viewer-slide:hover .rf-capture-viewer-clipbar,
+.rf-capture-viewer-clipbar[data-paused],
+.rf-capture-viewer-clipbar:focus-within {
+  opacity: 1;
+}
+
+.rf-capture-viewer-zone {
+  cursor: pointer;
+}
+
+.rf-capture-viewer-zone-arrow {
+  position: absolute;
+  top: 50%;
+  display: flex;
+  width: 56px;
+  height: 56px;
+  margin-top: -28px;
+  align-items: center;
+  justify-content: center;
+  color: rgb(231 229 228);
+  opacity: 0;
+  transition: opacity 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rf-capture-viewer-zone:hover .rf-capture-viewer-zone-arrow {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-capture-viewer-btn,
+  .rf-capture-viewer-chevron,
+  .rf-capture-viewer-clipbar,
+  .rf-capture-viewer-zone-arrow {
+    transition: none;
+  }
+}

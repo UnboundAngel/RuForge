@@ -25,7 +25,9 @@ pub mod resolver;
 pub mod scanner;
 pub mod sidecar_index;
 pub mod sidecar_parse;
+pub mod source_tag;
 pub mod snapshot_cache;
 pub mod types;
+pub mod youtube_meta;
 
 pub use library_state::LibraryState;

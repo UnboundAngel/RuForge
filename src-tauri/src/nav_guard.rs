@@ -1,14 +1,15 @@
 use std::collections::HashSet;
-use std::sync::Mutex;
+use std::sync::{Mutex, OnceLock};
 
 use serde_json::json;
 use tauri::plugin::{Builder, TauriPlugin};
-use tauri::{Emitter, Manager, Runtime, Url, Webview};
+use tauri::{AppHandle, Emitter, Manager, Runtime, Url, Webview};
 
+use crate::asset_protocol::app_origin;
 use crate::commands::private_mailbox::PrivateMailbox;
 use crate::webview_trust::{
-    blocked_target_label, is_allowed_glance_navigation, is_allowed_remote_navigation, is_glance_webview,
-    is_remote_webview, remote_surface_name,
+    blocked_target_label, is_allowed_app_navigation, is_allowed_glance_navigation, is_allowed_remote_navigation,
+    is_app_webview, is_glance_webview, is_remote_webview, remote_surface_name,
 };
 
 pub const SECURITY_TRIP_EVENT: &str = "security-trip";
@@ -23,13 +24,16 @@ fn first_report(target: &str) -> bool {
 }
 
 fn report_blocked<R: Runtime>(webview: &Webview<R>, url: &Url) {
-    let target = blocked_target_label(url);
-    let surface = remote_surface_name(webview.label());
+    report_target(webview.app_handle(), webview.label(), blocked_target_label(url));
+}
+
+fn report_target<R: Runtime>(app: &AppHandle<R>, label: &str, target: String) {
+    let surface = remote_surface_name(label);
     log::warn!("[nav-guard] blocked {surface} webview navigation to {target}");
     if !first_report(&target) {
         return;
     }
-    let app = webview.app_handle().clone();
+    let app = app.clone();
     // NavigationStarting runs on the UI thread mid-navigation; emitting from there re-enters WebView2.
     tauri::async_runtime::spawn(async move {
         let payload = json!({ "kind": "navigation", "surface": surface, "target": target });
@@ -39,6 +43,18 @@ fn report_blocked<R: Runtime>(webview: &Webview<R>, url: &Url) {
             }
         }
     });
+}
+
+/// The asset protocol pins CORS to this same origin, so a wrong one would already break covers.
+fn app_navigation_allowed<R: Runtime>(webview: &Webview<R>, url: &Url) -> bool {
+    static APP_ORIGIN: OnceLock<Option<Url>> = OnceLock::new();
+    let origin = APP_ORIGIN.get_or_init(|| Url::parse(&app_origin(webview.app_handle())).ok());
+    if origin.as_ref().is_some_and(|origin| is_allowed_app_navigation(url, origin)) {
+        return true;
+    }
+    // Not the bell: this is nearly always a stray drop, not a page trying to escape.
+    log::warn!("[nav-guard] kept {} on the app, refused {}", webview.label(), blocked_target_label(url));
+    false
 }
 
 /// Keeps the YouTube webviews on YouTube and Google sign-in. A page that sends its webview to
@@ -51,6 +67,9 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
         .on_navigation(|webview, url| {
             if is_glance_webview(webview.label()) {
                 return is_allowed_glance_navigation(url);
+            }
+            if is_app_webview(webview.label()) {
+                return app_navigation_allowed(webview, url);
             }
             if !is_remote_webview(webview.label()) || is_allowed_remote_navigation(url) {
                 return true;
@@ -79,10 +98,75 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
                     }
                 });
             }
-            #[cfg(not(windows))]
+            #[cfg(target_os = "linux")]
+            {
+                let webview = webview.clone();
+                // Same reason as on Windows: with_webview inline during creation can hang the app.
+                tauri::async_runtime::spawn(async move {
+                    let label = webview.label().to_string();
+                    let app = webview.app_handle().clone();
+                    let guard_label = label.clone();
+                    let result = webview.with_webview(move |platform| {
+                        linux_impl::guard_policy(&platform.inner(), app, guard_label);
+                    });
+                    if let Err(e) = result {
+                        log::warn!("[nav-guard] policy guard for {label} not installed: {e}");
+                    }
+                });
+            }
+            #[cfg(not(any(windows, target_os = "linux")))]
             let _ = webview;
         })
         .build()
+}
+
+/// WebKitGTK has no per-frame navigation event. Its `decide-policy` signal fires for every
+/// navigation of every frame (and every redirect), and wry routes all of them through the
+/// `on_navigation` closure above, which uses the top-level rule. That rule only admits https
+/// YouTube and Google hosts and `about:blank`, so it is stricter than the Windows subframe rule
+/// (`is_allowed_frame_navigation`): `data:`, `blob:` and third-party frames are refused too.
+/// wry connects its handler first and stops the signal, so the handler below sees only what wry
+/// did not decide: pop-up requests (never allowed; the Windows webviews have no pop-up path either)
+/// and navigations without a readable address, which fail closed.
+#[cfg(target_os = "linux")]
+mod linux_impl {
+    use tauri::{AppHandle, Runtime, Url};
+    use webkit2gtk::glib::Cast;
+    use webkit2gtk::{
+        NavigationPolicyDecision, NavigationPolicyDecisionExt, PolicyDecision, PolicyDecisionExt,
+        PolicyDecisionType, URIRequestExt, WebView, WebViewExt,
+    };
+
+    use super::report_target;
+    use crate::webview_trust::{blocked_target_label, is_allowed_remote_navigation};
+
+    fn navigation_target(decision: &PolicyDecision) -> Option<Url> {
+        let nav = decision.dynamic_cast_ref::<NavigationPolicyDecision>()?;
+        let uri = nav.navigation_action()?.request()?.uri()?;
+        Url::parse(&uri).ok()
+    }
+
+    pub fn guard_policy<R: Runtime>(webview: &WebView, app: AppHandle<R>, label: String) {
+        webview.connect_decide_policy(move |_, decision, kind| match kind {
+            PolicyDecisionType::NewWindowAction => {
+                decision.ignore();
+                log::warn!("[nav-guard] blocked a pop-up from {label}");
+                true
+            }
+            PolicyDecisionType::NavigationAction => {
+                match navigation_target(decision) {
+                    Some(url) if is_allowed_remote_navigation(&url) => decision.use_(),
+                    Some(url) => {
+                        decision.ignore();
+                        report_target(&app, &label, blocked_target_label(&url));
+                    }
+                    None => decision.ignore(),
+                }
+                true
+            }
+            _ => false,
+        });
+    }
 }
 
 #[cfg(windows)]

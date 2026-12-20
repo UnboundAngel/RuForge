@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 
 import { mirrorAutostart } from "../lib/autostart";
 import { hydrateLibraryFromRust, libraryConfigToStoreFields } from "../lib/libraryConfig";
-import type { RuforgeStore } from "./ruforgeStore";
+import type { RuforgeStore } from "./ruforgeStoreTypes";
 import { DEFAULT_SETTINGS, clampMaxConcurrentDownloads, type RuforgeSettings } from "./types";
 
 type Store = {

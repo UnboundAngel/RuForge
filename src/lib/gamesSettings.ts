@@ -31,6 +31,8 @@ export type GameRecord = {
   xboxProductId?: string;
   folders?: string[];
   packageFamily?: string;
+  /** Store entry the game was found under (`steam:620`, `epic:Fortnite`, `gog:1207658924`). */
+  installKey?: string;
   enabled: boolean;
   autoGhost: boolean;
   layout?: GameLayout;

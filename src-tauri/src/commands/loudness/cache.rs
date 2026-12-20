@@ -112,7 +112,7 @@ pub(crate) fn cache_stem(dir: &Path, media: &Path) -> Option<PathBuf> {
     let meta = std::fs::metadata(media).ok()?;
     let size = meta.len();
     let mtime = meta.modified().ok()?.duration_since(UNIX_EPOCH).ok()?.as_secs();
-    let key = media.to_string_lossy().to_lowercase();
+    let key = if cfg!(windows) { media.to_string_lossy().to_lowercase() } else { media.to_string_lossy().into_owned() };
     {
         let mut idx = index();
         ensure_loaded(&mut idx, dir);

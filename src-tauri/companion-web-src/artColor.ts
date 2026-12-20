@@ -88,3 +88,15 @@ export function useArtTint(item: CompanionItem | null): ArtTint {
   const mini = tone(rgb, 0.26);
   return deep && mini ? { deep, mini } : null;
 }
+
+/** The playing cover's tint, also published as --sheet-tint for the strip above the sheet. */
+export function useSheetTint(item: CompanionItem | null): ArtTint {
+  const tint = useArtTint(item);
+  // Whatever shows above the sheet (the status bar strip) takes the cover tint while the sheet is up.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (tint) root.style.setProperty("--sheet-tint", tint.deep);
+    else root.style.removeProperty("--sheet-tint");
+  }, [tint]);
+  return tint;
+}

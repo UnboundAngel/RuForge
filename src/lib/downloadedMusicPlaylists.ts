@@ -2,22 +2,24 @@ import { isAudioOnlyPath, isVideoPath } from "../mediaKind";
 import type { GalleryEntry, MediaFile } from "../types";
 import { stampSavedVideoIdentities } from "./playlistSession/videoIdentities";
 import {
-  collectMediaIndex,
   createVirtualPlaylistRecord,
   loadVirtualPlaylistRecords,
   saveVirtualPlaylistRecords,
   type VirtualPlaylistRecord,
 } from "../virtualPlaylists";
+import { collectMediaIndex } from "../virtualPlaylistsMerge";
+import { pathKey as filePathKey, toSlashes } from "@/lib/pathKey";
 
 const FOLDER_RE = /\/Playlists\/([^/]+)\//i;
 
+/** Folder name, case-folded only where the path's own file system ignores case. */
 export function playlistFolderKey(path: string): string | null {
-  const match = path.replace(/\\/g, "/").match(FOLDER_RE);
-  return match ? match[1]!.toLowerCase() : null;
+  const match = toSlashes(filePathKey(path)).match(FOLDER_RE);
+  return match ? match[1]! : null;
 }
 
 export function playlistDisplayTitle(folderKey: string, samplePath: string): string {
-  const match = samplePath.replace(/\\/g, "/").match(FOLDER_RE);
+  const match = toSlashes(samplePath).match(FOLDER_RE);
   const title = (match ? match[1]! : folderKey).replace(/_/g, " ").trim();
   return title || folderKey;
 }
@@ -45,7 +47,7 @@ export function groupAudioByPlaylistFolder(tracks: MediaFile[]): Map<string, Med
   return map;
 }
 
-const pathKey = (path: string) => path.replace(/\//g, "\\").toLowerCase();
+const pathKey = (path: string) => filePathKey(path);
 
 /** yt-dlp leaves `name.f140.m4a` streams next to a video until it merges them. */
 const UNMERGED_STREAM_RE = /\.f\d+\.[a-z0-9]+$/i;

@@ -66,5 +66,14 @@ src-tauri/binaries/ffprobe*.exe
 # Agent screenshots shared in chat
 .screenshots/
 
+# Hidden agent app: exe copy, hand-picked library, pid and log (scripts/dev/agent-app.mjs)
+.agent-app/
+
 # Playwright MCP console logs
 .playwright-mcp/
+
+# IndexNow submit state (scripts/indexnow.mjs), local only
+.cache/
+
+# Linux beta build output (scripts/build-linux.sh)
+dist-linux/

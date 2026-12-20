@@ -4,8 +4,8 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 
 use crate::utils::{
-    is_any_bucket, is_audio_only_ext, is_media_ext, item_folder_name, vtt_sidecars_for_stem,
-    AUDIO_ONLY_EXTS, THUMB_DIR_NAME,
+    is_any_bucket, is_audio_only_ext, is_media_ext, item_folder_name, move_dir, move_file,
+    vtt_sidecars_for_stem, AUDIO_ONLY_EXTS, THUMB_DIR_NAME,
 };
 
 #[derive(Debug, Clone, Serialize)]
@@ -106,44 +106,6 @@ fn classify_bucket(ext: &str) -> &'static str {
     } else {
         "Unsorted"
     }
-}
-
-/// Move a directory tree from `src` to `dest` (same-volume rename, or recursive copy+delete).
-fn move_dir(src: &Path, dest: &Path) -> Result<(), String> {
-    if let Err(_) = std::fs::rename(src, dest) {
-        // Cross-volume or other rename failure: copy then remove.
-        copy_dir_all(src, dest)?;
-        std::fs::remove_dir_all(src).map_err(|e| e.to_string())?;
-    }
-    Ok(())
-}
-
-fn copy_dir_all(src: &Path, dest: &Path) -> Result<(), String> {
-    std::fs::create_dir_all(dest).map_err(|e| e.to_string())?;
-    let Ok(entries) = std::fs::read_dir(src) else {
-        return Ok(());
-    };
-    for entry in entries.flatten() {
-        let src_path = entry.path();
-        let dest_path = dest.join(entry.file_name());
-        if src_path.is_dir() {
-            copy_dir_all(&src_path, &dest_path)?;
-        } else {
-            std::fs::copy(&src_path, &dest_path).map_err(|e| e.to_string())?;
-        }
-    }
-    Ok(())
-}
-
-fn move_file(src: &Path, dest: &Path) -> Result<(), String> {
-    if let Some(parent) = dest.parent() {
-        std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
-    }
-    if let Err(_) = std::fs::rename(src, dest) {
-        std::fs::copy(src, dest).map_err(|e| format!("copy {}: {}", src.display(), e))?;
-        std::fs::remove_file(src).map_err(|e| e.to_string())?;
-    }
-    Ok(())
 }
 
 /// Move one media item (file + all sidecars + thumb dir) from `src_media` into `dest_item_dir`.

@@ -1,9 +1,11 @@
 import { Icon } from "@iconify/react";
 import { AnimatePresence, motion } from "motion/react";
-import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 
 import type { DynamicIslandContent } from "./DynamicIsland";
 import { loopModeAriaLabel } from "@/playbackLoopStorage";
+import { CoverArtButton, IslandIconButton } from "./IslandExpandedParts";
+import { formatClock, formatRemaining } from "./islandClock";
 import { IslandAudioOutputControl } from "./IslandAudioOutputControl";
 import { IslandVolumeControl } from "./IslandVolumeControl";
 import { IslandWaveformHoverSlot } from "./IslandWaveformHoverSlot";
@@ -14,83 +16,11 @@ import {
 } from "./islandSkipMotion";
 import { LoopModeSwapIcon } from "@/components/ui/LoopModeSwapIcon";
 import { PlayPauseMorphIcon } from "@/components/ui/PlayPauseMorphIcon";
-import { islandBtnClass } from "./islandButtonClass";
 import { IslandTitleCopy } from "./IslandTitleCopy";
 
 /** Half-width of rewind | play | forward cluster for wing sizing. */
 const TRANSPORT_HALF_PX = 50;
 const CENTER_GAP_PX = 4;
-
-function formatClock(seconds: number): string {
-  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
-  const s = Math.floor(seconds);
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  if (h > 0) return `${h}h ${m.toString().padStart(2, "0")}m`;
-  return `${m}:${(s % 60).toString().padStart(2, "0")}`;
-}
-
-function formatRemaining(seconds: number): string {
-  const s = Math.max(0, seconds);
-  return s >= 3600 ? formatClock(s) : `-${formatClock(s)}`;
-}
-
-function IslandIconButton({
-  label,
-  onClick,
-  disabled,
-  active,
-  className,
-  children,
-}: {
-  label: string;
-  onClick?: (e: MouseEvent) => void;
-  disabled?: boolean;
-  active?: boolean;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      disabled={disabled}
-      onClick={onClick}
-      className={`pointer-events-auto ${islandBtnClass} ${active ? "text-[color:var(--accent)]" : ""} ${className ?? ""}`}
-    >
-      <span className="pointer-events-none">{children}</span>
-    </button>
-  );
-}
-
-function CoverArtButton({
-  src,
-  onOpenPlayer,
-}: {
-  src: string | null;
-  onOpenPlayer?: (e: MouseEvent) => void;
-}) {
-  return (
-    <button
-      type="button"
-      className="group relative h-[52px] w-[52px] shrink-0 overflow-hidden rounded-xl"
-      aria-label="Open player"
-      onClick={(e) => {
-        e.stopPropagation();
-        onOpenPlayer?.(e);
-      }}
-    >
-      {src ? (
-        <img src={src} alt="" className="pointer-events-none h-full w-full scale-110 object-cover" />
-      ) : (
-        <div className="pointer-events-none h-full w-full bg-white/10" />
-      )}
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition-opacity duration-150 group-hover:opacity-100">
-        <Icon icon="tabler:arrows-maximize" width={20} className="pointer-events-none text-white" />
-      </div>
-    </button>
-  );
-}
 
 function IslandScrubber({
   content,

@@ -1,4 +1,5 @@
-import { persistDownloadJobs, type DownloadEnqueueSource, type DownloadJob } from "@/downloadQueue";
+import type { DownloadEnqueueSource, DownloadJob } from "@/downloadQueue";
+import { persistDownloadJobs } from "@/downloadQueuePersist";
 import { hydrateDownloadQueueFromDisk } from "@/downloadQueueDisk";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { upsertLocal, useNotificationCenterStore } from "./notificationCenterStore";

@@ -3,17 +3,17 @@ import { SearchableBlock, SettingsSection } from "../settings/settingsChrome";
 import { DevCapturesGrid } from "./DevCapturesGrid";
 
 export function DevCapturesSettingsSection() {
-  const { entries, folderPath, loading, refresh } = useDevCapturesList(true);
+  const { entries, folderPath, loading } = useDevCapturesList(true);
 
   return (
     <SettingsSection
-      title="Dev captures"
-      keywords="screenshot capture annotate diagnostics"
+      title="Bug screenshots"
+      keywords="dev captures screenshot capture annotate diagnostics"
       intro={
         <p>
           Hover the RuForge icon in the top-left corner and click capture. Shots save to{" "}
-          <span className="font-mono text-stone-400">{folderPath || "…"}</span>. Right-click the icon for edit last or
-          this library.
+          <span className="font-mono text-stone-400">{folderPath || "…"}</span>. Right-click the icon to edit the last
+          one or open this list. Shots and clips from the agent app land here too, named agent_.
         </p>
       }
     >
@@ -21,7 +21,7 @@ export function DevCapturesSettingsSection() {
         {loading && entries.length === 0 ? (
           <p className="py-6 text-center text-sm text-stone-500">loading…</p>
         ) : (
-          <DevCapturesGrid entries={entries} onRefresh={() => void refresh()} />
+          <DevCapturesGrid entries={entries} />
         )}
       </SearchableBlock>
     </SettingsSection>

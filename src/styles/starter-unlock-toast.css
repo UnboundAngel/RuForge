@@ -1,0 +1,39 @@
+.rf-starter-toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(100%, 30rem);
+  padding: 10px 12px 10px 12px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+}
+
+.rf-starter-toast-badge {
+  flex: none;
+  display: flex;
+}
+
+.rf-starter-toast-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.rf-starter-toast-text b {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-strong, #fff);
+}
+
+.rf-starter-toast-text span {
+  font-size: 14px;
+  color: var(--text-muted, #a8a29e);
+}
+
+.rf-starter-toast-action {
+  flex: none;
+  margin-left: 4px;
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 600;
+}

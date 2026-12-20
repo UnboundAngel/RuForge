@@ -1,11 +1,10 @@
 import { invoke } from "@tauri-apps/api/core";
-import { create } from "zustand";
 import type { MusicPlaylistPage } from "@/lib/musicExploreTracks";
 import { throttleMusicExplorePageFetch } from "@/lib/ytdlpPageFetchThrottle";
 import { extractYouTubeVideoId } from "@/youtubeUrl";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import type { MediaFile } from "@/types";
-import { askConfirm } from "@/components/ConfirmDialog";
+import { askConfirm } from "@/components/confirmApi";
 import { rawArtistFromFile } from "@/components/music/musicArtist";
 import { resolveMusicPlaylistTracks } from "@/components/music/musicPlaylists";
 import { fileVideoId, type OutsideTrack } from "@/components/music/musicOutsideRecommend";
@@ -18,16 +17,11 @@ import {
   recordHasPath,
 } from "@/virtualPlaylists";
 import type { ImportPromptSong } from "./importPrompt";
-import {
-  IMPORT_SESSION_KEY,
-  type SavedImportSession,
-  hasPendingSearches,
-  restoreImportSession,
-  serializeImportSession,
-} from "./importPersist";
+import { hasPendingSearches } from "./importPersist";
+import { type ImportRow, type ImportSession, useImportSession } from "./importSessionStore";
 import { findInLibrary } from "./libraryMatch";
 import type { ImportTrack, ParsedImport } from "./parseImport";
-import { type MatchBucket, type ScoredCandidate, bucketFor, rankCandidates, searchQueryFor } from "./scoreMatches";
+import { type ScoredCandidate, bucketFor, rankCandidates, searchQueryFor } from "./scoreMatches";
 import { bumpCounter, recordActivity } from "@/lib/activityLog";
 
 /** Results fetched per row; the review dropdown shows the best few. */
@@ -37,94 +31,6 @@ export const ALTERNATIVES_SHOWN = 5;
 const FAILURE_STREAK_STOP = 3;
 
 export const DEFAULT_IMPORT_NAME = "Imported playlist";
-
-export type ImportRowState = "waiting" | "searching" | "done" | "failed";
-
-export type ImportRow = {
-  source: ImportTrack;
-  state: ImportRowState;
-  /** Already downloaded; saved by path, no download. */
-  library: MediaFile | null;
-  candidates: ScoredCandidate[];
-  /** Index into `candidates`; ignored when `library` is set. */
-  choice: number;
-  bucket: MatchBucket | "library";
-  include: boolean;
-};
-
-type ImportSession = {
-  open: boolean;
-  phase: "paste" | "review";
-  name: string;
-  /** Playlist this import adds to, picked from that playlist's menu; null makes a new one. */
-  targetId: string | null;
-  rows: ImportRow[];
-  /** Summary of what the parser dropped or merged, shown above the list. */
-  notes: string[];
-  /** Matching stopped early (yt-dlp failing); remaining rows stay unmatched. */
-  stopped: string | null;
-  runId: number;
-  /** The paste box, kept here so closing the modal doesn't lose a long reply. */
-  draft: string;
-  draftError: string | null;
-};
-
-function readSaved(): SavedImportSession | null {
-  try {
-    return restoreImportSession(localStorage.getItem(IMPORT_SESSION_KEY));
-  } catch {
-    return null;
-  }
-}
-
-const saved = readSaved();
-
-export const useImportSession = create<ImportSession>(() => ({
-  open: false,
-  phase: "paste",
-  name: "",
-  targetId: null,
-  rows: [],
-  notes: [],
-  stopped: null,
-  runId: 0,
-  draft: "",
-  draftError: null,
-  ...saved,
-}));
-
-/** Row results land every few seconds; a short debounce keeps a 1000-row list from rewriting per row. */
-const PERSIST_DEBOUNCE_MS = 500;
-let persistTimer: ReturnType<typeof setTimeout> | null = null;
-
-function persistNow(): void {
-  if (persistTimer) clearTimeout(persistTimer);
-  persistTimer = null;
-  try {
-    const raw = serializeImportSession(useImportSession.getState());
-    if (raw) localStorage.setItem(IMPORT_SESSION_KEY, raw);
-    else localStorage.removeItem(IMPORT_SESSION_KEY);
-  } catch {
-    /* quota or no storage: the session still works, it just won't survive a refresh */
-  }
-}
-
-useImportSession.subscribe((s, prev) => {
-  if (
-    s.rows === prev.rows &&
-    s.draft === prev.draft &&
-    s.name === prev.name &&
-    s.targetId === prev.targetId &&
-    s.phase === prev.phase &&
-    s.stopped === prev.stopped
-  ) {
-    return;
-  }
-  if (persistTimer) clearTimeout(persistTimer);
-  persistTimer = setTimeout(persistNow, PERSIST_DEBOUNCE_MS);
-});
-
-if (typeof window !== "undefined") window.addEventListener("pagehide", persistNow);
 
 /** runId of the matching loop currently running, so reopening doesn't start a second one. */
 let activeRun: number | null = null;
@@ -148,17 +54,25 @@ export async function openPlaylistImportInto(targetId: string): Promise<void> {
       resumeReview(s);
       return;
     }
-    const ok = await askConfirm({
-      title: "Discard the import in progress?",
-      message: `You're still reviewing songs for “${s.name.trim() || DEFAULT_IMPORT_NAME}”. Starting here throws that list away.`,
-      confirmLabel: "Discard",
-      theme: "music",
-    });
-    if (!ok) return;
-    resetPlaylistImport();
-    useImportSession.setState({ draft: "" });
+    if (!(await confirmDiscardReview())) return;
   }
   useImportSession.setState({ open: true, phase: "paste", targetId, draftError: null });
+}
+
+/** True when nothing is being reviewed, or the user agreed to throw the review away (it is then cleared). */
+export async function confirmDiscardReview(): Promise<boolean> {
+  const s = useImportSession.getState();
+  if (s.phase !== "review" || !s.rows.length) return true;
+  const ok = await askConfirm({
+    title: "Discard the import in progress?",
+    message: `You're still reviewing songs for “${s.name.trim() || DEFAULT_IMPORT_NAME}”. Starting here throws that list away.`,
+    confirmLabel: "Discard",
+    theme: "music",
+  });
+  if (!ok) return false;
+  resetPlaylistImport();
+  useImportSession.setState({ draft: "" });
+  return true;
 }
 
 function resumeReview(s: ImportSession): void {

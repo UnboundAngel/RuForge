@@ -1,0 +1,341 @@
+/* Queue and Recent rows. Timing mirrors overlayMotion: settle travel for the slide, base for tints. */
+.rf-panel-row {
+  --rf-panel-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --rf-panel-travel: 440ms;
+  transition: background-color 220ms var(--rf-panel-ease);
+}
+
+.rf-panel-row[data-active="false"]:hover,
+.rf-panel-row[data-menu-open] {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.rf-panel-row[data-active="true"] {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.rf-panel-row-cue {
+  opacity: 0;
+  transition: opacity 220ms var(--rf-panel-ease);
+}
+
+.rf-panel-row-cue > svg {
+  transform: scale(0.8);
+  transition: transform var(--rf-panel-travel) var(--rf-panel-ease);
+}
+
+.rf-panel-row:hover .rf-panel-row-cue,
+.rf-panel-row[data-active="true"] .rf-panel-row-cue {
+  opacity: 1;
+}
+
+.rf-panel-row:hover .rf-panel-row-cue > svg,
+.rf-panel-row[data-active="true"] .rf-panel-row-cue > svg {
+  transform: scale(1);
+}
+
+.rf-panel-row[data-active="true"] .rf-panel-row-cue {
+  color: var(--music-accent);
+  background-color: rgba(0, 0, 0, 0.55);
+}
+
+/* The menu button and the rest label trade places: one fades and drifts out as the other arrives. */
+.rf-panel-row-menu,
+.rf-panel-row-rest {
+  transition:
+    opacity 220ms var(--rf-panel-ease),
+    transform var(--rf-panel-travel) var(--rf-panel-ease),
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.rf-panel-row-menu {
+  opacity: 0;
+  transform: translateX(6px);
+}
+
+.rf-panel-row:hover .rf-panel-row-menu,
+.rf-panel-row[data-menu-open] .rf-panel-row-menu,
+.rf-panel-row-menu:focus-visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.rf-panel-row:hover .rf-panel-row-rest,
+.rf-panel-row[data-menu-open] .rf-panel-row-rest {
+  opacity: 0;
+  transform: translateX(-6px);
+}
+
+/* While a row is held, the others stop reacting so the list reads still under the pointer. */
+.rf-music-queue-reorder[data-dragging="true"] .rf-panel-row {
+  cursor: grabbing;
+}
+
+.rf-music-queue-reorder[data-dragging="true"] .rf-panel-row[data-active="false"]:hover {
+  background-color: transparent;
+}
+
+.rf-music-queue-reorder[data-dragging="true"] .rf-panel-row-menu,
+.rf-music-queue-reorder[data-dragging="true"] .rf-panel-row-cue {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/*
+ * The lift (solid fill + float shadow) lives on the list item and is animated by framer, not a CSS
+ * transition: dragging down makes React re-insert the held node past each row, and that restarts
+ * any CSS transition on it from transparent, so the card kept flashing see-through.
+ */
+.rf-music-queue-reorder > li {
+  margin-inline: 4px;
+  border-radius: 8px;
+  transition: scale var(--rf-panel-travel, 440ms) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rf-music-queue-reorder .rf-panel-row {
+  margin-inline: 0;
+}
+
+/* Over Now playing the held card shrinks toward the slot instead of going see-through. */
+.rf-music-queue-reorder[data-over-slot="true"] > li[data-held="true"] {
+  scale: 0.94;
+}
+
+/* Elapsed time burns along the line under Now playing, fading in from where the song began. */
+.rf-np-rule-time {
+  min-width: 2.25rem;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--music-text-muted);
+}
+
+.rf-np-rule-time:last-child {
+  text-align: right;
+}
+
+.rf-np-rule-track {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.rf-np-rule-fill {
+  transform-origin: left center;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--music-accent) 20%, transparent), var(--music-accent));
+  transition: transform 260ms linear;
+}
+
+.rf-history-rank {
+  width: 18px;
+  flex-shrink: 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--music-text-muted);
+}
+
+.rf-history-rank[data-podium="true"] {
+  font-weight: 800;
+  color: #fff;
+}
+
+.rf-panel-label {
+  color: var(--music-text-muted);
+}
+
+.rf-panel-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--music-surface);
+  transition: box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rf-music-right-panel[data-shell-frame="true"] .rf-panel-sticky {
+  background: var(--music-bg);
+}
+
+.rf-panel-sticky[data-scrolled="true"] {
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.45);
+}
+
+.rf-panel-switch {
+  color: var(--music-text-muted);
+  transition: color 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rf-panel-switch:hover,
+.rf-panel-switch[data-active="true"] {
+  color: #fff;
+}
+
+/*
+ * Now playing as a drop target: a queued song held over it takes the slot. The current song
+ * lifts away, the held one rises into its place, and the label turns into the promise.
+ */
+.rf-panel-slot {
+  position: relative;
+}
+
+.rf-panel-slot-fill {
+  position: absolute;
+  inset: 0 4px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--music-accent) 16%, transparent);
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 440ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.rf-panel-slot[data-dropping="true"] .rf-panel-slot-fill {
+  opacity: 1;
+  transform: none;
+}
+
+.rf-panel-slot-current {
+  transition:
+    opacity 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 440ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rf-panel-slot[data-dropping="true"] .rf-panel-slot-current {
+  opacity: 0;
+  transform: translateY(-10px) scale(0.97);
+}
+
+.rf-panel-labels {
+  display: grid;
+}
+
+.rf-panel-labels > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 440ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rf-panel-labels > [data-label="drop"],
+.rf-panel-slot[data-dropping="true"] .rf-panel-labels > [data-label="rest"] {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.rf-panel-slot[data-dropping="true"] .rf-panel-labels > [data-label="rest"] {
+  transform: translateY(-6px);
+}
+
+.rf-panel-slot[data-dropping="true"] .rf-panel-labels > [data-label="drop"] {
+  opacity: 1;
+  transform: none;
+  color: var(--music-accent);
+}
+
+.rf-panel-slot-incoming {
+  opacity: 0;
+  transform: translateY(14px) scale(0.98);
+  transition:
+    opacity 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 440ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rf-panel-slot-incoming[data-in="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+@starting-style {
+  .rf-panel-slot-incoming[data-in="true"] {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+
+/* Panel tabs: the accent line grows out from the middle of the picked tab. */
+.rf-music-panel-tab {
+  position: relative;
+  color: var(--music-text-muted);
+  border-bottom: 2px solid transparent;
+  transition: color 150ms ease;
+}
+
+.rf-music-panel-tab::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--music-accent);
+  opacity: 0;
+  transform: scaleX(0.3);
+  transition:
+    opacity 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 440ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rf-music-panel-tab[data-active="true"] {
+  color: #fff;
+}
+
+.rf-music-panel-tab[data-active="true"]::after {
+  opacity: 1;
+  transform: none;
+}
+
+.rf-music-panel-tab[data-active="false"]:hover {
+  color: rgba(255, 255, 255, 0.58);
+}
+
+/*
+ * Queue, Recent and Segments stay mounted (scroll survives), so the swap is CSS: the old page
+ * drifts out toward its tab's side, then the new one slides in from its own side. The layer is
+ * pinned: letting it drop when the slide ends re-rasterizes every row, which flashes.
+ */
+.rf-panel-tab-page {
+  will-change: transform, opacity;
+  transition:
+    opacity 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 220ms;
+}
+
+.rf-panel-tab-page[data-side="before"],
+.rf-panel-tab-page[data-side="after"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.rf-panel-tab-page[data-side="before"] {
+  transform: translate3d(-28px, 0, 0);
+}
+
+.rf-panel-tab-page[data-side="after"] {
+  transform: translate3d(28px, 0, 0);
+}
+
+.rf-panel-tab-page[data-side="here"] {
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 220ms cubic-bezier(0.16, 1, 0.3, 1) 90ms,
+    transform 440ms cubic-bezier(0.16, 1, 0.3, 1) 90ms,
+    visibility 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-panel-tab-page,
+  .rf-panel-tab-page[data-side="here"],
+  .rf-panel-slot-fill,
+  .rf-panel-slot-current,
+  .rf-panel-slot-incoming,
+  .rf-panel-labels > *,
+  .rf-np-rule-fill,
+  .rf-panel-row-cue,
+  .rf-panel-row-cue > svg,
+  .rf-panel-row-menu,
+  .rf-panel-row-rest {
+    transition: none;
+  }
+}

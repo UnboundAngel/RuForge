@@ -1,8 +1,5 @@
-import {
-  ISLAND_WATCHLIST_MAX_FACES,
-  ISLAND_WATCHLIST_MAX_ROWS,
-  type IslandWatchlist,
-} from "@/components/island/IslandWatchlistContent";
+import type { IslandWatchlist } from "@/components/island/IslandWatchlistContent";
+import { ISLAND_WATCHLIST_MAX_FACES, ISLAND_WATCHLIST_MAX_ROWS } from "@/components/island/islandWatchlistLayout";
 import type { WatchlistSnapshot } from "./types";
 
 /** Fresh batch: beats the music pill for a few seconds. */

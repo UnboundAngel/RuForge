@@ -82,29 +82,29 @@ function Everything(p: ListProps & Pick<Props, "hits" | "onScope">) {
   return (
     <>
       {top ? (
-        <Section title="Top result">
+        <Section order={1} title="Top result">
           <div className="ph-pad-x">
             <TopResult top={top} activeId={p.activeId} onPlay={p.onPlay} onOpen={p.onOpen} />
           </div>
         </Section>
       ) : null}
       {artists.length > 0 ? (
-        <Section title="Artists" onMore={more("artists", artists.length, PREVIEW.artists)}>
+        <Section order={2} title="Artists" onMore={more("artists", artists.length, PREVIEW.artists)}>
           <ArtistList groups={artists.slice(0, PREVIEW.artists)} q={p.q} onOpen={p.onOpen} />
         </Section>
       ) : null}
       {albums.length > 0 ? (
-        <Section title="Albums" onMore={more("albums", albums.length, PREVIEW.albums)}>
+        <Section order={3} title="Albums" onMore={more("albums", albums.length, PREVIEW.albums)}>
           <AlbumList groups={albums.slice(0, PREVIEW.albums)} q={p.q} onOpen={p.onOpen} />
         </Section>
       ) : null}
       {songs.length > 0 ? (
-        <Section title="Songs" onMore={more("songs", songs.length, PREVIEW.songs)}>
+        <Section order={4} title="Songs" onMore={more("songs", songs.length, PREVIEW.songs)}>
           <TrackList {...p} items={songs.slice(0, PREVIEW.songs)} />
         </Section>
       ) : null}
       {videos.length > 0 ? (
-        <Section title="Videos" onMore={more("videos", videos.length, PREVIEW.videos)}>
+        <Section order={5} title="Videos" onMore={more("videos", videos.length, PREVIEW.videos)}>
           <TrackList {...p} items={videos.slice(0, PREVIEW.videos)} />
         </Section>
       ) : null}

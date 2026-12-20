@@ -1,16 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { localImageSrc, localThumbSrc } from "@/lib/localImageSrc";
-import { Disc3, Music2, Play } from "lucide-react";
+import { useIntervalTick } from "@/hooks/useIntervalTick";
+import { localImageSrc } from "@/lib/localImageSrc";
+import { Play } from "lucide-react";
 import { BackButton } from "../ui/BackButton";
 import { useRuforgeStore } from "@/store/ruforgeStore";
-import { useOptionalMainAudioPlayback } from "@/playback/mainAudioPlaybackContext";
-import { isAudioOnlyPath, bestCoverPath } from "@/mediaKind";
-import { flattenGalleryScanToMediaFiles } from "@/galleryScan";
 import type { MediaFile } from "@/types";
-import { cn } from "@/lib/utils";
-import { fileMatchesArtistKey, primaryArtist } from "./musicArtist";
-import { musicTrackIdentityKey } from "./musicShelfDedup";
-import { TrackMosaicCover } from "./LikedSongsCover";
 import {
   SEVEN_DAYS_MS,
   formatListenDuration,
@@ -22,14 +16,14 @@ import {
   getTotalListenTimeSec,
   getTotalPlayCount,
   type ListenStat,
-  type TopArtistStat,
 } from "./musicListenStats";
 import { refreshListenSnapshot, useListenSnapshotReady, useListenSnapshotRevision } from "@/lib/musicListenSnapshot";
-import { musicTrackDragProps } from "./musicDragImage";
-import { musicCollectionDragProps } from "./add-songs/musicCollectionDrag";
 import { musicQueueSource } from "./musicQueueSource";
 import { MusicRowContextMenu, type MusicRowContextMenuState } from "./MusicRowContextMenu";
-import { MusicTrackIndexPlay } from "./MusicTrackIndexPlay";
+import { ArtistTile } from "./stats/ArtistTile";
+import { CompactTrackRow } from "./stats/CompactTrackRow";
+import { TopTrackCard } from "./stats/TopTrackCard";
+import { artistTracks, coverForStat, resolveStatFile, useStatsMediaLookup } from "./stats/statsLookup";
 import { EdgeSquishScroll } from "@/components/ui/EdgeSquishScroll";
 
 const CONTENT_PAD = "px-8 sm:px-10";
@@ -59,265 +53,6 @@ function StatsHeroBackdrop({ covers }: { covers: string[] }) {
   );
 }
 
-type MediaLookup = {
-  byPath: Map<string, MediaFile>;
-  byIdentity: Map<string, MediaFile>;
-  audioFiles: MediaFile[];
-};
-
-function useStatsMediaLookup(): MediaLookup {
-  const entries = useRuforgeStore((s) => s.entries);
-  return useMemo(() => {
-    const audioFiles = flattenGalleryScanToMediaFiles(entries).filter((f) => isAudioOnlyPath(f.path));
-    const byPath = new Map<string, MediaFile>();
-    const byIdentity = new Map<string, MediaFile>();
-    for (const f of audioFiles) {
-      byPath.set(f.path, f);
-      byIdentity.set(musicTrackIdentityKey(f, primaryArtist), f);
-    }
-    return { byPath, byIdentity, audioFiles };
-  }, [entries]);
-}
-
-function resolveStatFile(row: ListenStat, lookup: MediaLookup): MediaFile | undefined {
-  return lookup.byPath.get(row.path) ?? lookup.byIdentity.get(row.identityKey);
-}
-
-function coverForStat(row: ListenStat, lookup: MediaLookup): string | null {
-  const file = resolveStatFile(row, lookup);
-  return file ? bestCoverPath(file) : null;
-}
-
-function artistTracks(artistKey: string, lookup: MediaLookup): MediaFile[] {
-  return lookup.audioFiles.filter((f) => fileMatchesArtistKey(f, artistKey));
-}
-
-function statMetaLine(listenTimeSec: number, playCount: number): string {
-  return `${formatListenDuration(listenTimeSec)}, ${playCount} ${playCount === 1 ? "play" : "plays"}`;
-}
-
-type TopTrackCardProps = {
-  rank: number;
-  row: ListenStat;
-  lookup: MediaLookup;
-  hero?: boolean;
-  onPlay?: (file: MediaFile) => void;
-  onOpen?: (path: string) => void;
-  onContextMenu?: (e: React.MouseEvent, file: MediaFile) => void;
-  menuOpen?: boolean;
-};
-
-function TopTrackCard({ rank, row, lookup, hero, onPlay, onOpen, onContextMenu, menuOpen }: TopTrackCardProps) {
-  const file = resolveStatFile(row, lookup);
-  const cover = coverForStat(row, lookup);
-  const coverSrc = cover ? localImageSrc(cover) : null;
-  const artist = row.artist.trim();
-  const rankLabel = String(rank).padStart(2, "0");
-
-  const handleClick = () => {
-    if (file && onPlay) {
-      onPlay(file);
-      return;
-    }
-    if (file && onOpen) onOpen(file.path);
-  };
-
-  return (
-    <button
-      type="button" {...musicTrackDragProps(file)}
-      onClick={handleClick}
-      onContextMenu={(e) => {
-        if (!file || !onContextMenu) return;
-        e.preventDefault();
-        onContextMenu(e, file);
-      }}
-      disabled={!file}
-      className={cn(
-        "group/top shrink-0 text-left flex flex-col gap-3 transition-transform duration-200",
-        hero ? "w-[10rem] sm:w-[11.5rem]" : "w-[8rem] sm:w-[9rem]",
-        file ? "cursor-pointer active:scale-[0.98]" : "cursor-default opacity-70",
-        menuOpen && "ring-1 ring-white/20 rounded-[var(--r-media,18px)]",
-      )}
-    >
-      <div data-squish-cover className="relative aspect-square w-full overflow-hidden rounded-[var(--r-media,18px)] transition-transform duration-150 ease-out">
-        {coverSrc ? (
-          <img src={coverSrc} alt="" className="absolute inset-0 w-full h-full" style={{ objectFit: "cover" }} />
-        ) : (
-          <div
-            className="absolute inset-0 flex items-center justify-center"
-            style={{ background: "var(--music-surface-raised)", color: "var(--music-text-muted)" }}
-          >
-            <Music2 size={hero ? 36 : 28} />
-          </div>
-        )}
-        <span
-          className="absolute left-2 top-2 text-[11px] font-bold tabular-nums tracking-tight px-1.5 py-0.5 rounded-md bg-black/72 backdrop-blur-sm text-white ring-1 ring-white/15 shadow-[0_1px_8px_rgba(0,0,0,0.55)]"
-          style={rank === 1 ? { color: "var(--music-accent)" } : undefined}
-        >
-          {rankLabel}
-        </span>
-        {file && onPlay && (
-          <div className="absolute inset-0 flex items-end justify-center bg-gradient-to-t from-black/75 via-black/35 to-transparent opacity-0 transition-opacity duration-200 group-hover/top:opacity-100 px-2 pb-3">
-            <p className="text-[11px] font-semibold tabular-nums text-center leading-snug text-white/90">
-              {statMetaLine(row.listenTimeSec, row.playCount)}
-            </p>
-          </div>
-        )}
-      </div>
-      <div className="min-w-0 px-0.5">
-        <p
-          className={cn("font-bold truncate leading-tight", hero ? "text-sm" : "text-[13px]")}
-          style={{ color: "var(--music-text-primary)" }}
-        >
-          {row.title || "Unknown"}
-        </p>
-        {artist ? (
-          <p className="text-xs truncate mt-0.5" style={{ color: "var(--music-text-secondary)" }}>
-            {artist}
-          </p>
-        ) : null}
-      </div>
-    </button>
-  );
-}
-
-type CompactTrackRowProps = {
-  rank: number;
-  row: ListenStat;
-  lookup: MediaLookup;
-  onPlay?: (file: MediaFile) => void;
-  onOpen?: (path: string) => void;
-  onContextMenu?: (e: React.MouseEvent, file: MediaFile) => void;
-  menuOpen?: boolean;
-};
-
-function CompactTrackRow({ rank, row, lookup, onPlay, onOpen, onContextMenu, menuOpen }: CompactTrackRowProps) {
-  const file = resolveStatFile(row, lookup);
-  const playingPath = useRuforgeStore((s) => s.playingFile?.path);
-  const playback = useOptionalMainAudioPlayback();
-  const cover = coverForStat(row, lookup);
-  const coverSrc = cover ? localThumbSrc(cover) : null;
-  const artist = row.artist.trim();
-  const isPlaying = !!file && playingPath === file.path;
-  const showPauseOnHover = isPlaying && playback != null && !playback.paused;
-
-  const handleClick = () => {
-    if (file && onPlay) {
-      onPlay(file);
-      return;
-    }
-    if (file && onOpen) onOpen(file.path);
-  };
-
-  return (
-    <button
-      type="button" {...musicTrackDragProps(file)}
-      onClick={handleClick}
-      onContextMenu={(e) => {
-        if (!file || !onContextMenu) return;
-        e.preventDefault();
-        onContextMenu(e, file);
-      }}
-      disabled={!file}
-      className={cn(
-        "group/row flex w-full items-center gap-3 min-w-0 text-left py-2 px-1 rounded-xl transition-colors",
-        file ? "cursor-pointer hover:bg-white/[0.04]" : "cursor-default opacity-70",
-        menuOpen && "bg-white/[0.06]",
-        isPlaying && "bg-white/[0.04]",
-      )}
-    >
-      <MusicTrackIndexPlay
-        indexLabel={rank}
-        isPlaying={isPlaying}
-        showPause={showPauseOnHover}
-        iconSize={12}
-        labelClassName="text-[11px] font-bold"
-      />
-      <div className="relative w-11 h-11 shrink-0 overflow-hidden rounded-[12px]">
-        {coverSrc ? (
-          <img src={coverSrc} alt="" className="w-full h-full" style={{ objectFit: "cover" }} />
-        ) : (
-          <div
-            className="flex h-full w-full items-center justify-center"
-            style={{ background: "var(--music-surface-raised)", color: "var(--music-text-muted)" }}
-          >
-            <Music2 size={16} />
-          </div>
-        )}
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold truncate" style={{ color: isPlaying ? "var(--music-accent)" : "var(--music-text-primary)" }}>
-          {row.title || "Unknown"}
-        </p>
-        <p className="text-xs truncate" style={{ color: "var(--music-text-muted)" }}>
-          {artist ? `${artist}, ` : ""}
-          {statMetaLine(row.listenTimeSec, row.playCount)}
-        </p>
-      </div>
-    </button>
-  );
-}
-
-type ArtistTileProps = {
-  rank: number;
-  row: TopArtistStat;
-  lookup: MediaLookup;
-  onOpen?: (artistKey: string) => void;
-  onContextMenu?: (e: React.MouseEvent) => void;
-  menuOpen?: boolean;
-};
-
-function ArtistTile({ rank, row, lookup, onOpen, onContextMenu, menuOpen }: ArtistTileProps) {
-  const tracks = artistTracks(row.artistKey, lookup);
-
-  return (
-    <button
-      type="button" {...musicCollectionDragProps({ kind: "artist", title: row.display, tracks })}
-      onClick={() => onOpen?.(row.artistKey)}
-      onContextMenu={(e) => {
-        e.preventDefault();
-        onContextMenu?.(e);
-      }}
-      disabled={!onOpen}
-      className={cn(
-        "group/artist shrink-0 flex flex-col items-center gap-3 w-[6rem] sm:w-[6.75rem] text-center",
-        onOpen && "cursor-pointer active:scale-[0.98] transition-transform duration-200",
-        !onOpen && "cursor-default",
-        menuOpen && "ring-1 ring-white/20 rounded-2xl",
-      )}
-    >
-      <div data-squish-cover className="relative w-[5rem] h-[5rem] sm:w-[5.25rem] sm:h-[5.25rem] rounded-full overflow-hidden transition-transform duration-200 group-hover/artist:scale-105">
-        {tracks.length > 0 ? (
-          <TrackMosaicCover files={tracks} className="w-full h-full" />
-        ) : (
-          <div
-            className="flex h-full w-full items-center justify-center"
-            style={{ background: "var(--music-surface-raised)", color: "var(--music-text-muted)" }}
-          >
-            <Disc3 size={24} />
-          </div>
-        )}
-        {onOpen && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity duration-150 group-hover/artist:opacity-100">
-            <Play size={14} fill="white" className="text-white" aria-hidden />
-          </div>
-        )}
-      </div>
-      <div className="min-w-0 w-full px-0.5">
-        <p className="text-[11px] font-bold tabular-nums mb-0.5" style={{ color: rank <= 3 ? "var(--music-accent)" : "var(--music-text-muted)" }}>
-          #{rank}
-        </p>
-        <p className="text-xs font-semibold truncate leading-tight" style={{ color: "var(--music-text-primary)" }}>
-          {row.display}
-        </p>
-        <p className="text-[10px] mt-0.5 truncate" style={{ color: "var(--music-text-muted)" }}>
-          {statMetaLine(row.listenTimeSec, row.playCount)}
-        </p>
-      </div>
-    </button>
-  );
-}
-
 type Props = {
   onBack?: () => void;
 };
@@ -332,12 +67,7 @@ export function MusicStatsView({ onBack }: Props) {
   const listenReady = useListenSnapshotReady();
   const listenRevision = useListenSnapshotRevision();
   const [menu, setMenu] = useState<MusicRowContextMenuState | null>(null);
-  const [tick, setTick] = useState(0);
-
-  useEffect(() => {
-    const id = window.setInterval(() => setTick((t) => t + 1), 15000);
-    return () => window.clearInterval(id);
-  }, []);
+  const tick = useIntervalTick(15000);
 
   useEffect(() => {
     void refreshListenSnapshot();

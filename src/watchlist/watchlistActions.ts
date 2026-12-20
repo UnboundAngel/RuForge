@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { buildDownloadJobOptions, patchDownloadJobOptionsForAudio, resolveDownloadOutputDir } from "@/downloadQueue";
 import { explorerNavigateOrReloadScript } from "@/explorerWebviewLifecycle";
+import { statsGrantStarter } from "@/lib/activityStats";
 import { STORAGE_FULL_NOTIFY, storageBlocksNewDownloads } from "@/lib/storageBlocks";
 import { recordStorageFullRefusal } from "@/notifications/sources/downloadItems";
 import { useRuforgeStore } from "@/store/ruforgeStore";
@@ -14,8 +15,11 @@ async function commit(cmd: string, args?: Record<string, unknown>): Promise<Watc
   return snapshot;
 }
 
-export function followChannel(ch: ResolvedChannel): Promise<WatchlistSnapshot> {
-  return commit("follow_channel", { channelId: ch.channelId, title: ch.title, handle: ch.handle });
+export async function followChannel(ch: ResolvedChannel): Promise<WatchlistSnapshot> {
+  const snapshot = await commit("follow_channel", { channelId: ch.channelId, title: ch.title, handle: ch.handle });
+  // Follows never reach the activity log, so the starter badge is granted here; Rust makes repeats a no-op.
+  statsGrantStarter("starter:follow").catch((e) => console.error("stats_grant_starter failed", e));
+  return snapshot;
 }
 
 export function unfollowChannel(channelId: string): Promise<WatchlistSnapshot> {

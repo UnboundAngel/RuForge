@@ -3,11 +3,17 @@ import { motion } from "framer-motion";
 import { Icon } from "@iconify/react";
 import { History, PanelRightOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { MUSIC_MENU_SURFACE } from "./musicMenuUi";
+import { MUSIC_MENU_SURFACE } from "./musicMenuTokens";
 import type { RightPanelTab } from "./MusicRightPanel";
+import { StateToggleButton } from "@/components/ui/StateToggleButton";
+import { PANEL_TOGGLE } from "./right-panel/panelToggle";
 
-/** Clear custom scrollbar thumb (right 3px + 5px wide). */
-const MINI_PANEL_RIGHT_INSET = "14px";
+/**
+ * Clears the custom scrollbar thumb (right 3px + 5px wide) and, with the 1px border and 52px
+ * pill, centers Expand 40px in and 20px down: where Minimize sits in the open panel.
+ */
+const MINI_PANEL_RIGHT_INSET = "13px";
+const MINI_PANEL_TOP = "3px";
 const MINI_HINT_MS = 2200;
 /** Full-height edge band: wide enough to hit easily, stops before most content. */
 const HOVER_ARM_RIGHT = "8px";
@@ -141,8 +147,8 @@ export function MusicRightPanelMini({
       />
 
       <div
-        className="pointer-events-none absolute top-2 flex flex-col items-end"
-        style={{ right: MINI_PANEL_RIGHT_INSET }}
+        className="pointer-events-none absolute flex flex-col items-end"
+        style={{ top: MINI_PANEL_TOP, right: MINI_PANEL_RIGHT_INSET }}
       >
         <motion.div
           ref={pillRef}
@@ -156,17 +162,15 @@ export function MusicRightPanelMini({
           onPointerEnter={() => setHovered(true)}
           style={{ pointerEvents: showPill ? "auto" : "none" }}
         >
-          <div className="flex justify-center shrink-0 h-11 items-center px-2 pt-0.5">
-            <button
-              type="button"
+          <div className="flex justify-center shrink-0 pb-1.5">
+            <StateToggleButton
+              label="Expand panel"
               onClick={() => onTabChange(expandTab)}
-              className="rf-music-tooltip-anchor w-8 h-8 flex items-center justify-center opacity-50 hover:opacity-100 transition-opacity"
-              style={{ color: "var(--music-text-secondary)" }}
-              aria-label="Expand panel"
-              data-tooltip="Expand panel"
+              size="sm"
+              className={PANEL_TOGGLE}
             >
               <PanelRightOpen size={16} />
-            </button>
+            </StateToggleButton>
           </div>
 
           <div className="mx-auto h-px w-1/2 shrink-0 bg-white/[0.1]" aria-hidden />

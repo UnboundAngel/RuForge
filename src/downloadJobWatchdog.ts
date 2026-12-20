@@ -1,6 +1,6 @@
 import { jobHasDownloadTransferStarted, type DownloadJob } from "./downloadQueue";
 import { parseYtdlpEtaToSeconds } from "./downloadProgress";
-import type { RuforgeStore } from "./store/ruforgeStore";
+import type { RuforgeStore } from "./store/ruforgeStoreTypes";
 import type { ProgressPayload } from "./types";
 
 /** Ignore duplicate yt-dlp lines (0% spinners, repeated %) that reset the idle clock. */

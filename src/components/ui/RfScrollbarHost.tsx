@@ -1,5 +1,9 @@
 import { useEffect } from "react";
 import { clamp } from "@/lib/clamp";
+import { glideIntoRange } from "./scrollShrinkGlide";
+
+const prefersReducedMotion = () =>
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
 const THUMB_CLASS = "rf-scrollbar-thumb";
 const MIN_THUMB = 32;
@@ -7,6 +11,8 @@ const MIN_THUMB = 32;
 const MIN_OVERFLOW = 2;
 /** Near-full thumb = tiny overflow reading as a stuck accent line. */
 const MAX_THUMB_RATIO = 0.96;
+/** Thumb sits 3px from the edge and is 5px wide; the rest is a gap before content. */
+const LANE_PX = 12;
 
 type Bind = {
   thumb: HTMLElement;
@@ -18,9 +24,18 @@ const bound = new WeakMap<HTMLElement, Bind>();
 const boundEls = new Set<HTMLElement>();
 
 
+/**
+ * The thumb's box counts as the scroller's scrollable overflow, translated or not. Left at the
+ * bottom, or taller than a scroller that just shrank, it keeps the old scroll height alive: the
+ * content stays scrolled into empty space after it shrinks (a section collapsing, rows marked read).
+ */
+function parkThumb(thumb: HTMLElement) {
+  if (thumb.style.transform !== "none") thumb.style.transform = "none";
+  if (thumb.style.height !== "0px") thumb.style.height = "0px";
+}
+
 function hideThumb(thumb: HTMLElement) {
-  // Parked at the top so the next layout() has nothing to reset (and no style to invalidate).
-  thumb.style.transform = "none";
+  parkThumb(thumb);
   thumb.style.opacity = "0";
   thumb.style.visibility = "hidden";
   thumb.style.pointerEvents = "none";
@@ -28,7 +43,9 @@ function hideThumb(thumb: HTMLElement) {
 
 function showThumb(thumb: HTMLElement) {
   thumb.style.opacity = "1";
-  thumb.style.visibility = "visible";
+  // "visible" would override a hidden ancestor, so a kept-mounted hidden tab painted its thumb
+  // over the active tab's.
+  thumb.style.visibility = "inherit";
   thumb.style.pointerEvents = "auto";
 }
 
@@ -63,10 +80,38 @@ function bindRfScrollbar(el: HTMLElement) {
     thumb.style.transform = `translateY(${el.scrollTop + insetTop() + thumbTop}px)`;
   };
 
+  // Keeps row/card hover fills out from under the thumb: top the right padding up to the lane
+  // while the scroller overflows. Content only widens when it comes off, so it cannot re-trigger overflow.
+  let laneOn = false;
+  let prevInlinePad = "";
+  const setLane = (on: boolean) => {
+    if (on === laneOn) return;
+    laneOn = on;
+    if (on) {
+      prevInlinePad = el.style.paddingRight;
+      const base = parseFloat(getComputedStyle(el).paddingRight) || 0;
+      if (base < LANE_PX) el.style.paddingRight = `${LANE_PX}px`;
+    } else {
+      el.style.paddingRight = prevInlinePad;
+    }
+  };
+
+  let cancelGlide: (() => void) | null = null;
   const layout = () => {
-    // A translated thumb counts as scrollable overflow, so parked at the bottom it would keep
-    // the old scroll height alive after the content shrinks. Park it at the top to measure.
-    if (thumb.style.transform !== "none") thumb.style.transform = "none";
+    if (cancelGlide) return;
+    parkThumb(thumb);
+    // WebKit keeps a stale scrollTop after the content shrinks until the next user scroll, and the
+    // thumb painted back at that offset keeps the range alive. Chromium clamps on its own.
+    const limit = Math.max(0, el.scrollHeight - el.clientHeight);
+    if (el.scrollTop > limit + MIN_OVERFLOW && !prefersReducedMotion()) {
+      hideThumb(thumb);
+      cancelGlide = glideIntoRange(el, limit, () => {
+        cancelGlide = null;
+        if (bound.has(el)) layout();
+      });
+      return;
+    }
+    if (el.scrollTop > limit) el.scrollTop = limit;
     const { scrollTop, scrollHeight, clientHeight } = el;
     if (clientHeight <= 0) {
       hideThumb(thumb);
@@ -75,8 +120,10 @@ function bindRfScrollbar(el: HTMLElement) {
     const maxScroll = scrollHeight - clientHeight;
     if (maxScroll <= MIN_OVERFLOW) {
       hideThumb(thumb);
+      setLane(false);
       return;
     }
+    setLane(true);
     const track = trackHeight();
     thumbH = Math.max(MIN_THUMB, (clientHeight / scrollHeight) * track);
     if (track <= 0 || thumbH / track >= MAX_THUMB_RATIO) {
@@ -159,12 +206,15 @@ function bindRfScrollbar(el: HTMLElement) {
     thumb,
     layout,
     stop: () => {
+      bound.delete(el);
+      cancelGlide?.();
       endDrag();
       thumb.removeEventListener("pointerdown", onPointerDown);
       el.removeEventListener("scroll", onScroll);
       ro.disconnect();
       childMo.disconnect();
       thumb.remove();
+      setLane(false);
       bound.delete(el);
       boundEls.delete(el);
     },
@@ -176,7 +226,7 @@ function unbindRfScrollbar(el: HTMLElement) {
   bound.get(el)?.stop();
 }
 
-export function startRfScrollbars(root: ParentNode = document.body): () => void {
+function startRfScrollbars(root: ParentNode = document.body): () => void {
   const dirty = new Set<Node>();
 
   const scan = (all: boolean) => {

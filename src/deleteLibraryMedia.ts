@@ -1,20 +1,13 @@
-import { askConfirm } from "./components/ConfirmDialog";
+import { askConfirm } from "./components/confirmApi";
 import { clearPlaybackStateForDeletedPaths } from "./cleanupCandidates";
 import { deleteMediaAtPath } from "./deleteMedia";
 import { formatStorageSize } from "./formatStorageSize";
+import { deleteMediaErrorNotice } from "./lib/deleteMediaErrorNotice";
 import { systemTrashName } from "./platformPaths";
 import { releasePlaybackBeforeDelete } from "./releasePlaybackBeforeDelete";
 import { useRuforgeStore } from "./store/ruforgeStore";
 import type { MediaFile } from "./types";
 import { youtubeUrlsMatch } from "./youtubeUrl";
-
-function deleteMediaErrorMessage(e: unknown, noun: string): string {
-  const msg = e instanceof Error ? e.message : String(e);
-  if (/os error 32|being used by another process/i.test(msg)) {
-    return "This file is still in use. Close the player, wait a moment, then try again.";
-  }
-  return `Failed to delete ${noun}.`;
-}
 
 async function removeQueueJobsForSourceUrl(sourceUrl: string): Promise<void> {
   const { downloadJobs, removeDownloadJob } = useRuforgeStore.getState();
@@ -74,8 +67,8 @@ export async function deleteLibraryMedia(
   } catch (e) {
     console.error(e);
     upsertGalleryMediaFile(file);
-    const message = deleteMediaErrorMessage(e, noun);
-    notify(message, message.includes("still in use") ? "warning" : "error");
+    const { message, type } = deleteMediaErrorNotice(e, noun);
+    notify(message, type);
     return false;
   } finally {
     dismissNotification(deletingId);

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { useRuforgeStore } from "../../store/ruforgeStore";
+import { openExternalUrl } from "@/lib/openExternal";
 import type { RuforgeSettings } from "../../store/types";
 import {
   SPONSORBLOCK_SKIP_CATEGORIES,
@@ -150,7 +151,13 @@ export const SponsorBlockSettingsTree: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               className="underline hover:text-stone-400"
-              onClick={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                // Stopping the click for the row toggle also hides it from the window-level link
+                // handlers, so this link opens itself.
+                e.stopPropagation();
+                e.preventDefault();
+                void openExternalUrl(SB_ATTRIBUTION_URL).catch(() => undefined);
+              }}
             >
               SponsorBlock contributors
             </a>

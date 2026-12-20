@@ -23,14 +23,15 @@ import { MusicMiniTrackInfo } from "./MusicMiniTrackInfo";
 import { MusicMiniProgressBar } from "./MusicMiniProgressBar";
 import { MusicMiniTransport } from "./MusicMiniTransport";
 import { useMusicMiniWindowChrome } from "./useMusicMiniWindowChrome";
-import { coverSrcFor, useMusicMiniPlayback } from "./useMusicMiniPlayback";
-import { useVolumeLeveler } from "@/playback/loudness/volumeLeveler";
+import { coverSrcFor } from "./playback/miniPlaybackHelpers";
+import { useMusicMiniPlayback } from "./useMusicMiniPlayback";
+import { usePopOutSound } from "@/playback/usePopOutSound";
 import { useNativeMediaSession } from "@/hooks/useNativeMediaSession";
 
 export default function MusicMiniPlayer() {
   const chrome = useMusicMiniWindowChrome();
   const playback = useMusicMiniPlayback();
-  useVolumeLeveler(playback.audioRef);
+  usePopOutSound(playback.audioRef, playback.playingFile);
   useNativeMediaSession(playback.audioRef, playback.playingFile, {
     canPrev: playback.hasPrev,
     canNext: playback.hasNext,

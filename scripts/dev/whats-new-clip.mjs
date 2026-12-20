@@ -4,7 +4,11 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { setHint, useHints } from '../agent-hint.mjs';
+import { fail } from './record/args.mjs';
 import { findFfmpeg, poster } from './record/ffmpeg.mjs';
+
+useHints();
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const outDir = join(repoRoot, 'src', 'assets', 'whats-new');
@@ -25,11 +29,6 @@ const HELP = `Usage: node scripts/dev/whats-new-clip.mjs <input-video> <area> [o
 
 Writes src/assets/whats-new/<area>.mp4 (H.264, no audio) and <area>-poster.webp.`;
 
-function fail(msg) {
-  console.error(msg);
-  process.exit(1);
-}
-
 function parseArgs(argv) {
   const opts = { positional: [] };
   const valued = new Set(['start', 'end', 'width', 'crf', 'poster-at', 'ffmpeg']);
@@ -38,7 +37,7 @@ function parseArgs(argv) {
     if (a === '--help' || a === '-h') opts.help = true;
     else if (a.startsWith('--')) {
       const key = a.slice(2);
-      if (!valued.has(key)) fail(`Unknown option ${a}\n\n${HELP}`);
+      if (!valued.has(key)) fail(`Unknown option ${a}\n\n${HELP}`, `Nothing was encoded because ${a} is not an option; use only the options in the usage above.`);
       if (i + 1 >= argv.length) fail(`${a} needs a value`);
       opts[key] = argv[++i];
     } else opts.positional.push(a);
@@ -76,10 +75,15 @@ function encode(ffmpeg, input, outPath, { start, end, width, fps, crf }) {
 
 function main() {
   const opts = parseArgs(process.argv.slice(2));
-  if (opts.help) return console.log(HELP);
+  if (opts.help) {
+    setHint('Printed usage; record a capture first (or use `node scripts/dev/record.mjs`), then pass it here with its release-notes area.');
+    return console.log(HELP);
+  }
   const [input, areaArg] = opts.positional;
-  if (!input || !areaArg || opts.positional.length > 2) fail(HELP);
-  if (!existsSync(input)) fail(`Input not found: ${input}`);
+  if (!input || !areaArg || opts.positional.length > 2) {
+    fail(HELP, 'Nothing was encoded; rerun as `node scripts/dev/whats-new-clip.mjs <input-video> <area>` with exactly those two positional arguments.');
+  }
+  if (!existsSync(input)) fail(`Input not found: ${input}`, `Nothing was encoded because ${input} does not exist; pass the path of the raw capture.`);
 
   const area = areaArg.trim().toLowerCase().replace(/\s+/g, '-');
   if (!/^[a-z0-9][a-z0-9-]*$/.test(area)) fail(`Area "${areaArg}" must be letters, digits and spaces/hyphens`);
@@ -117,8 +121,10 @@ function main() {
 
   console.log(`${mp4}\n${webp}`);
   console.log(`${(size / 1024).toFixed(0)} KB at CRF ${crf}, ${outFps} fps`);
+  setHint(`Wrote the ${area} clip and poster to src/assets/whats-new/ at ${(size / 1024).toFixed(0)} KB; watch it once, then commit both files with the release notes.`);
   if (size > TARGET_BYTES) {
     console.warn(`Warning: over 400 KB at the CRF cap (${CRF_CAP}). Trim with --start/--end or lower --width.`);
+    setHint(`The ${area} clip is still over 400 KB at the CRF cap; rerun with a tighter --start/--end or a lower --width before committing it.`);
   }
 }
 

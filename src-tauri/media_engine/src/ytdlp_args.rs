@@ -343,18 +343,17 @@ mod tests {
 
     #[test]
     fn push_auth_prefers_cookie_file_over_browser() {
+        // The path must be absolute on the host running the test, or the cookie file check drops it.
+        let cookie_file = if cfg!(windows) { "C:/tmp/cookies.txt" } else { "/tmp/cookies.txt" };
         let mut args = Vec::new();
         push_auth_args(
             &mut args,
             Some(&AuthConfig {
-                cookie_file: Some("C:/tmp/cookies.txt".into()),
+                cookie_file: Some(cookie_file.into()),
                 browser_label: Some("chrome:C:/locked/profile".into()),
             }),
         );
-        assert_eq!(
-            args,
-            vec!["--cookies".to_string(), "C:/tmp/cookies.txt".to_string()]
-        );
+        assert_eq!(args, vec!["--cookies".to_string(), cookie_file.to_string()]);
         assert!(!args.iter().any(|a| a == "--cookies-from-browser"));
     }
 

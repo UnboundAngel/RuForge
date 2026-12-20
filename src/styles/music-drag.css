@@ -18,6 +18,11 @@
   line-height: 1.25;
   will-change: transform;
 }
+/* The out-of-app card window clips at its edges: inset the card and keep the blur inside the inset. */
+.rf-drag-card-host > .rf-music-drag-ghost {
+  transform: translate(20px, 12px);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.45);
+}
 .rf-music-drag-ghost > * {
   animation: rf-music-drag-ghost-in 120ms ease-out;
 }

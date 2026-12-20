@@ -2,14 +2,12 @@ import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { DownloaderView } from "../DownloaderView";
 import { SettingsCloseButton } from "../settings/SettingsButton";
-import {
-  DownloaderCloseMorph,
-  measureDownloaderCloseMorph,
-  type DownloaderCloseMorphPayload,
-} from "./DownloaderCloseMorph";
+import { DownloaderCloseMorph, type DownloaderCloseMorphPayload } from "./DownloaderCloseMorph";
+import { measureDownloaderCloseMorph } from "./measureCloseMorph";
 import { OVERLAY_Z_CLASS } from "../../lib/overlayZIndex";
 import {
-  motionDuration,
+  exitTransition,
+  openCloseTransition,
   overlayFadeTransition,
   overlayPanelTransition,
 } from "../../lib/overlayMotion";
@@ -30,6 +28,8 @@ export function DownloaderOverlay({
   storageFull,
 }: DownloaderOverlayProps) {
   const reduceMotion = useReducedMotion();
+  const fadeOut = exitTransition(reduceMotion, overlayFadeTransition);
+  const panelOut = exitTransition(reduceMotion, overlayPanelTransition);
   const [dismissReady, setDismissReady] = useState(false);
   const [fly, setFly] = useState<DownloaderCloseMorphPayload | null>(null);
   const [arrivalFly, setArrivalFly] = useState<{
@@ -111,8 +111,8 @@ export function DownloaderOverlay({
             aria-hidden={!open}
             initial={{ opacity: 0 }}
             animate={{ opacity: open ? 1 : 0 }}
-            exit={{ opacity: 0 }}
-            transition={motionDuration(reduceMotion, overlayFadeTransition)}
+            exit={{ opacity: 0, transition: fadeOut }}
+            transition={openCloseTransition(open, reduceMotion, overlayFadeTransition)}
             onAnimationComplete={() => {
               if (open) setDismissReady(true);
             }}
@@ -130,8 +130,8 @@ export function DownloaderOverlay({
               aria-labelledby="rf-downloader-dialog-title"
               initial={{ opacity: 0, y: 12, scale: 0.98 }}
               animate={open ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 8, scale: 0.98 }}
-              exit={{ opacity: 0, y: 8, scale: 0.98 }}
-              transition={motionDuration(reduceMotion, overlayPanelTransition)}
+              exit={{ opacity: 0, y: 8, scale: 0.98, transition: panelOut }}
+              transition={openCloseTransition(open, reduceMotion, overlayPanelTransition)}
               className="rf-dialog-rim relative flex h-[min(88vh,52rem)] w-full max-w-[min(90vw,72rem)] flex-col overflow-hidden shadow-dialog"
               onClick={(e) => e.stopPropagation()}
             >

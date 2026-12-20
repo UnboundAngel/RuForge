@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import ruforgeAppIcon from "../../assets/ruforgeAppIcon.png";
+import { useAppLogo } from "@/lib/appLogo";
 import { companionQrSvg } from "../../lib/companionQr";
 import { OVERLAY_Z_CLASS } from "../../lib/overlayZIndex";
 import { SettingsModalBtnGhost } from "./SettingsModalShell";
@@ -39,6 +39,7 @@ function secondsLeft(expiresAtUnix: number): number {
 
 function QrTile({ value }: { value: string }) {
   const markup = useMemo(() => (value ? companionQrSvg(value) : ""), [value]);
+  const ruforgeAppIcon = useAppLogo(20);
   return (
     <div className="w-[200px] rounded-[18px] bg-[#f5ede4] p-3.5">
       <div className="relative aspect-square w-full">
@@ -54,7 +55,7 @@ function QrTile({ value }: { value: string }) {
                 <img
                   src={ruforgeAppIcon}
                   alt=""
-                  className="h-full w-full rounded-[4px] object-cover"
+                  className="h-full w-full object-cover"
                   draggable={false}
                 />
               </div>

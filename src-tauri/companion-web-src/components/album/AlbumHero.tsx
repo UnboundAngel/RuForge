@@ -1,6 +1,8 @@
 import { useRef, type Ref } from "react";
 import { m } from "motion/react";
 import { Art } from "../Cards";
+import { BlurBackdrop } from "../BlurBackdrop";
+import { CONTENT_ENTER } from "../../motion";
 import { useHeroParallax } from "./useHeroParallax";
 import { totalLabel, countLabel, type Group } from "../../library";
 
@@ -20,16 +22,16 @@ export function AlbumHero({ group, titleRef, onOpenArtist }: Props) {
   return (
     <header className="ph-ahero">
       <div className="ph-ahero-back" ref={backRef} aria-hidden>
-        <Art item={group.cover} className="ph-ahero-blur" />
+        <BlurBackdrop item={group.cover} className="ph-ahero-blur" saturate={1.35} brightness={0.72} />
       </div>
       <div className="ph-ahero-cover" ref={coverRef}>
         <m.div
           className="ph-ahero-art"
           initial={{ opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
+          transition={CONTENT_ENTER}
         >
-          <Art item={group.cover} className="ph-fill-art" iconSize={64} />
+          <Art item={group.cover} className="ph-fill-art" iconSize={64} size={1024} />
         </m.div>
       </div>
       <h1 className="ph-ahero-title" ref={titleRef}>{group.title}</h1>

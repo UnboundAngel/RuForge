@@ -10,7 +10,8 @@ import { trackArtistLabel } from "./musicPlaylists";
 import type { OutsideTrack } from "./musicOutsideRecommend";
 import { type ShelfItem, shelfKey } from "./musicShelfFollowUps";
 import { MusicRecommendationMenu, type RecommendationMenuState } from "./MusicRecommendationMenu";
-import { MusicPreviewButton, MusicPreviewProgress, useSongPreview } from "./MusicPreviewButton";
+import { MusicPreviewButton, MusicPreviewProgress } from "./MusicPreviewButton";
+import { useSongPreview } from "./musicPreviewHooks";
 import { downloadOutsideTrackIntoPlaylist, useOutsideDownloadPercent } from "./useMusicOutsideRecommendations";
 import { musicTrackDragProps } from "./musicDragImage";
 

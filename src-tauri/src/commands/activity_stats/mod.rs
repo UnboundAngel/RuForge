@@ -21,7 +21,7 @@ pub use bests::{stats_bests, StatsBests};
 pub use calendar::{stats_calendar, stats_clock};
 pub use item::{stats_item, StatsItemQuery};
 pub use milestones::{
-    stats_milestones, stats_take_milestone_notes, MilestoneNote, MilestoneRow,
+    stats_grant_starter, stats_milestones, stats_take_milestone_notes, MilestoneNote, MilestoneRow,
 };
 pub(crate) use rollups::{ensure_rollups, NamedCount};
 pub use streaks::{stats_streaks, StatsStreaks};

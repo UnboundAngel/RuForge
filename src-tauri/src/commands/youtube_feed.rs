@@ -244,7 +244,13 @@ pub async fn get_video_stats(video_ids: Vec<String>) -> Result<Vec<VideoStats>, 
 
 /// YouTube stopped serving its combined 360p stream (itag 18) without a PO token, so the card plays a small
 /// video-only stream and an audio stream side by side. Plain https only: the webview can't play HLS.
+#[cfg(not(target_os = "linux"))]
 const VIDEO_PREVIEW_FORMAT: &str = "bv[height<=480][vcodec^=avc1][protocol=https]+ba[ext=m4a][protocol=https]\
+     /bv[height<=480][protocol=https]+ba[protocol=https]\
+     /best[height<=480][vcodec!=none][acodec!=none][protocol=https]";
+/// WebKitGTK decodes H.264/AAC only with gst-libav installed, so VP9 and Opus come first.
+#[cfg(target_os = "linux")]
+const VIDEO_PREVIEW_FORMAT: &str = "bv[height<=480][vcodec^=vp09][protocol=https]+ba[acodec=opus][protocol=https]\
      /bv[height<=480][protocol=https]+ba[protocol=https]\
      /best[height<=480][vcodec!=none][acodec!=none][protocol=https]";
 

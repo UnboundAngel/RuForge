@@ -1,24 +1,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ExternalLink } from "lucide-react";
-import { openUrl } from "@tauri-apps/plugin-opener";
+import { ArrowUpRight } from "lucide-react";
+import { openDiscordInvite } from "@/lib/discordInvite";
 import { parseWhatsNew } from "@/lib/whatsNew";
 import { BrandIcon } from "../icons/BrandIcon";
 import { PageSwap, type SwapDirection } from "../motion/PageSwap";
 import { SettingsModalShell } from "../settings/SettingsModalShell";
+import { useSystemCenterStore } from "../system-center/systemCenterStore";
 import { UpdaterReleaseNotesMarkdown } from "../UpdaterLayers";
 import { AREAS, FALLBACK_AREA } from "./areas";
-import { BESIDE_STAGE, FeatureList, LeadFeature, splitLead } from "./WhatsNewFeatures";
+import { TileGrid } from "./WhatsNewFeatures";
 import { WhatsNewPreview } from "./WhatsNewPreview";
 import { openAchievementCard } from "../achievements/openAchievements";
 import { AchievementsBanner } from "./AchievementsBanner";
-import { EqualizerStage } from "./EqualizerStage";
 import { WhatsNewSnow } from "./WhatsNewSnow";
+import { WhatsNewPill } from "./WhatsNewPill";
+import { WhatsNewFoldFace } from "./WhatsNewPillRow";
+import { closeOverlays } from "./closeOverlays";
 
 // The Christmas special dresses up its own notes only; later releases open plain.
 const CHRISTMAS_VERSION = "0.11.1";
-
-// Redirect on ruforge.app so the invite can change without an app update.
-const DISCORD_PAGE = "https://ruforge.app/discord";
 
 const FADE_TOP = "[mask-image:linear-gradient(to_bottom,transparent_0,black_28px)]";
 const FADE_BOTTOM = "[mask-image:linear-gradient(to_bottom,black_calc(100%-28px),transparent)]";
@@ -57,11 +57,17 @@ type Props = {
   version: string;
   notes: string;
   onDismiss: () => void;
-  onOpenChangelog: () => void;
+  /** Music mode and the video player keep a bar along the bottom edge the pill sits above. */
+  raisePill: boolean;
+  /** Tells the app the dialog is folded into its pill, so first-run screens no longer wait on it. */
+  onFolded: (folded: boolean) => void;
 };
 
-/** In-app release notes: one tile per area that jumps to it, fixes folded into one line. */
-export function WhatsNewDialog({ open, version, notes, onDismiss, onOpenChangelog }: Props) {
+/**
+ * In-app release notes: one tile per area that jumps to it; the full list lives in System Center > Version.
+ * A tile that navigates folds the dialog into a pill instead of closing it, so the rest can still be tried.
+ */
+export function WhatsNewDialog({ open, version, notes, onDismiss, raisePill, onFolded }: Props) {
   const content = useMemo(() => parseWhatsNew(notes), [notes]);
   const { headline, tiles, extras } = content;
   const christmas = version === CHRISTMAS_VERSION;
@@ -73,10 +79,40 @@ export function WhatsNewDialog({ open, version, notes, onDismiss, onOpenChangelo
   const [direction, setDirection] = useState<SwapDirection>("forward");
   const gridRef = useRef<HTMLDivElement>(null);
   const gridHeight = useRef(0);
+  const pillRef = useRef<HTMLDivElement>(null);
+  const [foldTo, setFoldTo] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  const folded = foldTo != null;
+  useEffect(() => onFolded(folded), [folded, onFolded]);
+  const measurePill = useCallback(() => {
+    const r = pillRef.current?.getBoundingClientRect();
+    return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height } : null;
+  }, []);
+  const fold = useCallback(() => {
+    const to = measurePill();
+    if (to) setFoldTo(to);
+    else onDismiss();
+  }, [measurePill, onDismiss]);
+  // The card navigates first and the fold aims two frames later: the new mode moves the pill (raised above its bar),
+  // and the clip must start out on that spot or it would swap in short of it.
   const go = (fn: () => void) => {
-    onDismiss();
+    closeOverlays();
     fn();
+    requestAnimationFrame(() => requestAnimationFrame(fold));
   };
+  // A mode swap moves the pill (raised above the player bar) after the fold began, and the new mode lays out
+  // over several frames: keep aiming at the pill's real rect until the travel and the layout have settled.
+  useEffect(() => {
+    if (!folded) return;
+    let raf = 0;
+    const end = performance.now() + 1500;
+    const aim = () => {
+      const to = measurePill();
+      setFoldTo((cur) => (to && cur && (Math.abs(to.x - cur.x) > 0.5 || Math.abs(to.y - cur.y) > 0.5 || Math.abs(to.w - cur.w) > 0.5) ? to : cur));
+      if (performance.now() < end) raf = requestAnimationFrame(aim);
+    };
+    raf = requestAnimationFrame(aim);
+    return () => cancelAnimationFrame(raf);
+  }, [raisePill, folded, measurePill]);
   const openPreview = (key: string) => {
     gridHeight.current = gridRef.current?.offsetHeight ?? 0;
     setDirection("forward");
@@ -91,24 +127,26 @@ export function WhatsNewDialog({ open, version, notes, onDismiss, onOpenChangelo
     if (!open) {
       setPreviewKey(null);
       setUnwrapped(false);
+      setFoldTo(null);
     }
   }, [open]);
 
-  // Escape steps back to the grid first; the dialog itself closes through its backdrop, X and Got it.
+  // Escape steps back to the grid first, then folds; only the X, Got it and the pill's X close for good.
+  // While folded it belongs to whatever the card opened.
   useEffect(() => {
-    if (!open || previewKey == null) return;
+    if (!open || folded) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       e.preventDefault();
       e.stopPropagation();
-      closePreview();
+      if (previewKey == null) fold();
+      else closePreview();
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [open, previewKey, closePreview]);
+  }, [open, folded, previewKey, closePreview, fold]);
 
   const previewTile = previewKey != null ? tiles.find((t) => t.key === previewKey) : undefined;
-  const { lead, rest } = useMemo(() => splitLead(tiles), [tiles]);
   const reel = useMemo(() => tiles.filter((t) => AREAS[t.key]?.clip), [tiles]);
   const switchPreview = (key: string) => {
     const from = reel.findIndex((t) => t.key === previewKey);
@@ -118,9 +156,22 @@ export function WhatsNewDialog({ open, version, notes, onDismiss, onOpenChangelo
   };
 
   return (
+    <>
+    <WhatsNewPill
+      open={open}
+      shown={folded}
+      version={version}
+      raised={raisePill}
+      pillRef={pillRef}
+      onRestore={() => setFoldTo(null)}
+      onDismiss={onDismiss}
+    />
     <SettingsModalShell
       open={open}
+      collapseTo={foldTo}
+      foldFace={<WhatsNewFoldFace version={version} />}
       onClose={onDismiss}
+      onBackdrop={fold}
       titleId="ruforge-whats-new-title"
       title={headline ?? (version ? `What's new in ${version}` : "What's New")}
       titleClassName="rf-settings-page-title text-[1.5rem] font-normal leading-tight"
@@ -132,18 +183,19 @@ export function WhatsNewDialog({ open, version, notes, onDismiss, onOpenChangelo
       footerClassName="justify-between !px-6 !pb-4 !pt-1"
       footer={
         <>
-          <span className="flex items-center gap-3 text-[12px] text-stone-500">
+          <span className="flex items-center gap-3 text-[13px] text-stone-400">
             <button
               type="button"
-              onClick={onOpenChangelog}
+              data-tooltip="My RuForge > Version"
+              onClick={() => go(() => useSystemCenterStore.getState().show("version"))}
               className="inline-flex items-center gap-1.5 transition-colors hover:text-stone-200"
             >
-              {extras.length > 0 ? "More in the changelog" : "Full changelog"}
-              <ExternalLink size={11} strokeWidth={2.25} aria-hidden />
+              {extras.length > 0 ? "More in the full notes" : "Full release notes"}
+              <ArrowUpRight size={12} strokeWidth={2.25} aria-hidden />
             </button>
             <button
               type="button"
-              onClick={() => void openUrl(DISCORD_PAGE)}
+              onClick={() => void openDiscordInvite().catch(() => undefined)}
               className="group inline-flex items-center gap-1.5 transition-colors hover:text-stone-200"
             >
               <BrandIcon name="discord" size={13} className="text-[#5865F2] transition-[filter] group-hover:brightness-125" />
@@ -153,7 +205,7 @@ export function WhatsNewDialog({ open, version, notes, onDismiss, onOpenChangelo
           <button
             type="button"
             onClick={onDismiss}
-            className="rounded-[var(--radius-input)] bg-[color:var(--accent)] px-4 py-1.5 text-[11px] font-bold text-[color:var(--rf-on-accent)] transition-[filter,transform] hover:brightness-105 active:scale-[0.98]"
+            className="rounded-[var(--radius-input)] bg-[color:var(--accent)] px-4 py-2 text-[13px] font-bold text-[color:var(--rf-on-accent)] transition-[filter,transform] hover:brightness-105 active:scale-[0.98]"
           >
             Got it
           </button>
@@ -184,46 +236,18 @@ export function WhatsNewDialog({ open, version, notes, onDismiss, onOpenChangelo
           </div>
         ) : tiles.length > 0 ? (
           <div ref={gridRef} className="flex flex-col">
-            {lead ? (
-              <>
-                <div className="flex flex-col gap-3 sm:h-[252px] sm:flex-row">
-                  <LeadFeature tile={lead} onPreview={openPreview} />
-                  <EqualizerStage />
-                </div>
-                {rest.length > 0 ? (
-                  <>
-                    <p className="mb-2.5 mt-5 text-[10px] font-bold uppercase tracking-[0.16em] text-stone-500">Also new</p>
-                    <FeatureList tiles={rest} onGo={go} onPreview={openPreview} />
-                  </>
-                ) : null}
-              </>
-            ) : (
-              <>
-                <div className="flex flex-col gap-3 sm:min-h-[252px] sm:flex-row">
-                  <div className="min-w-0 flex-1">
-                    <FeatureList tiles={rest.slice(0, BESIDE_STAGE)} onGo={go} onPreview={openPreview} beside />
-                  </div>
-                  <div className="flex">
-                    <EqualizerStage />
-                  </div>
-                </div>
-                {rest.length > BESIDE_STAGE ? (
-                  <div className="mt-3">
-                    <FeatureList tiles={rest.slice(BESIDE_STAGE)} onGo={go} onPreview={openPreview} />
-                  </div>
-                ) : null}
-              </>
-            )}
+            <TileGrid tiles={tiles} onGo={go} onPreview={openPreview} />
           </div>
         ) : notes.trim() ? (
           <UpdaterReleaseNotesMarkdown markdown={notes.trim()} className="px-2 text-[12px] leading-relaxed text-stone-400" />
         ) : (
           <p className="px-2 text-[12px] leading-relaxed text-stone-500">
-            RuForge is up to date. See the full changelog for everything in this release.
+            RuForge is up to date. Full release notes has everything in this release.
           </p>
         )}
         </PageSwap>
       </FadeScroll>
     </SettingsModalShell>
+    </>
   );
 }

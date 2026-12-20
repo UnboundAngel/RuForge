@@ -1,5 +1,5 @@
 pub mod commands {
-    #[path = "../../../../src/commands/music_listen_log.rs"]
+    #[path = "../../../../src/commands/music_listen_log/mod.rs"]
     pub mod music_listen_log;
     #[path = "../../../../src/commands/music_playlists.rs"]
     pub mod music_playlists;

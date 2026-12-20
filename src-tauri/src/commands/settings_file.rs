@@ -5,8 +5,8 @@ use tauri::{AppHandle, Manager};
 
 use crate::commands::music_playlists::write_atomic;
 
-const SETTINGS_FILENAME: &str = "settings.json";
-const BACKUP_DIR: &str = "settings-backups";
+pub(crate) const SETTINGS_FILENAME: &str = "settings.json";
+pub(crate) const BACKUP_DIR: &str = "settings-backups";
 const KEEP_BACKUPS: usize = 7;
 
 fn data_dir(app: &AppHandle) -> Result<PathBuf, String> {
@@ -33,7 +33,7 @@ pub fn write_settings_file(app: AppHandle, contents: String) -> Result<(), Strin
     write_with_backups(&data_dir(&app)?, &contents)
 }
 
-fn write_with_backups(dir: &Path, contents: &str) -> Result<(), String> {
+pub(crate) fn write_with_backups(dir: &Path, contents: &str) -> Result<(), String> {
     serde_json::from_str::<serde_json::Value>(contents)
         .map_err(|e| format!("Refusing to write invalid settings JSON: {e}"))?;
     let path = dir.join(SETTINGS_FILENAME);

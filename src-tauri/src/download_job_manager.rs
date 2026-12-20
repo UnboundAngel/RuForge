@@ -1,8 +1,12 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, MutexGuard};
 
+#[cfg(target_os = "linux")]
+use crate::process_group::GroupChild as DownloadChild;
+#[cfg(not(target_os = "linux"))]
 use crate::process_tree::kill_shell_child_tree;
-use tauri_plugin_shell::process::CommandChild;
+#[cfg(not(target_os = "linux"))]
+use tauri_plugin_shell::process::CommandChild as DownloadChild;
 
 fn lock_active<'a>(
     mutex: &'a Mutex<HashMap<String, ActiveSlot>>,
@@ -21,7 +25,7 @@ fn lock_paused<'a>(mutex: &'a Mutex<HashSet<String>>) -> Result<MutexGuard<'a, H
 enum ActiveSlot {
     /// Reserved between atomic claim and successful `yt-dlp` spawn attach.
     Pending,
-    Running(CommandChild),
+    Running(DownloadChild),
 }
 
 #[derive(Clone, Default)]
@@ -40,6 +44,22 @@ impl DownloadJobManager {
         Ok(lock_paused(&self.user_paused)?.remove(job_id))
     }
 
+    /// Stop `job_id` if it is starting or running. Only a running child is flagged paused: the flag is
+    /// consumed by that child's termination handler, and a flag with no child to consume it would make
+    /// the job's next run report "paused" when it finishes.
+    pub fn pause_job(&self, job_id: &str) -> Result<Option<DownloadChild>, String> {
+        let mut guard = lock_active(&self.active)?;
+        match guard.remove(job_id) {
+            Some(ActiveSlot::Running(child)) => {
+                // Flag before releasing `active` so the termination handler cannot miss it. A poisoned
+                // flag lock must not drop the child unkilled, so the error is ignored here.
+                let _ = self.mark_paused(job_id);
+                Ok(Some(child))
+            }
+            Some(ActiveSlot::Pending) | None => Ok(None),
+        }
+    }
+
     /// True while any job is starting or a `yt-dlp` child is tracked (used to gate yt-dlp self-update).
     pub fn has_active_downloads(&self) -> Result<bool, String> {
         Ok(!lock_active(&self.active)?.is_empty())
@@ -52,6 +72,7 @@ impl DownloadJobManager {
         match guard.entry(job_id.to_string()) {
             Entry::Vacant(v) => {
                 v.insert(ActiveSlot::Pending);
+                lock_paused(&self.user_paused)?.remove(job_id);
                 Ok(())
             }
             Entry::Occupied(_) => Err(format!("Job {} is already running", job_id)),
@@ -72,12 +93,12 @@ impl DownloadJobManager {
     pub fn place_running_child(
         &self,
         job_id: &str,
-        child: CommandChild,
-    ) -> Result<Result<(), CommandChild>, String> {
+        child: DownloadChild,
+    ) -> Result<Result<(), DownloadChild>, String> {
         let mut guard = match lock_active(&self.active) {
             Ok(g) => g,
             Err(e) => {
-                kill_shell_child_tree(child);
+                kill_ytdlp_tree(child);
                 return Err(e);
             }
         };
@@ -94,7 +115,7 @@ impl DownloadJobManager {
         }
     }
 
-    pub fn remove_active(&self, job_id: &str) -> Result<Option<CommandChild>, String> {
+    pub fn remove_active(&self, job_id: &str) -> Result<Option<DownloadChild>, String> {
         let mut guard = lock_active(&self.active)?;
         let Some(slot) = guard.remove(job_id) else {
             return Ok(None);
@@ -113,9 +134,9 @@ impl DownloadJobManager {
         drop(guard);
         let mut stopped = 0u32;
         for (id, slot) in entries {
-            let _ = self.mark_paused(&id);
             if let ActiveSlot::Running(child) = slot {
-                kill_shell_child_tree(child);
+                let _ = self.mark_paused(&id);
+                kill_ytdlp_tree(child);
                 stopped += 1;
             }
         }
@@ -123,7 +144,10 @@ impl DownloadJobManager {
     }
 }
 
-/// Kill yt-dlp sidecar and any child processes (Windows process tree).
-pub fn kill_ytdlp_tree(child: CommandChild) {
+/// Kill yt-dlp sidecar and any child processes (Windows process tree, Linux process group).
+pub fn kill_ytdlp_tree(child: DownloadChild) {
+    #[cfg(not(target_os = "linux"))]
     kill_shell_child_tree(child);
+    #[cfg(target_os = "linux")]
+    child.kill();
 }

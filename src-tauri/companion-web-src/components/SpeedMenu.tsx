@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, m } from "motion/react";
 import { Check, RfIcon } from "./icons";
-import { MORPH_TRANSITION } from "../motion";
+import { DUR, useStaggerMenu } from "../motion";
 
 type Props = {
   speed: number;
@@ -15,10 +15,15 @@ function label(s: number): string {
   return `${s}×`;
 }
 
-/** Speed pill that morphs into the option list in place, like the desktop popovers. */
+/** Speed pill with an option list that floats over it. */
 export function SpeedMenu({ speed, speeds, grow, onSpeed }: Props) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const menu = useStaggerMenu(grow === "up" ? 1 : -1);
+  const listVariants = {
+    open: { ...menu.list.open, opacity: 1, transition: { ...menu.list.open.transition, opacity: { duration: DUR.fadeIn } } },
+    closed: { ...menu.list.closed, opacity: 0, transition: { ...menu.list.closed.transition, opacity: { duration: DUR.fadeOut } } },
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -42,58 +47,51 @@ export function SpeedMenu({ speed, speeds, grow, onSpeed }: Props) {
         <RfIcon name="gauge" size={16} />
         {label(speed)}
       </span>
-      <m.div
-        layout
-        className={`ph-speed-panel${open ? " ph-speed-panel--open" : ""}`}
-        style={{ borderRadius: 17 }}
-        transition={MORPH_TRANSITION}
+      <button
+        type="button"
+        className="ph-util ph-speed-pill ph-speed-panel"
+        aria-label={`Playback speed ${label(speed)}`}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        tabIndex={open ? -1 : 0}
+        data-open={open ? "" : undefined}
+        onClick={() => setOpen(true)}
       >
-        <AnimatePresence mode="popLayout" initial={false}>
-          {open ? (
-            <m.div
-              key="list"
-              className="ph-speed-list"
-              role="listbox"
-              aria-label="Playback speed"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1, transition: { duration: 0.16, delay: 0.08 } }}
-              exit={{ opacity: 0, transition: { duration: 0.08 } }}
-            >
-              {speeds.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  role="option"
-                  aria-selected={s === speed}
-                  className={`ph-speed-opt${s === speed ? " ph-speed-opt--on" : ""}`}
-                  onClick={() => {
-                    onSpeed(s);
-                    setOpen(false);
-                  }}
-                >
-                  <span className="ph-cap">{s === 1 ? "Normal" : label(s)}</span>
-                  {s === speed ? <Check size={16} strokeWidth={2.5} /> : null}
-                </button>
-              ))}
-            </m.div>
-          ) : (
-            <m.button
-              key="pill"
-              type="button"
-              className="ph-util ph-speed-pill"
-              aria-label={`Playback speed ${label(speed)}`}
-              aria-haspopup="listbox"
-              onClick={() => setOpen(true)}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1, transition: { duration: 0.14, delay: 0.1 } }}
-              exit={{ opacity: 0, transition: { duration: 0.06 } }}
-            >
-              <RfIcon name="gauge" size={16} />
-              <span className="ph-cap">{label(speed)}</span>
-            </m.button>
-          )}
-        </AnimatePresence>
-      </m.div>
+        <RfIcon name="gauge" size={16} />
+        <span className="ph-cap">{label(speed)}</span>
+      </button>
+      <AnimatePresence>
+        {open ? (
+          <m.div
+            key="list"
+            className="ph-speed-list"
+            role="listbox"
+            aria-label="Playback speed"
+            variants={listVariants}
+            initial={menu.initial}
+            animate={menu.animate}
+            exit={menu.exit}
+          >
+            {speeds.map((s) => (
+              <m.button
+                key={s}
+                variants={menu.item}
+                type="button"
+                role="option"
+                aria-selected={s === speed}
+                className={`ph-speed-opt${s === speed ? " ph-speed-opt--on" : ""}`}
+                onClick={() => {
+                  onSpeed(s);
+                  setOpen(false);
+                }}
+              >
+                <span className="ph-cap">{s === 1 ? "Normal" : label(s)}</span>
+                {s === speed ? <Check size={16} strokeWidth={2.5} /> : null}
+              </m.button>
+            ))}
+          </m.div>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }

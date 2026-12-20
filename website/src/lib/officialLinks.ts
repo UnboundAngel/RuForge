@@ -23,6 +23,12 @@ export const OFFICIAL_LINKS: OfficialLink[] = [
     note: SOURCE.short,
   },
   {
+    name: 'Microsoft Store',
+    href: 'https://apps.microsoft.com/detail/9MZDVLLHZ6H0',
+    shown: 'apps.microsoft.com/detail/9MZDVLLHZ6H0',
+    note: 'The only Store listing. Same app, and the Store keeps it updated for you',
+  },
+  {
     name: 'WinGet',
     href: 'https://github.com/microsoft/winget-pkgs/tree/master/manifests/u/UnboundAngel/RuForge',
     shown: 'winget install UnboundAngel.RuForge',
@@ -47,6 +53,6 @@ export const OFFICIAL_INTRO =
 
 export const OFFICIAL_FACTS = [
   'RuForge is free. Nobody should ask you to pay for it or for a "pro" version',
-  'The app updates itself from ruforge.app and GitHub only, so you never need an update from somewhere else',
-  "It's not on the Microsoft Store, Chocolatey or Scoop yet. A listing there right now isn't mine",
+  'The app updates itself from ruforge.app and GitHub (or through the Store if you got it there), so you never need an update from somewhere else',
+  "It's not on Chocolatey or Scoop yet. A listing there right now isn't mine",
 ];

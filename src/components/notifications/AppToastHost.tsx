@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { AlertTriangle, CircleCheck, CircleX, Loader2, X } from "lucide-react";
-import { useRuforgeStore, type RuforgeNotification } from "@/store/ruforgeStore";
+import { useRuforgeStore } from "@/store/ruforgeStore";
+import type { RuforgeNotification } from "@/store/ruforgeStoreTypes";
 import { TipBox } from "@/components/tips/TipBox";
 
 const ICONS: Record<

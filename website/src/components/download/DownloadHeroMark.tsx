@@ -7,7 +7,6 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from 'react';
-import { applyDownloadHeroLogoLight } from '../../lib/downloadHeroLogoLight';
 
 const HERO_LOGO_SVG_URL = '/download-hero-logo.svg';
 
@@ -15,7 +14,7 @@ type DownloadHeroMarkProps = {
   onActivate?: () => void;
 };
 
-/** Obsidian download page uses sigmoid-scaled cursor offset for facet lighting. */
+/** Obsidian download page uses sigmoid-scaled cursor offset for the card's spotlight. */
 function sigmoid(t: number) {
   return 1 / (1 + Math.exp(-t));
 }
@@ -42,17 +41,9 @@ const CENTER_STYLE = {
 
 export default function DownloadHeroMark({ onActivate }: DownloadHeroMarkProps) {
   const cardRef = useRef<HTMLDivElement>(null);
-  const logoWrapRef = useRef<HTMLDivElement>(null);
   const canDownload = Boolean(onActivate);
   const trackingRef = useRef(false);
-  const reducedMotionRef = useRef(false);
   const [heroLogoSvg, setHeroLogoSvg] = useState<string | null>(null);
-
-  const applyLogoLight = useCallback((lx: number, ly: number) => {
-    const svg = logoWrapRef.current?.querySelector('svg');
-    if (!svg) return;
-    applyDownloadHeroLogoLight(svg, lx, ly);
-  }, []);
 
   const applyPointer = useCallback(
     (clientX: number, clientY: number) => {
@@ -64,11 +55,8 @@ export default function DownloadHeroMark({ onActivate }: DownloadHeroMarkProps) 
       el.style.setProperty('--spot-ly', String(ly));
       el.style.setProperty('--mouse-x', mx);
       el.style.setProperty('--mouse-y', my);
-      if (!reducedMotionRef.current) {
-        applyLogoLight(lx, ly);
-      }
     },
-    [applyLogoLight],
+    [],
   );
 
   const resetPointer = useCallback(() => {
@@ -78,8 +66,7 @@ export default function DownloadHeroMark({ onActivate }: DownloadHeroMarkProps) 
     el.style.setProperty('--spot-ly', '0');
     el.style.setProperty('--mouse-x', '50%');
     el.style.setProperty('--mouse-y', '50%');
-    applyLogoLight(0, 0);
-  }, [applyLogoLight]);
+  }, []);
 
   const onCardPointerMove = useCallback(
     (e: PointerEvent<HTMLDivElement>) => {
@@ -118,12 +105,6 @@ export default function DownloadHeroMark({ onActivate }: DownloadHeroMarkProps) 
       cancelled = true;
     };
   }, []);
-
-  useEffect(() => {
-    if (!heroLogoSvg) return;
-    reducedMotionRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    applyLogoLight(0, 0);
-  }, [applyLogoLight, heroLogoSvg]);
 
   useEffect(() => {
     const onDocumentMove = (e: MouseEvent) => {
@@ -170,7 +151,6 @@ export default function DownloadHeroMark({ onActivate }: DownloadHeroMarkProps) 
           <span className="rf-dl-hero-mark-noise" aria-hidden />
           <div className="rf-dl-hero-mark-stack">
             <div
-              ref={logoWrapRef}
               className="rf-dl-hero-mark-logo-wrap rf-dl-hero-mark-logo-svg"
               {...(heroLogoSvg ? { dangerouslySetInnerHTML: { __html: heroLogoSvg } } : {})}
             />

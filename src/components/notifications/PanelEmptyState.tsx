@@ -1,8 +1,10 @@
 import { Icon } from "@iconify/react";
+import type { ReactNode } from "react";
 import { controlLabelClass, panelRowDetailClass, raisedClass } from "./panelStyles";
 
 type Props = {
-  icon: string;
+  /** An Iconify id, or a drawn glyph sized 24. */
+  icon: string | ReactNode;
   title: string;
   body: string;
   action?: { label: string; onClick: () => void };
@@ -13,7 +15,11 @@ export function PanelEmptyState({ icon, title, body, action }: Props) {
   return (
     <div className="flex flex-col items-center px-8 pb-8 pt-6 text-center">
       <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[color:var(--rf-popover-raised)]">
-        <Icon icon={icon} width={24} height={24} className="text-stone-400" aria-hidden />
+        {typeof icon === "string" ? (
+          <Icon icon={icon} width={24} height={24} className="text-stone-400" aria-hidden />
+        ) : (
+          <span className="flex text-stone-400">{icon}</span>
+        )}
       </span>
       <p className="rf-settings-page-title mt-4 text-[1.125rem]">{title}</p>
       <p className={`mt-1 max-w-[280px] ${panelRowDetailClass}`}>{body}</p>

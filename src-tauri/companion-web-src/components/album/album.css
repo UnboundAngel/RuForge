@@ -11,7 +11,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: calc(env(safe-area-inset-top) + 64px) max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left));
+  padding: calc(var(--ph-safe-top) + 64px) max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left));
   text-align: center;
 }
 
@@ -38,13 +38,7 @@
   position: absolute;
   inset: -12%;
   background: var(--page-tint, var(--ph-surface-2));
-  /* Pale covers would wash out the white title and red artist line, so the backdrop is dimmed. */
-  filter: blur(44px) saturate(1.35) brightness(0.72);
-}
-
-/* Only the picture belongs in the backdrop: no loading sweep, no fallback note. */
-.ph-ahero-blur > :not(img) {
-  display: none;
+  /* The canvas inside is pre-blurred and already dimmed (pale covers would wash out the white title and red artist line). */
 }
 
 .ph-ahero-back::after {

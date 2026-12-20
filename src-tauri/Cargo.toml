@@ -1,8 +1,8 @@
 [package]
 name = "ruforge"
-version = "0.12.0"
-description = "A Tauri App"
-authors = ["you"]
+version = "0.13.0"
+description = "RuForge: YouTube downloader, media library and player"
+authors = ["UnboundAngel"]
 edition = "2021"
 default-run = "ruforge"
 
@@ -41,7 +41,6 @@ tauri-plugin-autostart = "2"
 tauri-plugin-store = "2"
 tauri-plugin-process = "2"
 tauri-plugin-updater = "2"
-tauri-plugin-snap-layout = "1.0.8"
 
 tauri-plugin-shell = "2.3.5"
 tauri-plugin-clipboard-manager = "2"
@@ -137,10 +136,22 @@ debug = true
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
+# tar.xz ffmpeg builds on Linux. xz2 `static` compiles liblzma in, so the AppImage needs no system
+# liblzma. lzma-rs is pure Rust but a young xz reader that is far slower on 140 MB members.
+xz2 = { version = "0.1", features = ["static"] }
+tar = { version = "0.4", default-features = false }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.18"
+# Same crate tauri's wry backend uses, so `with_webview` hands out this exact `WebView` type.
+webkit2gtk = "2.0"
+# MPRIS player; already in the tree through tauri, so no new system library.
+zbus = "5"
 
 [target.'cfg(windows)'.dependencies]
 webview2-com = "0.38"
 windows = { version = "0.61", features = [
+  "ApplicationModel",
   "Foundation",
   "Media",
   "Storage_Streams",
@@ -152,9 +163,11 @@ windows = { version = "0.61", features = [
   "Win32_Storage_FileSystem",
   "Win32_Storage_Packaging_Appx",
   "Win32_System_Com",
+  "Win32_System_Console",
   "Win32_System_Diagnostics_ToolHelp",
   "Win32_System_JobObjects",
   "Win32_System_Registry",
+  "Win32_System_SystemInformation",
   "Win32_System_Threading",
   "Win32_System_WinRT",
   "Win32_UI_Accessibility",

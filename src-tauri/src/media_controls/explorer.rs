@@ -13,7 +13,7 @@ use tauri::{AppHandle, Manager, Url, Webview, Wry};
 
 use super::{MediaControlAction, NowPlaying};
 
-const EXPLORER_LABELS: &[&str] = &["explorer-view", "music-explore-view"];
+const EXPLORER_LABELS: &[&str] = &["explorer-view", "explorer-surface", "music-explore-view"];
 const PAGE_HOSTS: &[&str] = &["www.youtube.com", "music.youtube.com"];
 const IMAGE_HOSTS: &[&str] = &[
     "i.ytimg.com",

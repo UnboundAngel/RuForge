@@ -70,7 +70,7 @@ export function musicCollectionDragProps(source: MusicCollection | (() => MusicC
             round: collection.kind === "artist",
           },
         };
-      });
+      }, false);
     },
     onDragStartCapture: (e: DragEvent) => e.preventDefault(),
   };

@@ -20,6 +20,8 @@ export function syncRuforgeAccentCss(hex: string, returnRgb?: boolean): Rgb | vo
   root.style.setProperty("--accent", safe);
   const rgb = hexToRgb(safe) ?? hexToRgb(DEFAULT_ACCENT)!;
   root.style.setProperty("--accent-rgb", `${rgb.r}, ${rgb.g}, ${rgb.b}`);
+  // Space-separated twin for CSS written as `rgb(var(...) / a)`, like the website changelog the System Center reuses.
+  root.style.setProperty("--accent-rgb-space", `${rgb.r} ${rgb.g} ${rgb.b}`);
   root.style.setProperty("--accent-glow", `rgba(${rgb.r},${rgb.g},${rgb.b},0.28)`);
   if (returnRgb) return rgb;
 }

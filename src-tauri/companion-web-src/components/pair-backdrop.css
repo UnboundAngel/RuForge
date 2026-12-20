@@ -31,7 +31,7 @@
   gap: 14px;
   opacity: 0.62;
   transform: translate(-50%, -50%) rotate(-16deg);
-  transition: opacity 600ms var(--pair-ease);
+  transition: opacity 250ms var(--pair-ease);
 }
 
 .pair-bg-col {
@@ -89,7 +89,7 @@
   background:
     radial-gradient(120% 52% at 50% 30%, rgba(14, 10, 10, 0.94) 0 38%, rgba(14, 10, 10, 0.7) 62%, rgba(14, 10, 10, 0.25) 100%),
     linear-gradient(to bottom, rgba(14, 10, 10, 0.6), transparent 18%, transparent 82%, rgba(14, 10, 10, 0.7));
-  transition: opacity 600ms var(--pair-ease);
+  transition: opacity 250ms var(--pair-ease);
 }
 
 .pair-bg-grain {

@@ -1,4 +1,4 @@
-import { titlebarLoginPillClassName } from "@/components/TitlebarHoverButton";
+import { titlebarLoginPillClassName } from "@/components/titlebarButtonClasses";
 import { openExplorerForLogin } from "@/lib/openExplorerForLogin";
 import { cn } from "@/lib/utils";
 

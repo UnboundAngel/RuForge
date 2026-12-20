@@ -1,4 +1,5 @@
 import type { MediaFile } from "@/types";
+import { pathBaseName } from "@/lib/pathKey";
 
 /** First credited artist from a multi-artist tag string. */
 export function primaryArtist(raw: string): string {
@@ -19,9 +20,7 @@ export function rawArtistFromFile(file: MediaFile): string {
   if (file.artist?.trim()) return file.artist.trim();
   const fromName = artistFromPathOrStem(file.name);
   if (fromName) return fromName;
-  const path = file.path.replace(/\\/g, "/");
-  const fileName = path.slice(path.lastIndexOf("/") + 1);
-  const stem = fileName.replace(/\.[^.]+$/, "");
+  const stem = pathBaseName(file.path).replace(/\.[^.]+$/, "");
   return artistFromPathOrStem(stem);
 }
 

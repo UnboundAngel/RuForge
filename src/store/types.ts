@@ -12,6 +12,7 @@ import {
 import {
   DEFAULT_OUTPUT_DIR,
   RUFORGE_INTERNAL_DIR,
+  isLinuxPlatform,
 } from "../platformPaths";
 import { readSessionLoopMode, type LoopMode } from "../playbackLoopStorage";
 import { normalizeHotkeyOverrides, type HotkeyOverrides } from "../lib/hotkeys";
@@ -19,10 +20,10 @@ import { normalizeMutedList } from "../notifications/muteModel";
 import type { NotificationMuteKey } from "../notifications/types";
 import { normalizeGames, type GameRecord } from "../lib/gamesSettings";
 import {
-  DEFAULT_EQUALIZER,
-  normalizeEqualizer,
-  type EqualizerSettings,
-} from "../playback/equalizer/eqPresets";
+  DEFAULT_EQUALIZER_PROFILES,
+  normalizeEqualizerProfiles,
+  type EqualizerProfiles,
+} from "../playback/equalizer/eqProfiles";
 
 export type { LoopMode };
 
@@ -163,8 +164,8 @@ export interface RuforgeSettings {
   audioAutoAdvanceFolder: boolean;
   audioPrefetchNext: boolean;
   volumeLeveling: VolumeLevelingMode;
-  /** Sound styles: 10-band equalizer with presets (Settings > Playback). Off by default. */
-  equalizer: EqualizerSettings;
+  /** Sound styles: 10-band equalizer with presets, one per mode (Settings > Playback). Off by default. Replaces the 0.12.0 `equalizer` key, which seeds both. */
+  equalizerProfiles: EqualizerProfiles;
   subtitlePreferredLang: string | null;
   /** When false, yt-dlp skips subtitle sidecars. */
   downloadSubtitles: boolean;
@@ -183,13 +184,10 @@ export interface RuforgeSettings {
   downloadJobStartDelayMs: number;
   /** When true, Settings shows the Debugging tab (group playlist, updater UI cycle, etc.). */
   showDebuggingSettings: boolean;
+  /** Dev builds only: the in-app logo shows the candidate app icon under trial. */
+  candidateAppIcon: boolean;
   /** Debug log category ids enabled in Settings > Debugging (synced to Rust on change and boot). */
   debugLogEnabledCategories: string[];
-  /**
-   * When true, audio files and all-audio playlists are hidden from the main Video Library.
-   * Songs remain visible in Music mode regardless of download source.
-   */
-  hideAudioFromMainLibrary: boolean;
   /** Master SponsorBlock toggle (default false until feature ships). */
   sponsorBlockEnabled: boolean;
   sponsorBlockCategoryModes: Record<SponsorBlockSkipCategory, SponsorBlockCategoryMode>;
@@ -199,8 +197,6 @@ export interface RuforgeSettings {
    * an audio-only download for that track (silently, no prompts).
    */
   autoDownloadPlayingSongs: boolean;
-  /** When true, audio download enrich stamps artist genres/MBID on track sidecars. */
-  stampTrackSidecarArtistTags: boolean;
   /** When true, playlist Recommended also suggests YouTube Music songs not in the library (seed ids go to YouTube). */
   suggestYoutubeMusicSongs: boolean;
   /** When true, the Video Library shows the signed-in YouTube home feed beside downloaded videos. */
@@ -241,8 +237,14 @@ export interface RuforgeSettings {
   ghostPauseAtChapterEnd: boolean;
   /** Built-ins first (cannot be deleted), then games the user added. */
   games: GameRecord[];
+  /** Games installed through Steam, Epic or GOG join `games` on their own (Settings > Games). */
+  autoAddInstalledGames: boolean;
+  /** Store keys (`steam:620`) of auto-added games the user removed, so they stay removed. */
+  dismissedInstalledGames: string[];
   /** Music sidebar: merge a dropped playlist without the "Merge playlists?" dialog. */
   musicMergeNoConfirm?: boolean;
+  /** The one-time GitHub star tip was answered; it never shows again. */
+  githubStarAsked?: boolean;
 }
 
 export const MINI_GHOST_OPACITY_MIN = 0.4;
@@ -254,12 +256,14 @@ export function clampMiniGhostOpacity(raw: unknown): number {
 }
 
 export const DEFAULT_SETTINGS: RuforgeSettings = {
-  launchAtStartup: true,
+  // On Linux this would write ~/.config/autostart on first run without the user ever asking.
+  launchAtStartup: !isLinuxPlatform(),
   launchAtStartupRegistered: false,
   minimizeToTray: true,
   downloadAudioOnly: false,
   rememberAudioOnlyDefault: false,
-  downloadAudioFormat: "m4a",
+  // WebKitGTK only plays AAC with the codec pack; Opus always plays there.
+  downloadAudioFormat: isLinuxPlatform() ? "opus" : "m4a",
   preferredQuality: "1080p (HD)",
   accentColor: "#EDCF9B",
   legacyVideoColors: false,
@@ -272,7 +276,7 @@ export const DEFAULT_SETTINGS: RuforgeSettings = {
   audioAutoAdvanceFolder: true,
   audioPrefetchNext: true,
   volumeLeveling: "dynamic",
-  equalizer: DEFAULT_EQUALIZER,
+  equalizerProfiles: DEFAULT_EQUALIZER_PROFILES,
   subtitlePreferredLang: null,
   downloadSubtitles: true,
   downloadSubtitleLangs: "en.*",
@@ -281,13 +285,12 @@ export const DEFAULT_SETTINGS: RuforgeSettings = {
   maxConcurrentDownloads: DEFAULT_MAX_CONCURRENT_DOWNLOADS,
   downloadJobStartDelayMs: 0,
   showDebuggingSettings: false,
+  candidateAppIcon: false,
   debugLogEnabledCategories: [],
-  hideAudioFromMainLibrary: true,
   sponsorBlockEnabled: true,
   sponsorBlockCategoryModes: defaultCategoryModes(),
   sponsorBlockCategoryStats: defaultCategoryStats(),
   autoDownloadPlayingSongs: true,
-  stampTrackSidecarArtistTags: true,
   suggestYoutubeMusicSongs: true,
   showYoutubeFeedInLibrary: true,
   downloadComments: false,
@@ -308,17 +311,20 @@ export const DEFAULT_SETTINGS: RuforgeSettings = {
   inGameOverlayEnabled: true,
   ghostPauseAtChapterEnd: false,
   games: normalizeGames(undefined),
+  autoAddInstalledGames: true,
+  dismissedInstalledGames: [],
 };
 
 /**
  * Hidden legacy default was `"chrome"` (not in downloader UI); `"safari"` was offered but is
  * macOS-only. Treat both as no cookie source. Edge and Brave app-bound cookie encryption on
- * Windows blocks yt-dlp (yt-dlp#10927), so those saved choices move to Internal.
+ * Windows blocks yt-dlp (yt-dlp#10927), so those saved choices move to Internal. Linux has no
+ * app-bound encryption and offers both (Chrome there is `google-chrome`).
  */
 export function normalizeBrowserContext(raw: string | undefined | null): string {
   const v = (raw ?? "").trim();
   if (!v || v === "chrome" || v === "safari") return "";
-  if (v === "edge" || v === "brave") return "ruforge";
+  if ((v === "edge" || v === "brave") && !isLinuxPlatform()) return "ruforge";
   return v;
 }
 
@@ -333,16 +339,16 @@ export function loadMergedSettings(): RuforgeSettings {
     if (!saved) return DEFAULT_SETTINGS;
     const parsed: unknown = JSON.parse(saved);
     if (typeof parsed !== "object" || parsed === null) return DEFAULT_SETTINGS;
-    const merged = { ...DEFAULT_SETTINGS, ...(parsed as Partial<RuforgeSettings>) };
+    const stored = parsed as Partial<RuforgeSettings> & { equalizer?: unknown };
+    const merged = { ...DEFAULT_SETTINGS, ...stored };
     return {
       ...merged,
       browserContext: normalizeBrowserContext(merged.browserContext),
-      equalizer: normalizeEqualizer(merged.equalizer),
+      equalizerProfiles: normalizeEqualizerProfiles(stored.equalizerProfiles, stored.equalizer),
       maxConcurrentDownloads: clampMaxConcurrentDownloads(merged.maxConcurrentDownloads),
       downloadSubtitles: merged.downloadSubtitles !== false,
       autoDownloadScrubberPreviews: merged.autoDownloadScrubberPreviews !== false,
       autoDownloadPlayingSongs: merged.autoDownloadPlayingSongs !== false,
-      stampTrackSidecarArtistTags: merged.stampTrackSidecarArtistTags !== false,
       suggestYoutubeMusicSongs: merged.suggestYoutubeMusicSongs !== false,
       showYoutubeFeedInLibrary: merged.showYoutubeFeedInLibrary !== false,
       downloadComments: merged.downloadComments === true,
@@ -350,7 +356,6 @@ export function loadMergedSettings(): RuforgeSettings {
       debugLogEnabledCategories: Array.isArray(merged.debugLogEnabledCategories)
         ? merged.debugLogEnabledCategories.filter((x): x is string => typeof x === "string")
         : [],
-      hideAudioFromMainLibrary: merged.hideAudioFromMainLibrary !== false,
       sponsorBlockEnabled: merged.sponsorBlockEnabled === true,
       sponsorBlockCategoryModes: mergeCategoryModes(merged.sponsorBlockCategoryModes),
       sponsorBlockCategoryStats: mergeCategoryStats(merged.sponsorBlockCategoryStats),
@@ -375,6 +380,11 @@ export function loadMergedSettings(): RuforgeSettings {
       inGameOverlayEnabled: merged.inGameOverlayEnabled !== false,
       ghostPauseAtChapterEnd: merged.ghostPauseAtChapterEnd === true,
       games: normalizeGames(merged.games),
+      autoAddInstalledGames: merged.autoAddInstalledGames !== false,
+      dismissedInstalledGames: Array.isArray(merged.dismissedInstalledGames)
+        ? // Bounded so a settings file edited by hand cannot grow the per-launch lookup without end.
+          [...new Set(merged.dismissedInstalledGames.filter((k): k is string => typeof k === "string"))].slice(-2000)
+        : [],
     };
   } catch {
     return DEFAULT_SETTINGS;

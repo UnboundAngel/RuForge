@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { cancelSave, saveMany, useOfflineState } from "../offlineStore";
 import { Check, Download, X } from "./icons";
 import type { CompanionItem } from "../types";
+import "./save.css";
 
 /** Saving this many at once asks for a second tap; Stop is always one tap. */
 const CONFIRM_ABOVE = 25;

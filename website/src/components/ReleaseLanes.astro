@@ -2,9 +2,9 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Eye, Wrench } from 'lucide-react';
-import ReleaseGroupList, { type ReleaseGroupView } from './ReleaseGroupList';
+import ReleaseGroupList, { releaseGroupView } from './ReleaseGroupList';
 import { partsPanelId } from './PartsTray';
-import { escapeHtml, releaseTextHtml, toReleaseChanges, type ChangeTag, type ReleaseGroup } from '../lib/releaseNotes';
+import type { ChangeTag, ReleaseGroup } from '../lib/releaseNotes';
 
 interface Props {
   groups: ReleaseGroup[];
@@ -26,21 +26,7 @@ const LANES: { tag: ChangeTag; title: string; icon: string }[] = [
   { tag: 'under-the-hood', title: 'Back end', icon: icon(Wrench, 15) },
 ];
 
-/** A line from another area than the group's first names that area in front. */
-function groupView(group: ReleaseGroup): ReleaseGroupView {
-  const changes = toReleaseChanges(group.additions, group.fixes);
-  const area = changes[0]?.area ?? '';
-  return {
-    id: partsPanelId(`${idPrefix}-${compact ? 'm-' : ''}group`, group.headline),
-    headline: group.headline,
-    area,
-    lines: changes.map((change, i) => ({
-      key: `${change.kind}-${i}`,
-      kind: change.kind,
-      html: `${change.area && change.area !== area ? `<b class="release-lane__line-area">${escapeHtml(change.area)}:</b> ` : ''}${releaseTextHtml(change.text)}`,
-    })),
-  };
-}
+const groupView = (group: ReleaseGroup) => releaseGroupView(group, partsPanelId(`${idPrefix}-${compact ? 'm-' : ''}group`, group.headline));
 
 const lanes = LANES.map((lane) => ({ ...lane, groups: groups.filter((group) => group.tag === lane.tag).map(groupView) })).filter(
   (lane) => lane.groups.length,

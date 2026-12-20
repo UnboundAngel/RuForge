@@ -1,4 +1,6 @@
 import { create } from "zustand";
+import { keepAcrossHmr } from "@/store/keepAcrossHmr";
+import { pathKey as filePathKey } from "@/lib/pathKey";
 
 /** A download older than this has been seen or forgotten; flying it in later would be noise. */
 const ARRIVAL_TTL_MS = 15 * 60 * 1000;
@@ -7,12 +9,12 @@ const MAX_PENDING_ARRIVALS = 6;
 
 export type LibraryArrival = { thumbnail: string | null; title: string | null; at: number };
 
-export const useLibraryArrivals = create<{ arrivals: Record<string, LibraryArrival> }>(() => ({
+export const useLibraryArrivals = keepAcrossHmr(import.meta.hot, () => create<{ arrivals: Record<string, LibraryArrival> }>(() => ({
   arrivals: {},
-}));
+})));
 
 export function arrivalKey(path: string): string {
-  return path.replace(/\//g, "\\").toLowerCase();
+  return filePathKey(path);
 }
 
 let expiryTimer: ReturnType<typeof setTimeout> | null = null;

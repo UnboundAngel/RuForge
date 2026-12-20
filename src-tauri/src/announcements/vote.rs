@@ -74,6 +74,7 @@ async fn fetch_tally(app: &AppHandle, poll_id: &str) -> Result<Tally, String> {
     read_tally(resp).await
 }
 
+#[cfg(not(debug_assertions))]
 async fn send_vote(app: &AppHandle, poll_id: &str, option_id: &str) -> Result<Tally, String> {
     let voter = voter_id(app)?;
     let body = serde_json::json!({ "id": poll_id, "option": option_id, "voter": voter });
@@ -136,14 +137,12 @@ pub async fn announcements_poll_vote(
         #[cfg(not(debug_assertions))]
         return Err("unknown poll or option".into());
     }
-    match send_vote(&app, &poll_id, &option_id).await {
-        Ok(t) => Ok(t),
-        #[cfg(debug_assertions)]
-        Err(e) => {
-            log::warn!("poll vote failed, using mock: {e}");
-            Ok(mock_tally(&options.unwrap_or_default(), Some(&option_id)))
-        }
-        #[cfg(not(debug_assertions))]
-        Err(e) => Err(e),
+    // Debug builds fetch the live feed but have their own install id, so a real vote would count twice.
+    #[cfg(debug_assertions)]
+    {
+        let _ = (app, poll_id);
+        Ok(mock_tally(&options.unwrap_or_default(), Some(&option_id)))
     }
+    #[cfg(not(debug_assertions))]
+    send_vote(&app, &poll_id, &option_id).await
 }

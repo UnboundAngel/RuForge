@@ -1,5 +1,6 @@
 import type { MediaFile } from "@/types";
 import type { VirtualPlaylistRecord } from "@/virtualPlaylists";
+import { pathKey as filePathKey } from "@/lib/pathKey";
 
 export type PlaylistSortKey = "custom" | "title" | "artist" | "album" | "added" | "duration";
 export type PlaylistViewMode = "list" | "compact";
@@ -37,7 +38,7 @@ export function trackArtistCredit(file: MediaFile): string {
 }
 
 function addedAtKey(path: string): string {
-  return path.replace(/\//g, "\\").toLowerCase();
+  return filePathKey(path);
 }
 
 /**

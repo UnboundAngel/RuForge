@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "games-system-hotkeys",
+  "description": "System-wide Games hotkeys (pinned glance, in-game overlay). Registered from main only while each hotkey's condition holds.",
+  "webviews": ["main"],
+  "permissions": [
+    "global-shortcut:allow-register",
+    "global-shortcut:allow-unregister",
+    "global-shortcut:allow-is-registered"
+  ]
+}

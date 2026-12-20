@@ -1,0 +1,280 @@
+/*
+ * Doodles beside steps. Ink strokes write in once (pathLength=1, so one dash setup fits any stroke); the moving parts
+ * start once the ink is down and loop slowly. Only transforms and opacity move.
+ */
+.rf-doodle {
+  overflow: visible;
+  --rf-ink-in: 0.7s;
+}
+
+.rf-doodle path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Starts at zero opacity so the round cap leaves no dot before the pen arrives. */
+.rf-doodle-ink {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  animation: rf-doodle-write var(--rf-ink-in) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes rf-doodle-write {
+  0% { stroke-dashoffset: 1; opacity: 0; }
+  8% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+.rf-doodle-spin {
+  transform-box: view-box;
+  transform-origin: 8px 8px;
+  animation: rf-doodle-spin 4.2s linear var(--rf-ink-in) infinite;
+}
+
+@keyframes rf-doodle-spin {
+  to { transform: rotate(360deg); }
+}
+
+.rf-doodle-drop {
+  opacity: 0;
+  animation: rf-doodle-drop 2.1s ease-in infinite;
+}
+
+.rf-doodle-drop:nth-of-type(2) { animation-delay: 0.7s; }
+.rf-doodle-drop:nth-of-type(3) { animation-delay: 1.4s; }
+.rf-doodle-drop:nth-of-type(4) { animation-delay: 2.1s; }
+
+@keyframes rf-doodle-drop {
+  0% { transform: translateY(-1.6px); opacity: 0; }
+  20% { opacity: 1; }
+  65% { opacity: 1; }
+  100% { transform: translateY(2.6px); opacity: 0; }
+}
+
+.rf-doodle-look {
+  animation: rf-doodle-look 3.6s ease-in-out var(--rf-ink-in) infinite;
+}
+
+@keyframes rf-doodle-look {
+  0%, 18% { transform: translateX(0); }
+  30%, 46% { transform: translateX(-1.8px); }
+  58%, 74% { transform: translateX(1.8px); }
+  86%, 100% { transform: translateX(0); }
+}
+
+.rf-doodle-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rf-doodle-blink 3.6s ease-in-out var(--rf-ink-in) infinite;
+}
+
+@keyframes rf-doodle-blink {
+  0%, 89%, 99%, 100% { transform: scaleY(1); }
+  94% { transform: scaleY(0.12); }
+}
+
+.rf-doodle-flap-l,
+.rf-doodle-flap-r {
+  transform-box: fill-box;
+  animation: rf-doodle-flap-l 2.6s ease-in-out var(--rf-ink-in) infinite;
+}
+
+/* Each flap swings from where it meets the box. */
+.rf-doodle-flap-l { transform-origin: right bottom; }
+.rf-doodle-flap-r { transform-origin: left bottom; animation-name: rf-doodle-flap-r; }
+
+@keyframes rf-doodle-flap-l {
+  0%, 46%, 100% { transform: rotate(0); }
+  18% { transform: rotate(16deg); }
+}
+
+@keyframes rf-doodle-flap-r {
+  0%, 46%, 100% { transform: rotate(0); }
+  18% { transform: rotate(-16deg); }
+}
+
+.rf-doodle-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: rf-doodle-pop 2.6s cubic-bezier(0.16, 1, 0.3, 1) var(--rf-ink-in) infinite;
+}
+
+@keyframes rf-doodle-pop {
+  0%, 10% { transform: translateY(4px) scale(0.4) rotate(0); opacity: 0; }
+  20% { opacity: 1; }
+  58% { transform: translateY(-0.5px) scale(1) rotate(40deg); opacity: 1; }
+  80%, 100% { transform: translateY(-1.5px) scale(1) rotate(55deg); opacity: 0; }
+}
+
+/* The ring around a step number is drawn bigger; thinner strokes keep its line weight with the checks beside it.
+   It always takes the list's accent, so Music mode's white doodles never turn it into a bright white circle. */
+.rf-doodle-ring .rf-doodle,
+[data-music-mode="true"] .rf-doodle-ring .rf-doodle {
+  color: var(--accent);
+}
+
+.rf-doodle-ring .rf-doodle path {
+  stroke-width: 0.95;
+}
+
+/* The step you're on sits on one tone up from its card; the steps after it go quiet until it's their turn. */
+.rf-steps-spot {
+  border-radius: 14px;
+  background: var(--rf-steps-spot, #2a2a2a);
+}
+
+[data-spotlight] > [data-state="open"]:not([data-here]) {
+  color: var(--rf-steps-ahead, #a8a29e);
+}
+
+/* The current step's button arrives with the marker, not before it. */
+.rf-steps-action {
+  animation: rf-steps-action-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes rf-steps-action-in {
+  from {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+}
+
+/* The pen line joining a finished step to the next one; it starts as the check finishes writing in. */
+.rf-ink-thread {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.rf-ink-thread path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  animation: rf-sketch-once 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+}
+
+.rf-ink-thread[data-still] path {
+  animation: none;
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-steps-action {
+    animation: none;
+  }
+
+  .rf-ink-thread path {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+/* Already drawn and holding still: done steps from before the list opened, and reduced motion. */
+.rf-doodle[data-still] .rf-doodle-ink {
+  animation: none;
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+.rf-doodle[data-still] g {
+  animation: none;
+}
+
+@keyframes rf-sketch-once {
+  0% { stroke-dashoffset: 1; opacity: 0; }
+  6% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+/* A pen stroke through a finished step. Horizontal, so stretching the viewBox to the label keeps its weight. */
+.rf-steps-strike {
+  position: absolute;
+  left: -2px;
+  top: 50%;
+  width: calc(100% + 4px);
+  height: 10px;
+  overflow: visible;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.rf-steps-strike path {
+  fill: none;
+  stroke: rgb(245 245 244 / 0.45);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 0;
+}
+
+.rf-steps-strike[data-fresh] path {
+  stroke-dashoffset: 1;
+  animation: rf-sketch-once 0.44s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards;
+  opacity: 0;
+}
+
+/*
+ * Skeleton shimmer: a lighter band crosses the words in about a second, then rests. The band moves right while the
+ * copy inside it moves left by the same amount, so the letters hold still. Both are transforms.
+ */
+.rf-shimmer {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  color: rgb(168 162 158);
+}
+
+.rf-shimmer-band {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 40%;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 50%, transparent);
+  animation: rf-shimmer-band 2.8s linear infinite;
+}
+
+.rf-shimmer-copy {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 250%;
+  white-space: nowrap;
+  color: rgb(231 229 228);
+  animation: rf-shimmer-copy 2.8s linear infinite;
+}
+
+@keyframes rf-shimmer-band {
+  0% { transform: translateX(-100%); }
+  45%, 100% { transform: translateX(250%); }
+}
+
+@keyframes rf-shimmer-copy {
+  0% { transform: translateX(40%); }
+  45%, 100% { transform: translateX(-100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-shimmer-band {
+    display: none;
+  }
+}
+
+[data-music-mode="true"] .rf-doodle {
+  color: #fff;
+}

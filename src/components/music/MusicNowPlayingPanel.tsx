@@ -2,50 +2,34 @@ import {
   useEffect,
   useMemo,
   useState,
-  type ReactNode,
 } from "react";
-import { localImageSrc, localThumbSrc } from "@/lib/localImageSrc";
 import { motion, useReducedMotion } from "framer-motion";
 import { MoreHorizontal, PanelRightClose } from "lucide-react";
 import { Icon } from "@iconify/react";
 
 import type { MediaFile } from "@/types";
-import { bestCoverPath, isAudioOnlyPath } from "@/mediaKind";
-import { coverPathChain } from "@/albumCoverPath";
 import { FallbackImg } from "@/components/ui/FallbackImg";
-import { flattenGalleryScanToMediaFiles } from "@/galleryScan";
-import {
-  ensureArtistMetaSidecar,
-  readArtistMetaSidecar,
-  readMusicMeta,
-  type ArtistInfo,
-} from "@/lib/musicMeta";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { cn } from "@/lib/utils";
-import {
-  artistKeyFromFile,
-  fileMatchesArtistKey,
-  primaryArtist,
-  rawArtistFromFile,
-} from "./musicArtist";
+import { primaryArtist } from "./musicArtist";
 import { MusicLikeButton } from "./MusicLikeButton";
 import { MusicLyricsView } from "./MusicLyricsView";
-import {
-  buildNowPlayingCredits,
-  parseYoutubeCreditGroups,
-  type CreditPerson,
-} from "./musicYoutubeCredits";
+import { NpCard } from "./now-playing/NpCard";
+import { RelatedSongTile } from "./now-playing/RelatedSongTile";
+import { NextQueueRow } from "./now-playing/NextQueueRow";
+import { useNowPlayingArtist } from "./now-playing/useNowPlayingArtist";
 import { MusicRowContextMenu, type MusicRowContextMenuState } from "./MusicRowContextMenu";
 import { HoverMarqueeText } from "./HoverMarqueeText";
 import { EdgeSquishScroll } from "@/components/ui/EdgeSquishScroll";
 import { buildCombinedQueuePaths } from "./musicQueueReorder";
 import { MusicArtistAboutSheet } from "./MusicArtistAboutSheet";
 import { MusicMissingCover } from "./MusicMissingCover";
-import { PlayPauseMorphIcon } from "@/components/ui/PlayPauseMorphIcon";
+import { useEntryFileIndex } from "./right-panel/useEntryFileIndex";
+import { StateToggleButton } from "@/components/ui/StateToggleButton";
+import { PANEL_HEADER_ROW, PANEL_TOGGLE } from "./right-panel/panelToggle";
 
 const HEADER_EASE = [0.4, 0, 0.2, 1] as const;
 const CREDITS_PREVIEW = 3;
-const RELATED_LIMIT = 8;
 /** Spotify-like About hero: wider than tall so square art crops top/bottom, never letterboxes. */
 const ABOUT_ARTIST_ASPECT = "16 / 9";
 
@@ -67,37 +51,6 @@ type Props = {
   shellFrame?: boolean;
   onToggleExpand?: () => void;
 };
-
-function NpCard({
-  children,
-  className,
-  onClick,
-}: {
-  children: ReactNode;
-  className?: string;
-  onClick?: () => void;
-}) {
-  const style = {
-    background: "var(--music-surface-raised)",
-  } as const;
-  const cls = cn(
-    "w-full shrink-0 rounded-xl text-left overflow-hidden",
-    onClick && "cursor-pointer transition-[filter] duration-150 hover:brightness-110",
-    className,
-  );
-  if (onClick) {
-    return (
-      <button type="button" onClick={onClick} className={cls} style={style}>
-        {children}
-      </button>
-    );
-  }
-  return (
-    <div className={cls} style={style}>
-      {children}
-    </div>
-  );
-}
 
 export function MusicNowPlayingPanel({
   playingFile,
@@ -121,102 +74,25 @@ export function MusicNowPlayingPanel({
   const [scrolled, setScrolled] = useState(false);
   const [titleHovered, setTitleHovered] = useState(false);
   const [menu, setMenu] = useState<MusicRowContextMenuState | null>(null);
-  const [creditPeople, setCreditPeople] = useState<CreditPerson[]>([]);
-  const [artistInfo, setArtistInfo] = useState<ArtistInfo | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
   const openMusicArtist = useRuforgeStore((s) => s.openMusicArtist);
-  const entries = useRuforgeStore((s) => s.entries);
-
-  const artistKey = artistKeyFromFile(playingFile);
+  const {
+    artistKey,
+    artistInfo,
+    artistTracks,
+    relatedSongs,
+    artistCoverCandidates,
+    aboutCovers,
+    artistDisplayName,
+    artistBlurb,
+    creditPeople,
+  } = useNowPlayingArtist(playingFile, artist);
   const openArtist = () => {
     if (!artistKey) return;
     (onOpenArtist ?? openMusicArtist)(artistKey);
   };
 
-  const pathToFile = useMemo(() => {
-    const out = new Map<string, MediaFile>();
-    for (const e of entries) {
-      if (e.kind === "playlist") {
-        for (const f of e.items) out.set(f.path, f);
-      } else {
-        out.set(e.path, e);
-      }
-    }
-    return out;
-  }, [entries]);
-
-  const libraryTracks = useMemo(
-    () => flattenGalleryScanToMediaFiles(entries).filter((f) => isAudioOnlyPath(f.path)),
-    [entries],
-  );
-
-  const artistTracks = useMemo(
-    () => (artistKey ? libraryTracks.filter((t) => fileMatchesArtistKey(t, artistKey)) : []),
-    [libraryTracks, artistKey],
-  );
-
-  const relatedSongs = useMemo(
-    () => artistTracks.filter((t) => t.path !== playingFile.path).slice(0, RELATED_LIMIT),
-    [artistTracks, playingFile.path],
-  );
-
-  const artistCoverCandidates = useMemo(() => {
-    const list: string[] = [];
-    const pushFile = (file: MediaFile) => {
-      for (const p of coverPathChain(file)) {
-        if (!list.includes(p)) list.push(p);
-      }
-    };
-    // Prefer the playing track — its cover is already proven in the bar.
-    pushFile(playingFile);
-    if (artistKey) {
-      for (const track of libraryTracks) {
-        if (track.path === playingFile.path) continue;
-        if (!fileMatchesArtistKey(track, artistKey)) continue;
-        pushFile(track);
-        if (list.length >= 12) break;
-      }
-    }
-    return list;
-  }, [libraryTracks, artistKey, playingFile]);
-
-  const aboutCovers = useMemo(() => {
-    const seenAlbums = new Set<string>();
-    const out: string[][] = [];
-    for (const t of [playingFile, ...artistTracks.filter((f) => f.path !== playingFile.path)]) {
-      const album = (t.canonicalAlbum ?? t.album ?? "").trim().toLowerCase();
-      if (album && seenAlbums.has(album)) continue;
-      const chain = coverPathChain(t);
-      if (chain.length === 0) continue;
-      if (album) seenAlbums.add(album);
-      out.push(chain.map((p) => localImageSrc(p)));
-      if (out.length >= 5) break;
-    }
-    return out;
-  }, [playingFile, artistTracks]);
-
-  const artistDisplayName = useMemo(() => {
-    if (artistInfo?.name) return artistInfo.name;
-    if (artist) return artist;
-    const raw = rawArtistFromFile(playingFile);
-    return raw ? primaryArtist(raw) : "Artist";
-  }, [artistInfo, artist, playingFile]);
-
-  const artistBlurb = useMemo(() => {
-    const bits: string[] = [];
-    if (artistInfo?.disambiguation) bits.push(artistInfo.disambiguation);
-    if (artistInfo?.genres?.length) bits.push(artistInfo.genres.slice(0, 3).join(" · "));
-    if (artistInfo?.originCity) {
-      bits.push(
-        artistInfo.country
-          ? `${artistInfo.originCity}, ${artistInfo.country}`
-          : artistInfo.originCity,
-      );
-    }
-    const count = artistTracks.length;
-    if (count > 0) bits.push(`${count} ${count === 1 ? "song" : "songs"} in library`);
-    return bits.join(" · ");
-  }, [artistInfo, artistTracks]);
+  const pathToFile = useEntryFileIndex();
 
   const nextFile = useMemo(() => {
     const nextUpPaths = effectivePlaylist
@@ -227,37 +103,6 @@ export function MusicNowPlayingPanel({
     if (!first) return null;
     return pathToFile.get(first) ?? effectivePlaylist.find((f) => f.path === first) ?? null;
   }, [effectivePlaylist, playlistIndex, manualQueue, pathToFile]);
-
-  useEffect(() => {
-    let cancelled = false;
-    void readMusicMeta(playingFile.path).then((meta) => {
-      if (cancelled) return;
-      const groups = parseYoutubeCreditGroups(meta?.youtube?.description);
-      setCreditPeople(buildNowPlayingCredits(groups, artist || null));
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [playingFile.path, artist]);
-
-  useEffect(() => {
-    if (!artist) {
-      setArtistInfo(null);
-      return;
-    }
-    let cancelled = false;
-    void (async () => {
-      let info = await readArtistMetaSidecar(artist).catch(() => null);
-      if (!info) {
-        await ensureArtistMetaSidecar(artist, false).catch(() => false);
-        info = await readArtistMetaSidecar(artist).catch(() => null);
-      }
-      if (!cancelled) setArtistInfo(info);
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [artist]);
 
   useEffect(() => {
     setScrolled(false);
@@ -274,38 +119,12 @@ export function MusicNowPlayingPanel({
       onPointerLeave={() => setHovered(false)}
     >
       <div
-        className="relative z-[2] shrink-0 flex items-center gap-1 px-2 h-10 transition-[box-shadow] duration-150"
+        className={cn(PANEL_HEADER_ROW, "relative z-[2] gap-1 pl-2 transition-[box-shadow] duration-150")}
         style={{
           background: shellFrame ? "var(--music-bg)" : "var(--music-surface)",
           boxShadow: scrolled ? "0 8px 16px rgb(0 0 0 / 0.55)" : "none",
         }}
       >
-        <motion.div
-          className="flex shrink-0 items-center overflow-hidden"
-          initial={false}
-          animate={{
-            width: showChrome ? 28 : 0,
-            opacity: showChrome ? 1 : 0,
-            marginRight: showChrome ? 4 : 0,
-          }}
-          transition={{
-            duration: reduceMotion ? 0 : 0.2,
-            ease: HEADER_EASE,
-          }}
-          style={{ pointerEvents: showChrome ? "auto" : "none" }}
-        >
-          <button
-            type="button"
-            onClick={onClose}
-            className="rf-music-tooltip-anchor w-7 h-7 flex items-center justify-center opacity-70 hover:opacity-100 transition-opacity"
-            style={{ color: "var(--music-text-secondary)" }}
-            aria-label="Minimize panel"
-            data-tooltip="Minimize panel"
-          >
-            <PanelRightClose size={15} />
-          </button>
-        </motion.div>
-
         <p
           className="min-w-0 flex-1 truncate text-[13px] font-semibold"
           style={{ color: "var(--music-text-primary)" }}
@@ -361,6 +180,18 @@ export function MusicNowPlayingPanel({
             </button>
           ) : null}
         </motion.div>
+
+        {/* Only fades: Minimize keeps its spot so it lines up with Expand on the minimized pill. */}
+        <motion.span
+          className="flex shrink-0"
+          initial={false}
+          animate={{ opacity: showChrome ? 1 : 0 }}
+          transition={{ duration: reduceMotion ? 0 : 0.2, ease: HEADER_EASE }}
+        >
+          <StateToggleButton label="Minimize panel" onClick={onClose} size="sm" className={PANEL_TOGGLE}>
+            <PanelRightClose size={16} />
+          </StateToggleButton>
+        </motion.span>
       </div>
 
       <div
@@ -590,154 +421,6 @@ export function MusicNowPlayingPanel({
           }}
         />
       )}
-    </div>
-  );
-}
-
-function RelatedSongTile({
-  file,
-  onPlay,
-}: {
-  file: MediaFile;
-  onPlay: (file: MediaFile) => void;
-}) {
-  const [hovered, setHovered] = useState(false);
-  const artistLabel = file.artist ?? file.albumArtist ?? "Unknown artist";
-
-  return (
-    <button
-      type="button"
-      onClick={() => onPlay(file)}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      className={cn(
-        "group/rel flex w-[11.5rem] shrink-0 flex-col gap-1.5 text-left rounded-xl p-1.5 transition-[background-color] duration-150 border-0",
-        hovered ? "bg-[color:var(--music-surface-raised)]" : "bg-transparent",
-      )}
-    >
-      <div className="flex h-[6.5rem] w-full items-center justify-center overflow-visible">
-        <div
-          data-squish-cover
-          className="relative h-full w-full overflow-hidden rounded-lg transition-transform duration-150 ease-out will-change-transform"
-        >
-          <FallbackImg
-            src={coverPathChain(file)}
-            local
-            className="absolute inset-0 block h-full w-full object-cover object-center"
-            fallback={<MusicMissingCover className="absolute inset-0 h-full w-full" />}
-          />
-        </div>
-      </div>
-      <div className="min-w-0 px-0.5">
-        <HoverMarqueeText
-          text={file.name}
-          active={hovered}
-          className="text-[12px] font-semibold text-[var(--music-text-primary)]"
-          layoutKey={`${file.path}:title`}
-        />
-        <div className="mt-0.5 min-w-0">
-          <HoverMarqueeText
-            text={artistLabel}
-            active={hovered}
-            className="text-[11px] text-[var(--music-text-muted)]"
-            layoutKey={`${file.path}:artist`}
-          />
-        </div>
-      </div>
-    </button>
-  );
-}
-
-function NextQueueRow({
-  file,
-  menuOpen,
-  onPlay,
-  onOpenArtist,
-  onContextMenu,
-}: {
-  file: MediaFile;
-  menuOpen: boolean;
-  onPlay: () => void;
-  onOpenArtist: (artistKey: string) => void;
-  onContextMenu: (x: number, y: number) => void;
-}) {
-  const path = bestCoverPath(file);
-  const src = path ? localThumbSrc(path) : null;
-  const artistLabel = file.artist ?? file.albumArtist ?? "Unknown artist";
-  const nextArtistKey = artistKeyFromFile(file);
-
-  return (
-    <div
-      className="group/next relative flex w-full items-center gap-3 rounded-lg px-0.5 py-0.5 text-left transition-[background-color] duration-150 hover:bg-white/[0.06] cursor-pointer"
-      onClick={onPlay}
-      onContextMenu={(e) => {
-        e.preventDefault();
-        onContextMenu(e.clientX, e.clientY);
-      }}
-    >
-      <div
-        className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg"
-        style={{ background: "var(--music-surface)" }}
-      >
-        {src ? (
-          <img
-            src={src}
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover"
-            draggable={false}
-          />
-        ) : (
-          <div
-            className="absolute inset-0 flex items-center justify-center"
-            style={{ color: "var(--music-text-muted)" }}
-          >
-            <Icon icon="solar:music-note-bold" width={18} height={18} aria-hidden />
-          </div>
-        )}
-        <div className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition-opacity duration-150 group-hover/next:opacity-100">
-          <PlayPauseMorphIcon playing={false} size={18} className="text-white ml-0.5" />
-        </div>
-      </div>
-      <div className="min-w-0 flex-1">
-        <p
-          className="truncate text-[13px] font-semibold"
-          style={{ color: "var(--music-text-primary)" }}
-        >
-          {file.name}
-        </p>
-        {nextArtistKey ? (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onOpenArtist(nextArtistKey);
-            }}
-            className="mt-0.5 block max-w-full truncate text-left text-[11px] border-0 bg-transparent p-0 hover:underline"
-            style={{ color: "var(--music-text-muted)" }}
-          >
-            {artistLabel}
-          </button>
-        ) : (
-          <p className="mt-0.5 truncate text-[11px]" style={{ color: "var(--music-text-muted)" }}>
-            {artistLabel}
-          </p>
-        )}
-      </div>
-      <button
-        type="button"
-        className={cn(
-          "rf-music-row-menu shrink-0 w-6 h-6 flex items-center justify-center rounded border-0 bg-transparent transition-opacity duration-100",
-          menuOpen ? "opacity-100" : "opacity-0 group-hover/next:opacity-100",
-        )}
-        style={{ color: "var(--music-text-muted)" }}
-        onClick={(e) => {
-          e.stopPropagation();
-          onContextMenu(e.clientX, e.clientY);
-        }}
-        aria-label="More options"
-      >
-        <MoreHorizontal size={16} />
-      </button>
     </div>
   );
 }

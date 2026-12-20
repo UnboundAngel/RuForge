@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { GalleryEntry } from "../types";
 import { DEFAULT_OUTPUT_DIR, RUFORGE_INTERNAL_DIR } from "../store/types";
+import { dirKey } from "./pathKey";
 
 export type LibraryConfig = {
   internalVault: string;
@@ -24,7 +25,7 @@ export type LibrarySnapshot = {
 };
 
 export function normalizeScanDirKey(dir: string): string {
-  return dir.replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
+  return dirKey(dir);
 }
 
 /** Internal vault plus user-added scan roots (deduped). Mirrors Rust `effective_roots`. */

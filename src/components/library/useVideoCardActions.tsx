@@ -7,10 +7,11 @@ import { useRuforgeStore } from "@/store/ruforgeStore";
 import { WATCH_LATER_ID, virtualPlaylistPath } from "@/virtualPlaylists";
 import type { MenuAt } from "../music/musicMenuUi";
 import { SaveToPlaylistPopover } from "./SaveToPlaylistPopover";
+import { pathKey as filePathKey } from "@/lib/pathKey";
 
 /** Path form the library compares on, since scans and playlists can disagree on slashes and case. */
 export function libraryPathKey(path: string): string {
-  return path.replace(/\//g, "\\").toLowerCase();
+  return filePathKey(path);
 }
 
 /**
@@ -19,9 +20,8 @@ export function libraryPathKey(path: string): string {
  */
 export function useTaggableFiles(): MediaFile[] {
   const entries = useRuforgeStore((s) => s.entries);
-  const hideAudio = useRuforgeStore((s) => s.settings.hideAudioFromMainLibrary !== false);
   return useMemo(() => {
-    const visible = filterMainLibraryEntries(entries, hideAudio);
+    const visible = filterMainLibraryEntries(entries);
     const loose = visible.filter((e): e is GalleryEntry & { kind: "media" } => e.kind === "media");
     const inPlaylists = visible
       .filter((e): e is PlaylistCollection => e.kind === "playlist")
@@ -35,7 +35,7 @@ export function useTaggableFiles(): MediaFile[] {
       out.push(file);
     }
     return out;
-  }, [entries, hideAudio]);
+  }, [entries]);
 }
 
 /** The card menu actions a library grid owns, shared by the Library and the game pages. */

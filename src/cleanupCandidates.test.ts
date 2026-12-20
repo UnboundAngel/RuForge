@@ -10,7 +10,8 @@ import {
   resetListenSnapshotForTests,
   setListenSnapshotForTests,
 } from "./lib/musicListenSnapshot";
-import { RUFORGE_INTERNAL_DIR } from "./store/types";
+
+const VAULT = "C:\\RuForge\\Media";
 
 let store: Record<string, string> = {};
 vi.stubGlobal("localStorage", {
@@ -52,7 +53,7 @@ beforeEach(() => {
 describe("cleanupWatchProgressPct", () => {
   it("uses listen snapshot for audio, not playbackStorage", () => {
     const file = mediaFile({
-      path: `${RUFORGE_INTERNAL_DIR}/Music/revival.mp3`,
+      path: `${VAULT}/Music/revival.mp3`,
       name: "The Revival",
       artist: "Artist",
       sourceId: "revival-id",
@@ -78,7 +79,7 @@ describe("cleanupWatchProgressPct", () => {
 
   it("returns 0 for audio with missing snapshot row or zero duration", () => {
     const noRow = mediaFile({
-      path: `${RUFORGE_INTERNAL_DIR}/Music/never.mp3`,
+      path: `${VAULT}/Music/never.mp3`,
       name: "Never",
       sourceId: "missing",
       duration: 200,
@@ -86,7 +87,7 @@ describe("cleanupWatchProgressPct", () => {
     expect(cleanupWatchProgressPct(noRow)).toBe(0);
 
     const noDuration = mediaFile({
-      path: `${RUFORGE_INTERNAL_DIR}/Music/unknown.mp3`,
+      path: `${VAULT}/Music/unknown.mp3`,
       name: "Unknown",
       sourceId: "u1",
       duration: 0,
@@ -111,7 +112,7 @@ describe("cleanupWatchProgressPct", () => {
 
   it("keeps video progress from playbackStorage", () => {
     const file = mediaFile({
-      path: `${RUFORGE_INTERNAL_DIR}/Videos/clip.mp4`,
+      path: `${VAULT}/Videos/clip.mp4`,
       name: "Clip",
       duration: 100,
     });
@@ -123,14 +124,14 @@ describe("cleanupWatchProgressPct", () => {
 describe("buildCleanupCandidates filters", () => {
   it("sorts least_watched using audio listen %", () => {
     const low = mediaFile({
-      path: `${RUFORGE_INTERNAL_DIR}/Music/low.mp3`,
+      path: `${VAULT}/Music/low.mp3`,
       name: "Low",
       sourceId: "low",
       duration: 100,
       created: 1,
     });
     const high = mediaFile({
-      path: `${RUFORGE_INTERNAL_DIR}/Music/high.mp3`,
+      path: `${VAULT}/Music/high.mp3`,
       name: "High",
       sourceId: "high",
       duration: 100,
@@ -166,6 +167,7 @@ describe("buildCleanupCandidates filters", () => {
         { kind: "media", ...low },
       ],
       "least_watched",
+      VAULT,
     );
     expect(result.map((c) => c.file.sourceId)).toEqual(["low", "high"]);
     expect(result[0]!.watchProgressPct).toBe(10);
@@ -173,14 +175,14 @@ describe("buildCleanupCandidates filters", () => {
   });
 
   it("lists a file once when it also sits inside a playlist", () => {
-    const clip = mediaFile({ path: `${RUFORGE_INTERNAL_DIR}/Videos/clip.mp4`, name: "Clip", created: 1 });
+    const clip = mediaFile({ path: `${VAULT}/Videos/clip.mp4`, name: "Clip", created: 1 });
     const result = buildCleanupCandidates(
       [
         { kind: "media", ...clip },
         {
           kind: "playlist",
           title: "Mix",
-          path: `${RUFORGE_INTERNAL_DIR}/Playlists/Mix`,
+          path: `${VAULT}/Playlists/Mix`,
           itemCount: 1,
           combinedDuration: 0,
           stackThumbnailPath: null,
@@ -188,8 +190,26 @@ describe("buildCleanupCandidates filters", () => {
         },
       ],
       "least_watched",
+      VAULT,
     );
     expect(result).toHaveLength(1);
+  });
+
+  it("lists nothing while the vault is unknown", () => {
+    const clip = mediaFile({ path: "/home/u/Videos/clip.mp4", name: "Clip" });
+    expect(buildCleanupCandidates([{ kind: "media", ...clip }], "least_watched", "")).toEqual([]);
+  });
+
+  it("only lists files under the vault folder itself", () => {
+    const inside = mediaFile({ path: "/home/u/RuForge/Media/a.mp4", name: "A" });
+    const sibling = mediaFile({ path: "/home/u/RuForge/MediaArchive/b.mp4", name: "B" });
+    const otherCase = mediaFile({ path: "/home/u/RuForge/media/c.mp4", name: "C" });
+    const result = buildCleanupCandidates(
+      [inside, sibling, otherCase].map((f) => ({ kind: "media" as const, ...f })),
+      "least_watched",
+      "/home/u/RuForge/Media/",
+    );
+    expect(result.map((c) => c.file.name)).toEqual(["A"]);
   });
 });
 

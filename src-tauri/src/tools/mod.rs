@@ -2,6 +2,8 @@
 //! into `app_data/bin` on first launch after the user confirms; legacy installs and dev builds
 //! keep working from the files beside the app exe.
 
+pub mod codecs;
+mod extract;
 mod fetch;
 mod hash;
 pub mod install;
@@ -29,7 +31,7 @@ pub fn missing_message() -> String {
 /// Shell command for ffmpeg or ffprobe, or the missing-tools error.
 pub fn tool_command(app: &AppHandle, tool: Tool) -> Result<Command, String> {
     let path = paths::resolve(app, tool).ok_or_else(missing_message)?;
-    Ok(app.shell().command(path))
+    Ok(crate::no_console::host_env_shell(app.shell().command(path)))
 }
 
 /// yt-dlp command for a download job. Every download is treated as needing ffmpeg (merge, remux,

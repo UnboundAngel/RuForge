@@ -1,6 +1,11 @@
 import { create } from "zustand";
+import { keepAcrossHmr } from "@/store/keepAcrossHmr";
 import { invoke } from "@tauri-apps/api/core";
+import type { DownloadJob } from "../downloadQueue";
 import type { MediaFile } from "../types";
+import { mediaPathKey } from "./mediaPathMatch";
+import { sourceFromUrl } from "./tagRuleMatch";
+import { parseLibraryTagsSnapshot } from "./libraryTagsNormalize";
 import type { GameRecord } from "./gamesSettings";
 import { recordActivity } from "./activityLog";
 import {
@@ -9,7 +14,7 @@ import {
   allTags,
   applyRules,
   createPlainTag,
-  parseLibraryTagsSnapshot,
+  editPlainTag,
   pickNewerSnapshot,
   removeVideoTag,
   serializeLibraryTags,
@@ -17,9 +22,11 @@ import {
   type LibraryTagsSnapshot,
   type LibraryTagsState,
   type PlainTag,
+  type TagLook,
+  type TagRuleCondition,
 } from "./libraryTags";
 
-export const LIBRARY_TAGS_LS_KEY = "ruforge-library-tags";
+const LIBRARY_TAGS_LS_KEY = "ruforge-library-tags";
 
 function readLocal(): LibraryTagsSnapshot | null {
   try {
@@ -30,7 +37,9 @@ function readLocal(): LibraryTagsSnapshot | null {
 }
 
 /** localStorage is the synchronous cache; the main window mirrors it to `app_data/library-tags.json`. */
-export const useLibraryTags = create<LibraryTagsState>(() => readLocal()?.state ?? EMPTY_LIBRARY_TAGS);
+export const useLibraryTags = keepAcrossHmr(import.meta.hot, () =>
+  create<LibraryTagsState>(() => readLocal()?.state ?? EMPTY_LIBRARY_TAGS),
+);
 
 let fileSync = false;
 let hydrated = false;
@@ -112,23 +121,44 @@ export async function startLibraryTagsFileSync(): Promise<void> {
   }
 }
 
-export function knownTagIds(state: LibraryTagsState, games: readonly GameRecord[]): Set<string> {
+function knownTagIds(state: LibraryTagsState, games: readonly GameRecord[]): Set<string> {
   return new Set(allTags(state, games).map((t) => t.id));
 }
 
-export type TagTarget = { path: string; key: string; title: string; channel: string | null };
+export type TagTarget = {
+  path: string;
+  key: string;
+  title: string;
+  channel: string | null;
+  channelAliases: string[];
+  source: string | null;
+};
 
-export function mediaTitle(file: Pick<MediaFile, "name">): string {
+function mediaTitle(file: Pick<MediaFile, "name">): string {
   return file.name.replace(/_/g, " ").replace(/\.[^/.]+$/, "");
 }
 
-export function tagTargetFromFile(file: MediaFile, channel?: string | null): TagTarget {
+/** What a fresh download knows before the rescan reads its sidecar. */
+type FreshDownloadFacts = { channel?: string | null; aliases?: readonly (string | null | undefined)[]; source?: string | null };
+
+export function tagTargetFromFile(file: MediaFile, fresh: FreshDownloadFacts = {}): TagTarget {
+  const channel = fresh.channel?.trim() || file.youtube?.channel?.trim() || null;
+  const names = [file.youtube?.handle, file.artist, file.albumArtist, ...(fresh.aliases ?? [])]
+    .map((n) => n?.trim())
+    .filter((n): n is string => !!n && n !== channel);
   return {
     path: file.path,
     key: videoKey(file),
     title: mediaTitle(file),
-    channel: channel?.trim() || file.youtube?.channel?.trim() || null,
+    channel,
+    channelAliases: [...new Set(names)],
+    source: fresh.source ?? file.source ?? null,
   };
+}
+
+function needsDescriptions(): boolean {
+  const wants = (c: TagRuleCondition | null | undefined) => c?.field === "description" && c.text.trim().length > 0;
+  return useLibraryTags.getState().rules.some((r) => r.enabled && r.tagId && (wants(r) || wants(r.and)));
 }
 
 /** Runs the rules over `targets`; descriptions are read from `.info.json` only when a rule needs them. */
@@ -137,11 +167,8 @@ export async function runTagRules(
   games: readonly GameRecord[],
 ): Promise<Map<string, number>> {
   if (!targets.length) return new Map();
-  const needsDescription = useLibraryTags
-    .getState()
-    .rules.some((r) => r.enabled && r.field === "description" && r.tagId && r.text.trim());
   let descriptions: (string | null)[] = [];
-  if (needsDescription) {
+  if (needsDescriptions()) {
     try {
       descriptions = await invoke<(string | null)[]>("library_info_descriptions", {
         paths: targets.map((t) => t.path),
@@ -155,12 +182,42 @@ export async function runTagRules(
     state,
     targets.map((t, i) => ({
       key: t.key,
-      input: { title: t.title, channel: t.channel, description: descriptions[i] ?? null },
+      input: {
+        title: t.title,
+        channel: t.channel,
+        channelAliases: t.channelAliases,
+        description: descriptions[i] ?? null,
+        source: t.source,
+      },
     })),
     knownTagIds(state, games),
   );
   commitLibraryTags(next);
   return added;
+}
+
+const freshDownloads = new Set<string>();
+
+/** True once for a path the download hook already ran the rules on. */
+export function takeFreshDownload(pathKey: string): boolean {
+  return freshDownloads.delete(pathKey);
+}
+
+/** A finished download's sidecar is not scanned yet, so its site and creator names come from the job. */
+export function tagFreshDownload(
+  file: MediaFile,
+  job: Pick<DownloadJob, "url" | "metadata"> | undefined,
+  url: string | undefined,
+  games: readonly GameRecord[],
+): void {
+  const meta = job?.metadata;
+  const target = tagTargetFromFile(file, {
+    channel: meta?.channel ?? meta?.uploader,
+    aliases: [meta?.uploader],
+    source: sourceFromUrl(url ?? job?.url ?? file.sourceUrl),
+  });
+  freshDownloads.add(mediaPathKey(file.path));
+  void runTagRules([target], games);
 }
 
 export function tagVideo(file: MediaFile, tagId: string): void {
@@ -171,8 +228,12 @@ export function untagVideo(file: MediaFile, tagId: string): void {
   updateLibraryTags((s) => removeVideoTag(s, videoKey(file), tagId));
 }
 
-export function createTag(name: string): PlainTag | null {
-  const { state, tag } = createPlainTag(useLibraryTags.getState(), name);
+export function editTag(tagId: string, patch: Partial<Omit<PlainTag, "id">>): void {
+  updateLibraryTags((s) => editPlainTag(s, tagId, patch));
+}
+
+export function createTag(name: string, look?: TagLook): PlainTag | null {
+  const { state, tag } = createPlainTag(useLibraryTags.getState(), name, undefined, look);
   commitLibraryTags(state);
   if (tag) {
     recordActivity({ kind: "tag_created", tagId: tag.id });

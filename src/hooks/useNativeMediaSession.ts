@@ -1,7 +1,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 
 import { createNativeMediaSync, nowPlayingMeta } from "@/lib/nativeMediaControls";
-import { isWindowsTauri } from "@/platformPaths";
+import { hasNativeMediaSession } from "@/platformPaths";
 import type { MediaFile } from "@/types";
 
 const MEDIA_EVENTS = [
@@ -35,7 +35,7 @@ export function useNativeMediaSession(
   const pushRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    if (!isWindowsTauri()) return;
+    if (!hasNativeMediaSession()) return;
     const el = mediaRef.current;
     if (!el || !file) return;
     const sync = createNativeMediaSync((action) => {

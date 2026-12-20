@@ -1,0 +1,81 @@
+/* The shared bottom sheet. Each drawer sets its z-order and the panel's height on its own root class. */
+
+.ph-sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
+  z-index: 70;
+  pointer-events: none;
+}
+
+.ph-sheet--open {
+  pointer-events: auto;
+}
+
+.ph-sheet-scrim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  opacity: 0;
+  cursor: default;
+}
+
+.ph-sheet-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 28px 28px var(--ph-screen-r) var(--ph-screen-r);
+  background: #121212;
+  color: rgba(255, 255, 255, 0.6);
+  padding-bottom: env(safe-area-inset-bottom);
+  transform: translateY(100%);
+  touch-action: none;
+  --ph-text: #fff;
+  --ph-text-2: rgba(255, 255, 255, 0.6);
+  --ph-text-3: rgba(255, 255, 255, 0.35);
+  --ph-surface-2: #1a1a1a;
+  --ph-cover-bg: #0c0a09;
+}
+
+/* Lists inside scroll natively; the sheet takes the gesture back at the top. */
+.ph-sheet-panel :where(.ph-sheet-scroll) {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+/* A 44px tap target around the visible 36x5 bar. */
+.ph-sheet-grabber {
+  position: relative;
+  flex: none;
+  align-self: center;
+  width: 64px;
+  height: 22px;
+  margin: 0 auto -8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  z-index: 1;
+}
+
+.ph-sheet-grabber::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: 36px;
+  height: 5px;
+  margin-left: -18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+}

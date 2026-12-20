@@ -2,13 +2,13 @@
 // Only the shell is handled here; API and stream requests go straight to the network; covers use the rf-art cache.
 importScripts("/art-cache.js");
 
-const SHELL = "rf-shell-v2";
+const SHELL = "rf-shell-v9";
 const ART = "rf-art";
 const ART_PINS = "/__art-pins";
 const ART_MAX_COUNT = 4000;
 const ART_MAX_BYTES = 200 * 1024 * 1024;
 const NAV_TIMEOUT_MS = 3000;
-const STATIC = ["/manifest.webmanifest", "/apple-touch-icon.png", "/icon-192.png", "/icon-512.png"];
+const STATIC = ["/manifest.webmanifest", "/apple-touch-icon.png", "/icon-192.png"];
 
 const assetsOf = (html) => [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1]);
 
@@ -48,10 +48,6 @@ async function storeIndex(res) {
   return previous !== "" && previous !== html;
 }
 
-async function announceUpdate() {
-  for (const client of await self.clients.matchAll({ type: "window" })) client.postMessage({ type: "shell-updated" });
-}
-
 self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
@@ -80,7 +76,7 @@ async function navigate(event) {
   const hit = await caches.match("/", { ignoreSearch: true });
   const refresh = fetch(event.request).then(async (res) => {
     const type = res.headers.get("content-type") || "";
-    if (res.ok && type.includes("text/html") && (await storeIndex(res.clone()))) await announceUpdate();
+    if (res.ok && type.includes("text/html")) await storeIndex(res.clone());
     return res;
   });
   if (hit) {

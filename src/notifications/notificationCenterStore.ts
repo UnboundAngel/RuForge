@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { keepAcrossHmr } from "@/store/keepAcrossHmr";
 import type { NotificationCenterFilter, NotificationCenterTab, NotificationItem } from "./types";
 
 export const NOTIFICATION_CENTER_STORAGE_KEY = "ruforge-notification-center-v1";
@@ -12,20 +13,17 @@ type NotificationCenterState = {
   popoverOpen: boolean;
   tab: NotificationCenterTab;
   filter: NotificationCenterFilter;
-  /** Overlay webview unavailable: the in-page popover needs the Explorer hidden, without the leave pause. */
-  explorerCoveredByPopover: boolean;
   /** Video ids whose download was refused for storage this session. Never persisted. */
   storageHeldVideoIds: ReadonlySet<string>;
 };
 
-export const useNotificationCenterStore = create<NotificationCenterState>(() => ({
+export const useNotificationCenterStore = keepAcrossHmr(import.meta.hot, () => create<NotificationCenterState>(() => ({
   local: [],
   popoverOpen: false,
   tab: "feed",
   filter: "all",
-  explorerCoveredByPopover: false,
   storageHeldVideoIds: new Set(),
-}));
+})));
 
 export function markStorageHeld(videoId: string): void {
   const held = useNotificationCenterStore.getState().storageHeldVideoIds;
@@ -96,11 +94,6 @@ export function pruneLocal(now: number): void {
 
 export function setNotificationPopoverOpen(open: boolean): void {
   useNotificationCenterStore.setState({ popoverOpen: open });
-}
-
-export function setExplorerCoveredByPopover(covered: boolean): void {
-  if (useNotificationCenterStore.getState().explorerCoveredByPopover === covered) return;
-  useNotificationCenterStore.setState({ explorerCoveredByPopover: covered });
 }
 
 export function setNotificationTab(tab: NotificationCenterTab): void {

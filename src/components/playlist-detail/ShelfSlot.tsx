@@ -2,9 +2,8 @@ import type { ReactNode, Ref } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { OVERLAY_EASE, overlayFadeTransition, overlayPanelTransition, overlaySettleTransition } from "@/lib/overlayMotion";
 import { fleeingCards } from "./addFlyRegistry";
+import { CARD_GAP, CARD_W } from "./shelfCardSize";
 
-export const CARD_W = 248;
-export const CARD_GAP = 12;
 const SHRUNK = 0.94;
 const STAGGER = 0.03;
 const MAX_STAGGERED = 6;

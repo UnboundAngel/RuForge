@@ -309,9 +309,11 @@ pub async fn get_ytdlp_update_status(
 }
 
 async fn verify_part_binary(app: &AppHandle, part_path: &Path) -> Result<(), String> {
-    let out = crate::child_job::output(app.shell().command(part_path).args(["--version"]))
-        .await
-        .map_err(|e| format!("Verify downloaded yt-dlp: {}", e))?;
+    let out = crate::exec_retry::retry_text_file_busy(|| {
+        crate::child_job::output(app.shell().command(part_path).args(["--version"]))
+    })
+    .await
+    .map_err(|e| format!("Verify downloaded yt-dlp: {}", e))?;
     if !out.status.success() {
         return Err("Downloaded file failed `yt-dlp --version`; discarding.".into());
     }
@@ -372,6 +374,9 @@ pub async fn download_ytdlp_update(
             app.package_info().name,
             app.package_info().version,
         ))
+        // Per-read rather than total, so slow links can finish the 17 MB file but a dead one errors out.
+        .connect_timeout(std::time::Duration::from_secs(20))
+        .read_timeout(std::time::Duration::from_secs(60))
         .build()
         .map_err(|e| e.to_string())?;
 
@@ -432,6 +437,11 @@ pub async fn download_ytdlp_update(
     set_exe_unix(&part_path)?;
     verify_part_binary(&app, &part_path).await?;
 
+    // A download may have started while the update was fetching; its running exe cannot be replaced.
+    if manager.has_active_downloads()? {
+        let _ = std::fs::remove_file(&part_path);
+        return Err("A download started during the update. Finish or pause it, then update yt-dlp again.".into());
+    }
     swap_in_ytdlp(&part_path, &final_path)?;
     set_bundled_wins(false);
 

@@ -12,6 +12,7 @@ import {
   User,
 } from "lucide-react";
 import { albumKeyFromFile, fileHasBrowsableAlbum, musicTrackIdentityKey } from "./musicShelfDedup";
+import { dedupeAlbumTracks } from "./musicAlbumTracks";
 import { flattenGalleryScanToMediaFiles } from "@/galleryScan";
 import { bestCoverPath, isAudioOnlyPath } from "@/mediaKind";
 import { deleteLibraryMedia } from "@/deleteLibraryMedia";
@@ -20,13 +21,8 @@ import { openInFileManager } from "@/openInFileManager";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { artistKeyFromFile, fileMatchesArtistKey, primaryArtist } from "./musicArtist";
 import { MusicAddToPlaylistFlyoutRow } from "./MusicAddToPlaylistFlyout";
-import {
-  MUSIC_MENU_ICON_SIZE,
-  MUSIC_MENU_TONES,
-  MusicFloatingMenu,
-  MusicMenuRow,
-  MusicMenuSection,
-} from "./musicMenuUi";
+import { MusicFloatingMenu, MusicMenuRow, MusicMenuSection } from "./musicMenuUi";
+import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "./musicMenuTokens";
 
 export type MusicMenuContext =
   | { kind: "song"; file: MediaFile }
@@ -87,13 +83,13 @@ export function MusicRowContextMenu({ menu, onClose }: Props) {
       ? [context.file.path]
       : context.kind === "artist"
         ? libraryTracks.filter((f) => fileMatchesArtistKey(f, context.artistKey)).map((f) => f.path)
-        : libraryTracks
-            .filter(
+        : dedupeAlbumTracks(
+            libraryTracks.filter(
               (f) =>
                 artistKeyFromFile(f) === context.artistKey.trim().toLowerCase()
                 && albumKeyFromFile(f) === context.albumKey.trim().toLowerCase(),
-            )
-            .map((f) => f.path);
+            ),
+          ).map((f) => f.path);
   const { playlistId } = menu;
 
   const playlistSection = (

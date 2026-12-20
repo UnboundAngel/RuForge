@@ -14,6 +14,7 @@ import {
 } from "../lib/exportTypes";
 import { formatStorageSize } from "../formatStorageSize";
 import { isDirInLibraryScanList } from "../libraryScanDirs";
+import { pathBaseName } from "../lib/pathKey";
 import { useRuforgeStore } from "../store/ruforgeStore";
 import { ProgressBar } from "./ui/ProgressBar";
 import {
@@ -26,11 +27,6 @@ import {
 } from "./settings/SettingsModalShell";
 
 type ExportModalPhase = "configure" | "running" | "done" | "failed" | "cancelled";
-
-function basename(path: string): string {
-  const parts = path.split(/[/\\]/);
-  return parts[parts.length - 1] || path;
-}
 
 function derivePhase(
   exportInFlight: boolean,
@@ -150,7 +146,7 @@ function ExportRunningBody({
           </p>
           {currentPath && showPhaseEyebrow ? (
             <p className="truncate font-mono text-[10px] text-stone-500">
-              {basename(currentPath)}
+              {pathBaseName(currentPath)}
             </p>
           ) : null}
         </div>
@@ -224,7 +220,7 @@ function ExportOutcomeBody({
       </p>
       {result?.manifestPath ? (
         <p className="text-[11px] text-stone-500">
-          Manifest: {basename(result.manifestPath)}
+          Manifest: {pathBaseName(result.manifestPath)}
         </p>
       ) : null}
       {result?.warnings?.length ? (

@@ -14,8 +14,8 @@ import { SettingsButton } from "../SettingsButton";
 import { SettingsSegmented, type SegmentedOption } from "../SettingsSegmented";
 
 const MODES: SegmentedOption<DevReplayMode>[] = [
-  { value: "real", label: "Real" },
-  { value: "simulate", label: "Simulate" },
+  { value: "real", label: "For real" },
+  { value: "simulate", label: "Fake" },
 ];
 
 /** Dev builds only. */
@@ -40,23 +40,24 @@ export function DownloadReplaySection({ active }: { active: boolean }) {
   };
 
   return (
-    <SettingsSection title="Download replay" keywords="replay redownload batch simulate yt-dlp queue">
+    <SettingsSection title="Redo downloads" keywords="replay redownload batch simulate yt-dlp queue">
       <SettingItem
-        title="Re-download replay mode"
-        description="Real download runs yt-dlp then deletes resolved output paths. Simulate replays queue/UI paths without bandwidth."
-        control={<SettingsSegmented value={mode} options={MODES} onChange={changeMode} ariaLabel="Re-download replay mode" />}
+        title="How to redo"
+        description="For real runs yt-dlp again, then deletes the files it made. Fake plays the queue and progress without touching the network."
+        keywords="replay mode real simulate"
+        control={<SettingsSegmented value={mode} options={MODES} onChange={changeMode} ariaLabel="How to redo downloads" />}
       />
       <SettingItem
-        title="Re-download last batch"
+        title="Redo the last batch"
         description={summary}
-        keywords="replay batch"
+        keywords="replay batch redownload"
         control={
           <div className="flex flex-col items-end gap-2">
             <SettingsButton
               disabled={!hasLastBatch || queueBusy}
               onClick={() => void emit("debug-replay-download-batch")}
             >
-              Replay batch
+              Redo
             </SettingsButton>
             <button
               type="button"
@@ -64,11 +65,11 @@ export function DownloadReplaySection({ active }: { active: boolean }) {
               onClick={() => {
                 clearLastDownloadBatchRecord();
                 setSummary(formatLastBatchSummary(readLastDownloadBatchRecord()));
-                notify("Last batch record cleared.", "info");
+                notify("Forgot the last batch.", "info");
               }}
               className="text-[10px] font-bold tracking-wide text-stone-500 hover:text-stone-300 transition-colors disabled:opacity-40"
             >
-              Clear record
+              Forget it
             </button>
           </div>
         }

@@ -1,0 +1,32 @@
+/* Centered on the play button it sits in; the button needs position: relative. */
+.ph-buffer-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.ph-buffer-ring circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 28 72;
+  transform-origin: 24px 24px;
+  animation: ph-buffer-spin 0.9s linear infinite;
+}
+
+/* Loading is information, so the ring stays; it turns slowly instead of spinning. */
+@media (prefers-reduced-motion: reduce) {
+  .ph-buffer-ring circle {
+    animation-duration: 3s;
+  }
+}
+
+@keyframes ph-buffer-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -23,17 +23,6 @@ function pickEntries(items: MediaFile[]): Entry[] {
   return out;
 }
 
-/** Up to three distinct channels in the playlist's videos, in order of appearance. */
-export function distinctChannels(items: readonly MediaFile[], max = 3): { channelId: string; channel: string }[] {
-  const out: { channelId: string; channel: string }[] = [];
-  for (const f of items) {
-    const id = f.youtube?.channelId;
-    const name = f.youtube?.channel;
-    if (id && name && !out.some((c) => c.channelId === id)) out.push({ channelId: id, channel: name });
-    if (out.length >= max) break;
-  }
-  return out;
-}
 
 const RING = "h-7 w-7 ring-2 ring-[color:var(--rf-well)]";
 

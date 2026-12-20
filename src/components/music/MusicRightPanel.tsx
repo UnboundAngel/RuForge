@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { useReducedMotion } from "framer-motion";
-import { PanelRightClose, PanelRightOpen } from "lucide-react";
+import { PanelRightClose } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { StateToggleButton } from "@/components/ui/StateToggleButton";
+import { PANEL_HEADER_ROW, PANEL_TOGGLE } from "./right-panel/panelToggle";
 
 import type { MediaFile } from "@/types";
 import type { SponsorBlockSegment } from "@/sponsorBlock";
@@ -13,6 +16,7 @@ import { MusicSegmentsTab } from "./MusicSegmentsTab";
 import { MusicNowPlayingPanel } from "./MusicNowPlayingPanel";
 import { nextQueueRowIsEndless, resolveQueueSourceLabel } from "./musicQueueSource";
 import { useRuforgeStore } from "@/store/ruforgeStore";
+import "./right-panel/rightPanel.css";
 
 export { MusicRightPanelMini } from "./MusicRightPanelMini";
 
@@ -141,9 +145,10 @@ export function MusicRightPanel({
       aria-hidden={!open}
     >
       {bodyMounted ? (
+        // Pinned to the right edge so Minimize holds still while the width eases.
         <div
           key={bodyGen}
-          className="relative flex h-full min-h-0 min-w-0 flex-col"
+          className="relative flex h-full min-h-0 min-w-0 flex-col self-end"
           style={{
             width: PANEL_WIDTH,
             transform: "translateZ(0)",
@@ -171,7 +176,7 @@ export function MusicRightPanel({
             </div>
           ) : (
             <div className="flex min-h-0 flex-1 flex-col">
-              <div className="shrink-0 flex items-center justify-between px-3 h-10 gap-2">
+              <div className={cn(PANEL_HEADER_ROW, "justify-between pl-3 gap-2")}>
                 <div className="flex items-center gap-2 overflow-hidden min-w-0 flex-1">
                   <TabButton
                     active={activeTab === "queue"}
@@ -191,20 +196,13 @@ export function MusicRightPanel({
                     />
                   )}
                 </div>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="rf-music-tooltip-anchor shrink-0 w-7 h-7 flex items-center justify-center opacity-50 hover:opacity-100 transition-opacity"
-                  style={{ color: "var(--music-text-secondary)" }}
-                  aria-label="Minimize panel"
-                  data-tooltip="Minimize panel"
-                >
-                  <PanelRightClose size={15} />
-                </button>
+                <StateToggleButton label="Minimize panel" onClick={onClose} size="sm" className={PANEL_TOGGLE}>
+                  <PanelRightClose size={16} />
+                </StateToggleButton>
               </div>
 
               <div className="flex-1 min-h-0 overflow-hidden relative">
-                <TabPanel active={activeTab === "queue"}>
+                <TabPanel tab="queue" open={activeTab}>
                   <MusicQueueTab
                     playingFile={playingFile}
                     effectivePlaylist={effectivePlaylist}
@@ -214,12 +212,12 @@ export function MusicRightPanel({
                     onPlay={onPlay}
                   />
                 </TabPanel>
-                <TabPanel active={activeTab === "history"}>
+                <TabPanel tab="history" open={activeTab}>
                   <MusicHistoryTab playingFile={playingFile} entries={historyEntries} onPlay={onPlayHistory ?? onPlay} />
                 </TabPanel>
                 <MusicQueueDrop />
                 {showSegmentsTab && (
-                  <TabPanel active={activeTab === "segments"}>
+                  <TabPanel tab="segments" open={activeTab}>
                     <MusicSegmentsTab
                       duration={duration}
                       chapters={chapters}
@@ -239,24 +237,33 @@ export function MusicRightPanel({
   );
 }
 
+const TAB_ORDER: RightPanelTab[] = ["queue", "history", "segments"];
+
+/** Which side a tab rests on relative to the open one, so swaps slide the way the tabs read. */
+function tabSide(tab: RightPanelTab, open: RightPanelTab): "before" | "after" | "here" {
+  const diff = TAB_ORDER.indexOf(tab) - TAB_ORDER.indexOf(open);
+  if (diff === 0) return "here";
+  return diff < 0 ? "before" : "after";
+}
+
 function TabPanel({
-  active,
+  tab,
+  open,
   children,
 }: {
-  active: boolean;
+  tab: RightPanelTab;
+  open: RightPanelTab;
   children: React.ReactNode;
 }) {
-  // A tab mounts the first time it is shown, then stays mounted so it keeps its scroll. Mounting
-  // every hidden list up front landed in the same frames as the panel's open ease.
+  const active = tab === open;
+  // A tab mounts the first time it is shown, then stays mounted so it keeps its scroll (PageSwap
+  // would unmount it). Mounting every hidden list up front landed in the panel's open ease.
   const [shown, setShown] = useState(active);
   if (active && !shown) setShown(true);
   return (
     <div
-      className="absolute inset-0 flex flex-col min-h-0"
-      style={{
-        pointerEvents: active ? "auto" : "none",
-        visibility: active ? "visible" : "hidden",
-      }}
+      className="rf-panel-tab-page absolute inset-0 flex flex-col min-h-0"
+      data-side={tabSide(tab, open)}
       aria-hidden={!active}
     >
       {shown ? children : null}
@@ -281,27 +288,6 @@ function TabButton({
       className="rf-music-panel-tab shrink-0 py-2 text-[12px] font-bold whitespace-nowrap"
     >
       {label}
-    </button>
-  );
-}
-
-export function MusicRightPanelToggle({
-  open,
-  onToggle,
-}: {
-  open: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      className="rf-music-tooltip-anchor w-7 h-7 flex items-center justify-center opacity-50 hover:opacity-100"
-      style={{ color: "var(--music-text-secondary)" }}
-      aria-label={open ? "Minimize panel" : "Expand panel"}
-      data-tooltip={open ? "Minimize panel" : "Expand panel"}
-    >
-      {open ? <PanelRightClose size={16} /> : <PanelRightOpen size={16} />}
     </button>
   );
 }

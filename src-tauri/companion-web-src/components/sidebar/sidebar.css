@@ -1,0 +1,392 @@
+/* The page and the drawer slide on one x; the root clips whatever sits past either edge. */
+.ph-root {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Spotify lifts the drawer a step above the page, then lifts the profile card one more. */
+.ph-side {
+  --side-bg: #1f1f1f;
+  --side-card: #2a2a2a;
+  --side-raised: #383838;
+  --side-inset: 28px;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bottom) + 20px);
+  background: var(--side-bg);
+  color: var(--ph-text);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+.ph-side-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 89;
+  background: #000;
+  pointer-events: none;
+  touch-action: pan-y;
+}
+
+.ph-side-scrim[data-open] {
+  pointer-events: auto;
+}
+
+.ph-side-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 12px;
+  padding: 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--side-card);
+  color: var(--ph-text);
+  font: inherit;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ph-side-press,
+.ph-side-tile {
+  transition: transform var(--m-selection, 85ms) ease-out;
+}
+
+.ph-side-press:active,
+.ph-side-tile:active {
+  transform: scale(0.97);
+}
+
+.ph-side-profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ph-side-avatar {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  object-fit: cover;
+}
+
+.ph-side-who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ph-side-name {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Live state reads from the line's own color, not a drawn dot. */
+.ph-side-status {
+  font-size: 14px;
+  color: var(--ph-text-2);
+}
+
+.ph-side-status[data-live] {
+  color: var(--ph-text);
+}
+
+.ph-side-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 0;
+}
+
+.ph-side-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0 12px;
+}
+
+.ph-side-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  min-height: 96px;
+  padding: 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--side-card);
+  color: var(--ph-text);
+  font: inherit;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* On flips the tile to the accent, as iOS Control Center does. */
+.ph-side-tile[aria-pressed="true"] {
+  background: var(--ph-accent);
+  color: #fff;
+}
+
+.ph-side-tile-icon {
+  display: inline-flex;
+}
+
+.ph-side-tile-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ph-side-tile-label {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ph-side-tile-value {
+  font-size: 13px;
+  opacity: 0.72;
+}
+
+.ph-side-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ph-side-card-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* The help button hangs in the card's top right corner, so the head keeps clear of it and wraps instead of clipping. */
+.ph-side-storage .ph-side-card-head {
+  flex-wrap: wrap;
+  padding-right: 34px;
+}
+
+.ph-side-storage + .ph-side-help {
+  top: 11px;
+  right: 18px;
+}
+
+.ph-side-card-meta {
+  font-size: 13px;
+  color: var(--ph-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.ph-side-chev {
+  align-self: center;
+  color: var(--ph-text-2);
+}
+
+.ph-side-bar {
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--side-raised);
+  overflow: hidden;
+}
+
+.ph-side-bar-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--ph-accent);
+  transform-origin: left;
+  transition: transform var(--m-base, 220ms) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ph-side-covers {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.ph-side-cover {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--side-raised);
+}
+
+.ph-side-cover .thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ph-side-snap-last {
+  font-size: 14px;
+  color: var(--ph-text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ph-side-tilewrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.ph-side-tilewrap > :first-child {
+  flex: 1;
+}
+
+.ph-side-help {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ph-text-2);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ph-side-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--side-raised);
+  color: inherit;
+  font: inherit;
+}
+
+.ph-side-stat-n {
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ph-side-stat-l {
+  font-size: 12px;
+  color: var(--ph-text-2);
+  white-space: nowrap;
+}
+
+.ph-side-profile {
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.ph-side-recents {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ph-side-recent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 4px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.ph-side-recent .ph-side-cover {
+  flex: none;
+  width: 48px;
+}
+
+.ph-side-recent-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ph-side-recent-title,
+.ph-side-recent-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ph-side-recent-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ph-side-recent-sub {
+  font-size: 13px;
+  color: var(--ph-text-2);
+}
+
+/* Above the drawer (z 90) so the history sheet opens over it. */
+.ph-side-recents-sheet {
+  z-index: 95;
+}
+
+.ph-side-recents-sheet .ph-sheet-panel {
+  top: calc(var(--ph-safe-top) + 48px);
+}
+
+.ph-side-recents-title {
+  margin: 0;
+  padding: 8px 20px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ph-text);
+}
+
+.ph-side-recents-note {
+  margin: 0;
+  padding: 8px 20px 24px;
+}
+
+.ph-side-recents-scroll {
+  padding-bottom: 24px;
+}
+
+.ph-side-install {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 var(--side-inset);
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  color: var(--ph-text-2);
+  font: inherit;
+  font-size: 15px;
+}
+

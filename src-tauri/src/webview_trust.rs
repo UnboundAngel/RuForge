@@ -12,6 +12,8 @@ const APP_WEBVIEW_LABELS: &[&str] = &[
     "island",
     "notify-overlay",
     "radial-nav-overlay",
+    "tooltip-overlay",
+    "drag-card",
 ];
 
 /// Webviews that load youtube.com / Google sign-in. Their navigations go through
@@ -21,7 +23,6 @@ const REMOTE_WEBVIEW_LABELS: &[&str] = &[
     "music-explore-view",
     "explorer-session-probe",
     "explorer-surface",
-    "explorer",
     "explorer-cookie-probe",
 ];
 
@@ -151,6 +152,14 @@ pub fn is_allowed_frame_navigation(url: &Url) -> bool {
     }
 }
 
+/// Gate for commands only the main window's own page may call.
+pub fn require_main(label: &str, feature: &str) -> Result<(), String> {
+    match label {
+        "main" => Ok(()),
+        other => Err(format!("{feature} refused webview label: {other}")),
+    }
+}
+
 pub fn is_app_webview(label: &str) -> bool {
     #[cfg(ruforge_games)]
     if crate::games::trust::APP_WEBVIEW_LABELS.contains(&label) {
@@ -209,7 +218,7 @@ pub fn is_allowed_remote_navigation(url: &Url) -> bool {
     match url.scheme() {
         "about" => matches!(url.path(), "blank" | "srcdoc"),
         "https" => {
-            if url.port().is_some() {
+            if url.port().is_some() || !no_credentials(url) {
                 return false;
             }
             let Some(host) = url.domain() else {
@@ -220,6 +229,26 @@ pub fn is_allowed_remote_navigation(url: &Url) -> bool {
         }
         _ => false,
     }
+}
+
+/// Top-level navigations RuForge's own webviews may make: the app origin (reloads, routes, overlay
+/// queries) and `about:blank`. A file or link dropped where no zone takes it makes the webview
+/// load it as the page, which replaced the whole window with a media player. `Url::origin` is
+/// opaque for custom schemes, so `tauri://localhost` is compared by its parts.
+pub fn is_allowed_app_navigation(url: &Url, app_origin: &Url) -> bool {
+    match url.scheme() {
+        "about" => matches!(url.path(), "blank" | "srcdoc"),
+        _ => is_on_app_origin(url, app_origin),
+    }
+}
+
+/// `Url::origin` serializes `tauri://localhost` as the opaque "null", so an origin string compare
+/// never matched the packaged Linux origin.
+pub fn is_on_app_origin(url: &Url, app_origin: &Url) -> bool {
+    url.scheme() == app_origin.scheme()
+        && no_credentials(url)
+        && url.host_str() == app_origin.host_str()
+        && url.port_or_known_default() == app_origin.port_or_known_default()
 }
 
 /// What the bell shows for a blocked address: the host, or the scheme when there is none.
@@ -404,6 +433,78 @@ mod tests {
             "about:flags",
         ] {
             assert!(!ok(raw), "{raw}");
+        }
+    }
+
+    /// WebKitGTK cannot tell a frame from the top level, so every frame there is held to the
+    /// top-level rule. That is only safe while it never admits more than the frame rule does.
+    #[test]
+    fn top_level_rule_is_never_looser_than_the_frame_rule() {
+        for raw in [
+            "https://www.youtube.com/watch?v=x",
+            "https://accounts.google.com/ServiceLogin",
+            "about:blank",
+            "about:srcdoc",
+            "http://tauri.localhost/",
+            "tauri://localhost/",
+            "ipc://localhost/plugin",
+            "asset://localhost/etc/passwd",
+            "http://ipc.localhost/x",
+            "javascript:alert(1)",
+            "data:text/html,hi",
+            "blob:https://www.youtube.com/0000",
+            "file:///etc/passwd",
+            "https://www.youtube.com:8443/",
+            "https://user:pw@www.youtube.com/",
+            "https://example.com/",
+        ] {
+            let url = Url::parse(raw).unwrap();
+            if is_allowed_remote_navigation(&url) {
+                assert!(is_allowed_frame_navigation(&url), "{raw}");
+            }
+        }
+        for raw in ["ipc://localhost/plugin", "asset://localhost/etc/passwd", "javascript:alert(1)", "blob:https://www.youtube.com/0000"] {
+            assert!(!is_allowed_remote_navigation(&Url::parse(raw).unwrap()), "{raw}");
+        }
+    }
+
+    #[test]
+    fn packaged_linux_pages_count_as_the_app_origin() {
+        let origin = Url::parse("tauri://localhost").unwrap();
+        assert_eq!(origin.origin().ascii_serialization(), "null");
+        assert!(is_on_app_origin(&Url::parse("tauri://localhost/index.html").unwrap(), &origin));
+        assert!(!is_on_app_origin(&Url::parse("about:blank").unwrap(), &origin));
+        assert!(!is_on_app_origin(&Url::parse("tauri://evil/").unwrap(), &origin));
+    }
+
+    #[test]
+    fn app_webviews_stay_on_their_own_origin() {
+        for origin in ["tauri://localhost", "http://tauri.localhost", "http://localhost:1430"] {
+            let app = Url::parse(origin).unwrap();
+            let ok = |raw: &str| is_allowed_app_navigation(&Url::parse(raw).unwrap(), &app);
+            for path in ["/", "/index.html", "/?notify-overlay", "/music#queue"] {
+                assert!(ok(&format!("{origin}{path}")), "{origin}{path}");
+            }
+            assert!(ok("about:blank"));
+            for raw in [
+                "file:///home/a/Music/song.mp3",
+                "file:///C:/Users/a/Music/song.mp3",
+                "https://www.youtube.com/watch?v=x",
+                "http://asset.localhost/C%3A%5Cx",
+                "asset://localhost/home/a/x.mp3",
+                "data:text/html,hi",
+                "javascript:alert(1)",
+                "about:config",
+                "http://localhost:1431/",
+                "https://tauri.localhost/",
+                "tauri://evil/",
+                "http://user:pw@tauri.localhost/",
+            ] {
+                if raw.starts_with(origin) {
+                    continue;
+                }
+                assert!(!ok(raw), "{origin} let {raw} through");
+            }
         }
     }
 

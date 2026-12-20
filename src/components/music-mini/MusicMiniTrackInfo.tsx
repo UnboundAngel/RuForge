@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import { rawArtistFromFile } from "@/components/music/musicArtist";
 import type { MediaFile } from "@/types";
-import type { CoverLayer } from "./useMusicMiniPlayback";
+import type { CoverLayer } from "./playback/miniPlaybackHelpers";
 
 function trackTitle(file: MediaFile): string {
   if (file.name.includes(" - ")) {

@@ -1,4 +1,4 @@
-import { openUrl } from "@tauri-apps/plugin-opener";
+import { openExternalUrl } from "@/lib/openExternal";
 import { pickOptionId, pollActions } from "../devActions";
 import { castVote, useDevVotesStore, type PollVote } from "../devVotes";
 import { markAllLocalRead, markLocalRead, useNotificationCenterStore } from "../notificationCenterStore";
@@ -50,7 +50,7 @@ export const devSource: NotificationSource = {
   markAllRead: () => markAllLocalRead(),
   runAction: async (item, action) => {
     if (isPollPick(action)) return castVote(pollId(item), pickOptionId(action));
-    if (item.ref.devUrl) await openUrl(item.ref.devUrl);
+    if (item.ref.devUrl) await openExternalUrl(item.ref.devUrl);
   },
   subscribe: (onChange) => {
     const offLocal = useNotificationCenterStore.subscribe((st, prev) => {

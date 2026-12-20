@@ -227,9 +227,9 @@
 /* The tile takes its color from its own cover: blurred full bleed, so a small square cover never shows soft, and darkened so white text always reads. */
 .ph-btile-bg {
   position: absolute;
-  inset: -20%;
-  filter: blur(22px) saturate(1.5) brightness(0.62);
-  transform: scale(1.1);
+  inset: 0;
+  background: var(--pair-2);
+  overflow: hidden;
 }
 
 /* Spotify's tilted cover in the corner: the sharp art, lifted off its own blurred backdrop. */

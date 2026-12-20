@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
-import {
-  DOWNLOAD_CARD_SIZE_CLASS,
-  DownloadQueueItem,
-} from "./DownloadJobQueuePanel";
+import { DownloadQueueItem } from "./DownloadJobQueuePanel";
+import { DOWNLOAD_CARD_SIZE_CLASS } from "./downloadCardSize";
 import { sanitizeCarouselDisplayTitle } from "./downloaderFormat";
 
 const SLOT_EASE = [0.16, 1, 0.3, 1] as const;

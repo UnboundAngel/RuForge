@@ -1,4 +1,4 @@
-const baseName = (path: string) => (path.split(/[\\/]/).pop() ?? path).toLowerCase();
+import { baseNameKey as baseName } from "@/lib/pathKey";
 
 /**
  * Pairs missing playlist songs with dropped files of the same file name. A name that appears

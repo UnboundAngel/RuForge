@@ -19,4 +19,11 @@ describe("islandDownloadMilestone", () => {
     expect(islandDownloadMilestone(dl({ key: "a" }))).not.toBe(islandDownloadMilestone(dl({ key: "b" })));
     expect(islandDownloadMilestone(null)).toBeNull();
   });
+
+  it("moves when the lead finishes, and again for each song in a fast run", () => {
+    expect(islandDownloadMilestone(dl({ pct: 100 }))).not.toBe(islandDownloadMilestone(dl({ pct: 100, doneCount: 1 })));
+    expect(islandDownloadMilestone(dl({ key: "a", doneCount: 1 }))).not.toBe(
+      islandDownloadMilestone(dl({ key: "b", doneCount: 2 })),
+    );
+  });
 });

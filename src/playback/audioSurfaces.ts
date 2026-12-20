@@ -22,13 +22,13 @@ export const AUDIO_SURFACES: readonly AudioSurface[] = [
     eq: "bindStyledOutput on both A and B (crossOrigin anonymous, local asset URLs), plus leveler tick",
   },
   {
-    file: "src/components/PlayerView.tsx",
+    file: "src/components/player-view/PlayerMedia.tsx",
     volume: "applyMediaOutputState",
     leveling: "registry element (player-video) via startMainVolumeLeveler",
     eq: "video: ensureStyledOutput from the leveler tick (crossOrigin anonymous, local); replaces the capture tap",
   },
   {
-    file: "src/MiniPlayer.tsx",
+    file: "src/components/mini-player/MiniMediaSurface.tsx",
     volume: "applyMediaOutputState",
     leveling: "useVolumeLeveler(mediaRef)",
     eq: "ensureStyledOutput from the leveler tick in the pop-out window (own graph, crossOrigin anonymous before src, settings via storage event, curve drags via the draft channel). The prefetch <audio> never plays and is exempt",
@@ -85,6 +85,20 @@ export const AUDIO_SURFACES: readonly AudioSurface[] = [
     leveling: "n/a",
     eq: "n/a",
     exempt: "muted decorative clip",
+  },
+  {
+    file: "src/components/dev-captures/DevCaptureThumb.tsx",
+    volume: "n/a",
+    leveling: "n/a",
+    eq: "n/a",
+    exempt: "dev-only agent clip thumbnail, encoded with no audio track (record.mjs -an)",
+  },
+  {
+    file: "src/components/dev-captures/viewer/ViewerSlide.tsx",
+    volume: "n/a",
+    leveling: "n/a",
+    eq: "n/a",
+    exempt: "dev-only agent clip player, encoded with no audio track (record.mjs -an)",
   },
 ];
 

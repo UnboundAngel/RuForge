@@ -604,6 +604,7 @@ impl LibraryState {
 
     pub async fn set_config(&self, app: &AppHandle, next: LibraryConfig) -> Result<(), String> {
         config::persist(app, &next)?;
+        config::allow_in_asset_scope(app, &next);
         *self.config.write().await = next;
         self.reindex(app).await
     }

@@ -4,8 +4,9 @@
  * the commit still travels through settings.
  */
 
-import { applyEqualizer, setEqualizerCompare } from "./eqChain";
+import { applyEqualizer, playingEqualizerProfile, setEqualizerCompare } from "./eqChain";
 import { normalizeEqualizer, type EqualizerSettings } from "./eqPresets";
+import type { EqProfileId } from "./eqProfiles";
 
 const CHANNEL_NAME = "ruforge-equalizer-draft";
 /** One instance per window: a BroadcastChannel never receives its own messages, so this window ignores its drafts. */
@@ -16,10 +17,18 @@ function draftChannel(): BroadcastChannel | null {
   return channel;
 }
 
-/** Plays `settings` here and in every other window without saving them. */
-export function draftEqualizer(settings: EqualizerSettings): void {
-  applyEqualizer(settings);
-  draftChannel()?.postMessage(settings);
+type DraftMessage = { profile: EqProfileId; settings: EqualizerSettings };
+
+function isDraftMessage(data: unknown): data is DraftMessage {
+  if (typeof data !== "object" || data === null) return false;
+  const profile = (data as DraftMessage).profile;
+  return profile === "videos" || profile === "music";
+}
+
+/** Plays `settings` here and in every other window that plays `profile`, without saving them. */
+export function draftEqualizer(profile: EqProfileId, settings: EqualizerSettings): void {
+  if (profile === playingEqualizerProfile()) applyEqualizer(settings);
+  draftChannel()?.postMessage({ profile, settings } satisfies DraftMessage);
 }
 
 type CompareMessage = { compare: boolean };
@@ -37,6 +46,8 @@ export function compareEqualizer(on: boolean): void {
 export function followEqualizerDrafts(): void {
   draftChannel()?.addEventListener("message", (e: MessageEvent<unknown>) => {
     if (isCompareMessage(e.data)) setEqualizerCompare(e.data.compare);
-    else applyEqualizer(normalizeEqualizer(e.data));
+    else if (isDraftMessage(e.data) && e.data.profile === playingEqualizerProfile()) {
+      applyEqualizer(normalizeEqualizer(e.data.settings));
+    }
   });
 }

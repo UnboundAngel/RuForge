@@ -1,9 +1,11 @@
 import { create } from "zustand";
+import { keepAcrossHmr } from "@/store/keepAcrossHmr";
 
 import type { DownloadJob } from "../downloadQueue";
 import { isAudioOnlyPath } from "../mediaKind";
 import { extractYouTubeVideoId } from "../youtubeUrl";
 import { playlistCardKey } from "./playlistCardKey";
+import { dirKey, pathBaseName } from "./pathKey";
 
 /**
  * Finished playlist videos wait here until the user opens Playlists, then fly from the sidebar
@@ -31,25 +33,16 @@ export type PlaylistArrivalGroup = {
   total: number;
 };
 
-export const usePlaylistArrivals = create<{ groups: Record<string, PlaylistArrivalGroup> }>(() => ({
+export const usePlaylistArrivals = keepAcrossHmr(import.meta.hot, () => create<{ groups: Record<string, PlaylistArrivalGroup> }>(() => ({
   groups: {},
-}));
+})));
 
 const folderTitles = new Map<string, string>();
-
-function folderId(folder: string): string {
-  return folder.replace(/\//g, "\\").replace(/\\+$/, "").toLowerCase();
-}
-
-function folderBase(folder: string): string {
-  const parts = folder.replace(/\//g, "\\").replace(/\\+$/, "").split("\\");
-  return parts[parts.length - 1] ?? folder;
-}
 
 /** Remembers the playlist title a download folder was made for, since a finished job only knows the folder. */
 export function rememberPlaylistFolderTitle(folder: string, title: string): void {
   const t = title.trim();
-  if (folder.trim() && t) folderTitles.set(folderId(folder), t);
+  if (folder.trim() && t) folderTitles.set(dirKey(folder), t);
 }
 
 /** Jobs of a video playlist run: progress shows on the sidebar button, never as a full screen. */
@@ -93,9 +86,9 @@ function prune(groups: Record<string, PlaylistArrivalGroup>): Record<string, Pla
 export function announcePlaylistArrival(job: DownloadJob, outputPath: string): void {
   const folder = job.options.playlistOutputFolder?.trim();
   if (!folder || isAudioOnlyPath(outputPath)) return;
-  const id = folderId(folder);
+  const id = dirKey(folder);
   const title = folderTitles.get(id);
-  const keys = [...new Set([title ? playlistCardKey(title) : "", playlistCardKey(folderBase(folder))])].filter(
+  const keys = [...new Set([title ? playlistCardKey(title) : "", playlistCardKey(pathBaseName(id))])].filter(
     Boolean,
   );
   const arrival: PlaylistArrival = {

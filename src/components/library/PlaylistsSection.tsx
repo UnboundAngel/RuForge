@@ -5,15 +5,8 @@ import type { MediaFile, PlaylistCollection } from "@/types";
 import { playlistLastPlayedAt } from "@/lib/playlistSession";
 import { isVirtualPlaylistPath, parseVirtualPlaylistId, virtualPlaylistPath } from "@/virtualPlaylists";
 import { markFreshPlaylist } from "@/lib/freshPlaylist";
-import {
-  MUSIC_MENU_ICON_SIZE,
-  MUSIC_MENU_TONES,
-  MusicFloatingMenu,
-  MusicMenuRow,
-  MusicMenuSection,
-  menuAnchorPoint,
-  type MenuAt,
-} from "@/components/music/musicMenuUi";
+import { MusicFloatingMenu, MusicMenuRow, MusicMenuSection, menuAnchorPoint, type MenuAt } from "@/components/music/musicMenuUi";
+import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
 import { PlaylistStackCard } from "@/components/PlaylistStackCard";
 import { isDemoPlaylistPath } from "@/lib/demoPlaylistPath";
 import { DemoPlaylistCardShell } from "./DemoPlaylistCardShell";
@@ -101,6 +94,7 @@ export function PlaylistsSection({
             </button>
             <button
               type="button"
+              data-tip-anchor="new-playlist"
               onClick={onNew}
               className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white/[0.08] pl-3 pr-4 text-[12px] font-semibold text-stone-100 transition-colors duration-150 hover:bg-[color:var(--accent)] hover:text-[color:var(--rf-on-accent)]"
             >

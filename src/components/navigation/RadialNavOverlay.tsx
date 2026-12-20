@@ -22,6 +22,7 @@ import type { ActiveTab } from "@/store/types";
 type RadialNavOverlayProps = {
   open: boolean;
   anchor: { x: number; y: number };
+  openPointer: { x: number; y: number };
   presentation: RadialNavPresentation;
   onNavigate: (tab: ActiveTab) => void;
   onCenterClick?: () => void;
@@ -30,6 +31,7 @@ type RadialNavOverlayProps = {
 export function RadialNavOverlay({
   open,
   anchor,
+  openPointer,
   presentation,
   onNavigate,
   onCenterClick,
@@ -110,6 +112,7 @@ export function RadialNavOverlay({
           navMode={navMode}
           accent={accent}
           menuItems={menuItems}
+          openPointer={openPointer}
           onCenterClick={onCenterClick ?? cycleNavMode}
           onSelect={handleSelect}
         />

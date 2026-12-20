@@ -1,3 +1,5 @@
+import { isFileDragOutActive } from "@/lib/fileDragOut";
+
 import {
   canonicalYouTubeDownloaderUrl,
   extractYouTubeUrlFromText,
@@ -64,11 +66,12 @@ export function mimeTypesMayCarryUri(dataTransfer: DataTransfer | null): boolean
 let internalDragActive = false;
 
 /**
- * True while a drag that started inside the app (row reorder) is in flight. External drags
- * (a link from a browser) never fire dragstart in this document, so they stay intake material.
+ * True while a drag that started inside the app (row reorder, or library files dragged out and
+ * back) is in flight. External drags (a link from a browser) never fire dragstart in this
+ * document, so they stay intake material.
  */
 export function isInternalDrag(): boolean {
-  return internalDragActive;
+  return internalDragActive || isFileDragOutActive();
 }
 
 if (typeof document !== "undefined") {

@@ -3,7 +3,8 @@ import { useStuckHeader } from "../hooks/useStuckHeader";
 import { CLEANUP_CATEGORY_LABEL, type CleanupCategory, type CleanupGroup } from "../cleanupCandidates";
 import { cn } from "../lib/utils";
 import { CLEANUP_CATEGORY_STYLE, cleanupGroupMeta } from "./cleanupCategoryStyle";
-import { CLEANUP_HEADER_H, CleanupListRow } from "./CleanupListRow";
+import { CleanupListRow } from "./CleanupListRow";
+import { CLEANUP_HEADER_H } from "./cleanupLayout";
 
 type Props = {
   group: CleanupGroup;

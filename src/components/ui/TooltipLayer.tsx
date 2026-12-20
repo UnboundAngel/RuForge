@@ -1,5 +1,4 @@
 import {
-  type CSSProperties,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -8,12 +7,14 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
-import { cn } from "@/lib/utils";
-import "./tooltipCaret.css";
+import { TooltipBubble, type TooltipCaret as Caret } from "@/components/ui/TooltipBubble";
+import {
+  boxUnderNativeSurface,
+  hideTooltipOverlay,
+  showTooltipOverlay,
+} from "@/lib/tooltipOverlayHost";
 
 type TipPos = { top: number; left: number };
-/** `dir` is where the diamond points (toward the anchor); `at` is its offset along that edge. */
-type Caret = { dir: "up" | "down" | "left" | "right"; at: number };
 
 const SHORTCUT_SUFFIX = /^(.*\S)\s*\(((?:Ctrl|Alt|Shift|Meta)\+[^)]+)\)$/;
 
@@ -91,34 +92,35 @@ function clampTip(anchor: DOMRect, tip: DOMRect, side: TipSide, caret = false): 
 const WRAP_AFTER_CHARS = 36;
 
 /** Music chrome anchors; the Music shell mounts its own layer so it can hide tips under Explore. */
-export const MUSIC_TOOLTIP_SELECTOR = ".rf-music-tooltip-anchor[data-tooltip]";
+const MUSIC_TOOLTIP_SELECTOR = ".rf-music-tooltip-anchor[data-tooltip]";
 /**
  * Every other `data-tooltip` in the app. Use it instead of the native `title` attribute.
  * Optional: `data-tooltip-side="right"` (sidebar rail) or `"left"` (controls stacked on a right
  * edge, so the tip never covers their neighbors), `data-tooltip-shortcut` (key chip),
  * `data-tooltip-caret` (half diamond pointing at small controls like reaction pills).
  */
-export const APP_TOOLTIP_SELECTOR = "[data-tooltip]:not(.rf-music-tooltip-anchor)";
+const APP_TOOLTIP_SELECTOR = "[data-tooltip]:not(.rf-music-tooltip-anchor)";
 
 type Props = {
   /** Which anchors this layer serves (`closest()` selector; the anchor carries `data-tooltip`). */
   selector: string;
-  /** Native Explore webview paints over DOM; hide tips while it is up. */
-  disabled?: boolean;
 };
 
-/** Portal tooltips: hover or focus any anchor matching `selector` to show its `data-tooltip`. */
-export function TooltipLayer({ selector, disabled = false }: Props) {
+/**
+ * Portal tooltips: hover or focus any anchor matching `selector` to show its `data-tooltip`.
+ * A tip that would land on a YouTube webview paints in the tooltip overlay webview instead,
+ * because the webview covers main's DOM.
+ */
+export function TooltipLayer({ selector }: Props) {
   const tipRef = useRef<HTMLSpanElement>(null);
   const anchorRef = useRef<HTMLElement | null>(null);
-  const disabledRef = useRef(disabled);
-  disabledRef.current = disabled;
   const pointerRef = useRef<{ x: number; y: number } | null>(null);
   const viaPointerRef = useRef(false);
   const [label, setLabel] = useState<string | null>(null);
   const [pos, setPos] = useState<TipPos | null>(null);
   const [caret, setCaret] = useState<Caret | null>(null);
   const [shownAnchor, setShownAnchor] = useState<HTMLElement | null>(null);
+  const [inOverlay, setInOverlay] = useState(false);
   // Remount (and replay the entrance) per anchor, never per label, so live text updates in place.
   const [tipKey, setTipKey] = useState(0);
 
@@ -137,7 +139,7 @@ export function TooltipLayer({ selector, disabled = false }: Props) {
 
   const show = useCallback((anchor: HTMLElement) => {
     // A pointer drag (Your Library reorder) passes over anchors that should stay quiet.
-    if (disabledRef.current || document.documentElement.dataset.rfDragging !== undefined) return;
+    if (document.documentElement.dataset.rfDragging !== undefined) return;
     const text = anchor.getAttribute("data-tooltip")?.trim();
     if (!text) return;
     anchorRef.current = anchor;
@@ -152,6 +154,8 @@ export function TooltipLayer({ selector, disabled = false }: Props) {
     setLabel(null);
     setPos(null);
     setCaret(null);
+    setInOverlay(false);
+    hideTooltipOverlay();
   }, []);
 
   useEffect(() => {
@@ -188,6 +192,8 @@ export function TooltipLayer({ selector, disabled = false }: Props) {
       if (!(target instanceof Element)) return;
       const anchor = target.closest(selector);
       if (!(anchor instanceof HTMLElement)) return;
+      // Pressing a hovered button focuses it; showing again would replay the entrance mid-press.
+      if (anchorRef.current === anchor) return;
       viaPointerRef.current = false;
       show(anchor);
     };
@@ -219,9 +225,7 @@ export function TooltipLayer({ selector, disabled = false }: Props) {
     };
   }, [selector, show, hide]);
 
-  useEffect(() => {
-    if (disabled) hide();
-  }, [disabled, hide]);
+  useEffect(() => hideTooltipOverlay, []);
 
   // Toggle buttons swap their label on click while the pointer is still on them.
   useEffect(() => {
@@ -265,38 +269,44 @@ export function TooltipLayer({ selector, disabled = false }: Props) {
     };
   }, [label, shownAnchor, selector, show, hide, updatePos]);
 
-  if (!label || typeof document === "undefined") return null;
-
-  const wrap = label.length > WRAP_AFTER_CHARS;
-  const style = {
-    ...(pos ? { top: pos.top, left: pos.left } : { top: -9999, left: -9999 }),
-    ...(caret ? { "--rf-tip-caret-at": `${caret.at}px` } : null),
-  } as CSSProperties;
-
-  const split = splitShortcut(label);
+  const wrap = (label?.length ?? 0) > WRAP_AFTER_CHARS;
+  const split = splitShortcut(label ?? "");
   const text = split.label;
   const shortcut = shownAnchor?.getAttribute("data-tooltip-shortcut")?.trim() || split.shortcut;
+
+  // Main's copy stays laid out (hidden) as the measuring source for the overlay's size.
+  useEffect(() => {
+    const tip = tipRef.current;
+    if (!label || !pos || !tip) return;
+    const { width, height } = tip.getBoundingClientRect();
+    const box = { left: pos.left, top: pos.top, width, height };
+    const under = boxUnderNativeSurface(box);
+    setInOverlay(under);
+    if (under) void showTooltipOverlay({ key: tipKey, text, shortcut, wrap, caret, width }, box);
+    else hideTooltipOverlay();
+  }, [label, pos, caret, tipKey, text, shortcut, wrap]);
+
+  if (!label || typeof document === "undefined") return null;
+
   return createPortal(
-    <span
+    <TooltipBubble
       key={tipKey}
-      ref={tipRef}
-      className={cn(
-        "rf-music-tooltip",
-        wrap && "rf-music-tooltip--wrap",
-        caret && `rf-music-tooltip--caret-${caret.dir}`,
-      )}
-      style={style}
-      role="tooltip"
-    >
-      <span className="rf-music-tooltip-label">{text}</span>
-      {shortcut && <kbd className="rf-music-tooltip-kbd">{shortcut}</kbd>}
-    </span>,
+      bubbleRef={tipRef}
+      text={text}
+      shortcut={shortcut}
+      wrap={wrap}
+      caret={caret}
+      style={{
+        ...(pos ? { top: pos.top, left: pos.left } : { top: -9999, left: -9999 }),
+        ...(inOverlay ? { visibility: "hidden" } : null),
+      }}
+    />,
     document.body,
   );
 }
 
-export function MusicTooltipLayer({ disabled = false }: { disabled?: boolean }) {
-  return <TooltipLayer selector={MUSIC_TOOLTIP_SELECTOR} disabled={disabled} />;
+export function MusicTooltipLayer() {
+  return <TooltipLayer selector={MUSIC_TOOLTIP_SELECTOR} />;
 }
 
 export function AppTooltipLayer() {

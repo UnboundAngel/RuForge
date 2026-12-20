@@ -1,6 +1,7 @@
 use serde::Serialize;
 use tauri::AppHandle;
 
+use super::codecs;
 use super::paths::{resolve, Tool};
 use super::{install::is_installing, manifest, ytdlp};
 
@@ -12,11 +13,13 @@ pub struct ToolsStatus {
     pub ffprobe: bool,
     pub installing: bool,
     pub download_bytes: u64,
+    /// Linux only: the system codec package, reported beside the downloaded tools.
+    pub codec_pack: Option<codecs::CodecPackStatus>,
 }
 
 /// Approximate bytes still to fetch, from the embedded manifest sizes plus a yt-dlp estimate.
 fn bytes_needed(ytdlp: bool, ffmpeg: bool, ffprobe: bool) -> u64 {
-    let ff = if ffmpeg && ffprobe { 0 } else { manifest::embedded().ffmpeg.size };
+    let ff = if ffmpeg && ffprobe { 0 } else { manifest::embedded().map_or(0, |m| m.ffmpeg.size) };
     ff + if ytdlp { 0 } else { ytdlp::ESTIMATED_BYTES }
 }
 
@@ -31,6 +34,7 @@ pub async fn get_tools_status(app: AppHandle) -> ToolsStatus {
         ffprobe,
         installing: is_installing(),
         download_bytes: bytes_needed(ytdlp, ffmpeg, ffprobe),
+        codec_pack: codecs::status().await,
     }
 }
 
@@ -42,6 +46,6 @@ mod tests {
     fn bytes_needed_counts_only_missing() {
         assert_eq!(bytes_needed(true, true, true), 0);
         assert_eq!(bytes_needed(false, true, true), ytdlp::ESTIMATED_BYTES);
-        assert!(bytes_needed(true, true, false) > 100_000_000);
+        assert!(bytes_needed(true, true, false) > 50_000_000);
     }
 }

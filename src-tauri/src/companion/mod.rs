@@ -35,15 +35,29 @@ pub fn tailnet_base_url(host: &str) -> String {
 /// A wrong guess burns the code after this many tries, so the 8-char code never meets brute force.
 pub const PAIRING_MAX_FAILURES: u32 = 5;
 
+/// Long enough to read the code off the PC and type it on a phone, short enough to stay inside the rulebook's 5 to 10 minutes.
+const PAIRING_TTL_SECS: i64 = 600;
+
 /// This machine's MagicDNS name from the Tailscale CLI, or None when Tailscale is absent or logged out.
 pub fn detect_tailnet_host() -> Option<String> {
-    let candidates = [
-        "tailscale".to_string(),
-        r"C:\Program Files\Tailscale\tailscale.exe".to_string(),
+    // PATH first; the fixed locations cover launches from a desktop entry with a trimmed PATH.
+    #[cfg(windows)]
+    const FALLBACKS: &[&str] = &[r"C:\Program Files\Tailscale\tailscale.exe"];
+    #[cfg(target_os = "linux")]
+    const FALLBACKS: &[&str] = &[
+        "/usr/bin/tailscale",
+        "/usr/sbin/tailscale",
+        "/usr/local/bin/tailscale",
+        "/snap/bin/tailscale",
     ];
+    #[cfg(target_os = "macos")]
+    const FALLBACKS: &[&str] = &["/Applications/Tailscale.app/Contents/MacOS/Tailscale"];
+    #[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
+    const FALLBACKS: &[&str] = &[];
+    let candidates = std::iter::once("tailscale").chain(FALLBACKS.iter().copied());
     for bin in candidates {
         let mut cmd = std::process::Command::new(&bin);
-        cmd.args(["status", "--json"]);
+        crate::no_console::HostEnv::host_env(&mut cmd).args(["status", "--json"]);
         #[cfg(windows)]
         {
             use std::os::windows::process::CommandExt;
@@ -373,7 +387,7 @@ impl CompanionState {
         let pairing = PairingCode {
             code: code.clone(),
             created_at: now,
-            expires_at: now + 120,
+            expires_at: now + PAIRING_TTL_SECS,
             used: false,
             failures: 0,
         };

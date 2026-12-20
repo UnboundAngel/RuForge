@@ -91,6 +91,11 @@
   padding: 0.5625rem 0 0.5625rem 2.875rem;
 }
 
+/* A part under another part steps in one level; PartsTreeLine reads this margin as the nested line's offset. */
+.rf-parts-row--nested {
+  margin-left: 2.5rem;
+}
+
 .rf-parts-title {
   font-size: 0.875rem;
   font-weight: 500;

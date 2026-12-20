@@ -19,7 +19,8 @@ pub(crate) struct Flight {
 
 pub(crate) async fn enter(path: &str) -> Flight {
     // Playback sends paths decoded from asset URLs with forward slashes; the library walk uses backslashes.
-    let key = path.replace('/', "\\").to_lowercase();
+    // Windows paths are case-insensitive; on Linux a backslash is a legal filename character.
+    let key = if cfg!(windows) { path.replace('/', "\\").to_lowercase() } else { path.to_string() };
     let slot = slots().entry(key.clone()).or_default().clone();
     Flight { key, guard: Some(slot.lock_owned().await) }
 }

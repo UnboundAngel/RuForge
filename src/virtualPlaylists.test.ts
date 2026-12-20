@@ -5,18 +5,16 @@ import {
   WATCH_LATER_ID,
   addPathsToRecord,
   createVirtualPlaylistRecord,
-  hydrateVirtualPlaylist,
   loadVirtualPlaylistRecords,
   nextDefaultPlaylistTitle,
   reorderRecordByPath,
   saveVirtualPlaylistRecords,
-  mergeVirtualPlaylistsIntoEntries,
   moveRecordItem,
   pathInWatchLater,
   reorderRecordItems,
-  stripVirtualPlaylists,
   virtualPlaylistPath,
 } from "./virtualPlaylists";
+import { hydrateVirtualPlaylist, mergeVirtualPlaylistsIntoEntries, stripVirtualPlaylists } from "./virtualPlaylistsMerge";
 
 let store: Record<string, string> = {};
 vi.stubGlobal("localStorage", {

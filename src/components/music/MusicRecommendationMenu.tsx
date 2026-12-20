@@ -3,13 +3,8 @@ import { useRuforgeStore } from "@/store/ruforgeStore";
 import { artistKeyFromFile } from "./musicArtist";
 import { shelfItemArtist } from "./musicHiddenRecommendations";
 import { MusicAddToPlaylistFlyoutRow } from "./MusicAddToPlaylistFlyout";
-import {
-  MUSIC_MENU_ICON_SIZE,
-  MUSIC_MENU_TONES,
-  MusicFloatingMenu,
-  MusicMenuRow,
-  MusicMenuSection,
-} from "./musicMenuUi";
+import { MusicFloatingMenu, MusicMenuRow, MusicMenuSection } from "./musicMenuUi";
+import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "./musicMenuTokens";
 import { type ShelfItem, shelfKey } from "./musicShelfFollowUps";
 
 export type RecommendationMenuState = { item: ShelfItem; x: number; y: number };

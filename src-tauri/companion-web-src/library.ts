@@ -13,7 +13,14 @@ export type Group = {
 };
 
 /** One layer of the pushed page stack: an album, artist or collection, or a Library category. */
-export type StackPage = Group | LibrarySection;
+/** Pages pushed from the sidebar: the PC, saved storage, and the sleep timer. */
+export type PanelId = "pc" | "storage" | "sleep";
+
+const PANELS: readonly string[] = ["pc", "storage", "sleep"];
+
+export const isPanel = (page: StackPage): page is PanelId => typeof page === "string" && PANELS.includes(page);
+
+export type StackPage = Group | LibrarySection | PanelId;
 
 const LONG_MIX_SECS = 20 * 60;
 

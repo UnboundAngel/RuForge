@@ -1,0 +1,750 @@
+/* Desktop artist-page album card. */
+
+.ph-release-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ph-release {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--ph-surface);
+  transition: transform 150ms var(--ph-ease);
+}
+
+.ph-release:active {
+  transform: scale(0.97);
+}
+
+.ph-release-art {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--ph-surface-2);
+}
+
+.ph-release-shade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 64px;
+  background: linear-gradient(to top, rgba(8, 6, 6, 0.88) 0%, rgba(8, 6, 6, 0.42) 55%, rgba(8, 6, 6, 0) 100%);
+  pointer-events: none;
+}
+
+.ph-release-year {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(8, 6, 6, 0.72);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ph-text);
+}
+
+.ph-release-foot {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ph-release-count {
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(8, 6, 6, 0.76);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ph-text-3);
+}
+
+.ph-release-title {
+  padding: 8px 6px 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ph-text);
+}
+
+.ph-release-kind {
+  padding: 2px 6px 4px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ph-text-3);
+}
+
+/* Dock: a floating tab pill over a fade while idle; with something loaded the mini player and a solid bar dock as one block (tabbar.css). */
+
+.ph-dock {
+  --dock-pad-b: max(10px, calc(env(safe-area-inset-bottom) - 14px));
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  /* Floating tab bars on iOS 26 sit over the home indicator zone instead of above it. */
+  padding:
+    28px
+    max(8px, env(safe-area-inset-right))
+    var(--dock-pad-b)
+    max(8px, env(safe-area-inset-left));
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--ph-bg) 55%, transparent) 0%,
+    color-mix(in srgb, var(--ph-bg) 25%, transparent) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  transition: background 200ms var(--ph-ease);
+}
+
+.ph-dock > * {
+  pointer-events: auto;
+}
+
+/* Under a music sheet the dock rides above it; followSheet slides it in as the sheet drops. */
+html[data-sheet-rigid] .ph-dock {
+  z-index: 65;
+  will-change: transform;
+}
+
+/* Dims the page while the sheet is up; followSheet lifts it as the sheet is dragged away. */
+.ph-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 59;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ph-dock-error {
+  width: 100%;
+  max-width: calc(var(--ph-column) + 32px);
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--ph-surface-2);
+  color: var(--ph-accent-soft);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.ph-icon-btn {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ph-text);
+  transition: transform 150ms var(--ph-ease), background-color 150ms;
+}
+
+.ph-icon-btn:active:not(:disabled) {
+  transform: scale(0.94);
+  background: var(--ph-surface-2);
+}
+
+.ph-icon-btn:disabled {
+  color: var(--ph-text-3);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ph-icon-btn--tonal {
+  width: 36px;
+  height: 36px;
+  background: var(--ph-surface-2);
+}
+
+/* Full player */
+
+.ph-player {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  touch-action: none;
+  /* The display's own corners, so the sheet reads as a second screen sliding over the first. */
+  border-radius: var(--ph-screen-r);
+  background: var(--art-deep, var(--ph-surface));
+  color: var(--ph-text-2);
+  padding:
+    calc(var(--ph-safe-top) + 4px)
+    max(24px, env(safe-area-inset-right))
+    calc(env(safe-area-inset-bottom) + 16px)
+    max(24px, env(safe-area-inset-left));
+  transition: background-color 240ms var(--ph-ease), border-radius 160ms var(--ph-ease);
+}
+
+.ph-player[data-settled] {
+  border-radius: 0;
+}
+
+/* Its own layer while it travels, so the move is a composite and the page under it is not repainted. */
+.ph-player:not([data-settled]) {
+  will-change: transform, opacity;
+}
+
+.ph-player[aria-hidden="true"] {
+  pointer-events: none;
+}
+
+/* Watch layout: YouTube-style page. The picture stays pinned; the page scrolls under it. */
+.ph-player[data-layout="watch"] {
+  padding: var(--ph-safe-top) 0 0;
+  background: var(--ph-bg);
+}
+
+.ph-player[data-layout="watch"] > * {
+  max-width: none;
+}
+
+/* Spotify-style darkening toward the bottom over the cover tint. */
+.ph-player[data-layout="listen"] {
+  background-image: linear-gradient(to bottom, transparent 30%, rgb(0 0 0 / 0.45));
+}
+
+.ph-player[data-layout="watch"] .ph-player-stage {
+  flex: 0 0 auto;
+  z-index: 2;
+  padding: 0;
+  container-type: normal;
+  background: #000;
+}
+
+.ph-player[data-layout="watch"] .ph-player-media--video {
+  width: 100%;
+  max-height: none;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.ph-vchrome {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: rgb(0 0 0 / 0.36);
+  opacity: 0;
+  transition: opacity 200ms var(--ph-ease);
+}
+
+.ph-vchrome--on {
+  opacity: max(0, calc(1 - var(--p, 0) * 5));
+}
+
+.ph-vchrome:not(.ph-vchrome--on) * {
+  pointer-events: none;
+}
+
+.ph-vchrome-top,
+.ph-vchrome-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+}
+
+.ph-vchrome-bottom {
+  padding: 0 12px 6px;
+}
+
+.ph-vchrome-mid {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+
+/* While dragging, the frame preview owns the picture: transport and the time row fade out, the bar stays. */
+.ph-vchrome-mid,
+.ph-vchrome-row {
+  transition: opacity 120ms var(--ph-ease);
+}
+
+.ph-vchrome--scrub .ph-vchrome-mid,
+.ph-vchrome--scrub .ph-vchrome-row {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ph-vchrome-bottom {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+
+.ph-vchrome-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ph-vchrome-heading {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-left: 8px;
+  color: #fff;
+}
+
+.ph-vchrome-title {
+  font-size: 15px;
+  font-weight: 700;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ph-vchrome-sub {
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.75);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ph-vchrome-tools {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  margin-left: auto;
+  gap: 0;
+}
+
+.ph-vchrome-tools .ph-vchrome-btn {
+  width: 48px;
+}
+
+/* Autoplay switch: pause knob on the left when off, play knob on the right when on. */
+.ph-autoplay {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: rgb(40 40 40 / 0.85);
+  transition: background-color 160ms var(--ph-ease);
+}
+
+.ph-autoplay--on {
+  background: rgb(255 255 255 / 0.9);
+}
+
+.ph-autoplay-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  color: #111;
+  transition: transform 180ms var(--ph-ease);
+}
+
+.ph-autoplay-knob svg {
+  display: block;
+}
+
+.ph-autoplay--on .ph-autoplay-knob {
+  transform: translateX(18px);
+  background: #111;
+  color: #fff;
+}
+
+.ph-autoplay-label {
+  position: absolute;
+  top: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.65);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms var(--ph-ease);
+}
+
+.ph-autoplay-label--on {
+  opacity: 1;
+}
+
+/* Settings popup, centered over the picture like YouTube's. */
+.ph-vmenu-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  background: rgb(0 0 0 / 0.45);
+}
+
+.ph-vmenu {
+  width: min(300px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  border-radius: 14px;
+  padding: 6px 0;
+  background: rgb(28 28 28 / 0.96);
+  color: #fff;
+  box-shadow: 0 10px 34px rgb(0 0 0 / 0.5);
+}
+
+.ph-vmenu-row {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 16px;
+  color: inherit;
+  font-size: 14px;
+  text-align: left;
+}
+
+.ph-vmenu-row:active {
+  background: rgb(255 255 255 / 0.1);
+}
+
+.ph-vmenu-label {
+  flex: 1;
+}
+
+.ph-vmenu-value {
+  color: rgb(255 255 255 / 0.65);
+  font-size: 13px;
+}
+
+.ph-vmenu-back {
+  font-weight: 700;
+}
+
+.ph-vmenu-check {
+  width: 20px;
+  display: inline-flex;
+  justify-content: center;
+}
+
+.ph-vlock {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.65);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition: opacity 160ms var(--ph-ease);
+}
+
+.ph-vlock--on {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ph-vchrome-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  transition: transform 150ms var(--ph-ease), background-color 150ms;
+}
+
+.ph-vchrome-btn:active:not(:disabled) {
+  transform: scale(0.9);
+}
+
+.ph-vchrome-btn:disabled {
+  opacity: 0.3;
+}
+
+.ph-vchrome-skip,
+.ph-vchrome-play {
+  background: rgb(0 0 0 / 0.55);
+}
+
+.ph-vchrome-skip {
+  width: 48px;
+  height: 48px;
+}
+
+.ph-vchrome-play {
+  position: relative;
+  width: 64px;
+  height: 64px;
+}
+
+.ph-vchrome-time,
+.ph-vchrome-bottom .ph-vchrome-btn {
+  background: rgb(0 0 0 / 0.55);
+}
+
+.ph-vchrome-bottom .ph-vchrome-btn {
+  width: 34px;
+  height: 34px;
+}
+
+.ph-vchrome-time {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.ph-vchrome-total {
+  color: rgb(255 255 255 / 0.7);
+}
+
+/* Double-tap seek feedback over the half that was tapped. */
+.ph-vtap {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 30%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #fff;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.7);
+  filter: drop-shadow(0 1px 4px rgb(0 0 0 / 0.6));
+  font-size: 15px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.ph-vtap--l {
+  left: 0;
+}
+
+.ph-vtap--r {
+  right: 0;
+}
+
+/* The bar is the last row of the controls, under the time chip, and hides with them. */
+.ph-vscrub {
+  position: relative;
+}
+
+.ph-vtap-chev {
+  display: flex;
+}
+
+.ph-watch {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  scrollbar-width: none;
+  padding:
+    0
+    max(16px, env(safe-area-inset-right))
+    calc(env(safe-area-inset-bottom) + 24px)
+    max(16px, env(safe-area-inset-left));
+  opacity: max(0, calc(1 - var(--p, 0) * 3));
+}
+
+.ph-watch::-webkit-scrollbar {
+  display: none;
+}
+
+.ph-watch-info {
+  padding-top: 24px;
+}
+
+.ph-watch-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: var(--ph-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ph-watch-meta {
+  margin: 6px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ph-text-2);
+}
+
+.ph-watch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.ph-watch .ph-util {
+  height: 36px;
+  padding: 0 14px;
+  background: var(--ph-surface-2);
+  color: var(--ph-text);
+}
+
+.ph-watch .ph-util--on {
+  background: color-mix(in srgb, var(--ph-accent) 18%, var(--ph-surface-2));
+  color: var(--ph-accent);
+}
+
+/* Stays under the pinned picture while the list scrolls. */
+.ph-watch-pills {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  gap: 8px;
+  margin: 18px calc(-1 * max(16px, env(safe-area-inset-right))) 4px calc(-1 * max(16px, env(safe-area-inset-left)));
+  padding: 8px 0 8px max(16px, env(safe-area-inset-left));
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--ph-bg);
+  touch-action: pan-x;
+}
+
+/* End padding on a flex scroller is dropped from the scroll range in older WebKit; a spacer item is not. */
+.ph-watch-pills::after {
+  content: "";
+  flex: 0 0 calc(max(16px, env(safe-area-inset-right)) - 8px);
+}
+
+.ph-watch-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.ph-watch-pill {
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--ph-surface-2);
+  color: var(--ph-text);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 180ms var(--ph-ease), color 180ms var(--ph-ease);
+}
+
+.ph-watch-pill--on {
+  background: var(--ph-text);
+  color: var(--ph-bg);
+}
+
+.ph-watch-list {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-top: 8px;
+}
+
+.ph-upnext {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+
+.ph-upnext-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--ph-surface-2);
+}
+
+.ph-upnext-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 0 2px;
+}
+
+.ph-upnext-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ph-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ph-upnext-meta {
+  font-size: 12px;
+  color: var(--ph-text-2);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+

@@ -16,6 +16,13 @@
   display: flex;
   justify-content: center;
   align-items: flex-start;
+  /* A launch with a cached library is ready within a few frames; showing the splash for those would flash it. */
+  animation: pair-splash-in 240ms var(--pair-ease) 450ms both;
+}
+
+@keyframes pair-splash-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .pair-splash-icon {
@@ -42,11 +49,11 @@
 }
 
 .pair-column > * {
-  animation: pair-rise 520ms var(--pair-ease) both;
+  animation: pair-rise 280ms var(--pair-ease) both;
 }
-.pair-column > :nth-child(2) { animation-delay: 60ms; }
-.pair-column > :nth-child(3) { animation-delay: 110ms; }
-.pair-column > :nth-child(n + 4) { animation-delay: 160ms; }
+.pair-column > :nth-child(2) { animation-delay: 30ms; }
+.pair-column > :nth-child(3) { animation-delay: 60ms; }
+.pair-column > :nth-child(n + 4) { animation-delay: 90ms; }
 
 /* The icon is an album sleeve with its record half out; left offset keeps sleeve plus record centered. */
 .pair-mark {
@@ -81,7 +88,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  animation: pair-disc-out 900ms var(--pair-ease) 200ms both;
+  animation: pair-disc-out 500ms var(--pair-ease) 100ms both;
 }
 
 /* Sheen stays put while the vinyl turns under it, like light on a real record. */
@@ -123,7 +130,7 @@
 
 /* Paired is a new screen, so the record starts out and settles with the check on its label. */
 .pair-mark--done .pair-disc { transform: translateX(38px); }
-.pair-mark--done .pair-disc-in { animation: pair-disc-done 700ms var(--pair-ease) both; }
+.pair-mark--done .pair-disc-in { animation: pair-disc-done 420ms var(--pair-ease) both; }
 .pair-mark--done .pair-disc-spin { animation-duration: 1.1s; }
 
 .pair-mark img {
@@ -145,7 +152,7 @@
   left: 18px;
   width: 28px;
   height: 28px;
-  animation: pair-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: pair-pop 300ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 .pair-mark-badge circle { fill: var(--music-accent); stroke: var(--pair-0); stroke-width: 3; }
@@ -295,12 +302,12 @@
   line-height: 1.5;
   text-wrap: pretty;
   color: var(--pair-text-muted);
-  transition: opacity 150ms var(--pair-ease), visibility 150ms;
+  transition: opacity 150ms var(--pair-ease);
 }
 
 .pair-tip--hidden {
   opacity: 0;
-  visibility: hidden;
+  pointer-events: none;
 }
 
 .pair-tip strong {
@@ -471,4 +478,13 @@
   .pair-cta {
     transition: none;
   }
+}
+
+/* Session lost after the shell was shown: the gate sits over the live shell so nothing remounts. */
+.ph-gate-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: auto;
+  background: var(--ph-bg, #000);
 }

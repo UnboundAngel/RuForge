@@ -11,7 +11,8 @@ export function useConditionLevel(
   condition: OnboardingCondition | undefined,
   enabled: boolean,
 ): boolean {
-  const [met, setMet] = useState(false);
+  // Read the level on first render too, so a step held from the start never flashes for a frame first.
+  const [met, setMet] = useState(() => !!condition && enabled && isOnboardingConditionMet(condition));
   useEffect(() => {
     if (!condition || !enabled) {
       setMet(false);

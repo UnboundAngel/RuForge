@@ -9,171 +9,37 @@ import {
   type SetStateAction,
 } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Waves, Brain } from "lucide-react";
 import { useRuforgeStore } from "@/store/ruforgeStore";
-import { bestCoverPath, hasSquareCover } from "@/mediaKind";
-import { coverPathChain } from "@/albumCoverPath";
-import { readFurthestPlaybackSec } from "@/playbackStorage";
 import type { MediaFile } from "@/types";
+import { PageSwap } from "@/components/motion/PageSwap";
+import { MusicChapterSlot } from "./chapter/MusicChapterSlot";
+import { useChapterVisible } from "./chapter/musicChapterSession";
 import { MusicHomeSkeleton } from "./MusicHomeSkeleton";
 import { useMusicLibraryTracks } from "./useMusicPlaylists";
-import {
-  buildMultiTrackAlbumGroups,
-  dedupeMusicTracks,
-  diversifyTracksByArtist,
-} from "./musicShelfDedup";
-import { primaryArtist } from "./musicArtist";
 import { MusicRowContextMenu, type MusicRowContextMenuState } from "./MusicRowContextMenu";
 import { MusicHomeSearchEmpty } from "./MusicHomeSearchEmpty";
+import { HomeFilterPill } from "./home/HomeFilterPill";
+import { HOME_FILTERS, type HomeFilter } from "./home/homeFilters";
+import { useHomeShelves, type HomeAlbum, type HomeArtist } from "./home/useHomeShelves";
 import { resolveLikedFiles } from "./musicLikedTracks";
 import { LikedSongsCard } from "./LikedSongsCover";
-import { MusicQuickPicksGrid, QUICK_PICKS_POOL_CAP } from "./MusicQuickPicksGrid";
+import { MusicQuickPicksGrid } from "./MusicQuickPicksGrid";
 import { MusicAlbumCard } from "./MusicAlbumCard";
 import { MusicArtistPill } from "./MusicArtistPill";
-import { MUSIC_SHELF_GAP_HOME_PX, MusicShelf } from "./MusicShelf";
+import { MusicShelf } from "./MusicShelf";
+import { MUSIC_SHELF_GAP_HOME_PX } from "./musicShelfGaps";
 import { MusicHomeRecentSection } from "./MusicHomeRecentSection";
 import { MusicHomeMixes } from "./MusicHomeMixes";
 import { musicQueueSource, type MusicQueueSource } from "./musicQueueSource";
 import { cn } from "@/lib/utils";
+import { useContainerVars, type ContainerSize } from "@/hooks/useContainerQuery";
 import type { PlayHistoryEntry } from "./musicPlayHistory";
 
-type HomeFilter = "all" | "relax" | "focus";
-
-const HOME_FILTERS: {
-  id: HomeFilter;
-  label: string;
-  icon: typeof Waves | null;
-  accent: string;
-  accentBg: string;
-  accentBgMuted: string;
-}[] = [
-  {
-    id: "all",
-    label: "All",
-    icon: null,
-    accent: "var(--music-text-primary)",
-    accentBg: "var(--music-text-primary)",
-    accentBgMuted: "#2a2a2a",
-  },
-  {
-    id: "relax",
-    label: "Relax",
-    icon: Waves,
-    accent: "#6ec4dc",
-    accentBg: "#357d92",
-    accentBgMuted: "#1e3d45",
-  },
-  {
-    id: "focus",
-    label: "Focus",
-    icon: Brain,
-    accent: "#d4b65a",
-    accentBg: "#9a8044",
-    accentBgMuted: "#3d3520",
-  },
-];
-
-const FILTER_LABEL_WIDTH: Record<HomeFilter, number> = {
-  all: 24,
-  relax: 54,
-  focus: 50,
-};
-
-const FILTER_MORPH_MS = "260ms";
-const FILTER_MORPH_EASE = "cubic-bezier(0.4, 0, 0.2, 1)";
-
-const FILTER_PILL_SHADOW =
-  "0 1px 3px rgb(0 0 0 / 0.42), 0 0 0 1px rgb(255 255 255 / 0.07)";
-const FILTER_PILL_SHADOW_COMPACT =
-  "0 2px 6px rgb(0 0 0 / 0.48), 0 0 0 1px rgb(255 255 255 / 0.09)";
-const FILTER_PILL_SHADOW_ACTIVE =
-  "0 3px 10px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.12)";
-
-type HomeFilterPillProps = {
-  filter: (typeof HOME_FILTERS)[number];
-  isActive: boolean;
-  compact: boolean;
-  onSelect: () => void;
-};
-
-function HomeFilterPill({ filter, isActive, compact, onSelect }: HomeFilterPillProps) {
-  const Icon = filter.icon;
-  const showLabel = isActive || filter.id === "all" || !compact;
-
-  const pillShadow = compact
-    ? isActive
-      ? FILTER_PILL_SHADOW_ACTIVE
-      : FILTER_PILL_SHADOW_COMPACT
-    : FILTER_PILL_SHADOW;
-
-  const style = isActive
-    ? filter.id === "all"
-      ? {
-          background: "var(--music-text-primary)",
-          color: "var(--music-bg)",
-          boxShadow: pillShadow,
-        }
-      : {
-          background: filter.accentBg,
-          color: "#ffffff",
-          boxShadow: pillShadow,
-        }
-    : compact
-      ? {
-          background: "#2c2c2c",
-          color: filter.id === "all" ? "var(--music-text-secondary)" : filter.accent,
-          boxShadow: pillShadow,
-        }
-      : {
-          background: filter.accentBgMuted,
-          color: filter.id === "all" ? "var(--music-text-secondary)" : filter.accent,
-          boxShadow: pillShadow,
-        };
-
-  const morphStyle = {
-    transition: `max-width ${FILTER_MORPH_MS} ${FILTER_MORPH_EASE}, opacity ${FILTER_MORPH_MS} ${FILTER_MORPH_EASE}, padding ${FILTER_MORPH_MS} ${FILTER_MORPH_EASE}`,
-  } as const;
-
-  if (!Icon) {
-    return (
-      <button
-        type="button"
-        onClick={onSelect}
-        className="flex h-8 items-center rounded-full px-3.5 text-xs font-bold uppercase tracking-wider cursor-pointer border-0 shrink-0 transition-[background,color,box-shadow] duration-200"
-        style={style}
-        aria-pressed={isActive}
-      >
-        {filter.label}
-      </button>
-    );
-  }
-
-  return (
-    <button
-      type="button"
-      onClick={onSelect}
-      className="flex h-8 items-center rounded-full text-xs font-bold uppercase tracking-wider cursor-pointer border-0 overflow-hidden shrink-0 transition-[background,color,box-shadow] duration-200"
-      style={style}
-      aria-pressed={isActive}
-    >
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center">
-        <Icon size={14} strokeWidth={2.25} />
-      </span>
-      <span
-        className="overflow-hidden whitespace-nowrap block"
-        style={{
-          ...morphStyle,
-          maxWidth: showLabel ? FILTER_LABEL_WIDTH[filter.id] : 0,
-          opacity: showLabel ? 1 : 0,
-          paddingRight: showLabel ? 14 : 0,
-        }}
-        aria-hidden={!showLabel}
-      >
-        {filter.label}
-      </span>
-    </button>
-  );
-}
+/** The old `px-5 @2xl/home:px-8 @5xl/home:px-12`, as a variable so a breakpoint never re-renders the shelves. */
+const homePadVars = (cq: (size: ContainerSize) => boolean) => ({
+  "--home-pad-x": `calc(var(--spacing) * ${cq("5xl") ? 12 : cq("2xl") ? 8 : 5})`,
+});
+const HOME_PAD_X = "px-(--home-pad-x)";
 
 type MusicHomeViewProps = {
   onPlayFile: (
@@ -190,18 +56,6 @@ type MusicHomeViewProps = {
   reserveRightMiniPanel?: boolean;
 };
 
-/** Seeded shuffle: stable for the session based on a random seed frozen on first render. */
-function seededShuffle<T>(items: T[], seed: number): T[] {
-  const copy = [...items];
-  let s = seed;
-  for (let i = copy.length - 1; i > 0; i--) {
-    s = (s * 1664525 + 1013904223) & 0xffffffff;
-    const j = Math.abs(s) % (i + 1);
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
 export function MusicHomeView({
   onPlayFile,
   onOpenArtist,
@@ -213,7 +67,6 @@ export function MusicHomeView({
   const galleryLoading = useRuforgeStore((s) => s.galleryLoading);
   const openMusicLiked = useRuforgeStore((s) => s.openMusicLiked);
   const musicLikedKeys = useRuforgeStore((s) => s.musicLikedKeys);
-  const sessionSeedRef = useRef(Math.floor(Math.random() * 0xffffffff));
 
   const [activeFilter, setActiveFilter] = useState<HomeFilter>("all");
   const [headerCompact, setHeaderCompact] = useState(false);
@@ -242,6 +95,7 @@ export function MusicHomeView({
 
   const tracks = useMusicLibraryTracks();
   const homeScrollReady = tracks.length > 0;
+  useContainerVars(scrollRef, homeScrollReady, homePadVars);
 
   useEffect(() => {
     if (!homeScrollReady) {
@@ -272,7 +126,7 @@ export function MusicHomeView({
         const name = t.name.toLowerCase();
         const artist = (t.artist ?? t.albumArtist ?? "").toLowerCase();
         const album = (t.album ?? "").toLowerCase();
-        
+
         if (activeFilter === "relax") {
           const relaxWords = ["lofi", "chill", "sleep", "relax", "dream", "ambient", "simple", "calm", "soft"];
           return relaxWords.some(w => name.includes(w) || artist.includes(w) || album.includes(w));
@@ -290,70 +144,8 @@ export function MusicHomeView({
 
   const likedTracks = useMemo(() => resolveLikedFiles(filteredTracks), [filteredTracks, musicLikedKeys]);
 
-  // Quick picks: most-listened first, then seeded shuffle fallback.
-  const quickPicks = useMemo(() => {
-    const withHistory = filteredTracks
-      .map((t) => ({
-        file: t,
-        secs: readFurthestPlaybackSec(t.path),
-      }))
-      .filter((x) => x.secs > 30)
-      .sort((a, b) => b.secs - a.secs)
-      .map((x) => x.file);
-
-    const pool =
-      withHistory.length >= 6
-        ? withHistory
-        : (() => {
-            const playedPaths = new Set(withHistory.map((f) => f.path));
-            const rest = seededShuffle(
-              filteredTracks.filter((f) => !playedPaths.has(f.path)),
-              sessionSeedRef.current,
-            );
-            return [...withHistory, ...rest];
-          })();
-
-    return diversifyTracksByArtist(
-      dedupeMusicTracks(pool, primaryArtist),
-      2,
-      QUICK_PICKS_POOL_CAP,
-      primaryArtist,
-    );
-  }, [filteredTracks]);
-
-  // Albums: only multi-track releases; single downloads stay standalone songs.
-  const albums = useMemo(() => {
-    return buildMultiTrackAlbumGroups(filteredTracks, primaryArtist)
-      .slice(0, 12)
-      .map((g) => {
-        return {
-          albumKey: g.albumKey,
-          artistKey: g.artistKey,
-          album: g.album,
-          artist: g.artist,
-          covers: coverPathChain(g.tracks[0]!),
-          isSquare: hasSquareCover(g.tracks[0]!),
-          tracks: g.tracks,
-        };
-      });
-  }, [filteredTracks]);
-
-  // Artists: group by PRIMARY artist only so "Juice WRLD, Trippie Redd" and
-  // "Juice WRLD" both map to "Juice WRLD" rather than creating separate entries.
-  const artists = useMemo(() => {
-    const map = new Map<string, { key: string; display: string; tracks: MediaFile[]; cover: string | null }>();
-    for (const t of filteredTracks) {
-      const raw = t.artist ?? t.albumArtist ?? "";
-      if (!raw) continue;
-      const primary = primaryArtist(raw);
-      const key = primary.toLowerCase();
-      if (!map.has(key)) {
-        map.set(key, { key, display: primary, tracks: [], cover: bestCoverPath(t) });
-      }
-      map.get(key)!.tracks.push(t);
-    }
-    return [...map.values()].sort((a, b) => b.tracks.length - a.tracks.length).slice(0, 12);
-  }, [filteredTracks]);
+  const { quickPicks, albums, artists } = useHomeShelves(filteredTracks);
+  const chapterVisible = useChapterVisible(historyEntries.length > 0);
 
   if (galleryLoading && tracks.length === 0) {
     return <MusicHomeSkeleton />;
@@ -361,6 +153,12 @@ export function MusicHomeView({
 
   if (tracks.length === 0) {
     return (
+      <PageSwap swapKey={chapterVisible ? "chapter" : "empty"} className="h-full">
+      {chapterVisible ? (
+        <div className="flex h-full items-center justify-center overflow-y-auto px-6 rf-scrollbar">
+          <MusicChapterSlot tracks={tracks} hasHistory={historyEntries.length > 0} onPlayFile={onPlayFile} className="w-full max-w-2xl" />
+        </div>
+      ) : (
       <div className="flex flex-col items-center justify-center h-full gap-4" style={{ color: "var(--music-text-muted)" }}>
         <svg width="64" height="64" viewBox="0 0 24 24" fill="currentColor" style={{ opacity: 0.3 }}>
           <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
@@ -370,6 +168,8 @@ export function MusicHomeView({
           <p className="text-sm">Use the Explore tab to download music, or add a folder in Settings.</p>
         </div>
       </div>
+      )}
+      </PageSwap>
     );
   }
 
@@ -377,7 +177,7 @@ export function MusicHomeView({
     <div
       ref={scrollRef}
       onScroll={syncHeaderCompact}
-      className="@container/home absolute inset-0 overflow-y-auto overflow-x-hidden rf-scrollbar min-h-0"
+      className="absolute inset-0 overflow-y-auto overflow-x-hidden rf-scrollbar min-h-0"
       style={{ background: "var(--music-surface)" }}
     >
       <header
@@ -408,6 +208,13 @@ export function MusicHomeView({
       </header>
       <div ref={compactSentinelRef} className="h-0 w-full overflow-hidden pointer-events-none" aria-hidden />
 
+      <MusicChapterSlot
+        tracks={tracks}
+        hasHistory={historyEntries.length > 0}
+        onPlayFile={onPlayFile}
+        className={cn(HOME_PAD_X, "pt-4")}
+      />
+
       <MusicHomeBody
         filteredTracks={filteredTracks}
         activeFilter={activeFilter}
@@ -430,18 +237,6 @@ export function MusicHomeView({
     </div>
   );
 }
-
-type HomeArtist = { key: string; display: string; tracks: MediaFile[]; cover: string | null };
-
-type HomeAlbum = {
-  albumKey: string;
-  artistKey: string;
-  album: string;
-  artist: string;
-  covers: ReturnType<typeof coverPathChain>;
-  isSquare: boolean;
-  tracks: MediaFile[];
-};
 
 type MusicHomeBodyProps = Pick<
   MusicHomeViewProps,
@@ -488,7 +283,7 @@ const MusicHomeBody = memo(function MusicHomeBody({
             onSearchYoutubeMusic={onSearchYoutubeMusic}
           />
         ) : (
-          <div className="flex flex-col gap-12 px-5 @2xl/home:px-8 @5xl/home:px-12 pt-8 pb-16 w-full min-w-0">
+          <div className={cn("flex flex-col gap-12 pt-8 pb-16 w-full min-w-0", HOME_PAD_X)}>
             {/* Quick picks — only as many as fit (max 4×3) */}
             {quickPicks.length > 0 && (
               <MusicQuickPicksGrid

@@ -1,0 +1,6 @@
+/* A hidden or locked page has nobody to look at the loops, and each running animation keeps the compositor waking the phone. */
+html[data-page-hidden] *,
+html[data-page-hidden] *::before,
+html[data-page-hidden] *::after {
+  animation-play-state: paused !important;
+}

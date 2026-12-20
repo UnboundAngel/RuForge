@@ -5,23 +5,39 @@ type Props = {
   hasThumb: boolean;
   thumbV?: number;
   className?: string;
+  /** Edge in px the server should serve; rows keep the 256 default, big surfaces ask for more. */
+  size?: ArtSize;
   children?: ReactNode;
 };
 
+export type ArtSize = 256 | 640 | 1024;
+
 /** Cookie-authenticated, so no token round trip; `v` makes the URL immutable for the HTTP and service worker caches. */
-export function artUrl(id: string, v?: number): string {
+export function artUrl(id: string, v?: number, size: ArtSize = 256): string {
   // `sq` retires covers cached before they were cut square; the phone keeps `v` URLs forever.
-  return `/art/${encodeURIComponent(id)}?v=${v ?? 0}&sq=1`;
+  // The default size omits `w` so existing cached 256 URLs stay hits.
+  const w = size === 256 ? "" : `&w=${size}`;
+  return `/art/${encodeURIComponent(id)}?v=${v ?? 0}&sq=1${w}`;
 }
 
 // Loads run a few at a time: a fast scroll past a long grid would otherwise fire every request at once and stall the ones on screen.
 const MAX_ACTIVE = 4;
 const SLOT_TIMEOUT_MS = 8000;
 let active = 0;
+let held = false;
 const queue: Array<(release: () => void) => void> = [];
+// Covers already decoded this session come straight from the memory cache: no slot, no shimmer, no fade.
+const shown = new Set<string>();
+
+/** While the tab pages move, queued art waits: a request and decode mid-drag costs frames. */
+export function holdArt(on: boolean) {
+  if (held === on) return;
+  held = on;
+  if (!on) pump();
+}
 
 function pump() {
-  while (active < MAX_ACTIVE && queue.length > 0) {
+  while (!held && active < MAX_ACTIVE && queue.length > 0) {
     // Newest first: after a scroll, what is on screen now matters more than what was passed.
     const grant = queue.pop()!;
     active++;
@@ -48,10 +64,12 @@ function acquireSlot(grant: (release: () => void) => void): () => void {
   };
 }
 
-export function LazyThumb({ id, hasThumb, thumbV, className, children }: Props) {
+export function LazyThumb({ id, hasThumb, thumbV, className, size, children }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const [src, setSrc] = useState<string | null>(null);
-  const [loaded, setLoaded] = useState(false);
+  const known = hasThumb && shown.has(artUrl(id, thumbV, size));
+  const [src, setSrc] = useState<string | null>(known ? artUrl(id, thumbV, size) : null);
+  const [loaded, setLoaded] = useState(known);
+  const instant = useRef(known);
   const [failed, setFailed] = useState(false);
   const release = useRef<(() => void) | null>(null);
 
@@ -62,12 +80,17 @@ export function LazyThumb({ id, hasThumb, thumbV, className, children }: Props) 
 
   useEffect(() => {
     setFailed(false);
-    setLoaded(false);
-    if (!hasThumb) {
-      setSrc(null);
+    const url = artUrl(id, thumbV, size);
+    if (hasThumb && shown.has(url)) {
+      instant.current = true;
+      setSrc(url);
+      setLoaded(true);
       return;
     }
+    instant.current = false;
+    setLoaded(false);
     setSrc(null);
+    if (!hasThumb) return;
 
     const el = ref.current;
     if (!el) return;
@@ -79,7 +102,7 @@ export function LazyThumb({ id, hasThumb, thumbV, className, children }: Props) 
         cancelSlot = null;
         started = true;
         release.current = done;
-        if (!cancelled) setSrc(artUrl(id, thumbV));
+        if (!cancelled) setSrc(artUrl(id, thumbV, size));
       });
     };
 
@@ -105,7 +128,7 @@ export function LazyThumb({ id, hasThumb, thumbV, className, children }: Props) 
       obs.disconnect();
       settle();
     };
-  }, [id, hasThumb, thumbV]);
+  }, [id, hasThumb, thumbV, size]);
 
   const showImg = src !== null && !failed;
   const waiting = hasThumb && !failed && !loaded;
@@ -115,13 +138,18 @@ export function LazyThumb({ id, hasThumb, thumbV, className, children }: Props) 
       {showImg ? (
         <img
           ref={(img) => {
-            if (img?.complete && img.naturalWidth > 0) setLoaded(true);
+            if (img?.complete && img.naturalWidth > 0) {
+              shown.add(img.getAttribute("src") ?? "");
+              setLoaded(true);
+            }
           }}
-          className={`thumb-img${loaded ? " thumb-img--in" : " thumb-img--wait"}`}
+          className={`thumb-img${loaded ? (instant.current ? "" : " thumb-img--in") : " thumb-img--wait"}`}
           src={src}
+          decoding="async"
           alt=""
           draggable={false}
-          onLoad={() => {
+          onLoad={(e) => {
+            shown.add(e.currentTarget.getAttribute("src") ?? "");
             setLoaded(true);
             settle();
           }}

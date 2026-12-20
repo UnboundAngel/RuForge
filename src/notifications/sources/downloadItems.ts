@@ -1,4 +1,6 @@
 import type { DownloadJob } from "@/downloadQueue";
+import { downloadFailureLine } from "@/lib/downloadFailureReason";
+import { pathBaseName } from "@/lib/pathKey";
 import { STORAGE_FULL_NOTIFY } from "@/lib/storageBlocks";
 import { useWatchlistStore } from "@/watchlist/watchlistStore";
 import { extractYouTubeVideoId, normalizeYouTubeUrlForCompare } from "@/youtubeUrl";
@@ -21,15 +23,12 @@ export type DownloadNotificationInfo = {
   thumbnail?: string | null;
   outputPath?: string | null;
   error?: string | null;
+  /** Signing in to YouTube can fix this failure, so the row offers it ahead of Retry. */
+  signIn?: boolean;
 };
 
 /** Every refused add shares one row so repeats bump it instead of stacking. */
 export const STORAGE_FULL_NOTIFICATION_ID = "download:storage-full";
-
-function fileName(path: string): string {
-  const parts = path.split(/[/\\]/);
-  return parts[parts.length - 1] || path;
-}
 
 function notificationId(kind: DownloadNotificationKind, info: DownloadNotificationInfo): string {
   if (kind === "download-blocked") {
@@ -45,7 +44,8 @@ function baseActions(kind: DownloadNotificationKind, info: DownloadNotificationI
       return info.outputPath ? ["play", "show-in-folder"] : [];
     case "download-failed":
     case "download-timed-out":
-      return info.jobId || info.url ? ["retry"] : [];
+      if (!info.jobId && !info.url) return [];
+      return info.signIn ? ["sign-in", "retry"] : ["retry"];
     case "download-blocked":
       return ["open-storage-settings"];
   }
@@ -65,7 +65,8 @@ function fallbackTitle(kind: DownloadNotificationKind): string {
 }
 
 function subtitleFor(kind: DownloadNotificationKind, info: DownloadNotificationInfo): string | null {
-  if (kind === "download-finished") return info.outputPath ? fileName(info.outputPath) : "Your file is ready.";
+  if (kind === "download-finished") return info.outputPath ? pathBaseName(info.outputPath) : "Your file is ready.";
+  if (kind === "download-failed") return downloadFailureLine(info.error) || null;
   const line = info.error
     ?.replace(/^JS_RUNTIME_MISSING:\s*/, "")
     .split("\n")[0]
@@ -87,7 +88,7 @@ export function buildDownloadNotification(
   info: DownloadNotificationInfo,
   now = Date.now(),
 ): NotificationItem {
-  const title = info.title?.trim() || (info.outputPath ? fileName(info.outputPath) : "") || fallbackTitle(kind);
+  const title = info.title?.trim() || (info.outputPath ? pathBaseName(info.outputPath) : "") || fallbackTitle(kind);
   return {
     id: notificationId(kind, info),
     source: "download",
@@ -125,7 +126,7 @@ export function withLiveDownloadActions(items: NotificationItem[], jobs: Downloa
     );
     const job = item.ref.jobId ? jobs.find((j) => j.id === item.ref.jobId) : undefined;
     const retryable = !inFlight && (job != null || Boolean(item.ref.url));
-    return retryable ? item : { ...item, actions: item.actions.filter((a) => a !== "retry") };
+    return retryable ? item : { ...item, actions: item.actions.filter((a) => a !== "retry" && a !== "sign-in") };
   });
 }
 

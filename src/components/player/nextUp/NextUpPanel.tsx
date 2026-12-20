@@ -2,19 +2,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowUpDown, Check, X } from "lucide-react";
 import { useScrollEdgeState } from "@/hooks/useScrollEdgeState";
-import {
-  MUSIC_MENU_ICON_SIZE,
-  MUSIC_MENU_TONES,
-  MusicFloatingMenu,
-  MusicMenuRow,
-  MusicMenuSection,
-  menuAnchorPoint,
-} from "@/components/music/musicMenuUi";
+import { MusicFloatingMenu, MusicMenuRow, MusicMenuSection, menuAnchorPoint } from "@/components/music/musicMenuUi";
+import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
 import { motionDuration, pageTransition } from "@/lib/overlayMotion";
 import type { MediaFile } from "../../../types";
 import { PlayerSidePanelShell } from "../sidePanel/PlayerSidePanelShell";
 import { NextUpCard } from "./NextUpCard";
-import { NextUpNowPlaying, SECTION_LABEL } from "./NextUpNowPlaying";
+import { NextUpNowPlaying } from "./NextUpNowPlaying";
+import { SECTION_LABEL } from "./sectionLabel";
 import {
   NEXT_UP_SORT_OPTIONS,
   buildNextUpOrder,

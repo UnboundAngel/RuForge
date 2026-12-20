@@ -28,13 +28,8 @@ function isEmptyMusicPlaylist(entry: GalleryEntry): boolean {
 
 /**
  * Filter gallery rows for the main Video Library.
- * When `hideAudio` is true, audio files and all-audio playlists are excluded
- * so songs live in Music mode only.
+ * Audio files and all-audio playlists are excluded so songs live in Music mode only.
  */
-export function filterMainLibraryEntries(
-  entries: GalleryEntry[],
-  hideAudio: boolean,
-): GalleryEntry[] {
-  if (!hideAudio) return entries;
+export function filterMainLibraryEntries(entries: GalleryEntry[]): GalleryEntry[] {
   return entries.filter((entry) => !isAudioGalleryEntry(entry) && !isEmptyMusicPlaylist(entry));
 }

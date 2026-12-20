@@ -62,7 +62,13 @@ pub fn item_folder_name(raw: &str) -> String {
         let trimmed = s.trim_end().to_string();
         s = trimmed;
     }
-    let s = s.trim().to_string();
+    // A leading dot makes a hidden folder on Linux, which the gallery scan and export skip.
+    // Windows has no such rule, and stripping it there would rename folders users already have.
+    let s = if cfg!(windows) {
+        s.trim().to_string()
+    } else {
+        s.trim().trim_start_matches('.').trim().to_string()
+    };
     if s.is_empty() {
         return "media".to_string();
     }
@@ -126,6 +132,18 @@ pub fn is_media_ext(ext: &str) -> bool {
 #[inline]
 pub fn is_audio_only_ext(ext: &str) -> bool {
     AUDIO_ONLY_EXTS.contains(&ext.to_ascii_lowercase().as_str())
+}
+
+/// Seconds since the epoch the file was added. Many Linux filesystems and mounts report
+/// no birth time (or a zero one), which would read as 1970, so modified time stands in.
+pub fn added_secs(meta: &std::fs::Metadata) -> u64 {
+    let secs = |t: std::io::Result<std::time::SystemTime>| {
+        t.ok()
+            .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+            .map(|d| d.as_secs())
+            .filter(|s| *s > 0)
+    };
+    secs(meta.created()).or_else(|| secs(meta.modified())).unwrap_or(0)
 }
 
 /// Sidecar WebVTT next to a media file: `{stem}.vtt` (lang `und`) or `{stem}.{lang}.vtt`.
@@ -219,6 +237,114 @@ pub fn primary_vtt_sidecar(parent: &Path, stem: &str) -> Option<PathBuf> {
     }
     sort_vtt_sidecars_lang_first(&mut pairs);
     pairs.into_iter().next().map(|(p, _)| p)
+}
+
+/// Copy is only a fallback for a move to another filesystem (EXDEV, ERROR_NOT_SAME_DEVICE). Any
+/// other rename failure (file in use, access denied) must surface, or the copy lands while the
+/// source stays and the library ends up with two files.
+fn rename_or_cross_device(src: &Path, dest: &Path) -> Result<bool, String> {
+    match std::fs::rename(src, dest) {
+        Ok(()) => Ok(true),
+        Err(e) if e.kind() == std::io::ErrorKind::CrossesDevices => Ok(false),
+        Err(e) => Err(format!("move {}: {}", src.display(), e)),
+    }
+}
+
+/// Rename, or copy then delete when the target is on another filesystem. The source is removed
+/// only after the copy fully landed; a failed copy is cleaned up unless the destination was
+/// already there.
+pub fn move_file(src: &Path, dest: &Path) -> Result<(), String> {
+    if let Some(parent) = dest.parent() {
+        std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    if rename_or_cross_device(src, dest)? {
+        return Ok(());
+    }
+    let existed = dest.symlink_metadata().is_ok();
+    if let Err(e) = std::fs::copy(src, dest) {
+        if !existed {
+            let _ = std::fs::remove_file(dest);
+        }
+        return Err(format!("copy {}: {}", src.display(), e));
+    }
+    std::fs::remove_file(src).map_err(|e| {
+        // The source is still whole, so drop the copy rather than leave a duplicate behind.
+        if !existed {
+            let _ = std::fs::remove_file(dest);
+        }
+        e.to_string()
+    })
+}
+
+/// Directory version of [`move_file`], with the same rule: the source goes only after a full copy.
+pub fn move_dir(src: &Path, dest: &Path) -> Result<(), String> {
+    if rename_or_cross_device(src, dest)? {
+        return Ok(());
+    }
+    let existed = dest.symlink_metadata().is_ok();
+    if let Err(e) = copy_dir_all(src, dest) {
+        if !existed {
+            let _ = std::fs::remove_dir_all(dest);
+        }
+        return Err(format!("copy {}: {}", src.display(), e));
+    }
+    std::fs::remove_dir_all(src).map_err(|e| e.to_string())
+}
+
+/// Symlinks are copied as files, so a link to a folder fails the copy instead of being walked.
+fn copy_dir_all(src: &Path, dest: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(dest)?;
+    for entry in std::fs::read_dir(src)? {
+        let entry = entry?;
+        let dest_path = dest.join(entry.file_name());
+        if entry.file_type()?.is_dir() {
+            copy_dir_all(&entry.path(), &dest_path)?;
+        } else {
+            std::fs::copy(entry.path(), &dest_path)?;
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod move_tests {
+    use super::{move_dir, move_file};
+
+    fn temp_dir(tag: &str) -> std::path::PathBuf {
+        let d = std::env::temp_dir().join(format!("ruforge-move-{tag}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    #[test]
+    fn moves_file_and_dir() {
+        let d = temp_dir("ok");
+        std::fs::write(d.join("a.mp4"), b"x").unwrap();
+        move_file(&d.join("a.mp4"), &d.join("sub").join("b.mp4")).unwrap();
+        assert!(!d.join("a.mp4").exists());
+        assert_eq!(std::fs::read(d.join("sub").join("b.mp4")).unwrap(), b"x");
+
+        std::fs::create_dir_all(d.join("t").join("inner")).unwrap();
+        std::fs::write(d.join("t").join("inner").join("p.jpg"), b"y").unwrap();
+        move_dir(&d.join("t"), &d.join("t2")).unwrap();
+        assert!(!d.join("t").exists());
+        assert!(d.join("t2").join("inner").join("p.jpg").is_file());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn failed_move_keeps_source() {
+        let d = temp_dir("fail");
+        std::fs::write(d.join("a.mp4"), b"x").unwrap();
+        // A file where the parent folder should be makes both rename and copy fail.
+        std::fs::write(d.join("blocker"), b"").unwrap();
+        assert!(move_file(&d.join("a.mp4"), &d.join("blocker").join("b.mp4")).is_err());
+        assert!(d.join("a.mp4").is_file());
+        assert!(move_dir(&d.join("missing"), &d.join("t2")).is_err());
+        assert!(!d.join("t2").exists());
+        let _ = std::fs::remove_dir_all(&d);
+    }
 }
 
 #[cfg(test)]

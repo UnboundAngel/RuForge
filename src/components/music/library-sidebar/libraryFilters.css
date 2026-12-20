@@ -1,0 +1,104 @@
+/*
+ * Your Library filter pills. Both pills span the whole row and a clip-path cuts each one down
+ * to its slot, so picking one slides and stretches it without animating width or margin.
+ * Slots: none = two halves with an 8px gap; picked = after the 32px X plus gap, to the end.
+ */
+.rf-lib-filters {
+  --rf-filter-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  height: 32px;
+}
+
+.rf-lib-filter {
+  --rf-l: 0px;
+  --rf-r: 0px;
+  --rf-x: 0px;
+  --rf-o: 50%;
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 var(--rf-r) 0 var(--rf-l) round 999px);
+  transform-origin: var(--rf-o) 50%;
+  transition:
+    clip-path 440ms var(--rf-filter-ease),
+    opacity 440ms var(--rf-filter-ease),
+    background-color 220ms var(--rf-filter-ease),
+    scale 150ms ease;
+}
+
+.rf-lib-filter:active {
+  scale: 0.97;
+}
+
+.rf-lib-filter-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  transform: translateX(var(--rf-x));
+  transition: transform 440ms var(--rf-filter-ease);
+}
+
+.rf-lib-filters[data-filter="none"] .rf-lib-filter[data-id="playlists"] {
+  --rf-r: calc(50% + 4px);
+  --rf-x: calc(-25% - 2px);
+  --rf-o: calc(25% - 2px);
+}
+
+.rf-lib-filters[data-filter="none"] .rf-lib-filter[data-id="artists"] {
+  --rf-l: calc(50% + 4px);
+  --rf-x: calc(25% + 2px);
+  --rf-o: calc(75% + 2px);
+}
+
+.rf-lib-filter[aria-pressed="true"] {
+  --rf-l: 40px;
+  --rf-x: 20px;
+  --rf-o: calc(50% + 20px);
+}
+
+/* The pill that loses gets squeezed out by the winner: Playlists into the X, Artists off the right edge. */
+.rf-lib-filters[data-filter="artists"] .rf-lib-filter[data-id="playlists"] {
+  --rf-l: 40px;
+  --rf-r: calc(100% - 40px);
+  --rf-x: calc(-50% + 40px);
+  opacity: 0;
+}
+
+.rf-lib-filters[data-filter="playlists"] .rf-lib-filter[data-id="artists"] {
+  --rf-l: 100%;
+  --rf-x: 50%;
+  opacity: 0;
+}
+
+/* The X waits for the pill to start moving, then pops into the space it leaves. */
+.rf-lib-filter-x {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  scale: 0.4;
+  rotate: -90deg;
+  transition:
+    opacity 150ms var(--rf-filter-ease),
+    scale 150ms var(--rf-filter-ease),
+    rotate 150ms var(--rf-filter-ease);
+}
+
+.rf-lib-filter-x[data-shown="true"] {
+  opacity: 1;
+  scale: 1;
+  rotate: 0deg;
+  transition-duration: 440ms;
+  transition-delay: 140ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-lib-filter,
+  .rf-lib-filter-label,
+  .rf-lib-filter-x {
+    transition-duration: 0ms;
+    transition-delay: 0ms;
+  }
+}

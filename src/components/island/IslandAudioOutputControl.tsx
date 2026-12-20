@@ -16,20 +16,13 @@ import {
   type AudioOutputDeviceKind,
 } from "@/audioOutputDeviceKind";
 import {
+  audioOutputSelectionSupported,
   listAudioOutputDevices,
   subscribeAudioOutputDeviceChange,
   type AudioOutputDevice,
 } from "@/audioOutputDevices";
-import {
-  MUSIC_MENU_ICON_SIZE,
-  MUSIC_MENU_TONES,
-  MUSIC_MENU_WIDTH,
-  MusicMenuPanel,
-  MusicMenuRow,
-  MusicMenuSection,
-  useMusicMenuEscape,
-  useMusicMenuOutsideDismiss,
-} from "@/components/music/musicMenuUi";
+import { MUSIC_MENU_WIDTH, MusicMenuPanel, MusicMenuRow, MusicMenuSection, useMusicMenuEscape, useMusicMenuOutsideDismiss } from "@/components/music/musicMenuUi";
+import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
 import { REDUCED_PANEL_MOTION, notifyPanelMotion } from "@/lib/overlayMotion";
 import { cn } from "@/lib/utils";
 import { islandBtnClass } from "./islandButtonClass";
@@ -109,6 +102,8 @@ export function IslandAudioOutputControl({ selectedDeviceId, onSelect, devices: 
     ...devices.map((d) => ({ id: d.deviceId, label: d.label })),
   ];
   const accented = selectedDeviceId !== "" || open;
+
+  if (!audioOutputSelectionSupported()) return null;
 
   return (
     <div ref={rootRef} className="pointer-events-auto relative">

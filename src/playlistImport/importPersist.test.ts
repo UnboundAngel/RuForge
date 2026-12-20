@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { hasPendingSearches, restoreImportSession, serializeImportSession, type SavedImportSession } from "./importPersist";
-import type { ImportRow } from "./importSession";
+import type { ImportRow } from "./importSessionStore";
 
 const row = (title: string, state: ImportRow["state"]): ImportRow => ({
   source: { title, artists: ["Artist"], album: null, durationSec: 200, unclear: false },

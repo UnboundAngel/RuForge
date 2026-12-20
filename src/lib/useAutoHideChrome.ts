@@ -4,18 +4,12 @@ import {
   getMainPlaybackBridgeOwner,
   subscribeMainPlaybackBridge,
 } from "@/lib/mainPlaybackBridge";
+import { attachSnapLayout, detachSnapLayout } from "@/lib/snapLayout";
 
 /** Grace after playback starts (or the pointer leaves) so the chrome does not vanish under a fresh click. */
 const HIDE_DELAY_MS = 1200;
 /** Pointer this close to the top or left window edge brings the chrome back. */
 const REVEAL_EDGE_PX = 16;
-
-type SnapLayoutApi = { attach: () => void; detach: () => Promise<void> };
-
-/** Global set by tauri-plugin-snap-layout's injected script; absent in the browser and Explorer webviews. */
-function snapLayout(): SnapLayoutApi | undefined {
-  return (window as unknown as { snapLayout?: SnapLayoutApi }).snapLayout;
-}
 
 function videoPlayingNow(): boolean {
   const snap = getMainPlaybackBridge();
@@ -76,13 +70,12 @@ export function useAutoHideChrome(active: boolean): boolean {
     const root = document.documentElement;
     if (hidden) root.dataset.rfChromeHidden = "1";
     else delete root.dataset.rfChromeHidden;
-    // The snap-layout plugin's native hit-test window stays over the invisible maximize button, eating the
-    // mousemove that should reveal the chrome and opening the Windows snap flyout instead.
-    const snap = snapLayout();
-    if (hidden) void snap?.detach();
+    // The native snap layout hit box stays over the invisible maximize button, eating the mousemove that
+    // should reveal the chrome and opening the Windows snap flyout instead.
+    if (hidden) void detachSnapLayout();
     return () => {
       delete root.dataset.rfChromeHidden;
-      if (hidden) snap?.attach();
+      if (hidden) attachSnapLayout();
     };
   }, [hidden]);
 

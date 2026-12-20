@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Dev builds at 16 and 20 px: the release 16 px aperture in the dev colors; the code mark would be a smudge here. -->
+  <defs>
+    <linearGradient id="graphite" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3A3D42"/>
+      <stop offset="1" stop-color="#2C2E33"/>
+    </linearGradient>
+    <radialGradient id="ember" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="388">
+      <stop offset="0.4" stop-color="#F6622A"/>
+      <stop offset="0.78" stop-color="#B8351E"/>
+      <stop offset="1" stop-color="#8E1A1A"/>
+    </radialGradient>
+    <path id="edge" d="M 0 -160 L 350 -160"/>
+  </defs>
+  <path fill="url(#graphite)" style="fill: var(--accent, url(#graphite))" stroke="#000" stroke-width="64" d="M 684.8 32 c 107.5 0 161.3 0 202.4 20.9 a 192 192 0 0 1 83.9 83.9 c 20.9 41.1 20.9 94.8 20.9 202.4 l 0 345.6 c 0 107.5 0 161.3 -20.9 202.4 a 192 192 0 0 1 -83.9 83.9 c -41.1 20.9 -94.8 20.9 -202.4 20.9 l -345.6 0 c -107.5 0 -161.3 0 -202.4 -20.9 a 192 192 0 0 1 -83.9 -83.9 c -20.9 -41.1 -20.9 -94.8 -20.9 -202.4 l 0 -345.6 c 0 -107.5 0 -161.3 20.9 -202.4 a 192 192 0 0 1 83.9 -83.9 c 41.1 -20.9 94.8 -20.9 202.4 -20.9 Z"/>
+  <g transform="translate(512 512)">
+    <circle r="384" fill="url(#ember)"/>
+    <g stroke="#000" stroke-width="64">
+      <use href="#edge" transform="rotate(22.5)"/>
+      <use href="#edge" transform="rotate(67.5)"/>
+      <use href="#edge" transform="rotate(112.5)"/>
+      <use href="#edge" transform="rotate(157.5)"/>
+      <use href="#edge" transform="rotate(202.5)"/>
+      <use href="#edge" transform="rotate(247.5)"/>
+      <use href="#edge" transform="rotate(292.5)"/>
+      <use href="#edge" transform="rotate(337.5)"/>
+    </g>
+    <circle r="384" fill="none" stroke="#000" stroke-width="64"/>
+    <circle r="192" fill="#000"/>
+    <path fill="#FFF" d="M -64 -128 H 64 V 0 H 128 V 64 H 64 V 128 H -64 V 64 H -128 V 0 H -64 Z"/>
+  </g>
+</svg>

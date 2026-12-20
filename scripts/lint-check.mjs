@@ -9,12 +9,14 @@
  * Lints the working tree, so in pre-push it reads what is on disk for the files the push changes.
  */
 import { COMPLEXITY } from '../eslint.config.mjs';
-import { eslintFindings } from './eslint-run.mjs';
+import { exitWith, useHints } from './agent-hint.mjs';
+import { NO_LINTED_FILES, eslintFindings } from './eslint-run.mjs';
 import { gate } from './findings-gate.mjs';
 
+useHints();
 const args = process.argv.slice(2);
 const run = await eslintFindings(args, (ruleId) => !(ruleId in COMPLEXITY));
-if (!run) process.exit(0);
+if (!run) exitWith(0, NO_LINTED_FILES);
 
 const findings = new Map(
   [...run.messages].map(([path, msgs]) => [path, msgs.map((m) => `${m.line}:${m.column} ${m.ruleId ?? 'parse'}: ${m.message.split(/\.\s/)[0]}`)]),

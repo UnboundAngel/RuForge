@@ -4,13 +4,8 @@ import { openPlaylistImportInto } from "@/playlistImport/importSession";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import type { MediaFile } from "@/types";
 import type { VirtualPlaylistRecord } from "@/virtualPlaylists";
-import {
-  MUSIC_MENU_ICON_SIZE,
-  MUSIC_MENU_TONES,
-  MusicFloatingMenu,
-  MusicMenuRow,
-  MusicMenuSection,
-} from "./musicMenuUi";
+import { MusicFloatingMenu, MusicMenuRow, MusicMenuSection } from "./musicMenuUi";
+import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "./musicMenuTokens";
 import { MusicPlaylistEditDetails } from "./MusicPlaylistEditDetails";
 import { confirmDeleteMusicPlaylist } from "./musicPlaylistDelete";
 import { useExportPlaylistM3u8 } from "./useMusicPlaylistM3u8";

@@ -1,12 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Check, Clock, ListVideo, Minus, Plus, Search } from "lucide-react";
 import { HoverMarqueeText } from "@/components/music/HoverMarqueeText";
-import {
-  MUSIC_MENU_ICON_SIZE,
-  MUSIC_MENU_TONES,
-  MusicMenuRow,
-  MusicMenuSection,
-} from "@/components/music/musicMenuUi";
+import { MusicMenuRow, MusicMenuSection } from "@/components/music/musicMenuUi";
+import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
 import { localThumbSrc } from "@/lib/localImageSrc";
 import { mediaPathsMatch } from "@/lib/mediaPathMatch";
 import { videoItemKey } from "@/lib/playlistSession/itemKey";
@@ -16,10 +12,10 @@ import { useRuforgeStore } from "@/store/ruforgeStore";
 import { membershipIn, useDiskPlaylistTargets, type Membership } from "./useDiskPlaylistTargets";
 import {
   WATCH_LATER_ID,
-  sortVirtualRecords,
   virtualPlaylistPath,
   type VirtualPlaylistRecord,
 } from "@/virtualPlaylists";
+import { sortVirtualRecords } from "@/virtualPlaylistsMerge";
 
 const tone = MUSIC_MENU_TONES.playlist;
 const ACCENT = "var(--rf-menu-accent,var(--accent))";

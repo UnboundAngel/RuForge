@@ -3,11 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { BrandIcon, type BrandName } from "@/components/icons/BrandIcon";
 import { RadialNavIcon } from "@/components/navigation/RadialNavIcon";
 import { motionDuration, overlayFadeTransition } from "@/lib/overlayMotion";
-import {
-  toolsRailLabel,
-  useToolsInstallStore,
-  type ToolsInstallTool,
-} from "@/store/toolsInstallStore";
+import { useToolsInstallStore, type ToolsInstallTool } from "@/store/toolsInstallStore";
 
 const SIZE = 34;
 const STROKE = 2;
@@ -17,16 +13,11 @@ const SEGMENTS = 20;
 const SEGMENT_GAP = 0.09;
 
 // yt-dlp has no mark of its own; the Settings row uses the YouTube one.
-const TOOL_BRAND: Record<ToolsInstallTool, BrandName> = {
+const TOOL_BRAND: Partial<Record<ToolsInstallTool, BrandName>> = {
   ffmpeg: "ffmpeg",
   "yt-dlp": "youtube",
   deno: "deno",
 };
-
-/** Tooltip for the downloader rail button while tools install or after a failed install. */
-export function useToolsRailTooltip(): string | null {
-  return useToolsInstallStore(toolsRailLabel);
-}
 
 function segmentPath(i: number): string {
   const step = (Math.PI * 2) / SEGMENTS;
@@ -44,6 +35,7 @@ export function ToolsRailIcon() {
   const tool = useToolsInstallStore((s) => s.tool);
   const reduce = useReducedMotion();
   const brand = (phase === "installing" || phase === "done") && tool ? tool : null;
+  const brandName = brand ? TOOL_BRAND[brand] : undefined;
 
   return (
     <span className="relative flex h-5 w-5 items-center justify-center">
@@ -56,8 +48,8 @@ export function ToolsRailIcon() {
           exit={{ opacity: 0 }}
           transition={motionDuration(reduce, overlayFadeTransition)}
         >
-          {brand ? (
-            <BrandIcon name={TOOL_BRAND[brand]} size={16} />
+          {brandName ? (
+            <BrandIcon name={brandName} size={16} />
           ) : (
             <RadialNavIcon id="download" size={20} />
           )}

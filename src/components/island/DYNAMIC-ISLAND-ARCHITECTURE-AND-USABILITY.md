@@ -331,7 +331,7 @@ When the **main** window is OS-minimized or hidden to tray, and playback is **ma
 **Notifications variant (experiment, Settings > Debugging > Notifications in island)**
 
 - Main window only. `notifications` state (400 wide, height fits the panel's measured content up to 560 or the viewport, radius 24) renders the shared `NotificationCenterPanel`; props come from `useIslandNotifications` so `DynamicIsland` stays store-free.
-- Driven by the same `popoverOpen` flag as the bell popover. With the flag on, `NotificationCenterPopover` skips Host A and Host B but still hides the Explorer via `explorerCoveredByPopover`, since the island panel is page DOM under the child webview.
+- Driven by the same `popoverOpen` flag as the bell popover. With the flag on, `NotificationCenterPopover` skips Host A and Host B but still hides the Explorer via `setNativeSurfaceCoveredBy("popover")` (`src/lib/nativeSurfaceCover.ts`; on Linux it hides Music Explore too), since the island panel is page DOM under the child webview.
 - Entry points: bell, and tapping the empty idle pill (`idleTappable`). Wins over notice, update, download and music expanded while open. Closes on backdrop, Escape, shell padding click, or surface change.
 
 **Do not** drive desktop overlay from Zustand inside `DynamicIsland.tsx`. Keep bridge apply logic in `desktopIslandBridge.ts` / `useDesktopIslandOverlay.ts`.
@@ -421,7 +421,7 @@ Wire via React context consumed **only** by `ActivityIsland`, merging mock conte
 - **Outer progress:** holding Alt fills the pill perimeter (~500ms); release early resets; ring hides once complete.
 - **Complete:** radial center click triggers celebrate (~1.6s) then unmount; `onboardingLastSeenVersion` persisted so the pill does not return until a new step ships (Settings > Debugging replay resets last-seen to `0.0.0`).
 - **Expanded (tap pill):** placeholder GIF + caption; 350×268 shell with backdrop at `z-109`. Alt-hold progress still works while expanded.
-- **No full-screen onboarding overlay.** Welcome/feature cards are not used in the shipped flow.
+- **No full-screen onboarding overlay for island steps.** The island steps stay a pill. The first-run welcome cards (`src/components/welcome/`) are shipped and separate: they run once on a fresh install, and in a session where they ran the island offers only the Alt tip per the tip budget (`src/lib/starterProgress.ts`).
 - **Shell block:** onboarding never sets `shellBlocked`; Alt radial stays enabled.
 
 #### Phases

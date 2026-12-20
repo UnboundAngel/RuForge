@@ -1,7 +1,12 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
+  "mainBinaryName": "ruforge",
   "app": {
     "security": {
+      "csp": {
+        "media-src": "'self' asset: http://asset.localhost http://127.0.0.1:* https: data: blob:",
+        "connect-src": "'self' ipc: http://ipc.localhost asset: http://asset.localhost http://127.0.0.1:* https://api.github.com https://api.iconify.design https://api.simplesvg.com https://api.unisvg.com"
+      },
       "assetProtocol": {
         "enable": true,
         "scope": [
@@ -9,12 +14,53 @@
           "/home/**",
           "/media/**",
           "/run/media/**",
-          "/mnt/**"
+          "/mnt/**",
+          "$HOME/**/.ruforge_thumbs/**",
+          "/home/**/.ruforge_thumbs/**",
+          "/media/**/.ruforge_thumbs/**",
+          "/run/media/**/.ruforge_thumbs/**",
+          "/mnt/**/.ruforge_thumbs/**",
+          "$HOME/**/.ruforge-playlist-cover.jpg",
+          "/home/**/.ruforge-playlist-cover.jpg",
+          "/media/**/.ruforge-playlist-cover.jpg",
+          "/run/media/**/.ruforge-playlist-cover.jpg",
+          "/mnt/**/.ruforge-playlist-cover.jpg",
+          "$APPLOCALDATA/channel-avatars/**",
+          "$APPLOCALDATA/dev-captures/**",
+          "$APPLOCALDATA/dev-captures/.thumbs/**"
         ]
       }
     }
   },
   "bundle": {
-    "targets": ["deb", "appimage"]
+    "targets": ["deb", "appimage"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/48x48.png",
+      "icons/64x64.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/256x256.png",
+      "icons/icon.png"
+    ],
+    "category": "AudioVideo",
+    "shortDescription": "Download and play YouTube videos and local media",
+    "longDescription": "RuForge downloads YouTube videos and playlists, keeps your downloads and local files in one library, and plays them back with a built-in player.",
+    "linux": {
+      "deb": {
+        "depends": [
+          "xdg-utils"
+        ],
+        "recommends": [
+          "gstreamer1.0-libav",
+          "pkexec | policykit-1"
+        ],
+        "section": "video",
+        "priority": "optional"
+      },
+      "appimage": {
+        "bundleMediaFramework": false
+      }
+    }
   }
 }

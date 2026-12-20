@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { Icon } from "@iconify/react";
-import { openUrl } from "@tauri-apps/plugin-opener";
+import { openExternalUrl } from "@/lib/openExternal";
 import { ArrowUpRight } from "lucide-react";
 import type { MediaFile } from "@/types";
 import type { ArtistAbout, ArtistLinkKind } from "@/lib/musicMeta";
@@ -64,7 +64,7 @@ function LinkRow({ url, icon, label }: { url: string; icon: string; label: strin
   return (
     <button
       type="button"
-      onClick={() => void openUrl(url)}
+      onClick={() => void openExternalUrl(url)}
       className="group/link -mx-2 flex h-9 items-center gap-3 rounded-lg px-2 text-left text-sm font-bold text-white/80 transition-colors hover:bg-white/[0.06] hover:text-white"
     >
       <Icon icon={icon} width={18} height={18} aria-hidden />

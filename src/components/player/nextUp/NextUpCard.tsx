@@ -4,33 +4,13 @@ import { Music, Video } from "lucide-react";
 import { FallbackImg } from "@/components/ui/FallbackImg";
 import { HoverMarqueeText } from "@/components/music/HoverMarqueeText";
 import { formatDuration } from "@/components/downloader/downloaderFormat";
-import { formatAge } from "@/components/library/youtubeFeed";
+import { nextUpMeta, nextUpTitle } from "./nextUpText";
 import { useBakedBarCrop } from "@/hooks/useBakedBarCrop";
 import { getWatchProgress } from "@/playbackStorage";
 import { OVERLAY_EASE } from "@/lib/overlayMotion";
 import { cn } from "@/lib/utils";
 import { isAudioOnlyPath } from "../../../mediaKind";
 import type { MediaFile } from "../../../types";
-
-export const nextUpTitle = (item: MediaFile) => item.name.replace(/_/g, " ").replace(/\.[^/.]+$/, "");
-
-/**
- * Cards read `channel · 3 weeks ago` (local files with no sidecar fall back to when they were added).
- * The playing item reads `channel · 12:04`; its age is not what you glance at it for.
- */
-export function nextUpMeta(item: MediaFile, nowPlaying = false): string {
-  const parts: string[] = [];
-  const channel = item.youtube?.channel?.trim();
-  if (channel) parts.push(channel);
-  if (nowPlaying) {
-    if (item.duration > 0) parts.push(formatDuration(item.duration));
-  } else if (item.youtube?.publishedAt) {
-    parts.push(formatAge(item.youtube.publishedAt));
-  } else if (item.created > 0) {
-    parts.push(`added ${formatAge(item.created)}`);
-  }
-  return parts.join(" · ");
-}
 
 export function NextUpThumb({
   item,

@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
 import type { NotificationItem } from "@/notifications/types";
-import { sideButtonClass } from "../NotificationRowActions";
+import { sideButtonClass } from "../notificationActionMeta";
 
 type Props = {
   item: NotificationItem;

@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>RuForge equalizer spoiler</title>
+<style>
+@font-face {
+  font-family: "Cabinet Grotesk";
+  src: url("../../../../../website/public/fonts/cabinet-grotesk/CabinetGrotesk_Complete/Fonts/WEB/fonts/CabinetGrotesk-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+}
+@font-face {
+  font-family: "Satoshi";
+  src: url("../../../../../website/public/fonts/satoshi/Satoshi_Complete/Fonts/WEB/fonts/Satoshi-Variable.woff2") format("woff2");
+  font-weight: 300 900;
+}
+:root {
+  --display: "Cabinet Grotesk", Inter, system-ui, sans-serif;
+  --body: "Satoshi", Inter, system-ui, sans-serif;
+  --red: #ff0033;
+  --menu: #0f0f0f;
+  --edge: rgb(255 255 255 / 0.1);
+  --muted: #78716c;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #000; }
+body { font-family: var(--body); -webkit-font-smoothing: antialiased; color: #fff; }
+svg { display: block; }
+
+/* Frame */
+.frame { position: relative; overflow: hidden; width: 1600px; height: 900px; background: #060405; }
+#ridges { position: absolute; inset: 0; width: 100%; height: 100%; }
+.shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(6 4 5 / 0.95) 0%, rgb(6 4 5 / 0.78) 30%, transparent 54%); }
+
+.brand { position: absolute; left: 112px; top: 84px; display: flex; align-items: center; gap: 14px;
+  font-family: var(--display); font-weight: 800; font-size: 26px; letter-spacing: -0.01em; }
+.brand img { width: 42px; height: 42px; }
+.copy { position: absolute; left: 112px; top: 0; bottom: 0; width: 600px; display: flex; flex-direction: column; justify-content: center; }
+h1 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 112px; line-height: 0.92; letter-spacing: -0.035em; }
+.lede { margin: 26px 0 0; max-width: 480px; font-size: 25px; line-height: 1.38; font-weight: 500; color: rgb(255 255 255 / 0.62); }
+.date { position: absolute; left: 112px; bottom: 80px; font-size: 18px; font-weight: 600; color: rgb(255 255 255 / 0.5); }
+.date b { color: #fff; font-weight: 700; }
+
+/* Style tiles under the lede: each preset's own curve. */
+.styles { display: flex; gap: 34px; margin-top: 44px; }
+.style { display: flex; flex-direction: column; gap: 12px; }
+.style svg { width: 58px; height: 34px; overflow: visible; }
+.style span { font-size: 15px; font-weight: 600; color: rgb(255 255 255 / 0.6); white-space: nowrap; }
+
+/* Shared Music surface */
+.surface { background: var(--menu); border-radius: 18px; box-shadow: inset 0 0 0 1px var(--edge), 0 40px 80px rgb(0 0 0 / 0.7); }
+
+/* Equalizer panel */
+.panel { position: relative; width: 640px; padding: 26px 28px 24px; border-radius: 22px; }
+.p-head { display: flex; align-items: center; justify-content: space-between; }
+.p-name { font-family: var(--display); font-weight: 800; font-size: 28px; letter-spacing: -0.01em; }
+.switch { width: 46px; height: 26px; border-radius: 13px; background: var(--red); position: relative; }
+.switch::after { content: ""; position: absolute; right: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; }
+.p-row { display: flex; align-items: center; gap: 10px; margin-top: 18px; }
+.btn { height: 38px; padding: 0 16px; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px;
+  font-size: 16px; font-weight: 600; background: #232323; }
+.btn svg { width: 16px; height: 16px; }
+.btn small { font-size: 16px; font-weight: 500; color: rgb(255 255 255 / 0.5); }
+.btn.push { margin-left: auto; }
+.graph { display: flex; gap: 12px; margin-top: 18px; }
+.axis { width: 30px; position: relative; font-size: 12px; font-weight: 600; color: var(--muted); text-align: right; }
+.axis span { position: absolute; right: 0; translate: 0 -50%; }
+.well { position: relative; flex: 1; height: 236px; border-radius: 16px; overflow: hidden;
+  background: #181818; }
+.well > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.freqs { display: flex; justify-content: space-between; margin: 10px 22px 0 64px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.freqs span, .stops span { width: 0; display: flex; justify-content: center; }
+.tip { position: absolute; translate: -50% -100%; padding: 6px 10px; border-radius: 8px; background: #fff; color: #0f0f0f;
+  font-size: 14px; font-weight: 700; white-space: nowrap; box-shadow: 0 8px 20px rgb(0 0 0 / 0.4); }
+.cursor { position: absolute; width: 30px; height: 30px; filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.5)); }
+.strength { margin: 22px 9px 0; }
+.track { position: relative; height: 6px; border-radius: 3px; background: rgb(255 255 255 / 0.12); }
+.track i { position: absolute; left: 0; top: 0; bottom: 0; width: 66.6%; border-radius: inherit; background: var(--red); }
+.track b { position: absolute; left: 66.6%; top: 50%; width: 18px; height: 18px; translate: -50% -50%; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgb(0 0 0 / 0.5); }
+.stops { display: flex; justify-content: space-between; margin-top: 12px; font-size: 14px; font-weight: 600; color: rgb(255 255 255 / 0.4); }
+.stops .on { color: #fff; }
+
+/* Style menu, as it opens from the picker */
+.menu { width: 250px; padding: 8px; }
+.menu .row { height: 42px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 600; color: rgb(255 255 255 / 0.82); }
+.menu .row svg { width: 34px; height: 20px; overflow: visible; flex: none; }
+.menu .row.on { background: #232323; color: #fff; }
+.menu .row .end { margin-left: auto; width: 16px; height: 16px; }
+.menu .row.gap { margin-top: 10px; }
+
+.fan { position: absolute; left: 1150px; top: 478px; scale: 0.92; }
+.fan > div { position: absolute; translate: -50% -50%; }
+.fan .c-menu { left: -338px; top: -150px; rotate: -6deg; }
+.fan .c-mid { left: 40px; top: 0; rotate: -2deg; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <canvas id="ridges" width="3200" height="1800"></canvas>
+  <div class="shade"></div>
+
+  <div class="brand"><img src="../../../../../src-tauri/icons/icon.png" alt="" />RuForge</div>
+
+  <div class="copy">
+    <h1>Equalizer</h1>
+    <p class="lede">Pick a sound style or draw your own, for every song and video.</p>
+    <div class="styles" id="styles"></div>
+  </div>
+
+  <div class="date">Out <b>Saturday, December 12</b></div>
+
+  <div class="fan" id="fan"></div>
+</div>
+
+<script>
+  const BANDS = ["32", "64", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"];
+  const PRESET = {
+    "Bass Booster": [6, 6, 3, 0, 0, 0, 0, 0, 0, 0],
+    "Vocal Booster": [-2, -3, -3, 1, 4, 4, 3, 2, 0, -1],
+    "Treble Booster": [0, 0, 0, 0, 0, 1, 2, 4, 5, 6],
+    "Night Mode": [2, 2, 1, 0, 0, 0, 1, 1, 1, 0],
+    Rock: [5, 4, 3, 1, -1, -1, 1, 3, 4, 5],
+    "Hip Hop": [5, 5, 3, 1, -1, -1, 1, 0, 2, 3],
+    Jazz: [3, 2, 1, 2, -2, -2, 0, 1, 2, 3],
+    "R&B": [3, 7, 6, 1, -3, -2, 2, 3, 3, 4],
+  };
+  // Bass Booster at Strong, with 4k and 8k dragged up: the "Custom (from Bass Booster)" state.
+  const SHOWN = [9, 9, 4.5, 0, -1, 0, 1.5, 5, 6.5, 3];
+  const ACTIVE = 7;
+
+  // Catmull-Rom through the band points, as cubic Beziers.
+  function smoothPath(pts) {
+    let d = `M${pts[0][0]},${pts[0][1]}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] ?? pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] ?? p2;
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+      const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      d += ` C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${p2[0]},${p2[1]}`;
+    }
+    return d;
+  }
+  const curvePts = (gains, w, h, pad, range) =>
+    gains.map((g, i) => [pad + (i * (w - 2 * pad)) / (gains.length - 1), h / 2 - (g / range) * (h / 2 - pad)]);
+
+  const miniCurve = (gains, w, h, range = 7) => `<svg viewBox="0 0 ${w} ${h}" fill="none">
+    <line x1="0" x2="${w}" y1="${h / 2}" y2="${h / 2}" stroke="rgb(255 255 255 / 0.12)" stroke-width="1"/>
+    <path d="${smoothPath(curvePts(gains, w, h, 2, range))}" stroke="#ff0033" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+
+  const ICON = {
+    phones: `<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>`,
+    chevron: `<path d="m6 9 6 6 6-6"/>`,
+    right: `<path d="m9 18 6-6-6-6"/>`,
+    check: `<path d="M20 6 9 17l-5-5"/>`,
+  };
+  const icon = (name, width = 2.4, color = "#fff") =>
+    `<svg viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round">${ICON[name]}</svg>`;
+
+  function well() {
+    const W = 556, H = 236, PAD = 22, RANGE = 12;
+    const pts = curvePts(SHOWN, W, H, PAD, RANGE);
+    const line = smoothPath(pts);
+    const grid = pts.map(([x]) => `<line x1="${x}" x2="${x}" y1="0" y2="${H}" stroke="rgb(255 255 255 / 0.04)"/>`).join("");
+    const dots = pts.map(([x, y], i) => i === ACTIVE
+      ? `<circle cx="${x}" cy="${y}" r="9" fill="#ff0033" stroke="#181818" stroke-width="3"/>`
+      : `<circle cx="${x}" cy="${y}" r="6.5" fill="#ff0033" stroke="#181818" stroke-width="3"/>`).join("");
+    const [ax, ay] = pts[ACTIVE];
+    return `<div class="well">
+      <svg viewBox="0 0 ${W} ${H}">
+        ${grid}
+        <line x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}" stroke="rgb(255 255 255 / 0.1)"/>
+        <path d="${line} L${W - PAD},${H / 2} L${PAD},${H / 2} Z" fill="rgb(255 0 51 / 0.16)"/>
+        <path d="${line}" stroke="#ff0033" stroke-width="3" fill="none" stroke-linecap="round"/>
+        ${dots}
+      </svg>
+      <div class="tip" style="left:${ax}px; top:${ay - 22}px">4 kHz  +5 dB</div>
+      <svg class="cursor" style="left:${ax + 6}px; top:${ay + 6}px" viewBox="0 0 24 24"><path d="M4 2.5 19.5 10l-6.6 2 -2.4 6.9Z" fill="#fff" stroke="#0f0f0f" stroke-width="1.4" stroke-linejoin="round"/></svg>
+    </div>`;
+  }
+
+  const panel = `<div class="panel surface">
+    <div class="p-head"><span class="p-name">Equalizer</span><span class="switch"></span></div>
+    <div class="p-row">
+      <span class="btn">Custom <small>(from Bass Booster)</small>${icon("chevron", 2.6)}</span>
+      <span class="btn push">${icon("phones", 2.2)}Compare</span>
+    </div>
+    <div class="graph">
+      <div class="axis">${[["+12", 22 / 236], ["0", 0.5], ["-12", 214 / 236]].map(([t, f]) => `<span style="top:${f * 100}%">${t}</span>`).join("")}</div>
+      ${well()}
+    </div>
+    <div class="freqs">${BANDS.map((b) => `<span>${b}</span>`).join("")}</div>
+    <div class="strength">
+      <div class="track"><i></i><b></b></div>
+      <div class="stops">${["Subtle", "Normal", "Strong", "Max"].map((s) => `<span class="${s === "Strong" ? "on" : ""}">${s}</span>`).join("")}</div>
+    </div>
+  </div>`;
+
+  const menuRow = (name, on) => `<div class="row${on ? " on" : ""}">${miniCurve(PRESET[name], 34, 20)}${name}${on ? `<span class="end">${icon("check", 2.8, "#ff0033")}</span>` : ""}</div>`;
+  const menu = `<div class="menu surface">
+    ${["Bass Booster", "Vocal Booster", "Treble Booster", "Night Mode"].map((n) => menuRow(n, n === "Bass Booster")).join("")}
+    <div class="row gap">Genres<span class="end">${icon("right", 2.4, "rgb(255 255 255 / 0.5)")}</span></div>
+  </div>`;
+
+  document.getElementById("fan").innerHTML = `
+    <div class="c-menu">${menu}</div>
+    <div class="c-mid">${panel}</div>`;
+
+  document.getElementById("styles").innerHTML = ["Bass Booster", "Vocal Booster", "Night Mode", "Rock", "Hip Hop", "R&B"]
+    .map((n) => `<div class="style">${miniCurve(PRESET[n], 58, 34)}<span>${n.replace(" Booster", "")}</span></div>`).join("");
+
+  // Background: a stack of waveform ridges whose height follows an EQ curve (bass hump left, presence lift right).
+  (function ridges() {
+    const cv = document.getElementById("ridges");
+    const ctx = cv.getContext("2d");
+    const W = 1600, H = 900, S = cv.width / W;
+    ctx.scale(S, S);
+    ctx.fillStyle = "#060405";
+    ctx.fillRect(0, 0, W, H);
+
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const LINES = 44, TOP = 150, GAP = 15.5;
+    for (let k = 0; k < LINES; k++) {
+      const base = TOP + k * GAP;
+      const depth = k / (LINES - 1);
+      const p1 = rnd() * 6.28, p2 = rnd() * 6.28, p3 = rnd() * 6.28;
+      const amp = 0.55 + 0.45 * Math.sin(k * 0.37 + 1.2);
+      const pts = [];
+      for (let x = -10; x <= W + 10; x += 4) {
+        const env = 120 * Math.exp(-(((x - 900) / 230) ** 2)) + 70 * Math.exp(-(((x - 1380) / 150) ** 2)) + 18;
+        const wave = 0.55 + 0.25 * Math.sin(x * 0.021 + p1) + 0.15 * Math.sin(x * 0.057 + p2) + 0.08 * Math.sin(x * 0.13 + p3);
+        pts.push([x, base - env * amp * wave * (0.5 + depth * 0.7)]);
+      }
+      ctx.beginPath();
+      pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.lineTo(W + 10, H + 10);
+      ctx.lineTo(-10, H + 10);
+      ctx.closePath();
+      ctx.fillStyle = "rgb(6 4 5 / 0.9)";
+      ctx.fill();
+
+      const fade = Math.sin(depth * Math.PI) ** 0.8;
+      ctx.beginPath();
+      pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.strokeStyle = `rgb(255 0 51 / ${0.34 * fade})`;
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+    }
+
+    const img = ctx.getImageData(0, 0, cv.width, cv.height);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const n = (rnd() - 0.5) * 14;
+      d[i] += n; d[i + 1] += n; d[i + 2] += n;
+    }
+    ctx.putImageData(img, 0, 0);
+  })();
+</script>
+</body>
+</html>

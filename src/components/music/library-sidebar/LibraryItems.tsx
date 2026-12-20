@@ -2,18 +2,22 @@ import type { PointerEvent } from "react";
 import { MusicMissingCover } from "../MusicMissingCover";
 import { localThumbSrc } from "@/lib/localImageSrc";
 import { MusicPlaylistCover } from "../MusicPlaylistCover";
-import type { SidebarArtist, SidebarPlaylist } from "../musicLibrarySidebar";
+import type { LibraryView, SidebarArtist, SidebarPlaylist } from "../musicLibrarySidebar";
+import { cn } from "@/lib/utils";
 import type { MusicCollection } from "../add-songs/musicCollectionDrag";
 import { useMusicDropTarget } from "../add-songs/useMusicDropTarget";
 import { LikedSongsCover } from "../LikedSongsCover";
 import type { MediaFile } from "@/types";
 import type { MusicPlaylistNavMenuState } from "../MusicPlaylistNavMenu";
 import { LibraryRow } from "./LibraryRow";
-import { songs } from "./songCount";
 import type { MusicDragMods, MusicDropZone, MusicSpring } from "../add-songs/musicPointerDrag";
 import type { MusicPathsDrop } from "../add-songs/useMusicDropTarget";
 
+/** Covers fill whatever box the view gives them; the view rounds and clips. */
+const COVER_FILL = "block w-full h-full";
+
 type RowDrops = {
+  view: LibraryView;
   onDropPaths: (drop: MusicPathsDrop, mods: MusicDragMods) => void;
   onDropCollection: (collection: MusicCollection) => void;
   label: MusicDropZone["label"];
@@ -22,6 +26,7 @@ type RowDrops = {
 
 /** A playlist row: takes dragged tracks, and is itself dragged to reorder or merge. */
 export function PlaylistItem({
+  view,
   collapsed,
   playlist,
   active,
@@ -60,15 +65,26 @@ export function PlaylistItem({
 
   return (
     <LibraryRow
+      view={view}
       collapsed={collapsed}
       title={title}
-      subtitle={`Playlist · ${songs(tracks.length)}`}
+      kind="Playlist"
+      count={tracks.length}
       active={active}
       playing={playing}
       dropping={drop.over || mergeTarget}
       dragging={dragging}
       menuOpen={menuOpen}
-      cover={<MusicPlaylistCover files={tracks} coverFile={coverFile} className="w-12 h-12" iconSize={20} radius="6px" thumb />}
+      cover={
+        <MusicPlaylistCover
+          files={tracks}
+          coverFile={coverFile}
+          className={COVER_FILL}
+          iconSize={view === "compact" ? 14 : 20}
+          radius="0px"
+          thumb
+        />
+      }
       onClick={onOpen}
       onContextMenu={(e) => {
         e.preventDefault();
@@ -82,6 +98,7 @@ export function PlaylistItem({
 
 /** Liked Songs, pinned on top: songs dropped here are liked; albums and artists ask first. */
 export function LikedItem({
+  view,
   collapsed,
   tracks,
   active,
@@ -106,14 +123,16 @@ export function LikedItem({
   });
   return (
     <LibraryRow
+      view={view}
       collapsed={collapsed}
       title="Liked Songs"
-      subtitle={`Playlist · ${songs(tracks.length)}`}
+      kind="Playlist"
+      count={tracks.length}
       pinned
       active={active}
       playing={playing}
       dropping={drop.over}
-      cover={<LikedSongsCover className="w-12 h-12" radius="6px" />}
+      cover={<LikedSongsCover className={COVER_FILL} radius="0px" />}
       onClick={onOpen}
       onContextMenu={(e) => e.preventDefault()}
       dropAttrs={drop.attrs}
@@ -121,11 +140,24 @@ export function LikedItem({
   );
 }
 
-export function ArtistItem({ artist, active, onClick }: { artist: SidebarArtist; active: boolean; onClick: () => void }) {
+export function ArtistItem({
+  view,
+  artist,
+  active,
+  onClick,
+}: {
+  view: LibraryView;
+  artist: SidebarArtist;
+  active: boolean;
+  onClick: () => void;
+}) {
   return (
     <LibraryRow
+      view={view}
       title={artist.name}
-      subtitle={`Artist · ${songs(artist.trackCount)}`}
+      kind="Artist"
+      count={artist.trackCount}
+      round
       active={active}
       onClick={onClick}
       cover={
@@ -135,10 +167,10 @@ export function ArtistItem({ artist, active, onClick }: { artist: SidebarArtist;
             alt=""
             loading="lazy"
             draggable={false}
-            className="block w-12 h-12 rounded-full object-cover"
+            className={cn(COVER_FILL, "object-cover")}
           />
         ) : (
-          <MusicMissingCover round className="w-12 h-12" />
+          <MusicMissingCover round className={COVER_FILL} />
         )
       }
     />

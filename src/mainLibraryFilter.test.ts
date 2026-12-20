@@ -59,12 +59,8 @@ describe("filterMainLibraryEntries", () => {
     playlist("Songs", [media("/lib/Playlists/Songs/1.mp3") as MediaFile]),
   ];
 
-  it("passes through everything when hideAudio is false", () => {
-    expect(filterMainLibraryEntries(rows, false)).toHaveLength(3);
-  });
-
-  it("removes audio-only rows when hideAudio is true", () => {
-    const out = filterMainLibraryEntries(rows, true);
+  it("removes audio-only rows", () => {
+    const out = filterMainLibraryEntries(rows);
     expect(out).toHaveLength(1);
     expect(out[0].kind === "media" && out[0].path).toContain("video.mp4");
   });

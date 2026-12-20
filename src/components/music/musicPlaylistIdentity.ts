@@ -4,6 +4,7 @@ import {
   type VirtualPlaylistItem,
   type VirtualPlaylistRecord,
 } from "@/virtualPlaylists";
+import { pathKey as filePathKey } from "@/lib/pathKey";
 
 export type IdentityKeyFn = (file: MediaFile) => string;
 
@@ -11,7 +12,7 @@ export type IdentityKeyFn = (file: MediaFile) => string;
 export type RelocatableFn = (path: string) => boolean;
 
 function pathKey(path: string): string {
-  return path.replace(/\//g, "\\").toLowerCase();
+  return filePathKey(path);
 }
 
 /** A bare title (no source id, url, or artist) collides across albums, so it never re-points. */

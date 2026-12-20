@@ -8,7 +8,7 @@ const ICON_W_PX = 28;
 const SLIDER_W_PX = 52;
 const SLIDER_GAP_PX = 4;
 /** Reserved in grid col 1 so scaleX slider never overlaps prev-track column. */
-export const ISLAND_VOLUME_SLOT_W_PX = ICON_W_PX + SLIDER_GAP_PX + SLIDER_W_PX;
+const ISLAND_VOLUME_SLOT_W_PX = ICON_W_PX + SLIDER_GAP_PX + SLIDER_W_PX;
 
 type Props = {
   volume: number;

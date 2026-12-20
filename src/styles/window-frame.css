@@ -1,0 +1,28 @@
+/* Dialogs and the window controls portal to body, outside the shell's clip; without this their
+   full-window backdrops paint over the transparent corners and the window turns square. */
+html[data-rf-window-rounded="1"] body {
+  clip-path: inset(0 round var(--rf-window-outer-radius));
+}
+
+html[data-rf-window-rounded="1"] #rf-boot {
+  border-radius: var(--rf-window-outer-radius);
+  clip-path: inset(0 round var(--rf-window-outer-radius));
+  overflow: hidden;
+}
+
+/* Mode switches swap this color; it eases with the outgoing shell (navShellFadeTransition) so the window never snaps. */
+.rf-main-window-shell {
+  transition: background-color 180ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.rf-main-window-shell--rounded {
+  border-radius: var(--rf-window-outer-radius);
+  clip-path: inset(0 round var(--rf-window-outer-radius));
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.rf-main-window-shell--maximized {
+  border-radius: 0;
+  clip-path: none;
+}

@@ -43,6 +43,8 @@ const THUMB_ID_NEXT: u32 = 4;
 static THUMBBAR: OnceLock<Mutex<ThumbbarInner>> = OnceLock::new();
 static TASKBAR_BUTTON_CREATED_MSG: AtomicU32 = AtomicU32::new(0);
 static COM_INIT: AtomicBool = AtomicBool::new(false);
+/// A TaskbarButtonCreated that arrived while a sync held the lock; replayed once it is free.
+static READD_PENDING: AtomicBool = AtomicBool::new(false);
 
 struct ThumbbarInner {
     app: AppHandle,
@@ -288,7 +290,12 @@ pub fn sync_taskbar_transport(
     };
     let lock = THUMBBAR.get().ok_or("taskbar thumbbar not initialized")?;
     let mut inner = lock.lock().map_err(|_| "taskbar thumbbar lock poisoned")?;
-    inner.update_buttons(&args)
+    let result = inner.update_buttons(&args);
+    if READD_PENDING.swap(false, Ordering::AcqRel) && inner.hwnd != 0 {
+        let hwnd = inner.hwnd_handle();
+        inner.on_taskbar_button_created(hwnd);
+    }
+    result
 }
 
 pub fn attach_to_main(app: &tauri::App) {
@@ -353,9 +360,9 @@ fn try_attach_subclass(main: &WebviewWindow) {
         Mutex::new(ThumbbarInner::new(main.app_handle().clone()))
     });
 
-    let mut inner = match lock.lock() {
-        Ok(g) => g,
-        Err(_) => return,
+    // Window events can fire while update_buttons holds the lock (see thumbbar_subclass_proc).
+    let Ok(mut inner) = lock.try_lock() else {
+        return;
     };
 
     inner.register_taskbar_message();
@@ -398,7 +405,7 @@ fn emit_taskbar_ready_if_registered() {
     let Some(lock) = THUMBBAR.get() else {
         return;
     };
-    if let Ok(inner) = lock.lock() {
+    if let Ok(inner) = lock.try_lock() {
         if inner.session_added {
             inner.emit_taskbar_ready();
         }
@@ -424,21 +431,22 @@ unsafe extern "system" fn thumbbar_subclass_proc(
     _uidsubclass: usize,
     _dwrefdata: usize,
 ) -> LRESULT {
+    // The COM calls below pump messages on this same thread while the lock is held, so every
+    // lock taken from here or from a window event must be try_lock; a blocking lock would wait
+    // on itself and freeze the window.
     let created_msg = TASKBAR_BUTTON_CREATED_MSG.load(Ordering::Acquire);
     if created_msg != 0 && msg == created_msg {
-        if let Some(lock) = THUMBBAR.get() {
-            if let Ok(mut inner) = lock.lock() {
-                inner.on_taskbar_button_created(hwnd);
-            }
+        match THUMBBAR.get().map(|lock| lock.try_lock()) {
+            Some(Ok(mut inner)) => inner.on_taskbar_button_created(hwnd),
+            Some(Err(_)) => READD_PENDING.store(true, Ordering::Release),
+            None => {}
         }
     }
 
     if msg == WM_COMMAND {
         if let Some(action) = thumbbar_action_for_command(wparam) {
-            if let Some(lock) = THUMBBAR.get() {
-                if let Ok(inner) = lock.lock() {
-                    inner.emit_transport(action);
-                }
+            if let Some(Ok(inner)) = THUMBBAR.get().map(|lock| lock.try_lock()) {
+                inner.emit_transport(action);
             }
             return LRESULT(0);
         }

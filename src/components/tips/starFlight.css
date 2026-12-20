@@ -1,0 +1,30 @@
+.rf-star-flight {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 351;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.rf-star-mark path {
+  fill: var(--accent);
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+[data-music-mode="true"] .rf-star-mark path {
+  fill: #fff;
+  stroke: #fff;
+}
+
+.rf-star-dock {
+  display: flex;
+  transition: opacity 120ms ease-out;
+}
+
+.rf-star-dock[data-flying] {
+  opacity: 0;
+}

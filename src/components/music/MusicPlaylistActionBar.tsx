@@ -22,20 +22,15 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import {
-  MUSIC_MENU_ICON_SIZE,
-  MUSIC_MENU_TONES,
-  MUSIC_MENU_WIDTH,
-  MusicFloatingMenu,
-  MusicMenuRow,
-  MusicMenuSection,
-} from "./musicMenuUi";
+import { MusicFloatingMenu, MusicMenuRow, MusicMenuSection, menuAnchorPoint } from "./musicMenuUi";
+import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "./musicMenuTokens";
 import {
   PLAYLIST_SORT_LABELS,
   type PlaylistSortKey,
   type PlaylistViewPrefs,
 } from "./musicPlaylistSort";
-import { MUSIC_SOURCE_ICON_BTN, MusicSourcePlayControls } from "./MusicSourcePlayControls";
+import { MusicSourcePlayControls } from "./MusicSourcePlayControls";
+import { MUSIC_SOURCE_ICON_BTN } from "./musicSourceIconBtn";
 
 type Props = {
   title: string;
@@ -69,11 +64,6 @@ const SORT_ICONS: Record<PlaylistSortKey, LucideIcon> = {
 };
 
 const MARK_FADE = { duration: 0.16, ease: "easeOut" } as const;
-
-function anchorBelow(el: HTMLElement, align: "left" | "right"): Anchor {
-  const r = el.getBoundingClientRect();
-  return { x: align === "left" ? r.left : r.right - MUSIC_MENU_WIDTH, y: r.bottom + 6 };
-}
 
 const ICON_BTN = MUSIC_SOURCE_ICON_BTN;
 
@@ -128,7 +118,7 @@ export function MusicPlaylistActionBar({
         trailing={(
           <button
             type="button"
-            onClick={(e) => setMoreAt(moreAt ? null : anchorBelow(e.currentTarget, "left"))}
+            onClick={(e) => setMoreAt(moreAt ? null : menuAnchorPoint(e.currentTarget, "start"))}
             className={cn(ICON_BTN, "rf-music-tooltip-anchor", moreAt && "text-white")}
             aria-label={`More options for ${title}`}
             data-tooltip={moreAt ? undefined : `More options for ${title}`}
@@ -205,7 +195,7 @@ export function MusicPlaylistActionBar({
           </div>
           <button
             type="button"
-            onClick={(e) => setSortAt(sortAt ? null : anchorBelow(e.currentTarget, "right"))}
+            onClick={(e) => setSortAt(sortAt ? null : menuAnchorPoint(e.currentTarget, "end"))}
             className={cn(
               "rf-music-press-soft flex items-center gap-2 h-8 px-2 rounded-full text-sm text-white/70 hover:text-white",
               sortAt && "text-white",

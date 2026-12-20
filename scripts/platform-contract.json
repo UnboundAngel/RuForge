@@ -1,0 +1,194 @@
+{
+  "about": "Linux platform contract. Every command in lib.rs invoke_handler (and games/mod.rs) is listed once. platforms: both | windows | linux | hidden-on-linux; anything but both needs a reason. Checked by scripts/platform-contract-check.mjs.",
+  "commands": {
+    "windows-only": {
+      "platforms": "windows",
+      "reason": "Taskbar thumbnail buttons and the Windows Sound settings deep link have no Linux equivalent; callers ignore the failure",
+      "names": ["sync_taskbar_transport", "open_windows_sound_settings"]
+    },
+    "agent-app": {
+      "platforms": "hidden-on-linux",
+      "reason": "Debug builds only. scripts/dev/agent-app.mjs parks a hidden second copy with Win32 window calls; on Linux agents use scripts/dev/linux-smoke.mjs, status reports unavailable and the Debugging row hides",
+      "names": ["agent_app_status", "agent_app_run"]
+    },
+    "linux-only": {
+      "platforms": "linux",
+      "reason": "media_server_info serves media over loopback because WebKitGTK cannot use the asset scheme (null elsewhere); install_codec_pack installs the gst-libav system package",
+      "names": ["media_server_info", "install_codec_pack", "install_codec_pack_in_terminal"]
+    },
+    "core": {
+      "platforms": "both",
+      "names": [
+        "system_center_drives",
+        "capture_main_window_dev", "dev_captures_folder_path", "list_dev_captures", "read_dev_capture_png",
+        "write_dev_capture_png", "dev_capture_thumb", "trash_dev_captures", "restore_dev_captures", "start_dev_capture_file_drag",
+        "start_library_file_drag", "prepare_drag_card", "drag_card", "drag_card_painted", "warm_drag_card",
+        "sync_debug_log_categories", "dev_console_write", "is_store_install", "open_store_page", "open_discord_invite", "store_autostart", "tray_front_debug",
+        "tray_host_available", "island_overlay_supported", "is_linux_host", "desktop_session_is_wayland",
+        "get_video_info", "get_playlist_row_sizes", "stream_playlist_preview", "cancel_playlist_preview",
+        "get_music_browse_info", "get_playlist_items_page", "resolve_music_preview_stream",
+        "music_preview_local_hook", "local_media_youtube_extras", "get_youtube_feed_page",
+        "resolve_video_preview_stream", "get_channel_avatar", "get_channel_profile", "get_video_stats",
+        "get_channel_videos", "get_youtube_history",
+        "get_watchlist", "playlist_watch_sync", "follow_channel", "unfollow_channel", "set_channel_auto_download",
+        "mark_watchlist_seen", "mark_all_watchlist_seen", "mark_watchlist_auto_queued", "resolve_watchlist_channel",
+        "set_watchlist_check_interval", "refresh_watchlist_now", "take_watchlist_events",
+        "private_mailbox_put", "private_mailbox_get", "private_mailbox_push", "private_mailbox_take",
+        "expand_drop", "take_pending_playlist_import",
+        "start_download_job", "pause_download_job", "stop_all_active_download_jobs", "media_engine_get_job",
+        "media_engine_cancel_job", "media_engine_runtime_status", "media_engine_list_jobs",
+        "scan_dir_for_neighbors", "regroup_playlist_downloads",
+        "get_library_snapshot", "get_library_priority", "library_priority_add", "library_get_config",
+        "library_set_config", "library_reindex",
+        "ensure_sponsorblock_segments", "ensure_music_meta", "read_music_meta", "ensure_lyrics", "lookup_lyrics",
+        "read_lyrics", "backfill_lyrics", "backfill_music_meta", "get_artist_info", "read_artist_meta_sidecar",
+        "ensure_artist_meta_sidecar", "music_artist_about",
+        "kickoff_playlist_download_sidecar", "read_playlist_download_sidecar", "find_playlist_sidecar_by_list_url",
+        "read_disk_playlist_user_meta", "write_disk_playlist_user_meta", "read_playlist_seen_file",
+        "write_playlist_seen_file", "read_playlist_pending_joins", "write_playlist_pending_joins",
+        "update_playlist_download_sidecar_metadata", "update_playlist_download_sidecar_track",
+        "open_mini_player", "open_music_mini_player", "get_embedded_explorer_webview_url",
+        "update_tray_config", "extract_frames", "list_scrub_sprite_paths", "ensure_poster_if_missing",
+        "delete_media", "delete_media_batch", "get_storage_stats", "get_disk_space", "clear_ruforge_cache",
+        "system_center_info", "system_center_storage", "system_center_storage_cached",
+        "system_center_settings_backups", "system_center_restore_settings", "system_center_open_folder",
+        "eval_in_webview", "embedded_explorer_webview_label", "ensure_embedded_explorer_bounds",
+        "set_embedded_explorer_visible", "get_hardware_acceleration_pref", "set_hardware_acceleration_pref",
+        "get_show_debugging_settings_pref", "set_show_debugging_settings_pref",
+        "set_candidate_app_icon", "candidate_app_icon_png",
+        "get_hardware_acceleration_browser_args", "probe_local_media_ffprobe",
+        "get_loudness_profile", "loudness_library_status", "loudness_measure_library", "loudness_stop",
+        "loudness_set_auto", "open_external_url", "open_in_file_manager", "get_subtitle_tracks",
+        "read_local_subtitle_vtt", "read_video_comments_sidecar", "ensure_video_comments_sidecar",
+        "get_ytdlp_update_status", "download_ytdlp_update", "get_deno_status", "download_deno",
+        "install_tools", "get_tools_status",
+        "show_island_overlay", "snap_bounds_update", "snap_bounds_detach", "hide_island_overlay",
+        "app_is_foreground", "sync_island_overlay_bounds", "island_overlay_ready", "island_cursor_position",
+        "island_follow_active_monitor", "set_island_click_through", "set_island_expanded",
+        "export_media_bundle", "cancel_export_bundle", "get_removable_drives", "export_dest_dir_available",
+        "migrate_library_layout", "list_recently_deleted", "restore_recently_deleted",
+        "remove_recently_deleted_entry",
+        "read_music_playlists_file", "write_music_playlists_file", "read_settings_file", "write_settings_file",
+        "read_download_queue_file", "write_download_queue_file", "read_playlist_progress_file",
+        "write_playlist_progress_file", "read_library_tags_file", "write_library_tags_file",
+        "library_info_descriptions", "library_info_meta", "read_playlist_text_file", "write_playlist_text_file",
+        "playlist_paths_relocatable",
+        "music_listen_begin", "music_listen_transfer", "music_listen_accumulate", "music_listen_end",
+        "music_listen_get_snapshot", "music_listen_get_integrity", "music_listen_rebuild_snapshot",
+        "music_listen_import_legacy", "music_listen_clear",
+        "activity_record", "activity_bump_counters", "activity_query", "activity_export", "activity_clear",
+        "activity_watch_begin", "activity_watch_accumulate", "activity_watch_sponsor_skip",
+        "activity_watch_transfer", "activity_watch_end", "activity_backfill_report",
+        "stats_summary", "stats_top", "stats_calendar", "stats_clock", "stats_streaks", "stats_bests",
+        "stats_item", "stats_milestones", "stats_take_milestone_notes", "stats_grant_starter",
+        "scheduled_status", "scheduled_invoke",
+        "announcements_get", "announcements_ingest_debug", "announcements_poll_tally", "announcements_poll_vote",
+        "peek_reactions", "peek_react",
+        "companion_start", "companion_stop", "companion_status", "companion_qr_payload", "companion_sessions",
+        "companion_revoke_all",
+        "discord_rpc_set_enabled", "discord_rpc_set_activity", "discord_rpc_clear_activity", "discord_rpc_status",
+        "media_controls_sync"
+      ]
+    },
+    "games": {
+      "platforms": "both",
+      "optional": true,
+      "names": [
+        "game_video_search", "game_detect_configure", "game_detect_list_windows", "game_install_resolve",
+        "game_installed_list", "game_installed_icon", "game_installed_adopt", "game_icon_save", "game_icon_delete",
+        "game_icons_get", "game_art_get", "game_search", "game_details", "game_details_xbox", "steam_assets_get",
+        "game_icons_repair", "guides_index", "guides_game", "guides_submit", "guides_site_preview",
+        "guides_site_icon", "glance_open", "glance_place", "glance_holes", "glance_reload", "glance_find",
+        "glance_find_stop", "glance_close", "glance_popout_page_open", "glance_popout_page_place",
+        "glance_popout_page_close", "glance_popout_open", "glance_popout_session", "glance_popout_update_pin",
+        "glance_popout_close", "glance_popout_is_open", "glance_popout_set_opacity", "glance_popout_set_ghosted",
+        "glance_popout_is_ghosted", "glance_popout_unghost", "game_overlay_set_enabled", "game_overlay_fg_state",
+        "game_overlay_is_exclusive_fullscreen", "game_overlay_is_open", "game_overlay_session", "game_overlay_open",
+        "game_overlay_close", "game_overlay_toggle", "game_overlay_set_arrange", "game_overlay_raise_arrange",
+        "glance_adblock_status", "glance_adblock_install", "glance_adblock_remove", "open_layout_editor",
+        "layout_editor_session", "layout_editor_finish", "layout_editor_active", "games_rank_stats"
+      ]
+    }
+  },
+  "features": {
+    "settings-general": { "platforms": "both" },
+    "settings-appearance": { "platforms": "both" },
+    "settings-playback": { "platforms": "both" },
+    "settings-shortcuts": { "platforms": "both" },
+    "settings-advanced": { "platforms": "both" },
+    "settings-downloads": { "platforms": "both" },
+    "settings-replay-welcome": { "platforms": "both" },
+    "settings-show-tips-again": { "platforms": "both" },
+    "library-empty-state-teaching": { "platforms": "both" },
+    "downloader-tools-offer": { "platforms": "both" },
+    "settings-downloads-linux-tools": {
+      "platforms": "linux",
+      "reason": "LinuxToolsSection installs the gst-libav codec pack; the backend reports none elsewhere and the group hides"
+    },
+    "settings-debugging-agent-app": {
+      "platforms": "hidden-on-linux",
+      "reason": "Dev builds only; AgentAppSection hides through isLinuxPlatform() because the hidden agent copy is Windows-only"
+    },
+    "taskbar-thumbbar": {
+      "platforms": "windows",
+      "reason": "Thumbnail toolbar buttons are a Windows taskbar API; Linux uses MPRIS through media_controls_sync"
+    },
+    "mini-player-sound-settings-link": {
+      "platforms": "windows",
+      "reason": "Opens the Windows Sound settings page via ms-settings"
+    },
+    "games-overlay-and-glance": {
+      "platforms": "windows",
+      "reason": "In-game overlay, Glance click-through region and foreground hooks are Win32; Linux builds stubs. On Linux the overlay rows, glance shortcut rows, the Shortcuts > Games group, guide pin button and glance menu rows are hidden, guides always open in the browser, and the overlay and pinned glance hooks never register or poll. Detection, install and the rest of the Games UI work on Linux"
+    },
+    "glance-adblock": {
+      "platforms": "windows",
+      "reason": "GlanceAdblockSettingsSection renders only when isWindowsPlatform(); the uBlock Origin Lite extension loads into the WebView2 glance only"
+    },
+    "settings-hardware-acceleration": {
+      "platforms": "windows",
+      "reason": "AdvancedTab shows the Performance section only on Windows; the toggle feeds WebView2 browser args and WebKitGTK has no equivalent"
+    },
+    "launch-at-startup-default": {
+      "platforms": "both",
+      "reason": "Defaults on for Windows and off on Linux, where it would write ~/.config/autostart on first run without the user asking"
+    },
+    "wayland-shortcut-note": {
+      "platforms": "linux",
+      "reason": "On a Wayland session the ghost mode shortcut rows say system-wide keys only work while a RuForge window is focused (desktop_session_is_wayland)"
+    },
+    "audio-download-format-default": {
+      "platforms": "both",
+      "reason": "New installs default to opus on Linux, which WebKitGTK plays without the codec pack, and m4a elsewhere"
+    },
+    "removable-drives": {
+      "platforms": "both",
+      "reason": "Linux reads /proc/mounts"
+    },
+    "island-overlay": {
+      "platforms": "both",
+      "reason": "Linux: X11 with a compositor; hidden on Wayland, gated by island_overlay_supported"
+    },
+    "audio-output-picker": {
+      "platforms": "both",
+      "reason": "The island output picker hides itself when HTMLMediaElement.setSinkId is missing, which WebKitGTK lacks"
+    },
+    "download-format": {
+      "platforms": "both",
+      "reason": "Linux asks yt-dlp for VP9 + Opus first because WebKitGTK lacks H.264/AAC without gst-libav"
+    },
+    "downloader-linux-cookie-browsers": {
+      "platforms": "linux",
+      "reason": "Chrome, Chromium, Brave, Edge, Vivaldi, Opera and LibreWolf cookie sources (native, Flatpak, Snap via commands/downloader/linux_browsers.rs). Windows yt-dlp cannot decrypt Chromium app-bound cookies (yt-dlp#10927), so the strip hides them and saved Edge/Brave move to Internal"
+    },
+    "first-run-welcome": {
+      "platforms": "both",
+      "reason": "The codec pack side quest shows only on Linux, where get_tools_status reports a codec pack; Windows shows the tools quest alone"
+    },
+    "debugging-tool-install-preview": {
+      "platforms": "both",
+      "reason": "Frontend only: fakes the My RuForge > Health install rows on a timer, no command or download"
+    }
+  },
+  "windowsItems": {}
+}

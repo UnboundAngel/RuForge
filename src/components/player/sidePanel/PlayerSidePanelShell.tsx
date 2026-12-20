@@ -1,3 +1,4 @@
+import { SIDE_PANEL_WIDTH } from "./sidePanelWidth";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   animate,
@@ -7,8 +8,6 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
-
-export const SIDE_PANEL_WIDTH = 420;
 
 type PlayerSidePanelShellProps = {
   isOpen: boolean;

@@ -1,8 +1,9 @@
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use tauri::AppHandle;
 
+use super::extract::{self, Job};
 use super::fetch::{self, Reporter};
 use super::manifest::{self, FfmpegEntry};
 use super::paths::{bin_dir, resolve, Tool};
@@ -55,7 +56,7 @@ async fn run(app: &AppHandle) -> Result<(), String> {
         return Ok(());
     }
 
-    let entry = if need_ffmpeg { Some(manifest::load().await.ffmpeg) } else { None };
+    let entry = if need_ffmpeg { Some(manifest::load().await?.ffmpeg) } else { None };
     let total = entry.as_ref().map_or(0, |e| e.size) + if need_ytdlp { ytdlp::ESTIMATED_BYTES } else { 0 };
     let mut reporter = Reporter::new(app, total);
 
@@ -81,7 +82,7 @@ async fn install_ffmpeg(
     want_ffprobe: bool,
     reporter: &mut Reporter,
 ) -> Result<(), String> {
-    let archive = dir.join("ffmpeg-archive.zip.part");
+    let archive = dir.join(entry.archive.part_name());
     let _ = std::fs::remove_file(&archive);
     let result = download_and_extract(app, dir, &archive, entry, want_ffmpeg, want_ffprobe, reporter).await;
     let _ = std::fs::remove_file(&archive);
@@ -106,9 +107,10 @@ async fn download_and_extract(
     if digest != entry.sha256 {
         return Err(ERR_INTEGRITY.to_string());
     }
-    reporter.emit("extracting", Some("ffmpeg"), 0, 0, true);
+    // The bytes stay counted while it unpacks: base only moves at step_done, so 0 here dropped the bar to 0%.
+    reporter.emit("extracting", Some("ffmpeg"), received, received, true);
 
-    let mut jobs: Vec<(String, PathBuf)> = Vec::new();
+    let mut jobs: Vec<Job> = Vec::new();
     if want_ffmpeg {
         jobs.push((entry.ffmpeg_path.clone(), dir.join(Tool::Ffmpeg.data_file_name())));
     }
@@ -116,33 +118,8 @@ async fn download_and_extract(
         jobs.push((entry.ffprobe_path.clone(), dir.join(Tool::Ffprobe.data_file_name())));
     }
     let archive = archive.to_path_buf();
-    tokio::task::spawn_blocking(move || extract(&archive, &jobs))
+    let kind = entry.archive;
+    tokio::task::spawn_blocking(move || extract::extract(kind, &archive, &jobs))
         .await
         .map_err(|e| e.to_string())?
-}
-
-/// Writes each wanted entry to `<dest>.part`, then renames, so a crash never leaves a truncated exe.
-fn extract(archive: &Path, jobs: &[(String, PathBuf)]) -> Result<(), String> {
-    let mut zip = zip::ZipArchive::new(std::fs::File::open(archive).map_err(|e| e.to_string())?)
-        .map_err(|e| format!("Downloaded archive is unreadable: {e}"))?;
-    for (inner, dest) in jobs {
-        let part = dest.with_extension("exe.part");
-        let written = (|| -> Result<(), String> {
-            let mut src = zip
-                .by_name(inner)
-                .map_err(|e| format!("Downloaded archive is missing a file: {e}"))?;
-            let mut out = std::fs::File::create(&part).map_err(|e| e.to_string())?;
-            std::io::copy(&mut src, &mut out).map_err(|e| e.to_string())?;
-            drop(out);
-            if dest.exists() {
-                std::fs::remove_file(dest).map_err(|e| e.to_string())?;
-            }
-            std::fs::rename(&part, dest).map_err(|e| e.to_string())
-        })();
-        if written.is_err() {
-            let _ = std::fs::remove_file(&part);
-        }
-        written?;
-    }
-    Ok(())
 }

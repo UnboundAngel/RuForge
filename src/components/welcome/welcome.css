@@ -1,0 +1,606 @@
+/* First-run welcome: a pen writes "welcome", then keeps writing the path between three quests. */
+.rf-welcome {
+  --rf-welcome-strong: #f5f5f4;
+  --rf-welcome-text: #d6d3d1;
+  --rf-welcome-muted: #a8a29e;
+  --rf-welcome-faint: #78716c;
+  --rf-welcome-s0: #0e0e0e;
+  --rf-welcome-s2: #1c1c1c;
+  --rf-welcome-s3: #262626;
+  --rf-welcome-s4: #333333;
+  --rf-welcome-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --rf-welcome-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--rf-welcome-s0);
+  /* Its own layer for its whole life: without it the app under the welcome is never painted, so the
+     exit slide uncovered a blank window and the app popped in a few frames after. */
+  will-change: transform;
+  color: var(--rf-welcome-strong);
+}
+
+/* The wallpaper is baked blurred, so nothing blurs live; the veil keeps it a mood under charcoal. */
+.rf-welcome-wall {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rf-welcome-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 50% 40%, rgb(14 14 14 / 0.38), rgb(14 14 14 / 0.74));
+}
+
+.rf-welcome-head {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: var(--rf-titlebar-h);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding-left: 20px;
+}
+.rf-welcome-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 16px var(--font-display);
+}
+.rf-welcome-brand img {
+  width: 26px;
+  height: 26px;
+}
+.rf-welcome-caps {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.rf-welcome-caps i {
+  width: 22px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.24);
+  transition: background-color 300ms var(--rf-welcome-ease);
+}
+.rf-welcome-caps i[data-state="on"] {
+  background: var(--rf-welcome-strong);
+}
+.rf-welcome-caps i[data-state="done"] {
+  background: var(--accent);
+}
+
+/* The 1280 x 800 drawing, fitted to the window. The svg scales by its viewBox; the html layers by zoom,
+   so text is laid out at its real size instead of being scaled as a picture. */
+.rf-welcome-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+}
+.rf-welcome-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 800px;
+  pointer-events: none;
+}
+
+/* Soft dark pools that lift the word, the map and the open quest off the wallpaper. */
+.rf-welcome-shade {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.28) 55%, transparent);
+}
+.rf-welcome-shade--quest {
+  width: 720px;
+  height: 460px;
+  opacity: 0;
+  will-change: opacity;
+  transition: opacity 500ms var(--rf-welcome-ease);
+}
+.rf-welcome-shade--quest[data-on] {
+  opacity: 1;
+}
+
+.rf-welcome-ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.rf-welcome-map {
+  fill: none;
+  stroke: rgb(245 245 244 / 0.42);
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0 9;
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+.rf-welcome-map[data-shown] {
+  opacity: 1;
+}
+.rf-welcome-stroke {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 500ms var(--rf-welcome-ease);
+}
+.rf-welcome-stroke--word {
+  stroke-width: 2.1;
+}
+.rf-welcome-nib {
+  fill: var(--accent);
+  transition: fill 500ms var(--rf-welcome-ease);
+}
+.rf-welcome-nib-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  opacity: 0.35;
+}
+.rf-welcome-ink[data-busy] .rf-welcome-nib-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rf-welcome-busy 1.2s ease-in-out infinite;
+}
+@keyframes rf-welcome-busy {
+  50% {
+    transform: scale(1.7);
+    opacity: 0.1;
+  }
+}
+.rf-welcome-carry {
+  font: 600 max(14px, calc(14px / var(--rf-s, 1))) Inter, system-ui, sans-serif;
+  fill: var(--rf-welcome-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Quest stops on the path */
+.rf-welcome-stop {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+/* A filled disc inside a thin ring, with a gap of page between them that also cuts the path short of the disc. */
+.rf-welcome-dot {
+  position: absolute;
+  left: -16px;
+  top: -16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--rf-welcome-s3);
+  box-shadow:
+    0 0 0 4px var(--rf-welcome-s0),
+    0 0 0 5.5px rgb(245 245 244 / 0.3);
+  color: var(--rf-welcome-text);
+  font: 700 14px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  transform: scale(0);
+  transition:
+    transform 420ms var(--rf-welcome-spring) var(--rf-welcome-delay),
+    background-color 300ms var(--rf-welcome-ease),
+    box-shadow 300ms var(--rf-welcome-ease),
+    color 300ms var(--rf-welcome-ease);
+}
+.rf-welcome-stop[data-seen] .rf-welcome-dot {
+  transform: none;
+}
+.rf-welcome-stop[data-state="on"] .rf-welcome-dot {
+  background: var(--accent);
+  box-shadow:
+    0 0 0 4px var(--rf-welcome-s0),
+    0 0 0 5.5px var(--accent);
+  color: var(--rf-on-accent);
+}
+.rf-welcome-stop[data-state="done"] .rf-welcome-dot {
+  background: var(--accent);
+  box-shadow:
+    0 0 0 4px var(--rf-welcome-s0),
+    0 0 0 5.5px transparent;
+  color: var(--rf-on-accent);
+}
+/* TEST: a squiggly ring. Faint like the dotted path until the pen arrives, then the ink sweeps
+   around it from where the line comes in. Delete this block to go back to the plain ring. */
+@property --rf-ring {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.rf-welcome-dot,
+.rf-welcome-stop[data-state] .rf-welcome-dot {
+  box-shadow: 0 0 0 3px var(--rf-welcome-s0);
+  --rf-squiggle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Cpath d='M4.5 25Q3.2 20 6.5 16.1Q10.5 13.4 12.2 9Q15.3 4.8 20.4 5Q25 6.4 29.6 5Q34.7 4.8 37.8 9Q39.5 13.4 43.5 16.1Q46.8 20 45.5 25Q43.1 29.1 43.5 33.9Q42.5 39 37.8 41Q33.1 41.8 29.6 45Q25 47.4 20.4 45Q16.9 41.8 12.2 41Q7.5 39 6.5 33.9Q6.9 29.1 4.5 25' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+.rf-welcome-dot::before,
+.rf-welcome-dot::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  mask: var(--rf-squiggle);
+  background: rgb(245 245 244 / 0.3);
+}
+.rf-welcome-dot::after {
+  background: var(--accent);
+  mask: var(--rf-squiggle), conic-gradient(from 270deg, #000 var(--rf-ring), transparent 0);
+  mask-composite: intersect;
+  transition: --rf-ring 700ms var(--rf-welcome-ease);
+}
+.rf-welcome-stop[data-state] .rf-welcome-dot::after {
+  --rf-ring: 360deg;
+}
+/* Cabinet Grotesk's line box sits the digits low; trimming to cap height centres them on the disc. */
+.rf-welcome-dot b {
+  display: block;
+  text-box: trim-both cap alphabetic;
+}
+.rf-welcome-check {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  transition: stroke-dashoffset 380ms var(--rf-welcome-ease) 120ms;
+}
+.rf-welcome-stop[data-state="done"] .rf-welcome-check {
+  stroke-dashoffset: 0;
+}
+/* The number and the check share the dot; the check draws itself in as the number hides. */
+.rf-welcome-dot > * {
+  grid-area: 1 / 1;
+}
+.rf-welcome-stop[data-state="done"] .rf-welcome-dot b {
+  visibility: hidden;
+}
+.rf-welcome-name {
+  position: absolute;
+  left: 0;
+  top: -52px;
+  translate: -50% 0;
+  white-space: nowrap;
+  font: 600 max(14px, calc(14px / var(--rf-s, 1))) Inter, system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rf-welcome-muted);
+  opacity: 0;
+  transform: translateY(6px);
+  will-change: transform, opacity;
+  transition:
+    opacity 300ms var(--rf-welcome-ease) var(--rf-welcome-delay),
+    transform 400ms var(--rf-welcome-ease) var(--rf-welcome-delay),
+    color 300ms var(--rf-welcome-ease);
+}
+.rf-welcome-stop[data-seen] .rf-welcome-name {
+  opacity: 1;
+  transform: none;
+}
+.rf-welcome-stop[data-state="on"] .rf-welcome-name {
+  color: var(--rf-welcome-strong);
+}
+/* The first stop's path arrives from above, so its label sits beside it instead of on the line. */
+.rf-welcome-stop[data-beside] .rf-welcome-name {
+  top: -8px;
+  left: -32px;
+  translate: -100% 0;
+}
+
+/* The open quest slides up out of the path's shadow; the padding leaves room for the swatch ring. */
+.rf-welcome-quest {
+  position: absolute;
+  top: var(--rf-qt, 532px);
+  width: 460px;
+  height: 262px;
+  padding: 10px;
+  translate: -10px -10px;
+  overflow: hidden;
+}
+.rf-welcome-quest[data-wide] {
+  width: 560px;
+}
+.rf-welcome-quest[data-i="0"] {
+  left: var(--rf-ql-0, 180px);
+}
+.rf-welcome-quest[data-i="1"] {
+  left: var(--rf-ql-1, 606px);
+}
+.rf-welcome-quest[data-i="2"] {
+  left: var(--rf-ql-2, 662px);
+}
+/* Sliding text keeps one layer for life, so it is drawn the same moving and at rest. */
+.rf-welcome-quest-in {
+  height: 100%;
+  will-change: transform;
+  transform: translateY(calc(100% + 12px));
+  transition: transform 420ms cubic-bezier(0.45, 0, 0.25, 1);
+}
+.rf-welcome-quest[data-state="on"] {
+  pointer-events: auto;
+}
+.rf-welcome-quest[data-state="on"] .rf-welcome-quest-in {
+  transform: none;
+  transition: transform 640ms var(--rf-welcome-ease) 120ms;
+}
+.rf-welcome-quest[data-state="gone"] .rf-welcome-quest-in {
+  transform: translateY(calc(-100% - 12px));
+}
+.rf-welcome-quest h3 {
+  font: 700 24px/1.1 var(--font-display);
+  letter-spacing: -0.015em;
+}
+.rf-welcome-quest p {
+  margin-top: 6px;
+  max-width: 52ch;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--rf-welcome-text);
+}
+/* With no heading, the opening line is the lead: the stop's name on the map already titles the panel. */
+.rf-welcome-quest-in > p:first-child {
+  margin-top: 0;
+  font: 500 17px/1.4 Inter, system-ui, sans-serif;
+  color: var(--rf-welcome-strong);
+  text-wrap: pretty;
+}
+.rf-welcome-quest p[data-tooltip] {
+  cursor: help;
+}
+.rf-welcome-quest p[data-error] {
+  color: rgb(252 165 165 / 0.9);
+}
+.rf-welcome-row {
+  margin-top: 14px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.rf-welcome-btn {
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font: 600 13px Inter, system-ui, sans-serif;
+  white-space: nowrap;
+  transition:
+    transform 150ms var(--rf-welcome-ease),
+    background-color 300ms var(--rf-welcome-ease),
+    color 300ms var(--rf-welcome-ease);
+}
+.rf-welcome-btn:active {
+  transform: scale(0.97);
+}
+.rf-welcome-btn--primary {
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--rf-on-accent);
+}
+.rf-welcome-btn--second {
+  background: var(--rf-welcome-s3);
+  color: var(--rf-welcome-text);
+}
+.rf-welcome-btn--second:hover {
+  background: var(--rf-welcome-s4);
+}
+.rf-welcome-btn--quiet {
+  padding: 0 6px;
+  color: var(--rf-welcome-muted);
+}
+.rf-welcome-btn--quiet:hover {
+  color: var(--rf-welcome-strong);
+}
+.rf-welcome-btn:disabled {
+  background: var(--rf-welcome-s2);
+  color: var(--rf-welcome-muted);
+}
+
+/* A side quest (codec pack, audio only) rides at the end of the action row as a small switch and its name. */
+.rf-welcome-side {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  font: 500 13px Inter, system-ui, sans-serif;
+  color: var(--rf-welcome-muted);
+}
+
+.rf-welcome-swatches {
+  display: flex;
+  gap: 12px;
+}
+.rf-welcome-swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--rf-welcome-c);
+  transition: transform 300ms var(--rf-welcome-spring);
+}
+.rf-welcome-swatch:hover {
+  transform: scale(1.1);
+}
+.rf-welcome-swatch[aria-pressed="true"] {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 3px var(--rf-welcome-s0), 0 0 0 5px var(--rf-welcome-c);
+}
+
+.rf-welcome-link {
+  flex: 1;
+  height: 34px;
+  min-width: 0;
+  border-radius: 12px;
+  background: var(--rf-welcome-s2);
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--rf-welcome-strong);
+  outline: none;
+}
+.rf-welcome-link::placeholder {
+  color: var(--rf-welcome-faint);
+}
+
+/*
+ * The window buttons (three 32px controls plus 8px of edge) draw above the welcome on the right. Skip setup sits just left of
+ * them behind the title bar's own hairline, spaced like the profile chip it stands in for.
+ */
+.rf-welcome-skip-slot {
+  margin-left: auto;
+  margin-right: 104px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+.rf-welcome-skip {
+  padding-right: 10px;
+  font: 600 13px Inter, system-ui, sans-serif;
+  color: var(--rf-welcome-muted);
+  transition: color 150ms var(--rf-welcome-ease);
+}
+.rf-welcome-skip:hover {
+  color: var(--rf-welcome-strong);
+}
+
+/* Stop 3: the first download, the ink and the way out */
+/* The check inks itself across the bottom of the frame, over a scrim so it reads on any thumbnail. */
+.rf-welcome-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 35%, rgb(0 0 0 / 0.65));
+}
+.rf-welcome-flourish {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 40px;
+  height: 35px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rf-welcome-flourish path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.rf-welcome-quest[data-state="on"] .rf-welcome-flourish path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 450ms var(--rf-welcome-ease) 300ms;
+}
+.rf-welcome-first-item {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.rf-welcome-thumb {
+  position: relative;
+  width: 144px;
+  aspect-ratio: 16 / 9;
+  flex: none;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--rf-welcome-s3);
+}
+.rf-welcome-thumb img,
+.rf-welcome-thumb-blank {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rf-welcome-quest h3.rf-welcome-first-title {
+  font-size: 22px;
+  line-height: 1.15;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.rf-welcome-row--routes {
+  gap: 16px;
+  padding-bottom: 12px;
+}
+.rf-welcome-route {
+  position: relative;
+}
+.rf-welcome-underline {
+  position: absolute;
+  left: 0;
+  bottom: -10px;
+  width: 100%;
+  height: 10px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 600ms var(--rf-welcome-ease);
+}
+.rf-welcome-route[data-on] .rf-welcome-underline {
+  stroke-dashoffset: 0;
+}
+
+/* Debugging replay: picks how the faked tools and first video behave. */
+.rf-welcome-demo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 14px Inter, system-ui, sans-serif;
+  color: var(--rf-welcome-muted);
+}
+.rf-welcome-demo span {
+  margin-left: 10px;
+}
+.rf-welcome-demo button {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--rf-welcome-s3);
+  color: var(--rf-welcome-text);
+  font: inherit;
+}
+.rf-welcome-demo button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--rf-on-accent);
+}
+
+/* Reduced motion: panels fade in place, nothing slides, springs or pulses. */
+.rf-welcome[data-reduce] .rf-welcome-quest-in,
+.rf-welcome[data-reduce] .rf-welcome-quest[data-state="on"] .rf-welcome-quest-in,
+.rf-welcome[data-reduce] .rf-welcome-quest[data-state="gone"] .rf-welcome-quest-in {
+  transform: none;
+  opacity: 0;
+  transition: opacity 200ms linear;
+}
+.rf-welcome[data-reduce] .rf-welcome-quest[data-state="on"] .rf-welcome-quest-in {
+  opacity: 1;
+}
+.rf-welcome[data-reduce] .rf-welcome-dot,
+.rf-welcome[data-reduce] .rf-welcome-name,
+.rf-welcome[data-reduce] .rf-welcome-swatch {
+  transform: none;
+  transition: opacity 200ms linear;
+}
+.rf-welcome[data-reduce] .rf-welcome-check,
+.rf-welcome[data-reduce] .rf-welcome-flourish path,
+.rf-welcome[data-reduce] .rf-welcome-underline {
+  transition: none;
+}
+.rf-welcome[data-reduce] .rf-welcome-ink[data-busy] .rf-welcome-nib-ring {
+  animation: none;
+}

@@ -1,5 +1,5 @@
 import { Play } from "lucide-react";
-import { useImageFallback } from "@/components/ui/FallbackImg";
+import { useImageFallback } from "@/components/ui/useImageFallback";
 import type { MediaFile } from "@/types";
 import { musicCollectionDragProps } from "./add-songs/musicCollectionDrag";
 import { MusicMissingCover } from "./MusicMissingCover";

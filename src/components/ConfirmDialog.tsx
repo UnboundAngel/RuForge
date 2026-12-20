@@ -4,6 +4,7 @@ import { localImageSrc, localThumbSrc } from "@/lib/localImageSrc";
 import { Music } from "lucide-react";
 import { Switch } from "./ui/Switch";
 import { OVERLAY_Z_CLASS } from "../lib/overlayZIndex";
+import { claimConfirmHost, type PendingConfirm } from "./confirmApi";
 import {
   MusicModalBtn,
   SettingsModalBtnDanger,
@@ -38,34 +39,6 @@ export type ConfirmDialogOptions = {
   emphasis?: string[];
 };
 
-type PendingConfirm = ConfirmDialogOptions & {
-  resolve: (approved: boolean, optedOut: boolean) => void;
-};
-
-let setPendingHost: ((pending: PendingConfirm) => void) | null = null;
-
-/** Promise resolves `true` on confirm, `false` on cancel or if host is not mounted. */
-export function askConfirm(options: ConfirmDialogOptions): Promise<boolean> {
-  const host = setPendingHost;
-  if (!host) {
-    return Promise.resolve(false);
-  }
-  return new Promise((resolve) => {
-    host({ ...options, resolve });
-  });
-}
-
-/** `askConfirm` plus the state of its "don't ask again" box, which only counts on confirm. */
-export function askConfirmOptOut(
-  options: ConfirmDialogOptions & { optOutLabel: string },
-): Promise<{ approved: boolean; optedOut: boolean }> {
-  const host = setPendingHost;
-  if (!host) return Promise.resolve({ approved: false, optedOut: false });
-  return new Promise((resolve) => {
-    host({ ...options, resolve: (approved, optedOut) => resolve({ approved, optedOut: approved && optedOut }) });
-  });
-}
-
 /** Mount once near the app root (e.g. `App.tsx`). Portaled to `document.body`. */
 export function ConfirmDialogHost() {
   const [pending, setPending] = useState<PendingConfirm | null>(null);
@@ -87,13 +60,9 @@ export function ConfirmDialogHost() {
     setOpen(true);
   }, []);
 
-  setPendingHost = takeIncoming;
-  useEffect(() => {
-    setPendingHost = takeIncoming;
-    return () => {
-      if (setPendingHost === takeIncoming) setPendingHost = null;
-    };
-  }, [takeIncoming]);
+  // Claimed during render too, so an ask fired right after mount is not dropped before the effect runs.
+  claimConfirmHost(takeIncoming);
+  useEffect(() => claimConfirmHost(takeIncoming), [takeIncoming]);
 
   const settle = useCallback((approved: boolean) => {
     if (settledRef.current) return;

@@ -2,6 +2,7 @@ import { useState, useCallback } from "react";
 import { FolderTree } from "lucide-react";
 import { migrateLibraryLayout, remapMigrationLocalStorage, type MigrateResult } from "../lib/migrateLibrary";
 import { useRuforgeStore } from "../store/ruforgeStore";
+import { pathBaseName } from "../lib/pathKey";
 import {
   SettingsModalBtnGhost,
   SettingsModalBtnPrimary,
@@ -115,7 +116,7 @@ export const MigrateLibraryModal = ({ open, onClose, libraryRoot }: Props) => {
       onClose={handleClose}
       disableDismiss={phase === "previewing" || phase === "running"}
       titleId="migrate-library-title"
-      title="Migrate library layout"
+      title="Sort the library into folders"
       icon={FolderTree}
       description="Reorganizes the flat media root into Videos/, Music/, and Playlists/ bucket folders with per-item subfolders."
       footer={footer}
@@ -153,7 +154,7 @@ export const MigrateLibraryModal = ({ open, onClose, libraryRoot }: Props) => {
                     {m.bucket}
                   </span>
                   <span className="min-w-0 truncate text-stone-500" data-tooltip={m.oldMediaPath}>
-                    {m.oldMediaPath.split(/[\\/]/).pop()}
+                    {pathBaseName(m.oldMediaPath)}
                   </span>
                 </div>
               ))}

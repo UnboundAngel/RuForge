@@ -1,11 +1,6 @@
-import { ClipboardCopy, Pencil, Trash2, X } from "lucide-react";
-import {
-  MUSIC_MENU_ICON_SIZE,
-  MUSIC_MENU_TONES,
-  MusicFloatingMenu,
-  MusicMenuRow,
-  MusicMenuSection,
-} from "@/components/music/musicMenuUi";
+import { ClipboardCopy, Expand, Trash2, X } from "lucide-react";
+import { MusicFloatingMenu, MusicMenuRow, MusicMenuSection } from "@/components/music/musicMenuUi";
+import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
 
 export type DevCaptureGridContextMenuState = {
   x: number;
@@ -15,7 +10,9 @@ export type DevCaptureGridContextMenuState = {
 type Props = {
   menu: DevCaptureGridContextMenuState | null;
   selectedCount: number;
-  onAnnotate: () => void;
+  /** The one selected capture is an agent clip: there is no image to copy. */
+  clip: boolean;
+  onOpen: () => void;
   onCopy: () => void;
   onDelete: () => void;
   onClearSelection: () => void;
@@ -25,7 +22,8 @@ type Props = {
 export function DevCaptureGridContextMenu({
   menu,
   selectedCount,
-  onAnnotate,
+  clip,
+  onOpen,
   onCopy,
   onDelete,
   onClearSelection,
@@ -62,16 +60,18 @@ export function DevCaptureGridContextMenu({
         <MusicMenuSection label="Capture" tone={MUSIC_MENU_TONES.playback}>
           <MusicMenuRow
             tone={MUSIC_MENU_TONES.playback}
-            icon={<Pencil size={icon} strokeWidth={2.25} />}
-            label="Annotate"
-            onClick={act(onAnnotate)}
+            icon={<Expand size={icon} strokeWidth={2.25} />}
+            label="Open"
+            onClick={act(onOpen)}
           />
-          <MusicMenuRow
-            tone={MUSIC_MENU_TONES.playback}
-            icon={<ClipboardCopy size={icon} strokeWidth={2.25} />}
-            label="Copy image"
-            onClick={act(onCopy)}
-          />
+          {clip ? null : (
+            <MusicMenuRow
+              tone={MUSIC_MENU_TONES.playback}
+              icon={<ClipboardCopy size={icon} strokeWidth={2.25} />}
+              label="Copy image"
+              onClick={act(onCopy)}
+            />
+          )}
         </MusicMenuSection>
       )}
       <MusicMenuSection label="File" tone={MUSIC_MENU_TONES.file}>
@@ -79,7 +79,7 @@ export function DevCaptureGridContextMenu({
           tone={MUSIC_MENU_TONES.file}
           variant="danger"
           icon={<Trash2 size={icon} strokeWidth={2.25} />}
-          label={multi ? `Delete ${selectedCount} captures` : "Delete"}
+          label={multi ? `Move ${selectedCount} captures to trash` : "Move to trash"}
           onClick={act(onDelete)}
         />
       </MusicMenuSection>

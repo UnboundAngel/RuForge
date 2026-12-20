@@ -2,31 +2,27 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
-import { MUSIC_MENU_EDGE_PAD, MUSIC_MENU_WIDTH, menuAccentStyle } from "./musicMenuPlacement";
+import { cn } from "@/lib/utils";
 import {
-  FLYOUT_ATTR,
-  MusicMenuRow,
-  PANEL_ATTR,
-  panelClass,
-  type MenuTheme,
-  type MusicMenuTone,
-} from "./musicMenuUi";
+  MUSIC_MENU_EDGE_PAD,
+  MUSIC_MENU_WIDTH,
+  menuAccentStyle,
+  placeSideFlyout,
+  snapToDevicePixel,
+} from "./musicMenuPlacement";
+import { MusicMenuRow, type MenuTheme, type MusicMenuTone } from "./musicMenuUi";
+import { FLYOUT_ATTR, PANEL_ATTR, panelClass } from "./musicMenuTokens";
 
-const FLYOUT_GAP = 4;
 const FLYOUT_OPEN_DELAY_MS = 120;
 /** Grace for cutting diagonally across a neighbouring row on the way into the flyout. */
 const FLYOUT_CLOSE_DELAY_MS = 250;
 
-/**
- * Submenu beside the menu that owns `anchor` (a row): opens to the right, flips left when there
- * is no room, top-aligned with the row (or centered on the menu) and slid to stay on screen.
- */
+/** Submenu beside the menu that owns `anchor` (a row or notch), placed by `placeSideFlyout`. */
 function MusicMenuFlyout({
   anchor,
   ariaLabel,
   measureKey,
   width = MUSIC_MENU_WIDTH,
-  centered = false,
   onMouseEnter,
   children,
 }: {
@@ -34,7 +30,6 @@ function MusicMenuFlyout({
   ariaLabel: string;
   measureKey?: string | number;
   width?: number;
-  centered?: boolean;
   onMouseEnter?: () => void;
   children: ReactNode;
 }) {
@@ -50,18 +45,14 @@ function MusicMenuFlyout({
     const panel = ownerEl?.getBoundingClientRect() ?? anchor.getBoundingClientRect();
     setTheme(ownerEl?.getAttribute(PANEL_ATTR) === "library" ? "library" : "music");
     setAccent(ownerEl ? getComputedStyle(ownerEl).getPropertyValue("--rf-menu-accent").trim() || undefined : undefined);
-    const row = anchor.getBoundingClientRect();
-    const width = el.offsetWidth;
-    const height = el.offsetHeight;
-    let left = panel.right + FLYOUT_GAP;
-    if (left + width > window.innerWidth - MUSIC_MENU_EDGE_PAD) left = panel.left - width - FLYOUT_GAP;
-    left = Math.max(MUSIC_MENU_EDGE_PAD, left);
-    // Offset by the panel's own padding so the flyout's first row lines up with this one.
-    let top = centered ? panel.top + (panel.height - height) / 2 : row.top - 5;
-    top = Math.min(top, window.innerHeight - height - MUSIC_MENU_EDGE_PAD);
-    top = Math.max(MUSIC_MENU_EDGE_PAD, top);
-    setPos({ left, top });
-  }, [anchor, measureKey, centered]);
+    const { left, top } = placeSideFlyout(
+      anchor.getBoundingClientRect(),
+      panel,
+      { width: el.offsetWidth, height: el.offsetHeight },
+      { width: window.innerWidth, height: window.innerHeight },
+    );
+    setPos({ left: snapToDevicePixel(left), top: snapToDevicePixel(top) });
+  }, [anchor, measureKey]);
 
   return createPortal(
     <motion.div
@@ -92,29 +83,8 @@ function MusicMenuFlyout({
   );
 }
 
-/** Row that opens a submenu beside the menu on hover (or click), like Spotify's submenus. */
-export function MusicMenuFlyoutRow({
-  icon,
-  label,
-  tone,
-  ariaLabel,
-  disabled = false,
-  flyoutWidth,
-  flyoutCentered,
-  renderFlyout,
-}: {
-  icon: ReactNode;
-  label: string;
-  tone: MusicMenuTone;
-  ariaLabel: string;
-  disabled?: boolean;
-  /** Narrower submenus for short pick lists; defaults to the menu width. */
-  flyoutWidth?: number;
-  /** Tall flyouts center on the menu so they do not hang far below it. */
-  flyoutCentered?: boolean;
-  /** `openedByClick` lets the flyout focus its first control only when the user clicked in. */
-  renderFlyout: (openedByClick: boolean) => ReactNode;
-}) {
+/** Hover intent shared by flyout rows and notches: open after a beat, close when the pointer moves to a sibling row. */
+function useFlyoutAnchor() {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [openedByClick, setOpenedByClick] = useState(false);
   const rowRef = useRef<HTMLElement | null>(null);
@@ -140,41 +110,99 @@ export function MusicMenuFlyoutRow({
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
+  return {
+    anchor,
+    open,
+    openedByClick,
+    cancel,
+    onEnter: (el: HTMLElement) => {
+      rowRef.current = el;
+      if (anchor) cancel();
+      else later(() => setAnchor(el), FLYOUT_OPEN_DELAY_MS);
+    },
+    onClickOpen: () => {
+      cancel();
+      setOpenedByClick(true);
+      if (rowRef.current) setAnchor(rowRef.current);
+    },
+  };
+}
+
+type FlyoutProps = {
+  ariaLabel: string;
+  /** Narrower submenus for short pick lists; defaults to the menu width. */
+  flyoutWidth?: number;
+  /** `openedByClick` lets the flyout focus its first control only when the user clicked in. */
+  renderFlyout: (openedByClick: boolean) => ReactNode;
+};
+
+function FlyoutPortal({
+  flyout,
+  ariaLabel,
+  flyoutWidth,
+  renderFlyout,
+}: FlyoutProps & { flyout: ReturnType<typeof useFlyoutAnchor> }) {
+  if (!flyout.anchor) return null;
+  return (
+    <MusicMenuFlyout
+      anchor={flyout.anchor}
+      ariaLabel={ariaLabel}
+      width={flyoutWidth}
+      onMouseEnter={flyout.cancel}
+    >
+      {renderFlyout(flyout.openedByClick)}
+    </MusicMenuFlyout>
+  );
+}
+
+/** Row that opens a submenu beside the menu on hover (or click), like Spotify's submenus. */
+export function MusicMenuFlyoutRow({
+  icon,
+  label,
+  tone,
+  disabled = false,
+  ...flyoutProps
+}: FlyoutProps & { icon: ReactNode; label: string; tone: MusicMenuTone; disabled?: boolean }) {
+  const flyout = useFlyoutAnchor();
   return (
     <>
       <MusicMenuRow
         tone={tone}
         label={label}
         icon={icon}
-        expanded={disabled ? undefined : open}
-        onMouseEnter={(e) => {
-          const el = e.currentTarget;
-          rowRef.current = el;
-          if (anchor) cancel();
-          else later(() => setAnchor(el), FLYOUT_OPEN_DELAY_MS);
-        }}
-        onClick={
-          disabled
-            ? undefined
-            : () => {
-                cancel();
-                setOpenedByClick(true);
-                if (rowRef.current) setAnchor(rowRef.current);
-              }
-        }
+        expanded={disabled ? undefined : flyout.open}
+        onMouseEnter={(e) => flyout.onEnter(e.currentTarget)}
+        onClick={disabled ? undefined : flyout.onClickOpen}
         trailing={<ChevronRight size={12} className="shrink-0 text-white/35" aria-hidden />}
       />
-      {anchor && !disabled && (
-        <MusicMenuFlyout
-          anchor={anchor}
-          ariaLabel={ariaLabel}
-          width={flyoutWidth}
-          centered={flyoutCentered}
-          onMouseEnter={cancel}
-        >
-          {renderFlyout(openedByClick)}
-        </MusicMenuFlyout>
-      )}
+      {disabled ? null : <FlyoutPortal flyout={flyout} {...flyoutProps} />}
+    </>
+  );
+}
+
+/**
+ * Square button at the end of a row that opens a submenu the same way, for rarely used extras
+ * that should not cost the menu a whole row.
+ */
+export function MusicMenuFlyoutNotch({ icon, ...flyoutProps }: FlyoutProps & { icon: ReactNode }) {
+  const flyout = useFlyoutAnchor();
+  return (
+    <>
+      <button
+        type="button"
+        aria-label={flyoutProps.ariaLabel}
+        aria-haspopup="menu"
+        aria-expanded={flyout.open}
+        onMouseEnter={(e) => flyout.onEnter(e.currentTarget)}
+        onClick={flyout.onClickOpen}
+        className={cn(
+          "flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-0 text-white/55 outline-none transition-colors duration-100 hover:bg-white/[0.07] hover:text-white",
+          flyout.open && "bg-white/[0.07] text-white",
+        )}
+      >
+        {icon}
+      </button>
+      <FlyoutPortal flyout={flyout} {...flyoutProps} />
     </>
   );
 }

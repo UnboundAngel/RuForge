@@ -3,36 +3,52 @@ import { getVersion } from "@tauri-apps/api/app";
 import { invoke } from "@tauri-apps/api/core";
 import { emit } from "@tauri-apps/api/event";
 import { GlanceAdblockSettingsSection } from "@games";
+import { isStoreInstall, openStorePage } from "@/lib/storeInstall";
 import { useUpdateCheckBusy } from "@/lib/updateCheckStatus";
 import { isWindowsPlatform } from "@/platformPaths";
 import { useRuforgeStore } from "@/store/ruforgeStore";
-import { readLastWhatsNew } from "@/updatePostInstall";
+import { whatsNewToShow } from "@/lib/releaseNotes";
 import { SettingsSection } from "../settingsChrome";
 import { SettingsActionRow } from "../SettingsButton";
 import { SettingSwitch } from "../SettingSwitch";
-import { SettingsTabGroup, useSettingsTabShown } from "./SettingsTabGroup";
+import { SettingsTabGroup } from "./SettingsTabGroup";
+import { useSettingsTabShown } from "./useSettingsTabShown";
 
 const UPDATE_CHECK_NOTE = "Checks GitHub for a newer RuForge build and downloads it when available.";
+const STORE_UPDATE_NOTE = "You got RuForge from the Microsoft Store, so the Store keeps it updated.";
 
 function UpdatesSection() {
   const [appVersion, setAppVersion] = useState<string | null>(null);
-  const [whatsNewVersion] = useState(() => readLastWhatsNew()?.version ?? null);
+  const [whatsNewVersion] = useState(() => whatsNewToShow()?.version ?? null);
   const checking = useUpdateCheckBusy();
+  const [fromStore, setFromStore] = useState(false);
 
   useEffect(() => {
     void getVersion().then(setAppVersion).catch(() => setAppVersion(null));
+    void isStoreInstall().then(setFromStore);
   }, []);
+
+  const installed = appVersion ? `Installed v${appVersion}. ` : "";
 
   return (
     <SettingsSection title="Updates">
-      <SettingsActionRow
-        title="Check for updates"
-        description={appVersion ? `Installed v${appVersion}. ${UPDATE_CHECK_NOTE}` : UPDATE_CHECK_NOTE}
-        active={!checking}
-        disabled={checking}
-        action={checking ? "Checking…" : "Check now"}
-        onAction={() => void emit("ruforge-check-updater")}
-      />
+      {fromStore ? (
+        <SettingsActionRow
+          title="Updates"
+          description={`${installed}${STORE_UPDATE_NOTE}`}
+          action="Open Store"
+          onAction={() => void openStorePage().catch(() => undefined)}
+        />
+      ) : (
+        <SettingsActionRow
+          title="Check for updates"
+          description={`${installed}${UPDATE_CHECK_NOTE}`}
+          active={!checking}
+          disabled={checking}
+          action={checking ? "Checking…" : "Check now"}
+          onAction={() => void emit("ruforge-check-updater")}
+        />
+      )}
       {whatsNewVersion ? (
         <SettingsActionRow
           title="What's new"

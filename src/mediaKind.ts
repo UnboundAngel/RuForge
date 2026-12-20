@@ -1,3 +1,5 @@
+import { pathBaseName } from "./lib/pathKey";
+
 /**
  * Detect formats handled as music-first in RuForge (`scan_gallery` uses same list in Rust).
  */
@@ -23,7 +25,7 @@
 const AUDIO_ONLY_EXTENSIONS = new Set(["mp3", "m4a", "flac", "opus", "ogg", "wav"]);
 
 export function isAudioOnlyPath(filePath: string): boolean {
-  const name = filePath.replace(/^.*[/\\]/, "");
+  const name = pathBaseName(filePath);
   const dot = name.lastIndexOf(".");
   if (dot < 0) return false;
   return AUDIO_ONLY_EXTENSIONS.has(name.slice(dot + 1).toLowerCase());
@@ -32,7 +34,7 @@ export function isAudioOnlyPath(filePath: string): boolean {
 const VIDEO_EXTENSIONS = new Set(["mp4", "mkv", "webm", "mov", "m4v"]);
 
 export function isVideoPath(filePath: string): boolean {
-  const name = filePath.replace(/^.*[/\\]/, "");
+  const name = pathBaseName(filePath);
   const dot = name.lastIndexOf(".");
   if (dot < 0) return false;
   return VIDEO_EXTENSIONS.has(name.slice(dot + 1).toLowerCase());

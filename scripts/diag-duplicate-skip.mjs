@@ -5,7 +5,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { failWith, printJson, useHints } from "./agent-hint.mjs";
 
+useHints();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..");
 
@@ -93,29 +95,36 @@ const targetUrl =
 const libraryDir =
   process.argv[3] ?? path.join(repoRoot, "target", "audio-only-verify");
 
+if (!fs.existsSync(libraryDir)) {
+  failWith(
+    `library folder not found: ${libraryDir}`,
+    "Nothing was scanned because the library folder does not exist; pass a real folder as the second argument, e.g. `node scripts/diag-duplicate-skip.mjs <url> <libraryDir>`.",
+  );
+}
+
 const files = scanDir(libraryDir);
 const match = findLibraryDuplicate(targetUrl, files);
+const verdict = match
+  ? `${match.file.name} matches the URL by ${match.matchedVia}, so the app would skip this download as a duplicate.`
+  : `None of the ${files.length} media file(s) in the folder matches the URL, so the app would download it; a file needs a .info.json with webpage_url to match.`;
 
-console.log(
-  JSON.stringify(
-    {
-      targetUrl,
-      targetId: extractYouTubeVideoId(targetUrl),
-      libraryDir,
-      mediaFileCount: files.length,
-      match,
-      rows: files.map((f) => ({
-        name: f.name,
-        sourceUrl: f.sourceUrl,
-        sourceId: f.sourceUrl ? extractYouTubeVideoId(f.sourceUrl) : null,
-        idMatch:
-          extractYouTubeVideoId(targetUrl) &&
-          f.sourceUrl &&
-          extractYouTubeVideoId(f.sourceUrl) === extractYouTubeVideoId(targetUrl),
-        urlMatch: f.sourceUrl ? youtubeUrlsMatch(targetUrl, f.sourceUrl) : false,
-      })),
-    },
-    null,
-    2,
-  ),
+printJson(
+  {
+    targetUrl,
+    targetId: extractYouTubeVideoId(targetUrl),
+    libraryDir,
+    mediaFileCount: files.length,
+    match,
+    rows: files.map((f) => ({
+      name: f.name,
+      sourceUrl: f.sourceUrl,
+      sourceId: f.sourceUrl ? extractYouTubeVideoId(f.sourceUrl) : null,
+      idMatch:
+        extractYouTubeVideoId(targetUrl) &&
+        f.sourceUrl &&
+        extractYouTubeVideoId(f.sourceUrl) === extractYouTubeVideoId(targetUrl),
+      urlMatch: f.sourceUrl ? youtubeUrlsMatch(targetUrl, f.sourceUrl) : false,
+    })),
+  },
+  verdict,
 );

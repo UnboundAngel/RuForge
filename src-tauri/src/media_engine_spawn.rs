@@ -6,6 +6,7 @@ use media_engine::process::ProcessExit;
 
 /// Streaming spawn for playlist listing and download jobs. Lines are forwarded as they arrive.
 pub fn spawn_via_tokio(exe: &Path, args: &[String]) -> Result<SpawnedProcess, EngineError> {
+    use crate::child_job::DieWithParent;
     use crate::no_console::NoConsole;
     use tokio::io::{AsyncBufReadExt, BufReader};
 
@@ -14,7 +15,9 @@ pub fn spawn_via_tokio(exe: &Path, args: &[String]) -> Result<SpawnedProcess, En
         .args(args)
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped())
-        .kill_on_drop(true)
+        // The Linux ChildJob kills the tree and must run before the root dies (see child_job).
+        .kill_on_drop(cfg!(not(target_os = "linux")))
+        .die_with_parent()
         .spawn()
         .map_err(|e| {
             EngineError::new(
@@ -55,8 +58,9 @@ pub fn spawn_via_tokio(exe: &Path, args: &[String]) -> Result<SpawnedProcess, En
     });
 
     let wait = tokio::spawn(async move {
-        let _child_job = child_job;
-        let code = child.wait().await.ok().and_then(|s| s.code());
+        let status = child.wait().await;
+        crate::child_job::ChildJob::exited(child_job);
+        let code = status.ok().and_then(|s| s.code());
         let stderr_tail = stderr_cap.lock().await.clone();
         ProcessExit { code, stderr_tail }
     });
@@ -83,13 +87,8 @@ pub fn kill_tree_pid(pid: u32) {
             .creation_flags(CREATE_NO_WINDOW)
             .output();
     }
-    #[cfg(not(windows))]
-    {
-        let _ = std::process::Command::new("pkill")
-            .args(["-KILL", "-P", &pid.to_string()])
-            .output();
-        let _ = std::process::Command::new("kill")
-            .args(["-KILL", &pid.to_string()])
-            .output();
-    }
+    // Walks /proc instead of shelling out: pkill/kill may be missing from minimal installs, and
+    // pkill -P only reaches direct children.
+    #[cfg(unix)]
+    crate::process_tree::kill_tree(pid);
 }

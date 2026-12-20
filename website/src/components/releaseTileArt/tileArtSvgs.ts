@@ -73,7 +73,7 @@ const ART = {
     <rect class="b1" x="30" y="42" width="40" height="20" rx="4"/><rect class="b1" x="74" y="42" width="40" height="20" rx="4"/>`,
 };
 
-type ArtName = keyof typeof ART;
+export type ArtName = keyof typeof ART;
 
 /** First keyword found in the headline or area wins; order matters where words overlap ("tip" sits after "tooltip"). */
 const KEYWORDS: [string, ArtName][] = [
@@ -88,13 +88,16 @@ const KEYWORDS: [string, ArtName][] = [
   ['drag', 'drag'],
   ['icon', 'icons'],
   ['visual fix', 'icons'],
-  ['star', 'star'],
+  // Not bare "star": it hides inside "started" and "Starter".
+  ['github star', 'star'],
   ['tip', 'star'],
   ['equaliz', 'equalizer'],
   ['discord', 'presence'],
 ];
 
-export function tileArtSvg(text: string): string {
+export function tileArtName(text: string): ArtName {
   const lower = text.toLowerCase();
-  return ART[KEYWORDS.find(([word]) => lower.includes(word))?.[1] ?? 'generic'];
+  return KEYWORDS.find(([word]) => lower.includes(word))?.[1] ?? 'generic';
 }
+
+export const tileArtSvg = (name: ArtName): string => ART[name];

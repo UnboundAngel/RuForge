@@ -74,19 +74,34 @@ export async function fetchLibrary(etag?: string | null): Promise<LibraryResult>
   }
 }
 
-const MEDIA_URL_TTL_MS = 300_000;
-const mediaUrls = new Map<string, { at: number; url: Promise<string | null> }>();
+// Two minutes of headroom so a URL handed out near its expiry still covers Safari's first range requests.
+const MEDIA_URL_MARGIN_SECS = 120;
+type MediaUrlEntry = { url: Promise<string | null>; ready: string | null };
+const mediaUrls = new Map<string, MediaUrlEntry>();
+
+function urlFresh(url: string): boolean {
+  const exp = Number(new URL(url, window.location.origin).searchParams.get("exp"));
+  return exp - Date.now() / 1000 > MEDIA_URL_MARGIN_SECS;
+}
 
 /** Cached stream URL so a prefetched item starts without a token round trip over the tunnel. */
 export function fetchMediaUrl(id: string): Promise<string | null> {
   const hit = mediaUrls.get(id);
-  if (hit && Date.now() - hit.at < MEDIA_URL_TTL_MS) return hit.url;
-  const url = fetchStreamToken(id).then((u) => {
-    if (!u && mediaUrls.get(id)?.url === url) mediaUrls.delete(id);
+  if (hit && (hit.ready === null || urlFresh(hit.ready))) return hit.url;
+  const entry: MediaUrlEntry = { url: fetchStreamToken(id), ready: null };
+  entry.url = entry.url.then((u) => {
+    if (!u && mediaUrls.get(id) === entry) mediaUrls.delete(id);
+    entry.ready = u;
     return u;
   });
-  mediaUrls.set(id, { at: Date.now(), url });
-  return url;
+  mediaUrls.set(id, entry);
+  return entry.url;
+}
+
+/** A stream URL already in hand. iOS only lets a backgrounded page start the next track if src is set inside the `ended` task, before any await. */
+export function readyMediaUrl(id: string): string | null {
+  const ready = mediaUrls.get(id)?.ready;
+  return ready && urlFresh(ready) ? ready : null;
 }
 
 export async function fetchStreamToken(
@@ -152,6 +167,18 @@ export async function postProgress(id: string, payload: ProgressPayload): Promis
     return res.ok;
   } catch {
     return false;
+  }
+}
+
+/** The PC's app version, or null when it did not answer. */
+export async function fetchServerVersion(): Promise<string | null> {
+  try {
+    const res = await fetchWithTimeout("/healthz", { ...FETCH_OPTS, cache: "no-store" }, PROBE_TIMEOUT_MS);
+    if (!res.ok) return null;
+    const body = (await res.json()) as { version?: unknown };
+    return typeof body.version === "string" ? body.version : "";
+  } catch {
+    return null;
   }
 }
 

@@ -25,8 +25,6 @@ use windows::Win32::System::Diagnostics::ToolHelp::{
 };
 use windows::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID;
 
-use tauri::Manager;
-
 static BRANDING_THREAD_STARTED: AtomicBool = AtomicBool::new(false);
 
 /// Debug builds use a distinct AppUserModelID so Windows does not reuse the
@@ -36,21 +34,6 @@ pub fn process_app_user_model_id(base: &str) -> String {
         format!("{base}.dev")
     } else {
         base.to_string()
-    }
-}
-
-/// HWND icon for undecorated windows; without this the shell can keep showing a
-/// stale AppUserModelID icon even when `icons/icon.ico` in the exe is current.
-pub fn apply_window_taskbar_icons(app: &tauri::AppHandle) {
-    let Some(icon) = app.default_window_icon().cloned() else {
-        return;
-    };
-    for (label, window) in app.webview_windows() {
-        if let Err(e) = window.set_icon(icon.clone()) {
-            if crate::debug_log::is_category_enabled("core.platform") {
-                eprintln!("[ruforge] set_icon({label}): {e}");
-            }
-        }
     }
 }
 

@@ -23,6 +23,8 @@ const MEDIA_URL_TTL_SECS: i64 = 300;
 /// `last_seen` hits disk at most this often so normal browsing does not rewrite the file.
 const LAST_SEEN_SAVE_SECS: i64 = 3600;
 const STREAM_URL_TTL_SECS: i64 = 6 * 3600;
+/// A revoked phone can replay what it already holds for at most this long.
+const SIGNED_MEDIA_MAX_AGE_SECS: i64 = 3600;
 
 pub fn build_router(state: CompanionStateHandle) -> Router {
     Router::new()
@@ -557,9 +559,10 @@ async fn thumb_media(
 #[derive(Deserialize)]
 struct ArtQuery {
     v: Option<u64>,
+    w: Option<u32>,
 }
 
-/// Small cover for lists and the lock screen. The session cookie authorizes it (an `<img>` and the
+/// Cover (256px by default, larger allow-listed sizes via `w`) for lists and the lock screen. The session cookie authorizes it (an `<img>` and the
 /// service worker both send it), and the `v` in the URL lets the phone keep it forever.
 async fn art_media(
     State(state): State<CompanionStateHandle>,
@@ -579,7 +582,8 @@ async fn art_media(
         return error_response(StatusCode::NOT_FOUND, "no_thumb");
     };
     let version = q.v.unwrap_or(0);
-    let etag = format!("\"{version}\"");
+    let edge = art::edge_for(q.w);
+    let etag = format!("\"{version}-{edge}\"");
     if q.v.is_some()
         && headers
             .get(header::IF_NONE_MATCH)
@@ -588,7 +592,7 @@ async fn art_media(
     {
         return StatusCode::NOT_MODIFIED.into_response();
     }
-    let Some(bytes) = art::variant(&app, &id, version, path).await else {
+    let Some(bytes) = art::variant(&app, &id, version, edge, path).await else {
         return error_response(StatusCode::NOT_FOUND, "no_thumb");
     };
     let cache = if q.v.is_some() { "private, max-age=31536000, immutable" } else { "private, no-cache" };
@@ -643,10 +647,12 @@ async fn serve_signed_media(
     match service.oneshot(req).await {
         Ok(res) => {
             let mut res = res.into_response();
-            res.headers_mut().insert(
-                header::CACHE_CONTROL,
-                HeaderValue::from_static("private, no-store"),
-            );
+            // The phone keeps what it already fetched for as long as the signed URL lives (capped), so replaying a
+            // track or a cover over Tailscale skips the round trips. Private: no shared cache may hold it.
+            let max_age = (q.exp - now_unix()).clamp(0, SIGNED_MEDIA_MAX_AGE_SECS);
+            if let Ok(value) = HeaderValue::from_str(&format!("private, max-age={max_age}")) {
+                res.headers_mut().insert(header::CACHE_CONTROL, value);
+            }
             res
         }
         Err(_) => error_response(StatusCode::NOT_FOUND, "file_missing"),

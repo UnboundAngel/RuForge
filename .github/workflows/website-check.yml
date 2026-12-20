@@ -1,0 +1,44 @@
+# Website-only gate; the app workflow skips these paths. No deploy here, Cloudflare Pages builds on its own.
+name: Website check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'website/**'
+      - 'docs/ruforge/legal/**'
+      - 'updater.json'
+      - '.github/workflows/website-check.yml'
+  pull_request:
+    paths:
+      - 'website/**'
+      - 'docs/ruforge/legal/**'
+      - 'updater.json'
+      - '.github/workflows/website-check.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: website-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: github.repository == 'UnboundAngel/RuForge'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+
+      - name: npm ci
+        working-directory: website
+        run: npm ci
+
+      - name: Website check
+        working-directory: website
+        run: npm run check -- --full

@@ -1,4 +1,4 @@
-import { askConfirmOptOut } from "@/components/ConfirmDialog";
+import { askConfirmOptOut } from "@/components/confirmApi";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import {
   addPathsToRecord,

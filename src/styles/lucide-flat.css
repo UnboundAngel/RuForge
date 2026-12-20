@@ -1,0 +1,13 @@
+/*
+ * A semi-transparent icon color paints every lucide path with its own alpha, so strokes that
+ * cross show a brighter seam. Paths draw opaque here (relative color keeps the source alpha
+ * unless told / 1) and the mask, in the same color, fades the whole icon as one layer.
+ */
+svg.lucide[stroke="currentColor"] {
+  stroke: rgb(from currentColor r g b / 1);
+  mask-image: linear-gradient(currentColor, currentColor);
+}
+
+svg.lucide[stroke="currentColor"][fill="currentColor"] {
+  fill: rgb(from currentColor r g b / 1);
+}

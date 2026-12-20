@@ -1,4 +1,4 @@
-import type { ImportRow } from "./importSession";
+import type { ImportRow } from "./importSessionStore";
 
 /** Main-webview localStorage; survives a refresh or restart, cleared on save or start over. */
 export const IMPORT_SESSION_KEY = "ruforge-music-import-session";

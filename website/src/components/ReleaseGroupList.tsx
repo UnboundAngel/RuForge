@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import PartsGroup from './PartsTray';
+import { releaseAreaParts, type ReleaseLine } from './releaseAreaParts';
 import ReleaseTileArt from './releaseTileArt/ReleaseTileArt';
+import { releaseTextHtml, toReleaseChanges } from '../lib/releaseNotes';
 import './releaseGroups.css';
 
 export interface ReleaseGroupView {
@@ -11,7 +13,18 @@ export interface ReleaseGroupView {
   headline: string;
   /** The first line's area, which picks the group's art. */
   area: string;
-  lines: { key: string; html: string; kind: 'add' | 'fix' }[];
+  lines: ReleaseLine[];
+}
+
+/** The app's Version tab and the site's changelog build their cards the same way. */
+export function releaseGroupView(group: { headline: string; additions: string[]; fixes: string[] }, id: string): ReleaseGroupView {
+  const changes = toReleaseChanges(group.additions, group.fixes);
+  return {
+    id,
+    headline: group.headline,
+    area: changes[0]?.area ?? '',
+    lines: changes.map((change, i) => ({ key: `${change.kind}-${i}`, kind: change.kind, area: change.area, html: releaseTextHtml(change.text) })),
+  };
 }
 
 /** More open trays than this turns the lane back into a wall of text, so opening another folds the oldest. */
@@ -96,11 +109,8 @@ export default function ReleaseGroupList({
               open: artIds.includes(group.id),
               onToggle: () => setArtIds((ids) => toggleIn(ids, group.id)),
             })}
-            parts={group.lines.map((line) => ({
-              key: line.key,
-              title: <span className="release-group__text" dangerouslySetInnerHTML={{ __html: line.html }} />,
-              marker: <span className={`release-group__kind release-group__kind--${line.kind}`}>{line.kind === 'add' ? 'new' : 'fixed'}</span>,
-            }))}
+            count={group.lines.length}
+            parts={releaseAreaParts(group.headline, group.lines)}
           />
         </li>
       ))}

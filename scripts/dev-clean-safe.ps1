@@ -16,6 +16,14 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
+# Agents read the last line, so an unexpected error still ends on a hint. Under dev-app.ps1 the error goes back to its catch.
+trap {
+    if ($env:RUFORGE_HINT_NESTED -eq '1') { break }
+    Write-Host ($_ | Out-String) -ForegroundColor Red
+    Write-Host "Hint: dev:clean:safe stopped on an error ($($_.Exception.Message)); anything listed as removing above is gone, the rest is untouched, so fix the cause and rerun."
+    exit 1
+}
+
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $targetDir = Join-Path $repoRoot 'src-tauri\target'
 $incrementalDir = Join-Path $targetDir 'debug\incremental'
@@ -167,7 +175,16 @@ function Invoke-SelfTest {
     return 0
 }
 
-if ($SelfTest) { exit (Invoke-SelfTest) }
+if ($SelfTest) {
+    $selfTestCode = Invoke-SelfTest
+    if ($selfTestCode -eq 0) {
+        Write-Host 'Hint: Every delete guard behaved as expected on temporary fixtures; dev:clean:safe is safe to use.'
+    }
+    else {
+        Write-Host 'Hint: A delete guard failed its self-test (FAIL lines above); do not run dev:clean:safe -Apply until Test-Deletable is fixed.'
+    }
+    exit $selfTestCode
+}
 
 $plan = @()
 
@@ -241,6 +258,7 @@ if ($plan.Count -eq 0) {
     Write-Host 'Add -Apply to delete. Without it this script only reports.' -ForegroundColor DarkGray
     Write-Host 'Run -SelfTest to verify the safety guards against temporary fixtures.' -ForegroundColor DarkGray
     Write-Host ''
+    Write-Host 'Hint: No switch was given, so nothing was deleted; rerun with one of the switches above (a dry run), then add -Apply to delete.'
     exit 0
 }
 
@@ -282,6 +300,7 @@ if (-not $Apply) {
     Write-Host ''
     Write-Host 'Dry run only. Re-run with -Apply to delete the paths listed above.' -ForegroundColor Yellow
     Write-Host ''
+    Write-Host "Hint: Dry run only, nothing was deleted; rerun with the same switches plus -Apply to reclaim $((Format-Size -Bytes $totalBytes).Trim())."
     exit 0
 }
 
@@ -292,6 +311,7 @@ if ($blocking.Count -gt 0) {
     Write-Host 'Refusing to delete. These processes are active:' -ForegroundColor Red
     foreach ($item in $blocking) { Write-Host "  $item" -ForegroundColor Red }
     Write-Host 'Stop the dev loop and run again.' -ForegroundColor Red
+    Write-Host 'Hint: Nothing was deleted because the processes above are using these files; stop npm run dev:app and any cargo or rustc, then rerun the same command.'
     exit 1
 }
 
@@ -317,4 +337,5 @@ foreach ($group in $plan) {
 Write-Host ''
 Write-Host 'Cleanup complete.' -ForegroundColor Green
 Write-Host ''
+Write-Host "Hint: Cleanup complete, about $((Format-Size -Bytes $totalBytes).Trim()) freed; what was removed rebuilds on the next cargo or website build, so nothing else to do."
 exit 0

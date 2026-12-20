@@ -1,0 +1,4 @@
+/* Sideways moves stay with the page so the tabs can be swiped from anywhere. */
+.ph-tabpane {
+  touch-action: pan-y;
+}

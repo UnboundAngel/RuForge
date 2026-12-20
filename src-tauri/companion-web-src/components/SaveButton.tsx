@@ -1,6 +1,7 @@
 import { useId, type KeyboardEvent, type MouseEvent } from "react";
 import { toggleSaved, useOfflineState } from "../offlineStore";
 import type { CompanionItem } from "../types";
+import "./save.css";
 
 const R = 9;
 const C = 2 * Math.PI * R;

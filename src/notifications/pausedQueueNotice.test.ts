@@ -13,7 +13,8 @@ beforeAll(async () => {
     length: 0,
   });
   notice = await import("./pausedQueueNotice");
-});
+  // Under a full parallel run the cold store import alone can pass the 10 s default.
+}, 60_000);
 
 const job = (p: Partial<DownloadJob>) => p as DownloadJob;
 

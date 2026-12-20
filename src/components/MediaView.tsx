@@ -1,17 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useMemo, useCallback, type CSSProperties } from "react";
+import { useEffect, useRef, useMemo, type CSSProperties } from "react";
 import { motion } from "motion/react";
 import { MediaFile, GalleryEntry, PlaylistCollection } from "../types";
-import { getPlaybackThumbnailBar, getWatchProgress, isVideoWatched } from "../playbackStorage";
+import { getPlaybackThumbnailBar } from "../playbackStorage";
 import { useRuforgeStore } from "../store/ruforgeStore";
 import { flattenToMediaEntries } from "./library/flattenPlaylistFiles";
-import { filterMainLibraryEntries } from "../mainLibraryFilter";
-import { galleryScrollChromeAmount } from "../lib/galleryScrollChrome";
+import { filterLibraryEntries, isInProgressFile } from "./library/filterLibraryEntries";
+import { useLibraryScrollChrome } from "./library/useLibraryScrollChrome";
 import { libraryPathKey, useTaggableFiles, useVideoCardActions } from "./library/useVideoCardActions";
-import {
-  WATCH_LATER_ID,
-  isVirtualPlaylistPath,
-  virtualPlaylistPath,
-} from "../virtualPlaylists";
 import { VideoCard, type ThumbnailBar } from "./library/LibraryVideoCard";
 import { PlaylistCardMenu } from "./library/PlaylistCardMenu";
 import { PlaylistsSection } from "./library/PlaylistsSection";
@@ -25,10 +20,12 @@ import { useHomeChannelShelves } from "./library/useHomeChannelShelves";
 import { CreatorPage } from "./library/CreatorPage";
 import { closeLibraryPage, useCreatorPage } from "./library/creatorPageStore";
 import { TagPage } from "./library/tags/TagPage";
-import { motionDuration, pageTransition } from "@/lib/overlayMotion";
+import { useMainLibraryEntries } from "./library/tags/useMainLibraryEntries";
+import { exitTransition, motionDuration, pageTransition } from "@/lib/overlayMotion";
 import { useLibraryPageMotion } from "./library/useLibraryPageMotion";
 import { FadePresence, PageSwap } from "./motion/PageSwap";
 import { LibraryHome } from "./library/LibraryHome";
+import { LibraryEmptyState } from "./library/LibraryEmptyState";
 import { LibraryLoadingView } from "./library/LibraryLoadingView";
 import { GRID_GAP_PX, useGridColumns } from "./library/useGridColumns";
 import { useWatchlistShelf } from "./watchlist/useWatchlistShelf";
@@ -37,11 +34,6 @@ import { RecommendedGamePlaylistsSlot } from "@games";
 import { PlaylistStackCard } from "./PlaylistStackCard";
 import { useDemoPlaylistStacks } from "../lib/useOnboardingMockPlaylists";
 
-
-function isInProgressFile(file: MediaFile): boolean {
-  const progress = getWatchProgress(file.path, file.duration);
-  return progress > 0 && !isVideoWatched(file.path, file.duration);
-}
 
 export const MediaView = ({
   onPlaylistClick,
@@ -52,9 +44,6 @@ export const MediaView = ({
   const searchQuery = useRuforgeStore((s) => s.searchValue);
   const filter = useRuforgeStore((s) => s.galleryFilter);
   const entries = useRuforgeStore((s) => s.entries);
-  const hideAudioFromMainLibrary = useRuforgeStore(
-    (s) => s.settings.hideAudioFromMainLibrary !== false,
-  );
   const galleryLoading = useRuforgeStore((s) => s.galleryLoading);
   const galleryDesktopReady = useRuforgeStore((s) => s.galleryDesktopReady);
   const activeMenu = useRuforgeStore((s) => s.activeMenu);
@@ -62,45 +51,12 @@ export const MediaView = ({
   const ensureGalleryOnViewMount = useRuforgeStore((s) => s.ensureGalleryOnViewMount);
   const libraryScanRevision = useRuforgeStore((s) => s.libraryScanRevision);
 
-  const libraryScrollRef = useRef<HTMLDivElement>(null);
-  const libraryHeaderRef = useRef<HTMLDivElement>(null);
-  const scrollRafRef = useRef(0);
-  const pushedChromeRef = useRef(0);
-  const setGalleryScrollChrome = useRuforgeStore((s) => s.setGalleryScrollChrome);
-
-  const applyLibraryHeaderChrome = useCallback((amount: number) => {
-    const header = libraryHeaderRef.current;
-    if (!header) return;
-    const opacity = 1 - amount;
-    header.style.opacity = String(opacity);
-    header.style.transform = amount > 0 ? `translateY(${-amount * 12}px)` : "";
-    header.style.pointerEvents = opacity < 0.05 ? "none" : "";
-    if (opacity < 0.05) header.setAttribute("aria-hidden", "true");
-    else header.removeAttribute("aria-hidden");
-  }, []);
-
-  const pushGalleryChrome = useCallback(
-    (amount: number) => {
-      const quantized = Math.round(amount * 50) / 50;
-      const prev = pushedChromeRef.current;
-      if (prev >= 1 && quantized >= 1) return;
-      if (prev <= 0 && quantized <= 0) return;
-      if (quantized === prev) return;
-      pushedChromeRef.current = quantized;
-      setGalleryScrollChrome(quantized);
-    },
-    [setGalleryScrollChrome],
-  );
+  const { libraryScrollRef, libraryHeaderRef, homeScrollTopRef, resetChrome, handleLibraryScroll } =
+    useLibraryScrollChrome();
 
   const creator = useCreatorPage((s) => s.creator);
   const tagId = useCreatorPage((s) => s.tagId);
   const pageKey = creator ? `creator:${creator.channelId}` : tagId ? `tag:${tagId}` : null;
-  const homeScrollTopRef = useRef(0);
-  const resetChrome = useCallback(() => {
-    pushedChromeRef.current = 0;
-    setGalleryScrollChrome(0);
-    applyLibraryHeaderChrome(0);
-  }, [setGalleryScrollChrome, applyLibraryHeaderChrome]);
   const motionPlan = useLibraryPageMotion({
     filter,
     pageKey,
@@ -116,47 +72,7 @@ export const MediaView = ({
     if (prev.filter !== filter || prev.searchQuery !== searchQuery) closeLibraryPage();
   }, [filter, searchQuery]);
 
-  const handleLibraryScroll = useCallback(() => {
-    const el = libraryScrollRef.current;
-    if (!el) return;
-    // Read live: the scroll that clamps on entering a creator or tag page must not overwrite the saved spot.
-    const page = useCreatorPage.getState();
-    if (!page.creator && !page.tagId) homeScrollTopRef.current = el.scrollTop;
-    if (scrollRafRef.current) return;
-    scrollRafRef.current = requestAnimationFrame(() => {
-      scrollRafRef.current = 0;
-      const amount = galleryScrollChromeAmount(el.scrollTop);
-      applyLibraryHeaderChrome(amount);
-      pushGalleryChrome(amount);
-    });
-  }, [applyLibraryHeaderChrome, pushGalleryChrome]);
-
-  const chromeSyncedRef = useRef(false);
-  useLayoutEffect(() => {
-    // A fresh scroller sits at 0, and reading scrollTop mid-commit forces layout of the whole
-    // Library on every mode switch.
-    const scrollTop = chromeSyncedRef.current ? (libraryScrollRef.current?.scrollTop ?? 0) : 0;
-    chromeSyncedRef.current = true;
-    const amount = galleryScrollChromeAmount(scrollTop);
-    applyLibraryHeaderChrome(amount);
-    // Force a store write even if the local ref thinks we are already at 0/1
-    // (HMR or tab remount can leave galleryScrollChrome stale).
-    pushedChromeRef.current = Number.NaN;
-    pushGalleryChrome(amount);
-  }, [applyLibraryHeaderChrome, pushGalleryChrome]);
-
-  useEffect(
-    () => () => {
-      if (scrollRafRef.current) cancelAnimationFrame(scrollRafRef.current);
-      setGalleryScrollChrome(0);
-    },
-    [setGalleryScrollChrome],
-  );
-
-  const libraryEntries = useMemo(
-    () => filterMainLibraryEntries(entries, hideAudioFromMainLibrary),
-    [entries, hideAudioFromMainLibrary],
-  );
+  const libraryEntries = useMainLibraryEntries(entries);
   const allMediaFiles = useMemo(
     () => libraryEntries.filter((e): e is GalleryEntry & { kind: "media" } => e.kind === "media"),
     [libraryEntries],
@@ -202,36 +118,10 @@ export const MediaView = ({
         : { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` };
   const { enabled: feedEnabled } = useYoutubeFeedAvailability();
 
-  const filteredEntries = useMemo(() => {
-    const q = searchQuery.toLowerCase().trim();
-    const progressView = filter === "in-progress" || filter === "watched";
-    const source: GalleryEntry[] = progressView ? flattenToMediaEntries(libraryEntries) : libraryEntries;
-    const matched = source.filter((entry) => {
-      const title = entry.kind === "media" ? entry.name : entry.title;
-      if (q && !title.toLowerCase().includes(q)) return false;
-      if (filter === "all") return entry.kind === "media";
-      if (filter === "playlists") return entry.kind === "playlist";
-      if (entry.kind === "playlist") return false;
-      const file = entry as MediaFile;
-      if (filter === "in-progress") return isInProgressFile(file);
-      if (filter === "watched") return isVideoWatched(file.path, file.duration);
-      return true;
-    });
-
-    return [...matched].sort((a, b) => {
-      if (a.kind === "playlist" && b.kind === "playlist") {
-        const aWatch = a.path === virtualPlaylistPath(WATCH_LATER_ID);
-        const bWatch = b.path === virtualPlaylistPath(WATCH_LATER_ID);
-        if (aWatch && !bWatch) return -1;
-        if (!aWatch && bWatch) return 1;
-        if (isVirtualPlaylistPath(a.path) && !isVirtualPlaylistPath(b.path)) return -1;
-        if (!isVirtualPlaylistPath(a.path) && isVirtualPlaylistPath(b.path)) return 1;
-      }
-      const timeA = a.kind === "media" ? a.created : a.items[0]?.created || 0;
-      const timeB = b.kind === "media" ? b.created : b.items[0]?.created || 0;
-      return timeB - timeA;
-    });
-  }, [libraryEntries, searchQuery, filter, libraryScanRevision]);
+  const filteredEntries = useMemo(
+    () => filterLibraryEntries(libraryEntries, searchQuery, filter),
+    [libraryEntries, searchQuery, filter, libraryScanRevision],
+  );
 
   const playlistStacks = useDemoPlaylistStacks(filteredEntries, entries, filter === "playlists" && !searchQuery.trim());
 
@@ -434,7 +324,7 @@ export const MediaView = ({
     <motion.div 
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
+      exit={{ opacity: 0, y: -8, transition: exitTransition(motionPlan.reduce, pageTransition) }}
       transition={motionDuration(motionPlan.reduce, pageTransition)}
       className="h-full flex flex-col"
       onClick={() => { setGalleryActiveMenu(null); }}
@@ -480,16 +370,9 @@ export const MediaView = ({
         ) : (
         <>
         {galleryLoading && !galleryDesktopReady ? (
-          <LibraryLoadingView searchQuery={searchQuery} hideAudio={hideAudioFromMainLibrary} renderGrid={renderVideoGrid} />
+          <LibraryLoadingView searchQuery={searchQuery} renderGrid={renderVideoGrid} />
         ) : showEmptyState ? (
-          <div className="text-center space-y-2 py-36">
-            <p className="text-stone-400 font-medium text-sm">{emptyCopy}</p>
-            {filter !== "all" && filter !== "playlists" && (
-              <p className="text-stone-600 text-xs font-medium">
-                switch to All to browse everything
-              </p>
-            )}
-          </div>
+          <LibraryEmptyState copy={emptyCopy} filter={filter} searching={searchQuery.trim() !== ""} />
         ) : (
           <div className="space-y-12">
             {showPlaylistSection ? (

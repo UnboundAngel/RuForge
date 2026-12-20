@@ -5,11 +5,13 @@ import { coverPathChain } from "@/albumCoverPath";
 import { FallbackImg } from "@/components/ui/FallbackImg";
 import { cn } from "@/lib/utils";
 import { formatDuration } from "@/playlistImport/normalize";
-import { type ImportRow, chooseImportCandidate, outsideTrackFor, setImportRow } from "@/playlistImport/importSession";
-import { MusicPreviewProgress, useSongPreview } from "./MusicPreviewButton";
+import { chooseImportCandidate, outsideTrackFor, setImportRow } from "@/playlistImport/importSession";
+import type { ImportRow } from "@/playlistImport/importSessionStore";
+import { MusicPreviewProgress } from "./MusicPreviewButton";
+import { useSongPreview } from "./musicPreviewHooks";
 import { type PreviewSource, toggleMusicPreview } from "./musicPreview";
 
-export const IMPORT_ROW_GRID = "grid grid-cols-[20px_minmax(0,1fr)_minmax(0,1.2fr)] items-center gap-4";
+import { IMPORT_ROW_GRID } from "./importRowGrid";
 
 function sourceMeta(row: ImportRow): string {
   const bits = [row.source.artists.join(", ") || "Unknown artist"];

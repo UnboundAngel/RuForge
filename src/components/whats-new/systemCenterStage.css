@@ -1,0 +1,26 @@
+/* A hero backdrop, so it may carry a gradient: a darkened accent pools behind the logo and drains to charcoal under the type.
+   Many oklab stops on a wide ellipse keep the falloff smooth, so no edge shows and the hero reads as one surface. */
+.rf-wn-sc {
+  background: radial-gradient(
+      in oklab ellipse 80% 140% at calc(100% - 130px) 50%,
+      color-mix(in oklab, var(--accent) 60%, #121212) 0%,
+      color-mix(in oklab, var(--accent) 52%, #121212) 15%,
+      color-mix(in oklab, var(--accent) 40%, #121212) 30%,
+      color-mix(in oklab, var(--accent) 27%, #121212) 46%,
+      color-mix(in oklab, var(--accent) 15%, #121212) 62%,
+      color-mix(in oklab, var(--accent) 6%, #121212) 80%,
+      #121212 100%
+    )
+    #121212;
+}
+
+/* The logo floats off the poster, the one lifted thing here, so it gets the one shadow. */
+/* Follows the logo's own outline; a rounded box clip would cut its hand-drawn corners. */
+.rf-wn-sc-logo img {
+  filter: drop-shadow(0 22px 44px rgb(0 0 0 / 0.5));
+}
+
+/* The press ripple is a thin stroke that leaves, not a halo that stays. */
+.rf-wn-sc-ring {
+  border: 2px solid rgb(255 255 255 / 0.85);
+}

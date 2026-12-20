@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 
-import { LIGHTBOX_ATTR } from "./ExpandedDemo";
+import { LIGHTBOX_ATTR } from "./lightboxAttr";
 
 /**
  * Fires on a pointerdown outside `rootRef`. Capture phase and never stops the event,

@@ -12,11 +12,14 @@ vi.hoisted(() => {
 import {
   SUGGESTED_SEEN_DELAY_MS,
   isOnboardingConditionMet,
+  musicImportReady,
   noteOnboardingEvent,
   noteSuggestedShelfVisible,
   resetOnboardingEventsForTest,
 } from "./onboardingConditions";
 import { useCreatorPage } from "@/components/library/creatorPageStore";
+import { useChapterSession } from "@/components/music/chapter/musicChapterSession";
+import { useStarterProgress } from "@/lib/starterProgress";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 
 const seen = () => isOnboardingConditionMet("video-playlist-suggested-seen");
@@ -56,6 +59,34 @@ describe("Suggested shelf sighting", () => {
     noteSuggestedShelfVisible(false);
     vi.advanceTimersByTime(SUGGESTED_SEEN_DELAY_MS);
     expect(seen()).toBe(false);
+  });
+});
+
+describe("playlist import tip trigger", () => {
+  it("needs Music mode plus 5 songs or a second Music visit", () => {
+    expect(musicImportReady(0, 1, true)).toBe(false);
+    expect(musicImportReady(4, 1, true)).toBe(false);
+    expect(musicImportReady(5, 1, true)).toBe(true);
+    expect(musicImportReady(0, 2, true)).toBe(true);
+    expect(musicImportReady(9, 9, false)).toBe(false);
+  });
+
+  it("reads the live store for the condition", () => {
+    useRuforgeStore.setState({ settingsOpen: false, navMode: "music", entries: [] });
+    useStarterProgress.setState({ musicVisits: 1 });
+    expect(isOnboardingConditionMet("music-import-ready")).toBe(false);
+    useStarterProgress.setState({ musicVisits: 2 });
+    expect(isOnboardingConditionMet("music-import-ready")).toBe(true);
+    useRuforgeStore.setState({ navMode: "default" });
+    expect(isOnboardingConditionMet("music-import-ready")).toBe(false);
+    useStarterProgress.setState({ musicVisits: 0 });
+  });
+
+  it("is held while the first-listen card is up", () => {
+    expect(isOnboardingConditionMet("music-chapter-open")).toBe(false);
+    useChapterSession.setState({ open: true });
+    expect(isOnboardingConditionMet("music-chapter-open")).toBe(true);
+    useChapterSession.setState({ open: false });
   });
 });
 

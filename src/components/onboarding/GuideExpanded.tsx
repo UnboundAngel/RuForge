@@ -1,17 +1,10 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
+import { ONBOARDING_ACTIONS } from "@/lib/onboardingActions";
 import type { OnboardingGuidePhase } from "@/lib/onboardingSteps";
-import { GUIDE_CLIP_H, GuidePhaseClip } from "./GuidePhaseClip";
-import { GuidePhaseStack } from "./GuidePhaseStack";
+import { GuidePhaseClip } from "./GuidePhaseClip";
+import { GuidePhaseIcon } from "./GuidePhaseIcon";
 import { SHRINK_EASE } from "./islandShared";
-
-const CHROME_H = 112;
-const CARD_GAP = 8;
-
-/** Card height for a guide card, plus room for a clip when the beats have one. */
-export function checklistCardHeight(withClip = false): number {
-  return CHROME_H + (withClip ? GUIDE_CLIP_H + CARD_GAP : 0);
-}
 
 export function GuideExpanded({ caption }: { caption: string }) {
   return (
@@ -29,7 +22,7 @@ export function GuideExpanded({ caption }: { caption: string }) {
   );
 }
 
-/** Header with the phase stack, then the caption. Stays mounted across beats so the height can animate. */
+/** Header with the phase icon, then the caption. Stays mounted across beats so the height can animate. */
 export function GuideChecklistCard({
   phases,
   index,
@@ -47,12 +40,15 @@ export function GuideChecklistCard({
       initial={{ opacity: 0, scale: 0.94 }}
       animate={{ opacity: 1, scale: 1, transition: { duration: 0.25, delay: 0.06 } }}
       exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.18 } }}
-      className="absolute inset-0 flex flex-col gap-2 px-5 py-4"
-      onClick={(e) => e.stopPropagation()}
+      className={`absolute inset-0 flex flex-col gap-2 px-5 py-4 ${current.action ? "cursor-pointer" : ""}`}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (current.action) ONBOARDING_ACTIONS[current.action].run();
+      }}
     >
       {current.clip ? <GuidePhaseClip clip={current.clip} clipKey={current.id} /> : null}
       <div className="flex items-center gap-2">
-        <GuidePhaseStack phases={phases} index={index} />
+        <GuidePhaseIcon phase={current} size={18} />
         <span className="min-w-0 flex-1 truncate text-[13px] font-semibold tracking-tight text-stone-100">
           {current.compact}
         </span>
@@ -73,6 +69,11 @@ export function GuideChecklistCard({
           </motion.p>
         </AnimatePresence>
       </div>
+      {current.action ? (
+        <p className="text-[11px] font-medium tracking-wide text-[color:var(--accent)]">
+          {ONBOARDING_ACTIONS[current.action].hint}
+        </p>
+      ) : null}
     </motion.div>
   );
 }

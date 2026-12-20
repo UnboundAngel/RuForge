@@ -1,8 +1,38 @@
+import { invoke } from "@tauri-apps/api/core";
 import { Webview } from "@tauri-apps/api/webview";
 import type { Window } from "@tauri-apps/api/window";
 
-/** In-window child webview label (`App.tsx`). Linux uses `explorer-surface` via Rust. */
-export const EMBEDDED_EXPLORER_WEBVIEW_LABEL = "explorer-view";
+import { isLinuxPlatform } from "@/platformPaths";
+
+/**
+ * Linux YouTube surfaces are child windows Rust keeps over main's content rect
+ * (`explorer_embed.rs`): an in-window child webview is packed into main's GtkBox and shrinks the
+ * whole UI. Never create or move them through the JS `Webview` API there.
+ */
+type LinuxExplorerSurface = "explorer" | "music";
+
+/** Places (and on first call creates) the Linux surface; true when it was just created. */
+export function placeLinuxExplorerSurface(
+  surface: LinuxExplorerSurface,
+  bounds: { x: number; y: number; width: number; height: number },
+  url?: string,
+): Promise<boolean> {
+  return invoke<boolean>("ensure_embedded_explorer_bounds", { ...bounds, surface, url });
+}
+
+export function hideLinuxExplorerSurface(surface: LinuxExplorerSurface): Promise<void> {
+  return invoke("set_embedded_explorer_visible", { visible: false, surface });
+}
+
+/** In-window child webview label (`App.tsx`). */
+const EMBEDDED_EXPLORER_WEBVIEW_LABEL = "explorer-view";
+/** Must match `LINUX_EXPLORER_LABEL` in `explorer_embed.rs`. */
+const LINUX_EXPLORER_SURFACE_LABEL = "explorer-surface";
+
+/** Label of the Explorer's YouTube webview on this platform. */
+export function explorerSurfaceLabel(): string {
+  return isLinuxPlatform() ? LINUX_EXPLORER_SURFACE_LABEL : EMBEDDED_EXPLORER_WEBVIEW_LABEL;
+}
 
 /** Pause HTML5 / YouTube player media when leaving the Explorer tab. */
 export const EXPLORER_PAUSE_MEDIA_SCRIPT = `(function(){try{document.querySelectorAll("video,audio").forEach(function(m){try{m.pause();}catch(e){}});var p=document.getElementById("movie_player");if(p&&typeof p.pauseVideo==="function")p.pauseVideo();}catch(e){}})();`;
@@ -32,7 +62,7 @@ function explorerAlreadyExistsError(payload: unknown): boolean {
 }
 
 export async function getEmbeddedExplorerWebview(
-  label: string = EMBEDDED_EXPLORER_WEBVIEW_LABEL,
+  label: string = explorerSurfaceLabel(),
 ): Promise<Webview | null> {
   try {
     return await Webview.getByLabel(label);
@@ -50,7 +80,7 @@ export type EnsureEmbeddedExplorerWebviewOptions = {
   width: number;
   height: number;
   dataDirectory: string;
-  userAgent: string;
+  userAgent?: string;
   additionalBrowserArgs?: string | null;
 };
 

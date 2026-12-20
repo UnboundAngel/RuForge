@@ -1,4 +1,5 @@
 import type { GalleryEntry, SingleMediaEntry } from "@/types";
+import { pathKey as filePathKey } from "@/lib/pathKey";
 
 /**
  * Every playable file as a media entry, with playlist members lifted out. Progress-based views
@@ -11,7 +12,7 @@ export function flattenToMediaEntries(entries: GalleryEntry[]): SingleMediaEntry
   for (const entry of entries) {
     const files = entry.kind === "media" ? [entry] : entry.items.map((f): SingleMediaEntry => ({ ...f, kind: "media" }));
     for (const file of files) {
-      const key = file.path.replace(/\//g, "\\").toLowerCase();
+      const key = filePathKey(file.path);
       if (seen.has(key)) continue;
       seen.add(key);
       out.push(file);

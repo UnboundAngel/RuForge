@@ -1,5 +1,5 @@
 import { convertFileSrc } from "@tauri-apps/api/core";
-import { channelAvatarPath } from "@/components/library/VideoByline";
+import { channelAvatarPath } from "@/components/library/channelAvatarPath";
 
 /** The island webview has no fetch path of its own, so main resolves avatars and pushes the src. */
 const resolved = new Map<string, string | null>();

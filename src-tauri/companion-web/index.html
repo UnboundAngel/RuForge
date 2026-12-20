@@ -4,17 +4,23 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>RuForge</title>
-    <meta name="theme-color" content="#0e0a0a" />
+    <meta name="theme-color" content="#000000" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="RuForge" />
+    <!-- A relaunch after iOS drops the app paints this before any CSS loads; it must match the shell, never white. -->
+    <style>html, body { background: #000; }</style>
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
-    <script type="module" crossorigin src="/assets/index-BR2mMom5.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-8BFMQCdu.css">
+    <script type="module" crossorigin src="/assets/index-DA3-HnVx.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/react-BgOYjjRM.js">
+    <link rel="modulepreload" crossorigin href="/assets/motion-CWRnTuoU.js">
+    <link rel="modulepreload" crossorigin href="/assets/icons-Dla5gwA4.js">
+    <link rel="modulepreload" crossorigin href="/assets/tanstack-BX1F_0bU.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-Btlkeu8e.css">
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div style="position:fixed;inset:0;background:#0a0a0a"></div></div>
   </body>
 </html>

@@ -8,7 +8,7 @@ import {
   isYouTubeDotComWatchPageUrl,
 } from "../youtubeUrl";
 import { WarningPlaylistIcon } from "./icons/WarningPlaylistIcon";
-import { titlebarIconButtonClass } from "./TitlebarHoverButton";
+import { titlebarIconButtonClass } from "./titlebarButtonClasses";
 import {
   enqueueExplorerWatch,
   openInDownloader,

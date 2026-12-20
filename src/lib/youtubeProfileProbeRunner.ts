@@ -7,10 +7,12 @@ import {
   MUSIC_EXPLORE_PROFILE_PROBE_SCRIPT,
   MUSIC_EXPLORE_WEBVIEW_LABEL,
 } from "@/explorerProfileScript";
+import { explorerUserAgentOption } from "@/lib/explorerUserAgent";
+import { isLinuxPlatform } from "@/platformPaths";
 import { profileNeedsIdentityProbe } from "@/lib/youtubeProfileSession";
 import {
-  EMBEDDED_EXPLORER_WEBVIEW_LABEL,
   ensureEmbeddedExplorerWebview,
+  explorerSurfaceLabel,
   getEmbeddedExplorerWebview,
 } from "@/explorerWebviewLifecycle";
 import { useRuforgeStore } from "@/store/ruforgeStore";
@@ -66,6 +68,11 @@ async function hideWebview(label: string): Promise<void> {
 
 /** Off-screen hidden webview; separate label so boot never paints into explorer-view. */
 export async function ensureSessionProbeWebview(): Promise<boolean> {
+  // Linux packs an in-window child webview into main's GtkBox, so creating this one halves the
+  // main webview and paints an empty pane along the bottom until the hide below lands, which
+  // reads as DevTools flashing open on every start. The avatar probe still runs when the
+  // explorer opens.
+  if (isLinuxPlatform()) return false;
   const existing = await getEmbeddedExplorerWebview(
     EXPLORER_SESSION_PROBE_WEBVIEW_LABEL,
   );
@@ -94,8 +101,7 @@ export async function ensureSessionProbeWebview(): Promise<boolean> {
       width: 1,
       height: 1,
       dataDirectory: explorerDataPath,
-      userAgent:
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+      ...explorerUserAgentOption(),
       additionalBrowserArgs: extraBrowserArgs,
     });
     try {
@@ -138,7 +144,7 @@ export async function runExplorerProfileProbe(
     identityProbeInFlight = true;
   }
 
-  const uiLabel = EMBEDDED_EXPLORER_WEBVIEW_LABEL;
+  const uiLabel = explorerSurfaceLabel();
   const bootLabel = EXPLORER_SESSION_PROBE_WEBVIEW_LABEL;
   const ticks =
     ticksOverride ?? (identityOnly ? IDENTITY_PROBE_TICKS : PROBE_INTERNAL_TICKS);

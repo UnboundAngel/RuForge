@@ -4,7 +4,8 @@ import { isVideoWatched } from "@/playbackStorage";
 import { formatHoursMinutes } from "@/components/playlist-detail/playlistRows";
 import { ChannelAvatar, MetaParts, VerifiedMark } from "./VideoByline";
 import { useChannelProfile } from "./useChannelProfile";
-import { CARD_MARK, PlaylistCard } from "./PlaylistCard";
+import { PlaylistCard } from "./PlaylistCard";
+import { CARD_MARK } from "./cardMark";
 import type { VideoPlaylistSuggestion } from "./videoPlaylistSuggestions";
 
 /** A channel the library could turn into a playlist, in the universal card: banner cover, avatar mark, Create. */

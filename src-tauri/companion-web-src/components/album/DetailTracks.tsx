@@ -1,9 +1,10 @@
 import { useMemo } from "react";
 import { m } from "motion/react";
 import { DetailRow } from "./DetailRow";
+import { SwipeRow } from "../SwipeRow";
 import { trackLabel, type TrackLabel } from "./trackLabel";
 import { ArrowDownUp } from "../icons";
-import { enterUp, staggerDelay } from "../../motion";
+import { contentFade, enterUp, staggerDelay } from "../../motion";
 import type { Group } from "../../library";
 import type { ArtistSort, CompanionItem } from "../../types";
 
@@ -43,14 +44,16 @@ export function DetailTracks({ group, rows, sort, activeId, playsHere, onSort, o
       ) : null}
       <m.div key={sort} className="ph-dlist">
         {rows.map((item, i) => (
-          <m.div key={item.id} {...enterUp} transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1], delay: 0.08 + staggerDelay(i) }}>
-            <DetailRow
-              item={item}
-              label={labels.get(item.id)!}
-              active={item.id === activeId}
-              playable={playsHere(item)}
-              onPlay={() => onPlay(item)}
-            />
+          <m.div key={item.id} {...enterUp} transition={contentFade(staggerDelay(i + 1))}>
+            <SwipeRow item={item} enabled={playsHere(item)}>
+              <DetailRow
+                item={item}
+                label={labels.get(item.id)!}
+                active={item.id === activeId}
+                playable={playsHere(item)}
+                onPlay={() => onPlay(item)}
+              />
+            </SwipeRow>
           </m.div>
         ))}
       </m.div>

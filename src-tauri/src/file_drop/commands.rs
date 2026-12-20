@@ -3,7 +3,9 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 use tauri::State;
 
+use crate::dir_walk::VisitBudget;
 use crate::library::LibraryState;
+use crate::path_guard::is_broad_root;
 use crate::utils::is_audio_only_ext;
 
 use super::FileDropState;
@@ -52,34 +54,29 @@ fn hidden_or_system(_: &std::fs::Metadata) -> bool {
 
 struct Walk {
     audio: Vec<String>,
-    visited: usize,
+    budget: VisitBudget,
 }
 
 impl Walk {
     fn full(&self) -> bool {
-        self.audio.len() >= MAX_FILES || self.visited >= MAX_VISITED
+        self.audio.len() >= MAX_FILES || self.budget.exhausted()
     }
 
     fn dir(&mut self, dir: &Path, depth: u8) {
         if depth > MAX_DEPTH || self.full() {
             return;
         }
-        let Ok(rd) = std::fs::read_dir(dir) else {
+        let Ok(entries) = self.budget.sorted_entries(dir) else {
             return;
         };
-        let mut entries: Vec<_> = rd.flatten().take(MAX_VISITED - self.visited).collect();
-        self.visited += entries.len();
-        entries.sort_by_key(|e| e.file_name().to_string_lossy().to_lowercase());
         for entry in entries {
             if entry.file_name().to_string_lossy().starts_with('.') {
                 continue;
             }
-            // DirEntry metadata does not follow links: junctions and symlinks are skipped, so a
-            // link loop or a link onto a network share is never walked.
             let Ok(meta) = entry.metadata() else {
                 continue;
             };
-            if meta.file_type().is_symlink() || hidden_or_system(&meta) {
+            if hidden_or_system(&meta) {
                 continue;
             }
             let path = entry.path();
@@ -95,30 +92,9 @@ impl Walk {
     }
 }
 
-fn env_dir(name: &str) -> Option<PathBuf> {
-    std::env::var_os(name).map(PathBuf::from).and_then(|p| p.canonicalize().ok())
-}
-
-/// Folders a drop must never make a library root: they would index and serve to paired devices
-/// far more than the user dragged in (a drive, the profile, temp files written by a browser drag).
-fn is_broad_root(canonical: &Path) -> bool {
-    if canonical.parent().is_none() {
-        return true;
-    }
-    if env_dir("USERPROFILE").is_some_and(|home| canonical == home) {
-        return true;
-    }
-    let mut under: Vec<PathBuf> = ["SystemRoot", "ProgramFiles", "ProgramFiles(x86)", "ProgramData", "APPDATA", "LOCALAPPDATA"]
-        .into_iter()
-        .filter_map(env_dir)
-        .collect();
-    under.extend(std::env::temp_dir().canonicalize().ok());
-    under.iter().any(|d| canonical.starts_with(d))
-}
-
 fn expand(paths: Vec<String>) -> (DropExpansion, Vec<PathBuf>) {
     let mut out = DropExpansion::default();
-    let mut walk = Walk { audio: Vec::new(), visited: 0 };
+    let mut walk = Walk { audio: Vec::new(), budget: VisitBudget::new(MAX_VISITED) };
     let mut roots: Vec<PathBuf> = Vec::new();
     for raw in paths {
         let p = PathBuf::from(&raw);

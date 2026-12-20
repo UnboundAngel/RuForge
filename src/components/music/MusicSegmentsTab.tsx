@@ -1,11 +1,18 @@
 import { useMemo } from "react";
+import { ListMusic } from "lucide-react";
 
 import type { SponsorBlockSegment } from "@/sponsorBlock";
 import type { Chapter } from "@/types";
-import { sbSegmentColor, SPONSORBLOCK_CATEGORY_COLORS } from "@/sponsorBlockColors";
+import { sbSegmentColor } from "@/sponsorBlockColors";
 import { formatDuration } from "@/components/downloader/downloaderFormat";
 import { useMainAudioCurrentTime } from "@/playback/mainAudioPlaybackContext";
 import { Switch } from "@/components/ui/Switch";
+import { HoverMarqueeText } from "./HoverMarqueeText";
+import { PanelSectionLabel } from "./right-panel/PanelSectionLabel";
+import { partProgress, splitChapterTitle } from "./right-panel/segments/chapterTitle";
+import { SongMap, type MapPart } from "./right-panel/segments/SongMap";
+import { ChapterRow, SkipRow } from "./right-panel/segments/SegmentRows";
+import "./right-panel/segments/segments.css";
 
 type Props = {
   duration: number;
@@ -16,255 +23,102 @@ type Props = {
   onSeek: (t: number) => void;
 };
 
-/** Human-readable category labels for SB. */
-const CATEGORY_LABELS: Record<string, string> = {
-  sponsor: "Sponsor",
-  selfpromo: "Self-promo",
-  interaction: "Interaction",
-  intro: "Intro",
-  outro: "Outro",
-  preview: "Preview",
-  filler: "Filler",
-  music_offtopic: "Non-music section",
-  poi_highlight: "Highlight",
-};
+type ChapterPart = MapPart & { title: string; artist: string | null };
 
-export function MusicSegmentsTab({
-  duration,
-  chapters,
-  sbSegments,
-  musicOnlySkip,
-  onToggleMusicOnlySkip,
-  onSeek,
-}: Props) {
-  const currentTime = useMainAudioCurrentTime();
-  const safeDuration = duration > 0 ? duration : 1;
+export function MusicSegmentsTab({ duration, chapters, sbSegments, musicOnlySkip, onToggleMusicOnlySkip, onSeek }: Props) {
+  const time = useMainAudioCurrentTime();
 
-  const skipSegments = useMemo(
-    () => sbSegments.filter((s) => s.actionType === "skip"),
-    [sbSegments],
-  );
-  const hasChapters = !!(chapters && chapters.length >= 2);
-
-  // Active chapter index
-  const activeChapterIdx = useMemo(() => {
-    if (!hasChapters) return -1;
-    let idx = -1;
-    for (let i = 0; i < chapters!.length; i++) {
-      if (currentTime >= chapters![i]!.start_time) idx = i;
-    }
-    return idx;
-  }, [hasChapters, chapters, currentTime]);
+  const skips = useMemo(() => sbSegments.filter((s) => s.actionType === "skip"), [sbSegments]);
+  const parts = useMemo(() => chapterParts(chapters, duration), [chapters, duration]);
+  const activeIdx = parts.findIndex((p) => time >= p.start && time < p.end);
+  const active = activeIdx >= 0 ? parts[activeIdx] : undefined;
+  const mapParts: MapPart[] =
+    parts.length > 0 ? parts : [{ key: "whole", start: 0, end: duration, label: "Whole song" }];
 
   return (
-    <div className="flex flex-col h-full overflow-hidden">
-      {/* Music-only toggle */}
-      <div
-        className="shrink-0 flex items-center justify-between px-4 py-3 select-none"
-      >
-        <div>
-          <p className="text-[13px] font-semibold tracking-wide" style={{ color: "var(--music-text-primary)" }}>
-            Skip non-music sections
-          </p>
-          <p className="text-[11px] mt-0.5" style={{ color: "var(--music-text-muted)" }}>
-            Auto-seek past non-music SB segments
-          </p>
-        </div>
-        <Switch
-          size="sm"
-          checked={musicOnlySkip}
-          onChange={onToggleMusicOnlySkip}
-          label="Skip non-music sections"
-        />
-      </div>
-
-      {/* Density strip */}
-      {(skipSegments.length > 0 || hasChapters) && duration > 0 && (
-        <div className="shrink-0 px-4 py-3">
-          <DensityStrip
-            duration={safeDuration}
-            chapters={hasChapters ? chapters! : []}
-            sbSegments={skipSegments}
-            currentTime={currentTime}
-            onSeek={onSeek}
-          />
-        </div>
-      )}
-
-      {/* Lists */}
-      <div className="flex-1 min-h-0 overflow-y-auto rf-scrollbar">
-        {hasChapters && (
-          <Section label="Chapters">
-            {chapters!.map((ch, i) => {
-              const nextStart = chapters![i + 1]?.start_time ?? duration;
-              const active = i === activeChapterIdx;
-              return (
-                <SegmentRow
-                  key={ch.start_time}
-                  active={active}
-                  label={ch.title ?? `Chapter ${i + 1}`}
-                  startTime={ch.start_time}
-                  endTime={nextStart}
-                  color={SPONSORBLOCK_CATEGORY_COLORS.chapter}
-                  onSeek={onSeek}
-                />
-              );
-            })}
-          </Section>
-        )}
-
-        {skipSegments.length > 0 && (
-          <Section label="SponsorBlock">
-            {skipSegments.map((seg) => {
-              const [start, end] = seg.segment;
-              const active = currentTime >= start && currentTime < end;
-              const color = sbSegmentColor(seg.category, seg.actionType) ?? "#a8a8a8";
-              return (
-                <SegmentRow
-                  key={seg.UUID}
-                  active={active}
-                  label={
-                    (seg.description?.trim()) ||
-                    CATEGORY_LABELS[seg.category] ||
-                    seg.category
-                  }
-                  startTime={start}
-                  endTime={end}
-                  color={color}
-                  onSeek={onSeek}
-                />
-              );
-            })}
-          </Section>
-        )}
-
-        {!hasChapters && skipSegments.length === 0 && (
-          <div className="flex items-center justify-center h-24 px-4 text-center">
-            <p className="text-xs" style={{ color: "var(--music-text-muted)" }}>
-              No segments for this track
+    <div className="flex flex-col h-full overflow-y-auto rf-scrollbar select-none">
+      <div className="shrink-0 px-4 pt-3 pb-2">
+        {active ? (
+          <div className="mb-3 min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-wider rf-panel-label">
+              Part {activeIdx + 1} of {parts.length}
+            </p>
+            <HoverMarqueeText text={active.title} className="mt-0.5 text-[17px] font-bold text-white" />
+            <p className="truncate text-[12px] rf-panel-label">
+              {active.artist ? `${active.artist} · ` : ""}
+              {formatDuration(Math.max(0, active.end - time))} left in this part
             </p>
           </div>
+        ) : null}
+        {duration > 0 && (parts.length > 0 || skips.length > 0) && (
+          <SongMap parts={mapParts} skips={skips} duration={duration} time={time} onSeek={onSeek} />
         )}
       </div>
+
+      <label className="shrink-0 mx-1 flex h-11 items-center justify-between gap-3 rounded-lg px-3 cursor-pointer hover:bg-white/[0.04] transition-colors duration-200">
+        <span className="text-[13px] text-white/85">Skip parts with no music</span>
+        <Switch size="sm" checked={musicOnlySkip} onChange={onToggleMusicOnlySkip} label="Skip parts with no music" />
+      </label>
+
+      {parts.length > 0 && (
+        <section className="pb-2">
+          <PanelSectionLabel>Chapters</PanelSectionLabel>
+          {parts.map((p, i) => (
+            <ChapterRow
+              key={p.key}
+              index={i}
+              title={p.title}
+              artist={p.artist}
+              start={p.start}
+              end={p.end}
+              active={i === activeIdx}
+              played={partProgress(time, p.start, p.end)}
+              onSeek={() => onSeek(p.start)}
+            />
+          ))}
+        </section>
+      )}
+
+      {skips.length > 0 && (
+        <section className="pb-3">
+          <PanelSectionLabel>SponsorBlock</PanelSectionLabel>
+          {skips.map((seg) => {
+            const [start, end] = seg.segment;
+            return (
+              <SkipRow
+                key={seg.UUID}
+                category={seg.category}
+                description={seg.description}
+                color={sbSegmentColor(seg.category, seg.actionType) ?? "#a8a8a8"}
+                start={start}
+                end={end}
+                active={time >= start && time < end}
+                played={partProgress(time, start, end)}
+                onSeek={() => onSeek(start)}
+              />
+            );
+          })}
+        </section>
+      )}
+
+      {parts.length === 0 && skips.length === 0 && (
+        <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/[0.05] text-white/60">
+            <ListMusic size={22} />
+          </span>
+          <p className="text-[13px] rf-panel-label">no chapters on this one.. it just plays straight through</p>
+        </div>
+      )}
     </div>
   );
 }
 
-function DensityStrip({
-  duration,
-  chapters,
-  sbSegments,
-  currentTime,
-  onSeek,
-}: {
-  duration: number;
-  chapters: Chapter[];
-  sbSegments: SponsorBlockSegment[];
-  currentTime: number;
-  onSeek: (t: number) => void;
-}) {
-  const playheadPct = Math.min(100, (currentTime / duration) * 100);
-
-  return (
-    <div
-      className="rf-music-density-strip relative w-full rounded-full overflow-hidden cursor-pointer"
-      style={{ height: "5px", background: "rgba(255,255,255,0.1)" }}
-      onClick={(e) => {
-        const rect = e.currentTarget.getBoundingClientRect();
-        const pct = (e.clientX - rect.left) / rect.width;
-        onSeek(pct * duration);
-      }}
-    >
-      {/* SB segment blocks */}
-      {sbSegments.map((seg) => {
-        const [start, end] = seg.segment;
-        const left = (start / duration) * 100;
-        const width = ((end - start) / duration) * 100;
-        const color = sbSegmentColor(seg.category, seg.actionType);
-        if (!color) return null;
-        return (
-          <div
-            key={seg.UUID}
-            className="absolute inset-y-0 rounded-sm"
-            style={{ left: `${left}%`, width: `${Math.max(width, 0.3)}%`, background: color, opacity: 0.8 }}
-          />
-        );
-      })}
-
-      {/* Chapter divider ticks */}
-      {chapters.map((ch) => {
-        const left = (ch.start_time / duration) * 100;
-        return (
-          <div
-            key={ch.start_time}
-            className="absolute inset-y-0 w-px"
-            style={{ left: `${left}%`, background: "rgba(255,255,255,0.3)" }}
-          />
-        );
-      })}
-
-      {/* Playhead */}
-      <div
-        className="absolute inset-y-0 w-0.5 rounded-full"
-        style={{ left: `${playheadPct}%`, background: "#fff", opacity: 0.9 }}
-      />
-    </div>
-  );
-}
-
-function Section({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="py-2">
-      <p
-        className="px-4 pt-2 pb-1 text-[10px] font-bold uppercase tracking-widest select-none"
-        style={{ color: "var(--music-text-muted)" }}
-      >
-        {label}
-      </p>
-      {children}
-    </div>
-  );
-}
-
-function SegmentRow({
-  active,
-  label,
-  startTime,
-  endTime,
-  color,
-  onSeek,
-}: {
-  active: boolean;
-  label: string;
-  startTime: number;
-  endTime: number;
-  color: string;
-  onSeek: (t: number) => void;
-}) {
-  return (
-    <button
-      type="button"
-      className="w-full flex items-center gap-3 px-3 py-2 hover:bg-white/5 transition-colors text-left border-0 outline-none cursor-pointer select-none"
-      style={active ? { background: "rgba(255,255,255,0.06)" } : {}}
-      onClick={() => onSeek(startTime)}
-    >
-      <div
-        className="shrink-0 w-2 h-2 rounded-full"
-        style={{ background: color, opacity: 0.9 }}
-      />
-      <span
-        className="flex-1 min-w-0 text-[12px] truncate"
-        style={{ color: active ? "var(--music-accent)" : "var(--music-text-primary)" }}
-      >
-        {label}
-      </span>
-      <span
-        className="shrink-0 text-[11px] tabular-nums font-normal"
-        style={{ color: "var(--music-text-muted)" }}
-      >
-        {formatDuration(startTime)}
-        {endTime > 0 && endTime < 999999 && `–${formatDuration(endTime)}`}
-      </span>
-    </button>
-  );
+function chapterParts(chapters: Chapter[] | null, duration: number): ChapterPart[] {
+  if (!chapters || chapters.length < 2) return [];
+  return chapters.map((ch, i) => {
+    const next = chapters[i + 1]?.start_time;
+    const end = next ?? (duration > 0 ? duration : ch.end_time);
+    const named = ch.title?.trim() ? splitChapterTitle(ch.title) : { title: `Chapter ${i + 1}`, artist: null };
+    return { key: ch.start_time, start: ch.start_time, end, label: named.title, ...named };
+  });
 }

@@ -9,6 +9,13 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
+# Agents read the last line, so an unexpected error still ends on a hint.
+trap {
+    Write-Host ($_ | Out-String) -ForegroundColor Red
+    Write-Host "Hint: The disk report stopped on an error ($($_.Exception.Message)) and deleted nothing; fix the cause and rerun npm run dev:disk."
+    exit 1
+}
+
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $targetDir = Join-Path $repoRoot 'src-tauri\target'
 $debugDir = Join-Path $targetDir 'debug'
@@ -129,3 +136,4 @@ Write-Host ''
 Write-Host 'C:\RuForge\Media is protected user media. No RuForge tooling deletes it.' -ForegroundColor Red
 Write-Host 'Reclaim space with: npm run dev:clean:safe' -ForegroundColor DarkGray
 Write-Host ''
+Write-Host "Hint: Report only, nothing was deleted; $((Format-Size -Bytes $totalRebuildable).Trim()) is rebuildable, so if space is short run npm run dev:clean:safe -- -StaleIncremental as a dry run first."

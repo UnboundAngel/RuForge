@@ -51,7 +51,6 @@ function job(
       audioOnly: opts.audioOnly ?? false,
       audioFormat: "mp3",
       autoScrubberPreviews: false,
-      stampArtistTags: false,
       downloadComments: false,
     },
   };

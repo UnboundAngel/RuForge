@@ -87,7 +87,7 @@ Overlay click emits `debug-cycle-updater` with no `showDebuggingSettings` or dev
 
 - `src/components/UpdaterLayers.tsx` > `UpdaterFullWindowUpdate` (`onClick` emits `debug-cycle-updater`, `cursor-pointer` on full window).
 - `src/App.tsx` > listener cycles phases and mock post-install; `MOCK_POST_INSTALL_JSON` / `buildPostInstallPayload("9.9.9-mock", ...)`.
-- Intended debug entry: Settings > Debugging > **Cycle updater UI**.
+- Intended debug entry: Settings > Debugging > Updates > **Play a fake update**.
 
 ### Suspected cause (for fix pass)
 

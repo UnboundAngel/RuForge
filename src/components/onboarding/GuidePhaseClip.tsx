@@ -1,11 +1,9 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import { overlayFadeTransition } from "@/lib/overlayMotion";
+import { GUIDE_CLIP_H } from "./guideCardHeight";
 
 export type GuideClip = { src: string; poster: string };
-
-/** Height of the 16:10 clip across the card's 310px inner width. */
-export const GUIDE_CLIP_H = 194;
 
 /** Looping muted clip for the current beat. Clips cross-fade; the pointer and focus pass straight through. */
 export function GuidePhaseClip({ clip, clipKey }: { clip: GuideClip; clipKey: string }) {

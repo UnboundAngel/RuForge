@@ -2,17 +2,11 @@ import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "re
 import { motion, useReducedMotion } from "motion/react";
 import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { BellOff, Check, ClipboardCopy, Link } from "lucide-react";
-import {
-  MUSIC_MENU_ICON_SIZE,
-  MUSIC_MENU_TONES,
-  MUSIC_MENU_WIDTH,
-  MusicMenuPanel,
-  MusicMenuRow,
-  MusicMenuSection,
-} from "@/components/music/musicMenuUi";
+import { MUSIC_MENU_WIDTH, MusicMenuPanel, MusicMenuRow, MusicMenuSection } from "@/components/music/musicMenuUi";
+import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
 import { muteKeyForKind, muteLabel } from "@/notifications/muteModel";
 import { isPollPick, type NotificationActionId, type NotificationItem, type NotificationMuteKey } from "@/notifications/types";
-import { ACTION_META } from "./NotificationRowActions";
+import { ACTION_META } from "./notificationActionMeta";
 
 export type NotificationMenuState = { item: NotificationItem; x: number; y: number };
 

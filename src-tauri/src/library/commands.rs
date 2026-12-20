@@ -80,7 +80,7 @@ pub async fn library_set_config(
     patch: LibraryConfigPatch,
 ) -> Result<LibraryConfig, String> {
     let current = state.config.read().await.clone();
-    let next = config::apply_patch(&current, patch);
+    let next = config::apply_patch(&current, patch)?;
     state.set_config(&app, next.clone()).await?;
     Ok(next)
 }

@@ -1,10 +1,8 @@
 import { useState, type ReactNode } from "react";
 import type { VideoCommentsViewState } from "./useVideoComments";
 import { CommentsPanel, type PlayerSidePanelTab } from "./CommentsPanel";
-import { PlayerSidePanelShell, SIDE_PANEL_WIDTH } from "../sidePanel/PlayerSidePanelShell";
+import { PlayerSidePanelShell } from "../sidePanel/PlayerSidePanelShell";
 import type { VideoComment } from "@/lib/videoCommentsTypes";
-
-export const COMMENTS_PANEL_WIDTH = SIDE_PANEL_WIDTH;
 
 type SlidingCommentsDrawerProps = {
   isOpen: boolean;

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Dev builds: the master with ember blades, a white arrow and a code mark, so it never passes for the release icon. The app passes its accent in as the accent CSS variable to fill the tile; the static ico, which cannot follow it, gets the graphite (the fill attribute, for renderers without CSS variables). -->
+  <defs>
+    <linearGradient id="graphite" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3A3D42"/>
+      <stop offset="1" stop-color="#2C2E33"/>
+    </linearGradient>
+    <path id="blade" d="M 346.7 -147.5 L 74 -147.5 A 165.1 165.1 0 0 1 116.7 -116.7 L 356.2 122.8 A 376.8 376.8 0 0 0 346.7 -147.5 Z"/>
+    <radialGradient id="ember" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="388">
+      <stop offset="0.4" stop-color="#F6622A"/>
+      <stop offset="0.78" stop-color="#B8351E"/>
+      <stop offset="1" stop-color="#8E1A1A"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#graphite)" style="fill: var(--accent, url(#graphite))" stroke="#000" stroke-width="8.5" d="M 658.2 45.3 c 112.2 0 168.3 0 211.2 21.8 a 200.3 200.3 0 0 1 87.5 87.5 c 21.8 42.9 21.8 99 21.8 211.2 l 0 292.4 c 0 112.2 0 168.3 -21.8 211.2 a 200.3 200.3 0 0 1 -87.5 87.5 c -42.9 21.8 -99 21.8 -211.2 21.8 l -292.4 0 c -112.2 0 -168.3 0 -211.2 -21.8 a 200.3 200.3 0 0 1 -87.5 -87.5 c -21.8 -42.9 -21.8 -99 -21.8 -211.2 l 0 -292.4 c 0 -112.2 0 -168.3 21.8 -211.2 a 200.3 200.3 0 0 1 87.5 -87.5 c 42.9 -21.8 99 -21.8 211.2 -21.8 Z"/>
+  <g transform="translate(512 512)" stroke-linejoin="round" stroke-linecap="round">
+    <circle r="387.6" fill="#000" stroke="#000" stroke-width="28.9"/>
+    <g fill="url(#ember)" stroke="#000" stroke-width="7.1">
+      <use href="#blade"/>
+      <use href="#blade" transform="rotate(45)"/>
+      <use href="#blade" transform="rotate(90)"/>
+      <use href="#blade" transform="rotate(135)"/>
+      <use href="#blade" transform="rotate(180)"/>
+      <use href="#blade" transform="rotate(225)"/>
+      <use href="#blade" transform="rotate(270)"/>
+      <use href="#blade" transform="rotate(315)"/>
+    </g>
+    <path fill="#FFF" stroke="#000" stroke-width="7.1" d="M -20.4 -111.5 L 20.4 -111.5 A 7 7 0 0 1 27.4 -104.5 L 27.4 21.4 A 3 3 0 0 0 31.3 24.3 L 87.6 6.1 A 6 6 0 0 1 94.1 15.6 L 7.7 121 A 10 10 0 0 1 -7.7 121 L -94.1 15.6 A 6 6 0 0 1 -87.6 6.1 L -31.3 24.3 A 3 3 0 0 0 -27.4 21.4 L -27.4 -104.5 A 7 7 0 0 1 -20.4 -111.5 Z"/>
+  </g>
+  <path fill="none" stroke="#FF682B" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" d="M 800 866 L 772 896 L 800 926 M 848 858 L 824 934 M 872 866 L 900 896 L 872 926"/>
+</svg>

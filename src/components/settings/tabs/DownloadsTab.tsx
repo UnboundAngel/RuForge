@@ -1,5 +1,6 @@
 import { DOWNLOAD_AUDIO_FORMAT_OPTIONS } from "@/downloadFormat";
 import { buildEntireLibraryExportPreset } from "@/lib/exportSelection";
+import { isLinuxPlatform } from "@/platformPaths";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { DOWNLOAD_SUBTITLE_LANG_PRESETS, downloadSubtitleLangLabel } from "@/store/types";
 import { useWatchlistStore } from "@/watchlist/watchlistStore";
@@ -11,15 +12,18 @@ import {
   openChannelsManager,
 } from "@/watchlist/watchlistSettings";
 import { BrandIcon } from "../../icons/BrandIcon";
-import { ConcurrentDownloadsControl, concurrentDownloadsHint } from "../ConcurrentDownloadsControl";
+import { ConcurrentDownloadsControl } from "../ConcurrentDownloadsControl";
+import { concurrentDownloadsHint } from "../concurrentDownloadsHint";
 import { MusicSettingItems } from "../MusicSettingItems";
 import { PlaylistWatchSettingItem } from "../PlaylistWatchSettingItem";
 import { SettingItem, SettingsSection } from "../settingsChrome";
 import { SettingsActionRow } from "../SettingsButton";
-import { SettingsSelect, labelOptions, type SelectOption } from "../SettingsSelect";
+import { SettingsSelect, type SelectOption } from "../SettingsSelect";
+import { labelOptions } from "../labelOptions";
 import { SettingSwitch } from "../SettingSwitch";
 import { DownloadLocationSection } from "./DownloadLocationSection";
 import { DownloadToolsSection } from "./DownloadToolsSection";
+import { LinuxToolsSection } from "../LinuxToolsSection";
 import { SettingsTabGroup } from "./SettingsTabGroup";
 
 const BATCH_DELAY_OPTIONS: readonly SelectOption<number>[] = [
@@ -81,7 +85,11 @@ export function DownloadsTab() {
         {audioOnly && (
           <SettingItem
             title="Audio format"
-            description="The file type audio downloads save as."
+            description={
+              isLinuxPlatform()
+                ? "The file type audio downloads save as. Opus plays without the codec pack."
+                : "The file type audio downloads save as."
+            }
             control={
               <SettingsSelect
                 value={settings.downloadAudioFormat ?? "m4a"}
@@ -243,6 +251,7 @@ export function DownloadsTab() {
         />
       </SettingsSection>
       <DownloadToolsSection />
+      <LinuxToolsSection />
       <SettingsSection title="Export" keywords="usb drive removable title bar titlebar">
         <SettingsActionRow
           title="Export media bundle"

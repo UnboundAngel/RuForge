@@ -6,6 +6,7 @@ import type { MusicPlaylistPage, PlaylistKind } from "@/lib/musicExploreTracks";
 import type { MusicTrackInfo } from "@/lib/musicExploreTracks";
 import { extractYouTubeVideoId, extractYouTubePlaylistId } from "@/youtubeUrl";
 import { throttleMusicExplorePageFetch } from "@/lib/ytdlpPageFetchThrottle";
+import { toSlashes } from "@/lib/pathKey";
 
 export type PlaylistSidecarTrackKickoff = {
   url: string;
@@ -63,6 +64,8 @@ export type PlaylistSidecarLookup = {
 export type PlaylistSidecarLocation = {
   outputDir: string;
   folderName: string;
+  /** The `Playlists` folder as spelled on disk, since Linux tells `playlists` apart from it. */
+  bucket: string;
 };
 
 export function isStalePlaylistCoverUrl(url: string | null | undefined): boolean {
@@ -80,13 +83,12 @@ export function isUsablePlaylistCoverUrl(url: string | null | undefined): boolea
 }
 
 export function playlistSidecarLocationFromTrackPath(path: string): PlaylistSidecarLocation | null {
-  const normalized = path.replace(/\\/g, "/");
-  const match = normalized.match(/^(.*)\/Playlists\/([^/]+)\//i);
+  const match = toSlashes(path).match(/^(.*)\/(Playlists)\/([^/]+)\//i);
   if (!match) return null;
   const outputDir = match[1]!.trim();
-  const folderName = match[2]!.trim();
+  const folderName = match[3]!.trim();
   if (!outputDir || !folderName) return null;
-  return { outputDir, folderName };
+  return { outputDir, folderName, bucket: match[2]! };
 }
 
 function effectivePlaylistCoverUrl(

@@ -25,7 +25,7 @@ export function MusicArtistPill({ artist, tracks, cover, onClick, onContextMenu 
       className="flex flex-col items-center gap-3 p-1.5 rounded-xl text-center shrink-0 w-24 md:w-28 group/artist"
     >
       <div className="relative w-20 h-20 md:w-24 md:h-24 rounded-full shrink-0 transition-transform duration-200 group-hover/artist:scale-105">
-        <div data-squish-cover className="relative w-full h-full rounded-full overflow-hidden shadow bg-transparent border border-white/10 transition-transform duration-150 ease-out">
+        <div data-squish-cover className="relative w-full h-full rounded-full overflow-hidden bg-transparent border border-white/10 transition-transform duration-150 ease-out">
           {coverSrc ? (
             <img
               src={coverSrc}

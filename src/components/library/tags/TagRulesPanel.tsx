@@ -1,183 +1,71 @@
-import { useEffect, useRef, useState } from "react";
-import { AlignLeft, ChevronDown, CircleUserRound, Equal, Plus, TextSearch, Trash2, Type, WandSparkles } from "lucide-react";
-import {
-  MUSIC_MENU_ICON_SIZE,
-  MUSIC_MENU_TONES,
-  MusicFloatingMenu,
-  MusicMenuRow,
-  MusicMenuSection,
-  menuAnchorPoint,
-  type MenuAt,
-} from "@/components/music/musicMenuUi";
-import { Switch } from "@/components/ui/Switch";
-import {
-  TAG_RULE_FIELDS,
-  TAG_RULE_OPS,
-  newTagEntityId,
-  type LibraryTag,
-  type TagRule,
-  type TagRuleField,
-  type TagRuleOp,
-} from "@/lib/libraryTags";
+import { useState } from "react";
+import { Pause, Plus, WandSparkles, X } from "lucide-react";
+import { newTagEntityId, type LibraryTag, type TagRule } from "@/lib/libraryTags";
 import { updateLibraryTags, useLibraryTags } from "@/lib/libraryTagsStore";
-import { runTagRulesOnLibrary } from "@/lib/libraryTagSync";
+import { siteForTagName } from "@/lib/tagRuleMatch";
 import { cn } from "@/lib/utils";
+import { ConditionTokens, RuleMenus, type OpenMenu } from "./TagRuleCondition";
+import { editRule, patchRule, rerun, ruleById } from "./tagRuleEdits";
+import { ACTION_PILL, TOKEN } from "./tagRuleClasses";
 
-export const RULE_FIELD_ICONS: Record<TagRuleField, typeof Type> = {
-  title: Type,
-  channel: CircleUserRound,
-  description: AlignLeft,
-};
-
-export const RULE_OP_ICONS: Record<TagRuleOp, typeof Type> = {
-  includes: TextSearch,
-  is: Equal,
-};
-
-const OP_MENU_LABEL: Record<TagRuleOp, string> = { includes: "includes", is: "is exactly" };
-
-function patchRule(id: string, patch: Partial<TagRule>): void {
-  updateLibraryTags((s) => ({ ...s, rules: s.rules.map((r) => (r.id === id ? { ...r, ...patch } : r)) }));
+/** A tag named after a site starts with that site; anything else starts from its own name in the title. */
+function firstRuleFor(tag: LibraryTag, hasRules: boolean): Pick<TagRule, "field" | "op" | "text"> {
+  const site = hasRules ? null : siteForTagName(tag.name);
+  if (site) return { field: "site", op: "is", text: site };
+  return { field: "title", op: "includes", text: hasRules ? "" : tag.name };
 }
-
-/** Rerun after a change; the count toast only when the rule can tag something. */
-function rerun(rule: TagRule | undefined, announce: boolean): void {
-  const live = rule && rule.enabled && rule.tagId && rule.text.trim();
-  void runTagRulesOnLibrary(announce && live ? { announce: [rule.tagId] } : undefined);
-}
-
-function ruleById(id: string): TagRule | undefined {
-  return useLibraryTags.getState().rules.find((r) => r.id === id);
-}
-
-function editRule(id: string, patch: Partial<TagRule>): void {
-  patchRule(id, patch);
-  rerun(ruleById(id), true);
-}
-
-type OpenMenu = { ruleId: string; kind: "field" | "op"; at: MenuAt };
-
-const TOKEN =
-  "inline-flex h-7 items-center gap-1.5 rounded-full bg-white/[0.06] pl-2 pr-2 text-[12px] font-semibold text-stone-100 transition-colors hover:bg-white/[0.11] active:scale-[0.97]";
 
 /**
- * The tag's own rules, on its page: each reads "When title includes minecraft" and tags this tag.
+ * The tag's own rules as chips ("title includes minecraft"), plus the pill that adds one.
  * New rules go to the end of the global list, which only matters when two game rules match one video.
  */
-export function TagRulesPanel({ tag }: { tag: LibraryTag }) {
+export function TagRuleChips({ tag }: { tag: LibraryTag }) {
   const allRules = useLibraryTags((s) => s.rules);
   const rules = allRules.filter((r) => r.tagId === tag.id);
   const [menu, setMenu] = useState<OpenMenu | null>(null);
   const [fresh, setFresh] = useState<string | null>(null);
   const menuRule = menu ? rules.find((r) => r.id === menu.ruleId) : undefined;
-  const closeMenu = () => setMenu(null);
+  const siteFirst = !rules.length && !!siteForTagName(tag.name);
 
   const addRule = () => {
-    const rule: TagRule = {
-      id: newTagEntityId("rule"),
-      field: "title",
-      op: "includes",
-      text: rules.length ? "" : tag.name,
-      tagId: tag.id,
-      enabled: true,
-    };
+    const rule: TagRule = { id: newTagEntityId("rule"), ...firstRuleFor(tag, rules.length > 0), tagId: tag.id, enabled: true };
     updateLibraryTags((s) => ({ ...s, rules: [...s.rules, rule] }));
     setFresh(rule.id);
     if (rule.text) rerun(rule, true);
   };
 
+  const addTooltip = rules.length
+    ? "Another rule that tags videos automatically"
+    : siteFirst
+      ? `Tags every video from ${tag.name}, now and on each download`
+      : `Tags every video with ${tag.name} in its title, now and on each download`;
+
   return (
-    <section aria-label={`Rules for ${tag.name}`} className="mb-10 rounded-[20px] bg-[color:var(--rf-well-raised)] p-4">
-      <div className="flex items-center gap-3 pl-1">
-        <WandSparkles size={15} strokeWidth={2.25} className="shrink-0 text-[color:var(--accent)]" aria-hidden />
-        <div className="min-w-0 flex-1">
-          <h2 className="text-[14px] font-bold text-stone-100">Auto-tag</h2>
-          <p className="text-[12px] font-medium text-stone-500">
-            {rules.length
-              ? `Matching videos get ${tag.name}, now and on every download.`
-              : `no rules yet. try one like: when title includes ${tag.name}`}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={addRule}
-          className="flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-white/[0.06] px-3 text-[12px] font-semibold text-stone-200 transition-colors hover:bg-white/[0.11] active:scale-[0.97]"
-        >
-          <Plus size={13} strokeWidth={2.5} />
-          Add rule
-        </button>
-      </div>
-
-      {rules.length ? (
-        <ul className="mt-3 flex flex-col gap-1.5">
-          {rules.map((rule) => (
-            <RuleRow key={rule.id} rule={rule} autoFocus={fresh === rule.id} openMenu={setMenu} />
-          ))}
-        </ul>
-      ) : null}
-
-      <MusicFloatingMenu
-        open={menu?.kind === "field" && !!menuRule}
-        x={menu?.at.x ?? 0}
-        y={menu?.at.y ?? 0}
-        placement={menu?.at.placement}
-        theme="library"
-        onClose={closeMenu}
-        ariaLabel="Rule field"
-      >
-        <MusicMenuSection label="Look at" tone={MUSIC_MENU_TONES.navigate}>
-          {TAG_RULE_FIELDS.map((f) => {
-            const Icon = RULE_FIELD_ICONS[f.id];
-            return (
-              <MusicMenuRow
-                key={f.id}
-                tone={MUSIC_MENU_TONES.navigate}
-                label={f.label}
-                active={menuRule?.field === f.id}
-                icon={<Icon size={MUSIC_MENU_ICON_SIZE} strokeWidth={2.25} />}
-                onClick={() => {
-                  closeMenu();
-                  if (menuRule && menuRule.field !== f.id) editRule(menuRule.id, { field: f.id });
-                }}
-              />
-            );
-          })}
-        </MusicMenuSection>
-      </MusicFloatingMenu>
-
-      <MusicFloatingMenu
-        open={menu?.kind === "op" && !!menuRule}
-        x={menu?.at.x ?? 0}
-        y={menu?.at.y ?? 0}
-        placement={menu?.at.placement}
-        theme="library"
-        onClose={closeMenu}
-        ariaLabel="Rule match"
-      >
-        <MusicMenuSection label="Match" tone={MUSIC_MENU_TONES.navigate}>
-          {TAG_RULE_OPS.map((o) => {
-            const Icon = RULE_OP_ICONS[o.id];
-            return (
-              <MusicMenuRow
-                key={o.id}
-                tone={MUSIC_MENU_TONES.navigate}
-                label={OP_MENU_LABEL[o.id]}
-                active={menuRule?.op === o.id}
-                icon={<Icon size={MUSIC_MENU_ICON_SIZE} strokeWidth={2.25} />}
-                onClick={() => {
-                  closeMenu();
-                  if (menuRule && menuRule.op !== o.id) editRule(menuRule.id, { op: o.id });
-                }}
-              />
-            );
-          })}
-        </MusicMenuSection>
-      </MusicFloatingMenu>
-    </section>
+    <>
+      {rules.map((rule) => (
+        <RuleChip key={rule.id} rule={rule} autoFocus={fresh === rule.id} openMenu={setMenu} />
+      ))}
+      <button type="button" onClick={addRule} data-tooltip={addTooltip} className={ACTION_PILL}>
+        {rules.length ? <Plus size={14} strokeWidth={2.5} /> : <WandSparkles size={14} strokeWidth={2.25} />}
+        {rules.length ? "Rule" : "Auto-tag"}
+      </button>
+      <RuleMenus rule={menuRule} menu={menu} onClose={() => setMenu(null)} />
+    </>
   );
 }
 
-function RuleRow({
+/** The game page's rules sit on their own row; the tag page puts the chips in its action row instead. */
+export function TagRulesPanel({ tag }: { tag: LibraryTag }) {
+  return (
+    <div aria-label={`Rules for ${tag.name}`} className="mb-10 flex flex-wrap items-center gap-2">
+      <TagRuleChips tag={tag} />
+    </div>
+  );
+}
+
+const ICON_BUTTON = "flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors";
+
+function RuleChip({
   rule,
   autoFocus,
   openMenu,
@@ -186,71 +74,55 @@ function RuleRow({
   autoFocus: boolean;
   openMenu: (menu: OpenMenu) => void;
 }) {
-  const [draft, setDraft] = useState(rule.text);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => setDraft(rule.text), [rule.text]);
-
-  const commitText = () => {
-    const text = draft.trim();
-    if (text === rule.text) {
-      setDraft(text);
-      return;
-    }
-    editRule(rule.id, { text });
-  };
-
-  const open = (kind: OpenMenu["kind"]) => (e: React.MouseEvent<HTMLButtonElement>) =>
-    openMenu({ ruleId: rule.id, kind, at: { ...menuAnchorPoint(e.currentTarget, "start"), placement: "anchor" } });
-
-  const FieldIcon = RULE_FIELD_ICONS[rule.field];
-  const OpIcon = RULE_OP_ICONS[rule.op];
-  const fieldLabel = TAG_RULE_FIELDS.find((f) => f.id === rule.field)?.label ?? rule.field;
-  const opLabel = TAG_RULE_OPS.find((o) => o.id === rule.op)?.label ?? rule.op;
+  const [freshAnd, setFreshAnd] = useState(false);
 
   return (
-    <li
-      className={cn(
-        "flex items-center gap-2 rounded-[14px] bg-[color:var(--rf-field)] py-1.5 pl-3 pr-1.5 transition-opacity duration-150",
-        !rule.enabled && "opacity-55",
-      )}
-    >
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 text-[13px] font-medium text-stone-400">
-        <span>When</span>
-        <button type="button" className={TOKEN} onClick={open("field")} aria-label="Field to check">
-          <FieldIcon size={13} strokeWidth={2.25} className="shrink-0 text-stone-400" />
-          {fieldLabel}
-          <ChevronDown size={12} className="shrink-0 text-stone-500" />
-        </button>
-        <button type="button" className={TOKEN} onClick={open("op")} aria-label="How to match">
-          <OpIcon size={13} strokeWidth={2.25} className="shrink-0 text-stone-400" />
-          {opLabel}
-          <ChevronDown size={12} className="shrink-0 text-stone-500" />
-        </button>
-        <input
-          ref={inputRef}
-          autoFocus={autoFocus}
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onBlur={commitText}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") inputRef.current?.blur();
-          }}
-          placeholder="text"
-          aria-label="Text to match"
-          size={Math.max(6, Math.min(32, draft.length + 1))}
-          className="h-7 min-w-0 rounded-full bg-white/[0.06] px-3 text-[12px] font-semibold text-[color:var(--accent)] outline-none transition-colors placeholder:font-medium placeholder:text-stone-600 hover:bg-white/[0.09] focus:bg-white/[0.11]"
-        />
-      </div>
-      <Switch
-        size="sm"
-        checked={rule.enabled}
-        label={rule.enabled ? "Turn rule off" : "Turn rule on"}
-        onChange={(on) => {
-          patchRule(rule.id, { enabled: on });
-          rerun(ruleById(rule.id), on);
+    <div className="group/rule flex h-9 shrink-0 items-center gap-0.5 rounded-full bg-[color:var(--rf-well-raised)] pl-1 pr-1 text-[13px] font-semibold text-stone-200">
+      <button
+        type="button"
+        aria-label={rule.enabled ? "Pause rule" : "Resume rule"}
+        data-tooltip={rule.enabled ? "Auto-tag is on, click to pause" : "Paused, click to resume"}
+        onClick={() => {
+          patchRule(rule.id, { enabled: !rule.enabled });
+          rerun(ruleById(rule.id), !rule.enabled);
         }}
-      />
+        className={cn(
+          ICON_BUTTON,
+          "hover:bg-white/[0.08]",
+          rule.enabled ? "text-[color:var(--accent)]" : "text-stone-500",
+        )}
+      >
+        {rule.enabled ? <WandSparkles size={14} strokeWidth={2.25} /> : <Pause size={14} strokeWidth={2.25} />}
+      </button>
+      <div className={cn("flex items-center gap-0.5 transition-opacity duration-150", !rule.enabled && "opacity-50")}>
+        <ConditionTokens rule={rule} slot="main" autoFocus={autoFocus} openMenu={openMenu} />
+        {rule.and ? (
+          <>
+            <button
+              type="button"
+              className={cn(TOKEN, "pr-2 text-stone-500 hover:text-red-400")}
+              data-tooltip="Remove the second condition"
+              onClick={() => editRule(rule.id, { and: null })}
+            >
+              and
+            </button>
+            <ConditionTokens rule={rule} slot="and" autoFocus={freshAnd} openMenu={openMenu} />
+          </>
+        ) : (
+          <button
+            type="button"
+            aria-label="Add a second condition"
+            data-tooltip="Both must match"
+            onClick={() => {
+              setFreshAnd(true);
+              patchRule(rule.id, { and: { field: "title", op: "includes", text: "" } });
+            }}
+            className={cn(ICON_BUTTON, "text-stone-500 opacity-0 hover:bg-white/[0.08] hover:text-stone-200 focus-visible:opacity-100 group-hover/rule:opacity-100")}
+          >
+            <Plus size={14} strokeWidth={2.5} />
+          </button>
+        )}
+      </div>
       <button
         type="button"
         aria-label="Delete rule"
@@ -259,10 +131,10 @@ function RuleRow({
           updateLibraryTags((s) => ({ ...s, rules: s.rules.filter((r) => r.id !== rule.id) }));
           rerun(undefined, false);
         }}
-        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-stone-500 transition-colors hover:bg-red-500/10 hover:text-red-400"
+        className={cn(ICON_BUTTON, "text-stone-500 hover:bg-red-500/10 hover:text-red-400")}
       >
-        <Trash2 size={MUSIC_MENU_ICON_SIZE} />
+        <X size={14} strokeWidth={2.5} />
       </button>
-    </li>
+    </div>
   );
 }

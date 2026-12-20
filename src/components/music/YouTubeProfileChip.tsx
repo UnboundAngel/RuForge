@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useImageFallback } from "@/components/ui/FallbackImg";
+import { useImageFallback } from "@/components/ui/useImageFallback";
 import { isYoutubeAuthSurfaceActive } from "@/lib/youtubeAuthSurface";
 import {
   readYoutubeProfileCache,
@@ -52,6 +52,7 @@ export function YouTubeProfileChip({ className, size = "md" }: Props) {
             size === "md" && "rf-yt-profile-pill--md",
           )}
           aria-label={`Signed in as ${displayName}. Open profile.`}
+          data-tooltip={hoverLabel}
         >
           <div className="rf-yt-profile-pill__avatar-wrap">
             <img
@@ -63,9 +64,6 @@ export function YouTubeProfileChip({ className, size = "md" }: Props) {
               className="rf-yt-profile-pill__avatar"
               onError={avatar.onError}
             />
-          </div>
-          <div className="rf-yt-profile-pill__label-wrap">
-            <span className="rf-yt-profile-pill__label">{hoverLabel}</span>
           </div>
         </button>
       </div>

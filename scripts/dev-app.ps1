@@ -4,7 +4,8 @@
 [CmdletBinding()]
 param(
     [switch]$NoCompanion,
-    # Exposes WebView2 over CDP so scripts/dev/shot.mjs can attach. Dev only.
+    # Kept so `npm run dev:app:debug` still starts the app. This window never opens CDP: the debug
+    # binary strips the port unless it runs as the hidden agent copy (scripts/dev/agent-app.mjs).
     [switch]$Cdp
 )
 
@@ -54,6 +55,7 @@ function Clear-PreviousRun {
 
 # Cargo never deletes caches for old feature or profile combinations, so prune them before each run.
 function Invoke-StaleCachePrune {
+    $env:RUFORGE_HINT_NESTED = '1'
     try {
         $log = & (Join-Path $PSScriptRoot 'dev-clean-safe.ps1') -StaleIncremental -Apply *>&1 | Out-String
         if ($log -match 'Cleanup complete' -and $log -match 'reclaimable now:\s+([\d.,]+ [KMG]B)') {
@@ -63,12 +65,16 @@ function Invoke-StaleCachePrune {
     catch {
         Write-Host "[dev:app] skipped stale cache prune: $($_.Exception.Message)" -ForegroundColor DarkGray
     }
+    finally {
+        Remove-Item Env:RUFORGE_HINT_NESTED -ErrorAction SilentlyContinue
+    }
 }
 
 $npm = Resolve-Npm
 $companion = $null
 $tauri = $null
 $exitCode = 0
+$failure = $null
 
 Push-Location $repoRoot
 try {
@@ -76,10 +82,7 @@ try {
     Invoke-StaleCachePrune
 
     if ($Cdp) {
-        $port = if ($env:RUFORGE_CDP_PORT) { $env:RUFORGE_CDP_PORT } else { '9222' }
-        $flag = "--remote-debugging-port=$port"
-        $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = if ($env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS) { "$($env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS) $flag" } else { $flag }
-        Write-Host "[dev:app] WebView2 CDP on 127.0.0.1:$port" -ForegroundColor Cyan
+        Write-Host '[dev:app] CDP stays closed on this window; agents shoot the hidden agent app (node scripts/dev/agent-app.mjs start) and read this window with node scripts/dev/dev-logs.mjs' -ForegroundColor Cyan
     }
 
     if (-not $NoCompanion) {
@@ -108,6 +111,12 @@ try {
     }
     $exitCode = $tauri.ExitCode
 }
+catch {
+    # Caught so the closing hint can still be the last line after shutdown.
+    $failure = $_
+    Write-Host ($_ | Out-String) -ForegroundColor Red
+    $exitCode = 1
+}
 finally {
     if ($tauri) { Stop-Tree -ProcessId $tauri.Id -Label 'tauri dev' }
     if ($companion) { Stop-Tree -ProcessId $companion.Id -Label 'companion watcher' }
@@ -117,4 +126,13 @@ finally {
     Write-Host '[dev:app] shutdown complete' -ForegroundColor DarkGray
 }
 
+if ($failure) {
+    Write-Host "Hint: dev:app stopped on an error before tauri dev ran to its end ($($failure.Exception.Message)); every process it started is stopped, so fix that and rerun npm run dev:app."
+}
+elseif ($exitCode -eq 0) {
+    Write-Host 'Hint: tauri dev exited normally and every dev:app process is stopped; rerun npm run dev:app to start again (screenshots come from node scripts/dev/agent-app.mjs start).'
+}
+else {
+    Write-Host "Hint: tauri dev exited with code $exitCode, usually a Rust or Vite build error shown above; fix it and rerun npm run dev:app."
+}
 exit $exitCode

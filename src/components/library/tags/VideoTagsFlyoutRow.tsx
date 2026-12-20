@@ -1,11 +1,7 @@
 import { useMemo } from "react";
 import { Tag, WandSparkles } from "lucide-react";
-import {
-  MUSIC_MENU_ICON_SIZE,
-  MUSIC_MENU_TONES,
-  MusicMenuRow,
-  MusicMenuSection,
-} from "@/components/music/musicMenuUi";
+import { MusicMenuRow, MusicMenuSection } from "@/components/music/musicMenuUi";
+import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
 import { MusicMenuFlyoutRow } from "@/components/music/musicMenuFlyout";
 import { createTag, tagVideo, untagVideo } from "@/lib/libraryTagsStore";
 import type { MediaFile } from "@/types";
@@ -41,8 +37,8 @@ function VideoTagsPicker({ file, onClose, autoFocus }: { file: MediaFile; onClos
         autoFocus={autoFocus}
         checked={checked}
         onPick={(tag) => (checked.has(tag.id) ? untagVideo(file, tag.id) : tagVideo(file, tag.id))}
-        onCreate={(name) => {
-          const tag = createTag(name);
+        onCreate={(name, look) => {
+          const tag = createTag(name, look);
           if (tag) tagVideo(file, tag.id);
         }}
       />

@@ -8,6 +8,7 @@ import {
   type EqRenderState,
   type EqualizerSettings,
 } from "./eqPresets";
+import type { EqProfileId } from "./eqProfiles";
 import { EQ_PEAK_Q, solveFilterGains } from "./eqSolve";
 import { eqCompareState, NIGHT_TRIM_DB } from "./eqLoudness";
 
@@ -30,6 +31,7 @@ const dbToLinear = (db: number) => Math.pow(10, db / 20);
 
 const chains = new Set<EqChain>();
 let current: EqRenderState = FLAT_RENDER_STATE;
+let currentProfile: EqProfileId = "videos";
 let comparing = false;
 const listeners = new Set<() => void>();
 
@@ -46,6 +48,16 @@ export function onEqualizerChange(fn: () => void): () => void {
 /** What the chains play: `current`, or the level-matched original while Compare is held. */
 function playing(): EqRenderState {
   return comparing ? eqCompareState(current) : current;
+}
+
+/** The mode whose equalizer this window's chains play; drafts of the other one stay silent here. */
+export function playingEqualizerProfile(): EqProfileId {
+  return currentProfile;
+}
+
+export function applyEqualizerProfile(profile: EqProfileId, settings: EqualizerSettings): void {
+  currentProfile = profile;
+  applyEqualizer(settings);
 }
 
 export function applyEqualizer(settings: EqualizerSettings): void {

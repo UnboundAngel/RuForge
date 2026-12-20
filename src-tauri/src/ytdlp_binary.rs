@@ -98,8 +98,9 @@ fn bundled_ytdlp_path() -> Option<PathBuf> {
 }
 
 fn probe_version_blocking(path: &Path) -> Option<Vec<u32>> {
+    use crate::no_console::HostEnv;
     let mut cmd = std::process::Command::new(path);
-    cmd.arg("--version");
+    cmd.host_env().arg("--version");
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -235,7 +236,7 @@ pub fn resolved_ytdlp_path(app: &AppHandle) -> Option<PathBuf> {
 pub fn ytdlp_shell_command(app: &AppHandle) -> Result<Command, String> {
     let path = resolved_ytdlp_path(app).ok_or_else(crate::tools::missing_message)?;
     crate::rf_log!("download.binary", log::Level::Debug, "yt-dlp: using {}", path.display());
-    let cmd = app.shell().command(&path);
+    let cmd = crate::no_console::host_env_shell(app.shell().command(&path));
     let ffmpeg_dir = crate::tools::paths::resolve(app, crate::tools::paths::Tool::Ffmpeg)
         .and_then(|p| p.parent().map(Path::to_path_buf));
     Ok(match ffmpeg_dir {
@@ -247,7 +248,7 @@ pub fn ytdlp_shell_command(app: &AppHandle) -> Result<Command, String> {
 /// Legacy bundled yt-dlp only (`--version` / baseline for "update available").
 pub fn bundled_ytdlp_command(app: &AppHandle) -> Result<Command, String> {
     let path = bundled_ytdlp_path().ok_or_else(|| "No bundled yt-dlp".to_string())?;
-    Ok(app.shell().command(path))
+    Ok(crate::no_console::host_env_shell(app.shell().command(path)))
 }
 
 /// If the user has installed Deno into `app_data/bin/`, appends `--js-runtimes deno:<path>` to `args`.

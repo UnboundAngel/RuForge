@@ -2,8 +2,48 @@
 name: Check
 
 on:
+  # push covers main only; branch work is checked by pull_request, so a PR branch no longer runs twice.
+  # paths and paths-ignore cannot share an event, so the negation comes first and the shared
+  # website files the app compiles (src/ and src-tauri/ import them) are re-included after it.
   push:
+    branches: [main]
+    paths:
+      - '**'
+      - '!website/**'
+      - '!docs/ruforge/website/**'
+      - '!docs/ruforge/legal/**'
+      - 'website/src/content/releases/**'
+      - 'website/src/content/roadmap.json'
+      - 'website/src/lib/releaseNotes.ts'
+      - 'website/src/lib/roadmapFieldNotes.ts'
+      - 'website/src/lib/releaseAreaIcons.ts'
+      - 'website/src/components/ReleaseGroupList.tsx'
+      - 'website/src/components/releaseGroups.css'
+      - 'website/src/components/PartsTray.tsx'
+      - 'website/src/components/partsTray.css'
+      - 'website/src/components/PartsTreeLine.tsx'
+      - 'website/src/components/RoadmapGlyphs.tsx'
+      - 'website/src/components/releaseTileArt/**'
+      - 'website/public/tools.json'
   pull_request:
+    paths:
+      - '**'
+      - '!website/**'
+      - '!docs/ruforge/website/**'
+      - '!docs/ruforge/legal/**'
+      - 'website/src/content/releases/**'
+      - 'website/src/content/roadmap.json'
+      - 'website/src/lib/releaseNotes.ts'
+      - 'website/src/lib/roadmapFieldNotes.ts'
+      - 'website/src/lib/releaseAreaIcons.ts'
+      - 'website/src/components/ReleaseGroupList.tsx'
+      - 'website/src/components/releaseGroups.css'
+      - 'website/src/components/PartsTray.tsx'
+      - 'website/src/components/partsTray.css'
+      - 'website/src/components/PartsTreeLine.tsx'
+      - 'website/src/components/RoadmapGlyphs.tsx'
+      - 'website/src/components/releaseTileArt/**'
+      - 'website/public/tools.json'
   workflow_dispatch:
 
 concurrency:
@@ -12,7 +52,10 @@ concurrency:
 
 jobs:
   check:
+    # Private repos spend the free Actions minutes, and pre-push already runs these checks on sync.
+    if: github.repository == 'UnboundAngel/RuForge'
     runs-on: ubuntu-22.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 

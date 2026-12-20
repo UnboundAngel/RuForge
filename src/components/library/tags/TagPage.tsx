@@ -1,17 +1,13 @@
 import { useEffect, useMemo } from "react";
-import { videoKey, type LibraryTag } from "@/lib/libraryTags";
+import { videoKey } from "@/lib/libraryTags";
 import { useLibraryTags } from "@/lib/libraryTagsStore";
 import type { MediaFile } from "@/types";
-import { asFiles } from "../CreatorHome";
+import { asFiles } from "../mixedGridItems";
 import type { CreatorGridRenderer } from "../CreatorPage";
 import { closeLibraryPage } from "../creatorPageStore";
 import { openTag } from "./openTag";
-import { TagRulesPanel } from "./TagRulesPanel";
+import { TagHero } from "./TagHero";
 import { useAllTags } from "./useVideoTags";
-
-function countLabel(n: number): string {
-  return `${n} video${n === 1 ? "" : "s"}`;
-}
 
 /** A library view of one plain tag. Game tags live on their game page in the Games view. */
 export function TagPage({
@@ -59,8 +55,7 @@ export function TagPage({
 
   return (
     <div className="pt-16 pb-8">
-      <TagHeader tag={tag} count={tagged.length} />
-      <TagRulesPanel tag={tag} />
+      <TagHero tag={tag} count={tagged.length} />
       {tagged.length ? (
         renderGrid(asFiles(tagged), columns)
       ) : (
@@ -71,16 +66,6 @@ export function TagPage({
           </p>
         </div>
       )}
-    </div>
-  );
-}
-
-function TagHeader({ tag, count }: { tag: LibraryTag; count: number }) {
-  return (
-    <div className="pb-5">
-      <p className="text-[10px] font-black uppercase tracking-[0.2em] text-stone-500">Tag</p>
-      <h1 className="mt-1 text-3xl font-black tracking-tight text-stone-50">{tag.name}</h1>
-      <p className="mt-1.5 text-sm font-medium text-stone-400">{countLabel(count)}</p>
     </div>
   );
 }

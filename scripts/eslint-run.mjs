@@ -10,6 +10,8 @@ import { root, revArgs, touchedBetween } from './baseline-lib.mjs';
 const TARGETS = ['src/**/*.{ts,tsx}', 'src-tauri/companion-web-src/**/*.{ts,tsx}'];
 const LINTED = /^(src|src-tauri\/companion-web-src)\/.*\.tsx?$/;
 
+export const NO_LINTED_FILES = 'This push changes no linted TypeScript under src/ or companion-web-src/, so there was nothing to lint; nothing to fix.';
+
 /** Returns null when a --rev/--since run touched no linted file; else repo path to that file's messages. */
 export async function eslintFindings(args, keep) {
   const { rev, since } = revArgs(args);

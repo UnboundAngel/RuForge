@@ -1,9 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   AUDIO_OUTPUT_DEVICE_KEY,
+  audioOutputSelectionSupported,
   getAudioOutputDeviceId,
+  listAudioOutputDevices,
   setAudioOutputDeviceId,
+  subscribeAudioOutputDeviceChange,
   subscribeAudioOutputDeviceId,
 } from "./audioOutputDevices";
 
@@ -57,5 +60,40 @@ describe("audioOutputDevices storage", () => {
     unsub();
     setAudioOutputDeviceId("c");
     expect(ticks).toBe(2);
+  });
+});
+
+describe("audioOutputSelectionSupported", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("is false when HTMLMediaElement is missing", () => {
+    expect(audioOutputSelectionSupported()).toBe(false);
+  });
+
+  it("is false when setSinkId is missing (WebKitGTK)", () => {
+    vi.stubGlobal("HTMLMediaElement", class {});
+    expect(audioOutputSelectionSupported()).toBe(false);
+  });
+
+  it("is true when setSinkId exists", () => {
+    vi.stubGlobal("HTMLMediaElement", class { setSinkId() {} });
+    expect(audioOutputSelectionSupported()).toBe(true);
+  });
+});
+
+describe("device listing without setSinkId", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("never touches mediaDevices, so WebKitGTK shows no camera portal prompt", async () => {
+    const enumerateDevices = vi.fn(async () => []);
+    const getUserMedia = vi.fn();
+    const addEventListener = vi.fn();
+    vi.stubGlobal("HTMLMediaElement", class {});
+    vi.stubGlobal("navigator", { mediaDevices: { enumerateDevices, getUserMedia, addEventListener } });
+    expect(await listAudioOutputDevices({ unlock: true })).toEqual([]);
+    subscribeAudioOutputDeviceChange(() => {})();
+    expect(enumerateDevices).not.toHaveBeenCalled();
+    expect(getUserMedia).not.toHaveBeenCalled();
+    expect(addEventListener).not.toHaveBeenCalled();
   });
 });

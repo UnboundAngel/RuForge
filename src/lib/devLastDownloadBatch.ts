@@ -6,6 +6,7 @@ import type {
   DownloadJobOptions,
 } from "../downloadQueue";
 import { useRuforgeStore } from "../store/ruforgeStore";
+import { formatRelativePlayed } from "./musicRelativeTime";
 
 const LS_KEY = "ruforge-dev-last-batch-v1";
 const REPLAY_MODE_KEY = "ruforge-dev-replay-mode";
@@ -235,9 +236,8 @@ export function commitLastDownloadBatchFromJobs(
 export function formatLastBatchSummary(
   record: LastDownloadBatchRecord | null,
 ): string {
-  if (!record) return "No batch captured yet.";
-  const ageMin = Math.max(0, Math.round((Date.now() - record.capturedAt) / 60_000));
+  if (!record) return "Nothing to redo yet. Download something first.";
+  const n = record.items.length;
   const sources = [...new Set(record.items.map((i) => i.source))].join(", ");
-  const ageLabel = ageMin < 1 ? "just now" : `${ageMin}m ago`;
-  return `${record.items.length} item(s), ${record.batchKind}, ${ageLabel}. Sources: ${sources}`;
+  return `${n} ${n === 1 ? "item" : "items"} (${record.batchKind}), ${formatRelativePlayed(record.capturedAt)}. From ${sources}`;
 }

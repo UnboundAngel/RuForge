@@ -1,5 +1,5 @@
-import { useReducedMotion } from "motion/react";
-import type { CSSProperties } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { OVERLAY_EASE } from "@/lib/overlayMotion";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -13,9 +13,11 @@ const SHAPES = {
   play: ["M30 20 L76 46 L78 50 L30 50 Z", "M30 50 L78 50 L76 54 L30 80 Z"],
 } as const;
 
+// The morph runs through motion, which writes the path's `d` attribute each frame. WebKitGTK has
+// no CSS `d` property, so a `style={{ d: path() }}` morph left every glyph empty on Linux.
 export function PlayPauseMorphIcon({ playing, size = 24, className }: Props) {
   const reduceMotion = useReducedMotion();
-  const transition = `d ${reduceMotion ? "1ms" : "200ms"} cubic-bezier(0.16, 1, 0.3, 1)`;
+  const transition = { duration: reduceMotion ? 0 : 0.2, ease: OVERLAY_EASE };
 
   return (
     <svg
@@ -26,13 +28,15 @@ export function PlayPauseMorphIcon({ playing, size = 24, className }: Props) {
       aria-hidden
     >
       {SHAPES[playing ? "pause" : "play"].map((d, i) => (
-        <path
+        <motion.path
           key={i}
           fill="currentColor"
           stroke="currentColor"
           strokeWidth={6}
           strokeLinejoin="round"
-          style={{ d: `path("${d}")`, transition } as CSSProperties}
+          initial={false}
+          animate={{ d }}
+          transition={transition}
         />
       ))}
     </svg>

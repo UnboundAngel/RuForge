@@ -1,5 +1,5 @@
 import type { MediaFile, PlaylistCollection } from "@/types";
-import { fileNameOf } from "@/lib/diskPlaylistMeta";
+import { pathBaseName } from "@/lib/pathKey";
 import { mediaPathsMatch } from "@/lib/mediaPathMatch";
 import { videoItemKey } from "@/lib/playlistSession/itemKey";
 import type { VirtualPlaylistRecord } from "@/virtualPlaylists";
@@ -84,7 +84,7 @@ export function buildRows(
       type: "missing",
       key: `missing:${item.path}`,
       path: item.path,
-      name: rowTitle(fileNameOf(item.path)),
+      name: rowTitle(pathBaseName(item.path)),
       identityKey: item.identityKey,
       position: i + 1,
       addedAt: item.addedAt,

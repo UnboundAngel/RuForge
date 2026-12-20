@@ -1,5 +1,5 @@
 import { Fragment, useMemo } from "react";
-import { openUrl } from "@tauri-apps/plugin-opener";
+import { openExternalUrl } from "@/lib/openExternal";
 import { formatDescriptionMeta, isDividerLine, linkDisplayText, segmentDescription, splitChapterLine } from "@/lib/videoDescription";
 
 type DescriptionTextProps = {
@@ -87,7 +87,7 @@ export function DescriptionText({ text, loading = false, durationSec, onSeek, co
                     href={seg.url}
                     onClick={(e) => {
                       e.preventDefault();
-                      void openUrl(seg.url).catch((err) => console.warn("open link failed", err));
+                      void openExternalUrl(seg.url).catch((err) => console.warn("open link failed", err));
                     }}
                     className="cursor-pointer font-normal text-[color:var(--accent)] no-underline hover:underline"
                   >

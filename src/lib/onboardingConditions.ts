@@ -1,17 +1,22 @@
 import { useCreatorPage } from "@/components/library/creatorPageStore";
+import { useChapterSession } from "@/components/music/chapter/musicChapterSession";
 import { musicPlaylistRecords } from "@/components/music/musicPlaylists";
 import { flattenGalleryScanToMediaFiles } from "@/galleryScan";
 import { isAudioOnlyPath } from "@/mediaKind";
-import { useImportSession } from "@/playlistImport/importSession";
+import { useImportSession } from "@/playlistImport/importSessionStore";
+import { useStarterProgress } from "@/lib/starterProgress";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { useWatchlistStore } from "@/watchlist/watchlistStore";
 
 export type OnboardingCondition =
   | "on-settings"
   | "on-general"
+  | "discord-section-visible"
   | "discord-on"
   | "library-home-ready"
   | "music-mode"
+  | "music-import-ready"
+  | "music-chapter-open"
   | "follows-someone"
   | "auto-download-on"
   | "import-open"
@@ -31,7 +36,7 @@ export type OnboardingEvent =
   | "video-playlist-suggested-seen";
 
 /** Videos on disk before the follow tip is worth showing. */
-export const FOLLOW_TIP_MIN_VIDEOS = 3;
+const FOLLOW_TIP_MIN_VIDEOS = 3;
 
 const events = new Set<OnboardingEvent>();
 const eventListeners = new Set<() => void>();
@@ -40,6 +45,14 @@ const eventListeners = new Set<() => void>();
 export const SUGGESTED_SEEN_DELAY_MS = 3000;
 
 let shelfVisible = false;
+let discordSectionVisible = false;
+
+/** The Discord settings row reports when it is scrolled into view, so the tour finishes on arrival, not on opening General. */
+export function noteDiscordSectionVisible(visible: boolean): void {
+  if (discordSectionVisible === visible) return;
+  discordSectionVisible = visible;
+  for (const fn of eventListeners) fn();
+}
 let seenTimer: ReturnType<typeof setTimeout> | null = null;
 
 export function noteOnboardingEvent(event: OnboardingEvent): void {
@@ -73,14 +86,32 @@ export function resetOnboardingEventsForTest(): void {
 }
 
 const videoCountCache = new WeakMap<object, number>();
+const songCountCache = new WeakMap<object, number>();
 
-function downloadedVideoCount(entries: object): number {
-  let n = videoCountCache.get(entries);
+function cachedCount(cache: WeakMap<object, number>, entries: object, wantAudio: boolean): number {
+  let n = cache.get(entries);
   if (n === undefined) {
-    n = flattenGalleryScanToMediaFiles(entries).filter((f) => !isAudioOnlyPath(f.path)).length;
-    videoCountCache.set(entries, n);
+    n = flattenGalleryScanToMediaFiles(entries).filter((f) => isAudioOnlyPath(f.path) === wantAudio).length;
+    cache.set(entries, n);
   }
   return n;
+}
+
+function downloadedVideoCount(entries: object): number {
+  return cachedCount(videoCountCache, entries, false);
+}
+
+function downloadedSongCount(entries: object): number {
+  return cachedCount(songCountCache, entries, true);
+}
+
+/** Songs on disk before the import tip is worth showing, unless Music has been opened twice. */
+const IMPORT_TIP_MIN_SONGS = 5;
+const IMPORT_TIP_MIN_MUSIC_VISITS = 2;
+
+/** Music mode, with enough of a library or enough visits that a playlist import makes sense. */
+export function musicImportReady(songs: number, musicVisits: number, inMusic: boolean): boolean {
+  return inMusic && (songs >= IMPORT_TIP_MIN_SONGS || musicVisits >= IMPORT_TIP_MIN_MUSIC_VISITS);
 }
 
 export function isOnboardingConditionMet(condition: OnboardingCondition): boolean {
@@ -90,6 +121,8 @@ export function isOnboardingConditionMet(condition: OnboardingCondition): boolea
       return s.settingsOpen;
     case "on-general":
       return s.settingsOpen && s.settingsTab === "general";
+    case "discord-section-visible":
+      return s.settingsOpen && s.settingsTab === "general" && discordSectionVisible;
     case "discord-on":
       return s.settings.discordPresenceEnabled === true;
     case "library-home-ready":
@@ -105,6 +138,14 @@ export function isOnboardingConditionMet(condition: OnboardingCondition): boolea
       );
     case "music-mode":
       return !s.settingsOpen && s.navMode === "music";
+    case "music-import-ready":
+      return musicImportReady(
+        downloadedSongCount(s.entries),
+        useStarterProgress.getState().musicVisits,
+        !s.settingsOpen && s.navMode === "music",
+      );
+    case "music-chapter-open":
+      return useChapterSession.getState().open;
     case "follows-someone":
       return (useWatchlistStore.getState().snapshot?.channels.length ?? 0) > 0;
     case "auto-download-on":
@@ -158,6 +199,8 @@ export function subscribeOnboardingConditions(onChange: () => void): () => void 
     useWatchlistStore.subscribe(onChange),
     useImportSession.subscribe(onChange),
     useCreatorPage.subscribe(onChange),
+    useStarterProgress.subscribe(onChange),
+    useChapterSession.subscribe(onChange),
   ];
   return () => {
     eventListeners.delete(onChange);

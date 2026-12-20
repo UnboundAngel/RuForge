@@ -1,32 +1,24 @@
 import { motion, useReducedMotion } from "motion/react";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, type Dispatch, type SetStateAction } from "react";
 
 import {
   NotificationCenterPanel,
   type NotificationCenterPanelProps,
 } from "@/components/notifications/NotificationCenterPanel";
+import { maxHeight } from "./islandNotificationsLayout";
 
-const WIDTH = 400;
-const MAX_HEIGHT = 560;
-const MIN_HEIGHT = 120;
-const VIEWPORT_CLEARANCE = 72;
+/** A part of the panel that animates its own height reports every frame; a gap this long means it stopped. */
+const RESIZE_BURST_GAP_MS = 80;
 
-function maxHeight(): number {
-  const viewport = typeof window === "undefined" ? MAX_HEIGHT : window.innerHeight - VIEWPORT_CLEARANCE;
-  return Math.max(MIN_HEIGHT, Math.min(MAX_HEIGHT, viewport));
-}
-
-export function islandNotificationsDims(measured: number | null) {
-  const height = Math.max(MIN_HEIGHT, Math.min(maxHeight(), measured ?? 220));
-  return { width: WIDTH, height, borderRadius: 24 };
-}
+/** `tracking` is true while the panel is mid-way through its own height animation. */
+export type IslandNotificationsSize = { height: number; tracking: boolean };
 
 export function IslandNotificationsContent({
   panel,
-  onHeight,
+  onSize,
 }: {
   panel: NotificationCenterPanelProps;
-  onHeight: (height: number) => void;
+  onSize: Dispatch<SetStateAction<IslandNotificationsSize | null>>;
 }) {
   const reduceMotion = useReducedMotion();
   const bodyRef = useRef<HTMLDivElement | null>(null);
@@ -34,12 +26,29 @@ export function IslandNotificationsContent({
   useLayoutEffect(() => {
     const el = bodyRef.current;
     if (!el) return;
-    const report = () => onHeight(el.offsetHeight);
+    let lastHeight = -1;
+    let lastChangeAt = Number.NEGATIVE_INFINITY;
+    let burstTimer = 0;
+    const settle = () => onSize((s) => (s?.tracking ? { ...s, tracking: false } : s));
+    const report = () => {
+      const height = el.offsetHeight;
+      if (height === lastHeight) return;
+      const now = performance.now();
+      onSize({ height, tracking: now - lastChangeAt < RESIZE_BURST_GAP_MS });
+      lastHeight = height;
+      lastChangeAt = now;
+      window.clearTimeout(burstTimer);
+      burstTimer = window.setTimeout(settle, RESIZE_BURST_GAP_MS);
+    };
     report();
     const observer = new ResizeObserver(report);
     observer.observe(el);
-    return () => observer.disconnect();
-  }, [onHeight]);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(burstTimer);
+      settle();
+    };
+  }, [onSize]);
 
   return (
     <motion.div

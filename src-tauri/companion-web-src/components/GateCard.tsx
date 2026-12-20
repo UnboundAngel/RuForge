@@ -17,11 +17,11 @@ type Screen = {
 const Sep = () => <span className="pair-where-sep" aria-hidden>›</span>;
 
 const PC_WHERE = (
-  <><strong>Settings</strong><Sep /><strong>Browser companion</strong><Sep /><strong>Pair a phone</strong></>
+  <><strong>Settings</strong><Sep /><strong>Mobile app</strong><Sep /><strong>Pair a phone</strong></>
 );
 
 const LOCAL_WHERE = (
-  <><strong>Settings</strong><Sep /><strong>Browser companion</strong><Sep /><strong>Copy link</strong></>
+  <><strong>Settings</strong><Sep /><strong>Mobile app</strong><Sep /><strong>Copy link</strong></>
 );
 
 const REMOTE: Record<Gate, Screen> = {
@@ -32,7 +32,7 @@ const REMOTE: Record<Gate, Screen> = {
     title: "Can't reach your PC",
     steps: [
       <>Open <strong>RuForge</strong> on your PC</>,
-      <>Turn on <strong>Browser companion</strong> in Settings</>,
+      <>Turn on <strong>Mobile app</strong> in Settings</>,
       <>Connect <strong>Tailscale</strong> on both devices</>,
     ],
   },
@@ -46,7 +46,7 @@ const LOCAL: Record<Gate, Screen> = {
     title: "RuForge is closed",
     steps: [
       <>Open <strong>RuForge</strong> on this PC</>,
-      <>Turn on <strong>Browser companion</strong> in Settings</>,
+      <>Turn on <strong>Mobile app</strong> in Settings</>,
     ],
   },
 };

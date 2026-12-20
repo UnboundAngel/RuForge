@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { invoke } from "@tauri-apps/api/core";
+import { devCapturesFolderPath, listDevCaptures } from "../lib/devCaptureIpc";
 import type { DevCaptureEntry } from "../lib/devCapturesTypes";
 import { DEV_CAPTURES_CHANGED_EVENT } from "../lib/devCapturesEvents";
 
@@ -41,8 +41,8 @@ export function useDevCapturesList(enabled: boolean) {
 
     try {
       const [list, folder] = await Promise.all([
-        invoke<DevCaptureEntry[]>("list_dev_captures"),
-        invoke<string>("dev_captures_folder_path"),
+        listDevCaptures(),
+        devCapturesFolderPath(),
       ]);
 
       if (!entriesEqual(list, cachedEntries)) {

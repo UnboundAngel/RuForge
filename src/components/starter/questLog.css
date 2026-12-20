@@ -1,0 +1,26 @@
+.rf-quest-line {
+  display: block;
+  overflow: visible;
+}
+
+.rf-quest-line path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The way still to go: the same line, as faint dots. */
+.rf-quest-track {
+  stroke: rgb(245 245 244 / 0.28);
+  stroke-width: 3;
+  stroke-dasharray: 0.1 8;
+}
+
+.rf-quest-inked {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+[data-music-mode="true"] .rf-quest-inked {
+  stroke: #fff;
+}

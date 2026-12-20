@@ -4,6 +4,7 @@ import type {
   CommentsSidecarV1,
   VideoComment,
 } from "./videoCommentsTypes";
+import { pathBaseName, pathDirName, pathJoin } from "./pathKey";
 
 function stripYtdlpStreamSuffix(stem: string): string {
   const dotF = stem.lastIndexOf(".f");
@@ -15,20 +16,14 @@ function stripYtdlpStreamSuffix(stem: string): string {
 }
 
 function stemCandidates(mediaPath: string): string[] {
-  const file = mediaPath.replace(/^.*[/\\]/, "");
-  const stem = file.replace(/\.[^.]+$/, "");
+  const stem = pathBaseName(mediaPath).replace(/\.[^.]+$/, "");
   const stripped = stripYtdlpStreamSuffix(stem);
   return stripped === stem ? [stem] : [stem, stripped];
 }
 
-function pathSep(dir: string): string {
-  return dir.includes("\\") ? "\\" : "/";
-}
-
 export function commentsSidecarPaths(mediaPath: string): string[] {
-  const dir = mediaPath.replace(/[/\\][^/\\]+$/, "");
-  const sep = pathSep(dir);
-  return stemCandidates(mediaPath).map((stem) => `${dir}${sep}${stem}.comments.json`);
+  const dir = pathDirName(mediaPath);
+  return stemCandidates(mediaPath).map((stem) => pathJoin(dir, `${stem}.comments.json`));
 }
 
 function displayUser(author: string): string {

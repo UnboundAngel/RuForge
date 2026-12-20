@@ -1,5 +1,10 @@
 /** The handwritten note on the back of each collected card, keyed by tier id. Angel's voice: talks to the user, no hype. */
 export const CARD_NOTES: Record<string, string> = {
+  "starter:download": "Your first one. Every big library started with a single download.",
+  "starter:listen": "First song played. Welcome to the good part.",
+  "starter:playlist": "First playlist. Careful, these multiply 👀",
+  "starter:follow": "First follow. I'll tell you when they post, you do the watching.",
+
   "downloads:100": "100 downloads, look at you go. Only 9,900 more for the last card 😏",
   "downloads:500": "Wow, 500 downloads? Don't forget to update your YouTube algorithm 😆",
   "downloads:1000": "Ngl, 1000 downloads is a lot of work.",

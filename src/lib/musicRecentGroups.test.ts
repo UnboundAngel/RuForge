@@ -28,6 +28,7 @@ describe("musicRecentGroups", () => {
   it("reads playlist folder from path", () => {
     expect(playlistFolderKey("C:/lib/Playlists/Chill Mix/01 - Song.mp3")).toBe("chill mix");
     expect(playlistFolderKey("C:/lib/Music/Song/song.mp3")).toBeNull();
+    expect(playlistFolderKey("/home/u/lib/Playlists/Road/01.mp3")).toBe("Road");
   });
 
   it("formats playlist folder title", () => {

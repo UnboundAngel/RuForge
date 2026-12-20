@@ -1,15 +1,11 @@
 import { useEffect } from "react";
 
-const playing =() => [...document.querySelectorAll("audio, video")].some((el) => !(el as HTMLMediaElement).paused);
+const loaded = () => [...document.querySelectorAll("audio, video")].some((el) => !!(el as HTMLMediaElement).currentSrc);
 
-// Never cut off a song: wait for the next pause before swapping the app out.
-export function reloadWhenIdle() {
-  const reload = () => window.location.reload();
-  if (!playing()) {
-    reload();
-    return;
-  }
-  document.addEventListener("pause", () => { if (!playing()) reload(); }, { capture: true });
+// A reload drops the now-playing item and the mini player with it, so a paused track counts as busy
+// too. Only a pull asks; a cold launch always gets the new build.
+function reloadWhenIdle() {
+  if (!loaded()) window.location.reload();
 }
 
 const ENTRY = /src="(\/assets\/[^"]+\.js)"/;
@@ -28,13 +24,12 @@ export async function reloadIfNewBuild() {
   }
 }
 
-// Home screen apps resume from a frozen state; RuForge may have restarted or rebuilt meanwhile.
+// Home screen apps resume from a frozen state; RuForge may have restarted meanwhile. A resume never reloads:
+// that rebuilt the whole page under the user's thumb, so a new build waits for a cold launch or a pull.
 export function useOnResume(onResume: () => void) {
   useEffect(() => {
     const onVisible = () => {
-      if (document.visibilityState !== "visible") return;
-      onResume();
-      void reloadIfNewBuild();
+      if (document.visibilityState === "visible") onResume();
     };
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { keepAcrossHmr } from "@/store/keepAcrossHmr";
 import type { WatchlistSnapshot } from "./types";
 
 type WatchlistState = {
@@ -9,11 +10,11 @@ type WatchlistState = {
   islandBatchAt: number;
 };
 
-export const useWatchlistStore = create<WatchlistState>(() => ({
+export const useWatchlistStore = keepAcrossHmr(import.meta.hot, () => create<WatchlistState>(() => ({
   snapshot: null,
   islandBatchIds: [],
   islandBatchAt: 0,
-}));
+})));
 
 export function setWatchlistSnapshot(snapshot: WatchlistSnapshot): void {
   useWatchlistStore.setState({ snapshot });

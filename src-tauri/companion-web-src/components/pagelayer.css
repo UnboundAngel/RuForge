@@ -1,4 +1,4 @@
-/* The frame of a pushed page: it moves and rounds; the .ph-scroll inside it scrolls. */
+/* The frame of a pushed page: it moves; the .ph-scroll inside it scrolls. */
 .ph-layer--page {
   position: absolute;
   inset: 0;
@@ -8,4 +8,14 @@
   box-shadow: -16px 0 40px rgba(0, 0, 0, 0.5);
   /* Sideways moves stay with the page so it can be swiped back from anywhere. */
   touch-action: pan-y;
+}
+
+/* Darkens the page under a pushed one; its opacity follows how much of the screen the card covers. */
+.ph-layer-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
 }

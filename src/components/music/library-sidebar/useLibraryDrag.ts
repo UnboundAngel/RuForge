@@ -29,6 +29,7 @@ type Session = {
   startY: number;
   offX: number;
   offY: number;
+  clientX: number;
   clientY: number;
   /** The pointer moved since the last frame's hit test. */
   moved: boolean;
@@ -37,6 +38,27 @@ type Session = {
   started: boolean;
   startOrder: string[];
 };
+
+/** The row or tile under the point; past either end of the list, the first or last one. */
+function rowAt(rows: HTMLElement[], cx: number, cy: number): HTMLElement | undefined {
+  const first = rows[0];
+  const last = rows[rows.length - 1];
+  if (!first || !last) return undefined;
+  if (cy < first.offsetTop) return first;
+  if (cy >= last.offsetTop + last.offsetHeight) return last;
+  // Nearest along the line the pointer is on: a list has one row per line, the wall several tiles.
+  let best: HTMLElement | undefined;
+  let bestDx = Infinity;
+  for (const r of rows) {
+    if (cy < r.offsetTop || cy >= r.offsetTop + r.offsetHeight) continue;
+    const dx = Math.abs(cx - (r.offsetLeft + r.offsetWidth / 2));
+    if (dx < bestDx) {
+      best = r;
+      bestDx = dx;
+    }
+  }
+  return best;
+}
 
 type Options = {
   ids: string[];
@@ -73,27 +95,27 @@ export function useLibraryDrag({ ids, onReorder, onMerge }: Options) {
     setDrag((d) => (d ? { ...d, mergeId: next } : d));
   };
 
-  const hitTest = useCallback((clientY: number) => {
+  const hitTest = useCallback((clientX: number, clientY: number) => {
     const s = session.current;
     const list = listRef.current;
     if (!s || !list) return;
     // offsetTop ignores the transforms of rows still sliding, so the test never chases an animation.
-    const cy = clientY - list.getBoundingClientRect().top + list.scrollTop;
+    const rect = list.getBoundingClientRect();
+    const cx = clientX - rect.left;
+    const cy = clientY - rect.top + list.scrollTop;
     const rows = Array.from(list.querySelectorAll<HTMLElement>(`:scope > [${LIBRARY_DRAG_ATTR}]`));
-    if (rows.length === 0) return;
-    const first = rows[0]!;
-    const last = rows[rows.length - 1]!;
-    let row: HTMLElement | undefined;
-    if (cy < first.offsetTop) row = first;
-    else if (cy >= last.offsetTop + last.offsetHeight) row = last;
-    else row = rows.find((r) => cy >= r.offsetTop && cy < r.offsetTop + r.offsetHeight);
+    const row = rowAt(rows, cx, cy);
     if (!row) return;
     const targetId = row.getAttribute(LIBRARY_DRAG_ATTR)!;
     if (targetId === s.id) {
       setMerge(null);
       return;
     }
-    const t = (cy - row.offsetTop) / Math.max(1, row.offsetHeight);
+    // Grid tiles (the cover wall) sit side by side, so before and after run left to right.
+    const t =
+      row.offsetWidth < list.clientWidth * 0.75
+        ? (cx - row.offsetLeft) / Math.max(1, row.offsetWidth)
+        : (cy - row.offsetTop) / Math.max(1, row.offsetHeight);
     if (t >= MERGE_FROM && t <= MERGE_TO) {
       setMerge(targetId);
       return;
@@ -115,7 +137,7 @@ export function useLibraryDrag({ ids, onReorder, onMerge }: Options) {
     // Once per frame at most: a fast mouse sends several moves a frame, each a layout read.
     if (step !== 0 || s.moved) {
       s.moved = false;
-      hitTest(s.clientY);
+      hitTest(s.clientX, s.clientY);
     }
     frame.current = requestAnimationFrame(autoScroll);
   }, [hitTest]);
@@ -195,6 +217,7 @@ export function useLibraryDrag({ ids, onReorder, onMerge }: Options) {
     const onMove = (e: PointerEvent) => {
       const s = session.current;
       if (!s || e.pointerId !== s.pointerId) return;
+      s.clientX = e.clientX;
       s.clientY = e.clientY;
       if (!s.started) {
         if (Math.hypot(e.clientX - s.startX, e.clientY - s.startY) < START_PX) return;
@@ -221,7 +244,7 @@ export function useLibraryDrag({ ids, onReorder, onMerge }: Options) {
       const s = session.current;
       if (!s || e.pointerId !== s.pointerId) return;
       // A move from this frame may not be hit-tested yet; the drop goes where the pointer is.
-      if (s.started && s.moved && e.type === "pointerup") hitTest(s.clientY);
+      if (s.started && s.moved && e.type === "pointerup") hitTest(s.clientX, s.clientY);
       end(e.type === "pointercancel");
     };
     const onKey = (e: KeyboardEvent) => {
@@ -256,6 +279,7 @@ export function useLibraryDrag({ ids, onReorder, onMerge }: Options) {
         startY: e.clientY,
         offX: 0,
         offY: 0,
+        clientX: e.clientX,
         clientY: e.clientY,
         moved: false,
         w: 0,

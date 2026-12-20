@@ -2,10 +2,10 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { LucideIcon } from "lucide-react";
 
 import type { OnboardingGuidePhase } from "@/lib/onboardingSteps";
-import { GuidePhaseStack } from "./GuidePhaseStack";
+import { GuidePhaseIcon } from "./GuidePhaseIcon";
 import { SHRINK_EASE } from "./islandShared";
 
-/** Phase icon stack, then one line of text that cross-fades. */
+/** The current phase icon, then one line of text that cross-fades. */
 export function CompactGuidePill({
   Icon,
   label,
@@ -21,7 +21,7 @@ export function CompactGuidePill({
   const fade = reduced ? { duration: 0 } : { duration: 0.18, ease: SHRINK_EASE };
   return (
     <div className="flex h-full w-full items-center justify-center gap-2">
-      <GuidePhaseStack phases={phases} index={index} size={20} currentIcon={Icon} />
+      {phases[index] ? <GuidePhaseIcon phase={phases[index]} size={16} override={Icon} /> : null}
       <div className="relative flex h-full min-w-0 items-center">
         <AnimatePresence mode="wait" initial={false}>
           <motion.span

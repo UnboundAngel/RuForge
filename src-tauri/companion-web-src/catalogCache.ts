@@ -44,6 +44,15 @@ export async function readCatalog(): Promise<CachedCatalog | null> {
   }
 }
 
+let booted: CachedCatalog | null = null;
+
+/** Read once before the first render, so a relaunch paints the library straight away instead of the pairing spinner. */
+export async function bootCatalog() {
+  booted = await readCatalog();
+}
+
+export const bootedCatalog = () => booted;
+
 export async function writeCatalog(catalog: CachedCatalog): Promise<void> {
   try {
     await run("readwrite", (s) => s.put(catalog, KEY));

@@ -2,7 +2,8 @@ import { Suspense, useLayoutEffect, useRef, useState } from "react";
 import { Music } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ClassicVinylDisc } from "../classic/ClassicVinylDisc";
-import { COVER_FACE_FRAME, SKIN_BACKDROP, SKIN_DISC, SkinOrnaments, SkinScene } from "../skinParts";
+import { SkinOrnaments, SkinScene } from "../skinParts";
+import { COVER_FACE_FRAME, SKIN_BACKDROP, SKIN_DISC } from "../skinTables";
 import type { HeroSkin } from "../heroSkin";
 
 /** Rendered at hero size then scaled to the box, so px-sized ornaments keep their proportions. */

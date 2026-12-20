@@ -1,5 +1,7 @@
-import { convertFileSrc, invoke } from "@tauri-apps/api/core";
+import { invoke } from "@tauri-apps/api/core";
+import { mediaSrc } from "@/lib/mediaSrc";
 import { create } from "zustand";
+import { keepAcrossHmr } from "@/store/keepAcrossHmr";
 import { leveledOutputGain } from "@/applyMediaOutputState";
 import { clamp01 } from "@/lib/clamp";
 import { lruSet } from "@/lib/lruMap";
@@ -30,7 +32,9 @@ type PreviewState = {
   progress: number;
 };
 
-export const useMusicPreview = create<PreviewState>(() => ({ id: null, status: null, progress: 0 }));
+export const useMusicPreview = keepAcrossHmr(import.meta.hot, () =>
+  create<PreviewState>(() => ({ id: null, status: null, progress: 0 })),
+);
 
 const cache = new Map<string, { stream: PreviewStream; at: number }>();
 const nowSec = () => Math.floor(Date.now() / 1000);
@@ -48,7 +52,7 @@ async function localHookStart(path: string): Promise<number | null> {
 
 async function resolveSrc(source: PreviewSource): Promise<{ src: string; hookStart: number | null }> {
   if (source.kind === "local") {
-    return { src: convertFileSrc(source.file.path), hookStart: await localHookStart(source.file.path) };
+    return { src: mediaSrc(source.file.path), hookStart: await localHookStart(source.file.path) };
   }
   const stream = await resolveStream(source.track);
   return { src: stream.url, hookStart: stream.hookStart };

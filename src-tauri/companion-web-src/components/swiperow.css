@@ -1,0 +1,87 @@
+.ph-swipe {
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+/* While it moves, the clip box widens to the screen edges (margin out, padding back in, so the
+   row itself stays put) and the reveal runs flush to the glass like Spotify's. */
+.ph-swipe.is-moving {
+  margin-left: calc(-1 * var(--sw-l, 0px));
+  margin-right: calc(-1 * var(--sw-r, 0px));
+  padding-left: var(--sw-l, 0px);
+  padding-right: var(--sw-r, 0px);
+}
+
+.ph-swipe-track {
+  position: relative;
+}
+
+/* A sliding row is one flat piece: the press fill and squeeze only belong to a tap. */
+.ph-swipe.is-moving .ph-swipe-track > :not(.ph-swipe-act) {
+  transform: none;
+  background: none;
+}
+
+/* Spotify's reveal: a flat grey panel the full row height behind the row's edge, its icon kept
+   centred in whatever shows. */
+.ph-swipe-act {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+  overflow: hidden;
+  background: var(--ph-popover);
+  color: var(--ph-text-2);
+  transition: color 120ms var(--ph-ease);
+}
+
+.ph-swipe-act--queue {
+  right: 100%;
+}
+
+.ph-swipe-act--save {
+  left: 100%;
+}
+
+/* A zero-width anchor on the row's edge; the icon is shifted by half the reveal to sit in its middle. */
+.ph-swipe-anchor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The exposed strip also takes in the list's side padding, so the middle moves out by half of it. */
+.ph-swipe-act--queue .ph-swipe-anchor {
+  right: 0;
+  translate: calc(var(--sw-l, 0px) / -2) 0;
+}
+
+.ph-swipe-act--save .ph-swipe-anchor {
+  left: 0;
+  translate: calc(var(--sw-r, 0px) / 2) 0;
+}
+
+.ph-swipe-anchor svg {
+  flex: none;
+  transition: transform 160ms var(--ph-ease);
+}
+
+.ph-swipe-act.is-armed {
+  color: var(--ph-text);
+}
+
+.ph-swipe-act.is-armed svg {
+  transform: scale(1.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-swipe-act,
+  .ph-swipe-anchor svg {
+    transition: none;
+  }
+}

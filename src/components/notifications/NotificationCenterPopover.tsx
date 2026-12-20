@@ -1,15 +1,16 @@
 import { openCreatorFromNotifications } from "@/notifications/openCreator";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { debugLog } from "@/debug/debugLog";
 import { MUSIC_EXPLORE_WEBVIEW_LABEL } from "@/explorerProfileScript";
-import { EMBEDDED_EXPLORER_WEBVIEW_LABEL } from "@/explorerWebviewLifecycle";
+import { explorerSurfaceLabel } from "@/explorerWebviewLifecycle";
+import { setNativeSurfaceCoveredBy } from "@/lib/nativeSurfaceCover";
 import { activeRadialNavSurface } from "@/lib/radialNavOverlayHost";
 import { REDUCED_PANEL_MOTION, notifyPanelMotion } from "@/lib/overlayMotion";
 import { OVERLAY_Z_CLASS } from "@/lib/overlayZIndex";
+import { isLinuxPlatform } from "@/platformPaths";
 import {
-  setExplorerCoveredByPopover,
   setNotificationTab,
   useNotificationCenterStore,
 } from "@/notifications/notificationCenterStore";
@@ -79,7 +80,8 @@ export function NotificationCenterPopover() {
   }, [open]);
 
   const prefs = useNotificationPrefs();
-  const youtubeSurface = open ? activeRadialNavSurface() : null;
+  // Read once per open: covering Music marks its surface inactive, and a re-read would uncover it.
+  const youtubeSurface = useMemo(() => (open ? activeRadialNavSurface() : null), [open]);
   const overlayFallback = useNotifyOverlayHost(youtubeSurface != null && !inIsland, readAnchor, {
     navMode,
     items,
@@ -93,12 +95,16 @@ export function NotificationCenterPopover() {
   const fallbackSurface = overlayFallback || inIsland ? youtubeSurface : null;
 
   useEffect(() => {
-    setExplorerCoveredByPopover(fallbackSurface === EMBEDDED_EXPLORER_WEBVIEW_LABEL);
-    if (fallbackSurface === MUSIC_EXPLORE_WEBVIEW_LABEL) {
+    // Linux has no overlay webview at all, so Music Explore hides there too; on Windows the
+    // fallback only means the overlay failed, and Music keeps its old behavior.
+    const covers =
+      fallbackSurface === explorerSurfaceLabel() || (fallbackSurface !== null && isLinuxPlatform());
+    setNativeSurfaceCoveredBy("popover", covers);
+    if (!covers && fallbackSurface === MUSIC_EXPLORE_WEBVIEW_LABEL) {
       debugLog("music.webview", "warn", "notify overlay unavailable; popover renders under Music Explore");
     }
   }, [fallbackSurface]);
-  useEffect(() => () => setExplorerCoveredByPopover(false), []);
+  useEffect(() => () => setNativeSurfaceCoveredBy("popover", false), []);
 
   const hostAOpen = open && !inIsland && (youtubeSurface == null || overlayFallback);
 

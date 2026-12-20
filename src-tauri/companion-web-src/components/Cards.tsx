@@ -1,5 +1,5 @@
 import { RowTitle } from "./Highlight";
-import { LazyThumb } from "./LazyThumb";
+import { LazyThumb, type ArtSize } from "./LazyThumb";
 import { SQUISH_COVER } from "./SquishShelf";
 import { SaveButton } from "./SaveButton";
 import { Video, Volume2 } from "./icons";
@@ -17,12 +17,23 @@ function NoteIcon({ size = 20 }: { size?: number }) {
   );
 }
 
-export function Art({ item, className, iconSize = 20 }: { item: CompanionItem | null; className: string; iconSize?: number }) {
+export function Art({
+  item,
+  className,
+  iconSize = 20,
+  size,
+}: {
+  item: CompanionItem | null;
+  className: string;
+  iconSize?: number;
+  /** Large surfaces ask the server for a bigger cover; rows keep the default. */
+  size?: ArtSize;
+}) {
   const icon =
     item && itemMediaType(item) === "video" ? <Video size={iconSize} strokeWidth={1.25} /> : <NoteIcon size={iconSize} />;
   if (!item) return <div className={className}>{icon}</div>;
   return (
-    <LazyThumb id={item.id} hasThumb={item.hasThumb} thumbV={item.thumbV} className={className}>
+    <LazyThumb id={item.id} hasThumb={item.hasThumb} thumbV={item.thumbV} className={className} size={size}>
       {icon}
     </LazyThumb>
   );
@@ -69,14 +80,13 @@ export function CoverCard({
 export function ReleaseCard({ group, onOpen }: { group: Group; onOpen: () => void }) {
   const n = group.items.length;
   return (
-    <button type="button" className="ph-release" onClick={onOpen}>
+    <button type="button" className="ph-release" data-swipe-open onClick={onOpen}>
       <span className="ph-release-art">
         <Art item={group.cover} className="ph-fill-art" iconSize={40} />
         <span className="ph-release-shade" aria-hidden />
         {group.year ? <span className="ph-release-year">{group.year}</span> : null}
         <span className="ph-release-foot">
           <span className="ph-release-count">{n} {n === 1 ? "song" : "songs"}</span>
-          <span className="ph-release-dot" aria-hidden />
         </span>
       </span>
       <span className="ph-release-title">{group.title}</span>
@@ -89,7 +99,7 @@ export function ReleaseCard({ group, onOpen }: { group: Group; onOpen: () => voi
 export function AlbumGridCard({ group, onOpen }: { group: Group; onOpen: () => void }) {
   const n = group.items.length;
   return (
-    <button type="button" className="ph-album-cell" onClick={onOpen}>
+    <button type="button" className="ph-album-cell" data-swipe-open onClick={onOpen}>
       <span className="ph-album-cell-art">
         <Art item={group.cover} className="ph-fill-art" iconSize={36} />
       </span>
@@ -102,7 +112,7 @@ export function AlbumGridCard({ group, onOpen }: { group: Group; onOpen: () => v
 /** Desktop library `ArtistRow`. */
 export function ArtistRow({ group, mark, onOpen }: { group: Group; mark?: string; onOpen: () => void }) {
   return (
-    <button type="button" className="ph-artist-row" onClick={onOpen}>
+    <button type="button" className="ph-artist-row" data-swipe-open onClick={onOpen}>
       <span className="ph-artist-row-art">
         {group.cover?.hasThumb ? (
           <Art item={group.cover} className="ph-fill-art" />
@@ -120,7 +130,7 @@ export function ArtistRow({ group, mark, onOpen }: { group: Group; mark?: string
 
 export function AlbumRow({ group, mark, onOpen }: { group: Group; mark?: string; onOpen: () => void }) {
   return (
-    <button type="button" className="ph-artist-row" onClick={onOpen}>
+    <button type="button" className="ph-artist-row" data-swipe-open onClick={onOpen}>
       <Art item={group.cover} className="ph-row-art ph-row-art--lg" />
       <span className="ph-row-text">
         <RowTitle text={group.title} mark={mark} />

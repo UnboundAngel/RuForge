@@ -5,18 +5,29 @@
 //! `hardware_acceleration.rs`) and this one is registered on the main window instead, which
 //! carries RuForge's AppUserModelID and so resolves to the Start menu shortcut's name and icon.
 //! The players report through `media_controls_sync`, the Explorer through `explorer`.
+//!
+//! Linux serves the same reports as an MPRIS player on the session bus (`mpris`), which is what
+//! media keys, GNOME/KDE widgets and `playerctl` talk to.
 
-#![cfg(windows)]
+#![cfg(any(windows, target_os = "linux"))]
 
 pub mod explorer;
+#[cfg(target_os = "linux")]
+mod mpris;
+#[cfg(windows)]
 mod smtc;
 
 use std::sync::mpsc::Sender;
-use std::sync::{Mutex, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use serde::{Deserialize, Serialize};
 use tauri::path::SafePathBuf;
-use tauri::{AppHandle, Manager, WebviewWindow};
+use tauri::{AppHandle, Emitter, EventTarget, Manager, WebviewWindow};
+
+#[cfg(target_os = "linux")]
+use mpris::spawn;
+#[cfg(windows)]
+use smtc::spawn;
 
 pub const MEDIA_CONTROL_EVENT: &str = "ruforge:media-control";
 
@@ -80,12 +91,30 @@ pub fn media_controls_sync(
 
 fn submit(app: &AppHandle, label: String, state: Option<NowPlaying>) -> Result<(), String> {
     let sender = WORKER
-        .get_or_init(|| Mutex::new(smtc::spawn(app.clone())))
+        .get_or_init(|| Mutex::new(spawn(app.clone())))
         .lock()
         .map_err(|_| "media controls lock poisoned")?;
     sender
         .send(Update { label, state })
         .map_err(|_| "media controls stopped".into())
+}
+
+/// The label of the window that owns the session, shared with the platform's button callbacks.
+type Owner = Arc<Mutex<Option<String>>>;
+
+/// Sends a button press to the owning window only.
+fn send_action(app: &AppHandle, owner: &Owner, action: MediaControlAction) {
+    let label = owner.lock().ok().and_then(|o| o.clone());
+    if let Some(label) = label {
+        if !explorer::dispatch(app, &label, &action) {
+            let _ = app.emit_to(EventTarget::webview_window(label), MEDIA_CONTROL_EVENT, action);
+        }
+    }
+}
+
+/// A paused report from a non-owner must not steal the session from a window that is playing.
+fn takes_over(owner: Option<&str>, label: &str, playing: bool, owner_playing: bool) -> bool {
+    playing || owner.is_none_or(|o| o == label) || !owner_playing
 }
 
 /// Drops the session when a window that may own it dies. Owner-checked in the worker, so any
@@ -122,6 +151,15 @@ mod tests {
         )
         .unwrap();
         assert!(s.playing && s.can_next && !s.can_prev);
+    }
+
+    #[test]
+    fn paused_non_owner_cannot_steal_from_playing_owner() {
+        assert!(!takes_over(Some("explorer-view"), "main", false, true));
+        assert!(takes_over(Some("explorer-view"), "main", true, true));
+        assert!(takes_over(Some("explorer-view"), "main", false, false));
+        assert!(takes_over(Some("main"), "main", false, true));
+        assert!(takes_over(None, "main", false, false));
     }
 
     #[test]

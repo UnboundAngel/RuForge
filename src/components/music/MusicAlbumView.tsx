@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { BackButton } from "../ui/BackButton";
-import { useImageFallback } from "@/components/ui/FallbackImg";
+import { useImageFallback } from "@/components/ui/useImageFallback";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { useOptionalMainAudioPlayback } from "@/playback/mainAudioPlaybackContext";
 import { isAudioOnlyPath } from "@/mediaKind";
@@ -10,6 +10,7 @@ import { formatDuration } from "@/components/downloader/downloaderFormat";
 import type { MediaFile } from "@/types";
 import { artistKeyFromFile, primaryArtist, rawArtistFromFile } from "./musicArtist";
 import { albumKeyFromFile, resolveDisplayAlbum } from "./musicShelfDedup";
+import { albumSongTitle, dedupeAlbumTracks, sortAlbumTracks } from "./musicAlbumTracks";
 import { MusicRowContextMenu, type MusicRowContextMenuState } from "./MusicRowContextMenu";
 import { musicQueueSource, type MusicQueueSource } from "./musicQueueSource";
 import { useQueueSourcePlayback } from "./useActiveQueueSource";
@@ -55,7 +56,7 @@ function TrackRow({ file, index, isPlaying, onClick, onContextMenu, menuOpen }: 
           className="text-sm font-medium truncate"
           style={{ color: isPlaying ? "var(--music-accent)" : "var(--music-text-primary)" }}
         >
-          {file.name}
+          {albumSongTitle(file)}
         </div>
         {file.artist && (
           <div className="text-xs truncate mt-0.5" style={{ color: "var(--music-text-secondary)" }}>{file.artist}</div>
@@ -110,13 +111,8 @@ export function MusicAlbumView({ artistKey, albumKey, onPlayFile, onOpenArtist, 
       if (artistKeyFromFile(t) !== artistKey.trim().toLowerCase()) return false;
       return albumKeyFromFile(t) === albumKey.trim().toLowerCase();
     });
-    return albumTracks.sort((a, b) => {
-      const na = a.trackNo ?? 9999;
-      const nb = b.trackNo ?? 9999;
-      if (na !== nb) return na - nb;
-      return a.name.localeCompare(b.name);
-    });
-  }, [entries, albumKey]);
+    return sortAlbumTracks(dedupeAlbumTracks(albumTracks));
+  }, [entries, artistKey, albumKey]);
 
   const displayAlbum = useMemo(() => {
     const first = tracks[0];

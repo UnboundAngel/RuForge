@@ -10,13 +10,14 @@ import {
   subscribeAudioOutputDeviceId,
   subscribeCachedAudioOutputDevices,
 } from "@/audioOutputDevices";
-import type { LoopMode } from "@/playbackLoopStorage";
-import { primaryArtist, rawArtistFromFile } from "@/components/music/musicArtist";
-import type { DynamicIslandContent } from "@/components/island/DynamicIsland";
 import type { IslandNotice } from "@/components/island/IslandNoticeContent";
 import { useCurrentActivity } from "@/hooks/useCurrentActivity";
 import { readMainWindowState, type MainWindowState } from "@/hooks/desktopIslandWindowState";
-import type { IslandSkipDir } from "@/components/island/islandSkipMotion";
+import {
+  attachSkipDirForTrackChange,
+  buildMusicSnapshot,
+  emptyContent,
+} from "@/hooks/desktopIslandSnapshot";
 import {
   applyDesktopIslandControl,
   listenDesktopIslandControl,
@@ -25,17 +26,21 @@ import {
   type DesktopIslandStatePayload,
 } from "@/lib/desktopIslandBridge";
 import { bumpCounter } from "@/lib/activityLog";
-import { takeIslandSkipDirForBridge } from "@/lib/islandSkipDirection";
 import {
   getIslandWaveformLevels,
   setIslandWaveformBackgroundPump,
   subscribeIslandWaveformLevels,
 } from "@/lib/islandWaveformLevels";
+import { subscribeMainPlaybackBridge } from "@/lib/mainPlaybackBridge";
+import { buildIslandDownload, countActiveIslandJobs } from "@/lib/islandDownload";
 import {
-  getMainPlaybackBridge,
-  subscribeMainPlaybackBridge,
-} from "@/lib/mainPlaybackBridge";
-import { buildIslandDownload } from "@/lib/islandDownload";
+  endIslandDoneStreak,
+  getIslandDoneStreak,
+  islandDoneLeft,
+  subscribeIslandDownloadDone,
+  type IslandDoneStreak,
+} from "@/lib/islandDownloadDone";
+import type { DownloadJob } from "@/downloadQueue";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { DESKTOP_ISLAND_NOTICE_EVENT, type DesktopIslandNoticePayload } from "@/systemNotify";
 import { islandAvatarSrc, subscribeIslandAvatars } from "@/watchlist/islandAvatars";
@@ -48,116 +53,6 @@ const NOTICE_MS = 4500;
 const FOREGROUND_POLL_MS = 1000;
 /** Matches the overlay's spring-down plus fade in `IslandOverlayApp`. */
 const ISLAND_OVERLAY_EXIT_MS = 520;
-
-type MusicSnapshot = Pick<DesktopIslandStatePayload, "content" | "renderState" | "filePath">;
-
-function buildMusicSnapshot(
-  activity: ReturnType<typeof useCurrentActivity>,
-  settingsAccent: string,
-  volume: number,
-  isMuted: boolean,
-  loopMode: LoopMode,
-  audioOutputDeviceId: string,
-  audioOutputDevices: ReturnType<typeof getCachedAudioOutputDevices>,
-): MusicSnapshot | null {
-  if (
-    !activity.hasSession ||
-    activity.isStub ||
-    (activity.renderState !== "main-music" && activity.renderState !== "main-video")
-  ) {
-    return null;
-  }
-
-  const playback = getMainPlaybackBridge();
-  const livePaused = playback?.paused ?? activity.paused;
-  const liveCurrentTime = playback?.currentTime ?? activity.currentTime;
-  const liveDuration = activity.duration > 0 ? activity.duration : (playback?.duration ?? 0);
-  const title = activity.file?.name ?? "Unknown";
-  const subtitle =
-    activity.file && activity.renderState === "main-music"
-      ? primaryArtist(rawArtistFromFile(activity.file)) || null
-      : null;
-  const progress =
-    liveDuration > 0 ? Math.min(100, (liveCurrentTime / liveDuration) * 100) : 0;
-
-  return {
-    renderState: activity.renderState,
-    filePath: activity.file?.path ?? null,
-    content: {
-      coverSrc: activity.coverSrc,
-      trackKey: activity.file?.path ?? "",
-      title,
-      subtitle,
-      stubLabel: null,
-      paused: livePaused,
-      waveformPaused: livePaused,
-      accentColor: settingsAccent,
-      currentTime: liveCurrentTime,
-      duration: liveDuration,
-      progress,
-      showTrackSkip: activity.renderState === "main-music",
-      showExpandedControls: true,
-      hasPrev: Boolean(playback?.hasPrevInQueue),
-      hasNext: Boolean(playback?.hasNextInQueue),
-      isStub: false,
-      canSeek: Boolean(playback?.seek) && liveDuration > 0,
-      isMuted,
-      volume,
-      loopMode,
-      audioOutputDeviceId,
-      audioOutputDevices,
-    },
-  };
-}
-
-function emptyContent(accentColor: string): DynamicIslandContent {
-  return {
-    coverSrc: null,
-    trackKey: "",
-    title: "",
-    subtitle: null,
-    stubLabel: null,
-    paused: true,
-    waveformPaused: true,
-    accentColor,
-    currentTime: 0,
-    duration: 0,
-    progress: 0,
-    showTrackSkip: false,
-    showExpandedControls: false,
-    hasPrev: false,
-    hasNext: false,
-    isStub: false,
-    canSeek: false,
-    isMuted: false,
-    volume: 1,
-    loopMode: "off",
-    audioOutputDeviceId: "",
-    audioOutputDevices: [],
-  };
-}
-
-function attachSkipDirForTrackChange(
-  payload: DesktopIslandStatePayload,
-  lastPushedTrackKeyRef: { current: string | null },
-): DesktopIslandStatePayload {
-  const trackKey = payload.content.trackKey;
-  const trackChanged = Boolean(trackKey) && trackKey !== lastPushedTrackKeyRef.current;
-  if (!trackChanged) {
-    return { ...payload, skipDir: undefined };
-  }
-  const skipDir: IslandSkipDir = takeIslandSkipDirForBridge();
-  lastPushedTrackKeyRef.current = trackKey;
-  return { ...payload, skipDir };
-}
-
-/** Hosts the hook in its own leaf: playback ticks re-render this, not the whole app tree. */
-export function DesktopIslandOverlayDriver({ enabled }: { enabled: boolean }) {
-  const mode = useRuforgeStore((s) => s.settings.islandMode);
-  // Off tears the effect down, which hides the window; it is never created while off.
-  useDesktopIslandOverlay(enabled && mode !== "off", mode === "always");
-  return null;
-}
 
 /**
  * Drives the top-of-screen desktop island. Music shows while main is minimized or
@@ -239,6 +134,7 @@ export function useDesktopIslandOverlay(enabled: boolean, showIdle = false) {
     let musicShown = false;
     let pushTimer: ReturnType<typeof setTimeout> | null = null;
     let noticeTimer: ReturnType<typeof setTimeout> | null = null;
+    let doneTimer: ReturnType<typeof setTimeout> | null = null;
     let hideWindowTimer: ReturnType<typeof setTimeout> | null = null;
     let lastPushAt = 0;
     let pending: DesktopIslandStatePayload | null = null;
@@ -319,6 +215,31 @@ export function useDesktopIslandOverlay(enabled: boolean, showIdle = false) {
       }, ISLAND_OVERLAY_EXIT_MS);
     };
 
+    // Re-syncs when the finished song's hold runs out; once the queue is empty too, the run is over.
+    // Sync runs per waveform frame, so this only does work when the streak or the queue changed.
+    let settledStreak: IslandDoneStreak | null = null;
+    let settledJobs: readonly DownloadJob[] | null = null;
+    const scheduleDoneSettle = (jobs: readonly DownloadJob[], now: number) => {
+      const streak = getIslandDoneStreak();
+      if (streak === settledStreak && jobs === settledJobs) return;
+      settledStreak = streak;
+      settledJobs = jobs;
+      if (doneTimer != null) clearTimeout(doneTimer);
+      doneTimer = null;
+      if (!streak) return;
+      const active = countActiveIslandJobs(jobs);
+      const left = islandDoneLeft(streak, active, now);
+      if (left > 0) {
+        doneTimer = setTimeout(() => {
+          doneTimer = null;
+          settledStreak = null;
+          sync();
+        }, left);
+      } else if (active === 0) {
+        endIslandDoneStreak();
+      }
+    };
+
     const sync = () => {
       if (cancelled) return;
       const i = inputsRef.current;
@@ -334,10 +255,11 @@ export function useDesktopIslandOverlay(enabled: boolean, showIdle = false) {
             i.audioOutputDevices,
           )
         : null;
-      const download = focused ? null : buildIslandDownload(i.downloadJobs);
+      const now = Date.now();
+      scheduleDoneSettle(i.downloadJobs, now);
+      const download = focused ? null : buildIslandDownload(i.downloadJobs, getIslandDoneStreak(), now);
       const notice = focused ? null : noticeRef.current;
       const batch = useWatchlistStore.getState();
-      const now = Date.now();
       const watchlist = focused ? null : buildIslandWatchlist(batch, islandAvatarSrc, now, watchHold.keepUntil());
       watchHold.schedule(batch.islandBatchAt, now, Boolean(watchlist));
 
@@ -384,7 +306,10 @@ export function useDesktopIslandOverlay(enabled: boolean, showIdle = false) {
     const refreshWindow = async () => {
       windowRef.current = await readMainWindowState();
       // Back in the app the bell and shelf carry these; a stale batch would replay on the next minimize.
-      if (windowRef.current.focused) clearIslandBatch();
+      if (windowRef.current.focused) {
+        clearIslandBatch();
+        endIslandDoneStreak();
+      }
       sync();
     };
 
@@ -419,6 +344,7 @@ export function useDesktopIslandOverlay(enabled: boolean, showIdle = false) {
     const unsubBridge = subscribeMainPlaybackBridge(sync);
     const unsubWatchlist = useWatchlistStore.subscribe(sync);
     const unsubAvatars = subscribeIslandAvatars(sync);
+    const unsubDone = subscribeIslandDownloadDone(sync);
     const onVis = () => void refreshWindow();
     document.addEventListener("visibilitychange", onVis);
     // Focus moving from the Explorer webview or an overlay window to another app fires nothing on main.
@@ -433,6 +359,7 @@ export function useDesktopIslandOverlay(enabled: boolean, showIdle = false) {
       syncRef.current = () => {};
       if (pushTimer != null) clearTimeout(pushTimer);
       if (noticeTimer != null) clearTimeout(noticeTimer);
+      if (doneTimer != null) clearTimeout(doneTimer);
       watchHold.dispose();
       noticeRef.current = null;
       document.removeEventListener("visibilitychange", onVis);
@@ -440,6 +367,7 @@ export function useDesktopIslandOverlay(enabled: boolean, showIdle = false) {
       unsubBridge();
       unsubWatchlist();
       unsubAvatars();
+      unsubDone();
       for (const un of [unlistenResize, unlistenFocus, unlistenHidden, unlistenTrayShow, unlistenNotice]) {
         void un.then((fn) => fn());
       }

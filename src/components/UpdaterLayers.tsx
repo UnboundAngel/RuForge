@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { Icon } from "@iconify/react";
-import { openUrl } from "@tauri-apps/plugin-opener";
+import { openExternalUrl } from "@/lib/openExternal";
+import { isLinuxPlatform } from "@/platformPaths";
 import { Loader2, AlertTriangle, ExternalLink, X } from "lucide-react";
 import Markdown from "markdown-to-jsx";
 
@@ -48,7 +49,6 @@ export function UpdaterReleaseNotesMarkdown({
 export type UpdaterPhase = "idle" | "available" | "downloading" | "installing" | "failed";
 
 const RELEASES_PAGE = "https://github.com/UnboundAngel/RuForge/releases";
-const CHANGELOG_PAGE = "https://ruforge.app/changelog";
 
 type SidebarBadgeProps = {
   phase: UpdaterPhase;
@@ -147,6 +147,16 @@ type FullWindowUpdateProps = {
   onDismissFailed?: () => void;
 };
 
+/** A Linux .deb update installs through pkexec, which stops for the user's password. */
+function progressBody(phase: UpdaterPhase): string {
+  if (phase !== "installing") {
+    return "A new version of RuForge is being prepared. The app will be unavailable until the download completes.";
+  }
+  return isLinuxPlatform()
+    ? "Finalizing the latest version of RuForge. Linux may ask for your password first, then the app restarts on its own."
+    : "Finalizing the latest version of RuForge. The app will restart automatically in a moment.";
+}
+
 /**
  * Replaces the entire app window while an update downloads or installs (not a tab or main-pane overlay).
  */
@@ -226,7 +236,7 @@ export function UpdaterFullWindowUpdate({
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   type="button"
-                  onClick={() => void openUrl(RELEASES_PAGE)}
+                  onClick={() => void openExternalUrl(RELEASES_PAGE)}
                   className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-stone-300"
                 >
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden />
@@ -267,9 +277,7 @@ export function UpdaterFullWindowUpdate({
               </h1>
 
               <p className="mt-4 max-w-xs text-center text-[13px] leading-relaxed font-medium text-stone-500">
-                {phase === "installing"
-                  ? "Finalizing the latest version of RuForge. The app will restart automatically in a moment."
-                  : "A new version of RuForge is being prepared. The app will be unavailable until the download completes."}
+                {progressBody(phase)}
               </p>
             </motion.div>
           )}
@@ -385,4 +393,4 @@ export function UpdaterFullWindowUpdate({
   );
 }
 
-export { RELEASES_PAGE, CHANGELOG_PAGE };
+export { RELEASES_PAGE };

@@ -1,0 +1,34 @@
+/* Spotify's confirmation toast: white on the dark dock so it reads at a glance, then gets out of the way. */
+.ph-toast {
+  width: 100%;
+  max-width: calc(var(--ph-column) + 32px);
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 10px;
+  background: #fff;
+  color: #000;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ph-toast-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.ph-toast-act {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: #117a37;
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+.ph-toast-act:active {
+  transform: scale(0.97);
+}

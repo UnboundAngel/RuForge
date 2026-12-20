@@ -1,9 +1,10 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { FollowChannelButton } from "@/components/watchlist/FollowChannelButton";
 import type { MediaFile } from "@/types";
 import type { HomeSection } from "./homeSections";
 import { openCreatorPage } from "./creatorPageStore";
 import { ChannelAvatar } from "./VideoByline";
+import { LibraryTagShelf } from "./tags/LibraryTagShelf";
 import type { FeedVideo, MixedGridItem } from "./youtubeFeed";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { useWatchlistStore } from "@/watchlist/watchlistStore";
@@ -58,66 +59,74 @@ export function LibraryHome({
   renderPlaylists: () => ReactNode;
 }) {
   const setGalleryFilter = useRuforgeStore((s) => s.setGalleryFilter);
+  const tagShelfAt = Math.min(1, sections.length - 1);
+  const renderSection = (section: HomeSection<MediaFile>) => {
+    switch (section.kind) {
+        case "grid":
+          return (
+            <section key={section.key}>
+              {section.title ? <SectionTitle>{section.title}</SectionTitle> : null}
+              {renderGrid(section.items, columns)}
+            </section>
+          );
+        case "continue":
+          return (
+            <section key={section.key}>
+              <SectionTitle>Continue watching</SectionTitle>
+              {renderGrid(asItems(section.files), Math.max(2, columns - 1))}
+            </section>
+          );
+        case "watchlist":
+          return (
+            <section key={section.key}>
+              <SectionTitle>
+                <span className="flex items-baseline gap-3">
+                  New from channels you follow
+                  <UnreadUploadCount videos={section.videos} />
+                </span>
+              </SectionTitle>
+              {renderGrid(section.videos.map((video) => ({ kind: "feed", video })), columns)}
+            </section>
+          );
+        case "playlists":
+          return (
+            <section key={section.key}>
+              <SectionTitle>
+                Your playlists
+                <button
+                  type="button"
+                  onClick={() => setGalleryFilter("playlists")}
+                  className="ml-auto text-sm font-medium text-stone-400 transition-colors duration-150 hover:text-[color:var(--accent)]"
+                >
+                  See all
+                </button>
+              </SectionTitle>
+              {renderPlaylists()}
+            </section>
+          );
+        case "channel":
+          return (
+            <section key={section.key}>
+              <SectionTitle>
+                <ChannelHeading channel={section.channel} channelId={section.channelId} />
+                {section.channelId ? (
+                  <FollowChannelButton channelId={section.channelId} channel={section.channel} className="ml-auto" />
+                ) : null}
+              </SectionTitle>
+              {renderGrid(section.items, columns)}
+            </section>
+          );
+    }
+  };
   return (
     <div className="flex flex-col gap-14">
-      {sections.map((section) => {
-        switch (section.kind) {
-          case "grid":
-            return (
-              <section key={section.key}>
-                {section.title ? <SectionTitle>{section.title}</SectionTitle> : null}
-                {renderGrid(section.items, columns)}
-              </section>
-            );
-          case "continue":
-            return (
-              <section key={section.key}>
-                <SectionTitle>Continue watching</SectionTitle>
-                {renderGrid(asItems(section.files), Math.max(2, columns - 1))}
-              </section>
-            );
-          case "watchlist":
-            return (
-              <section key={section.key}>
-                <SectionTitle>
-                  <span className="flex items-baseline gap-3">
-                    New from channels you follow
-                    <UnreadUploadCount videos={section.videos} />
-                  </span>
-                </SectionTitle>
-                {renderGrid(section.videos.map((video) => ({ kind: "feed", video })), columns)}
-              </section>
-            );
-          case "playlists":
-            return (
-              <section key={section.key}>
-                <SectionTitle>
-                  Your playlists
-                  <button
-                    type="button"
-                    onClick={() => setGalleryFilter("playlists")}
-                    className="ml-auto text-sm font-medium text-stone-400 transition-colors duration-150 hover:text-[color:var(--accent)]"
-                  >
-                    See all
-                  </button>
-                </SectionTitle>
-                {renderPlaylists()}
-              </section>
-            );
-          case "channel":
-            return (
-              <section key={section.key}>
-                <SectionTitle>
-                  <ChannelHeading channel={section.channel} channelId={section.channelId} />
-                  {section.channelId ? (
-                    <FollowChannelButton channelId={section.channelId} channel={section.channel} className="ml-auto" />
-                  ) : null}
-                </SectionTitle>
-                {renderGrid(section.items, columns)}
-              </section>
-            );
-        }
-      })}
+      {sections.length === 0 ? <LibraryTagShelf /> : null}
+      {sections.map((section, index) => (
+        <Fragment key={section.key}>
+          {renderSection(section)}
+          {index === tagShelfAt ? <LibraryTagShelf /> : null}
+        </Fragment>
+      ))}
     </div>
   );
 }

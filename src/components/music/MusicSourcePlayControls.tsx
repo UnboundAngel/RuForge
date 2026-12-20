@@ -1,13 +1,12 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Pause, Play, Shuffle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { MUSIC_SOURCE_ICON_BTN } from "./musicSourceIconBtn";
 
 const CIRCLE = 56;
 const LABEL_LEFT = 50;
 const LABEL_RIGHT = 24;
 
-export const MUSIC_SOURCE_ICON_BTN =
-  "rf-music-press w-10 h-10 flex items-center justify-center rounded-full text-white/60 hover:text-white disabled:opacity-40 disabled:hover:text-white/60";
 
 type Props = {
   title: string;

@@ -1,8 +1,10 @@
 import type { MediaFile } from "@/types";
 import { stripYtdlpStreamSuffix } from "@/galleryDedupe";
+import { pathBaseName, pathSegments } from "@/lib/pathKey";
 import { extractYouTubeVideoId } from "@/youtubeUrl";
 import { groupAudioByPlaylistFolder, playlistDisplayTitle } from "@/lib/downloadedMusicPlaylists";
 import { artistKeyFromFile } from "./musicArtist";
+import { dedupeAlbumTracks } from "./musicAlbumTracks";
 
 function normalizeToken(raw: string): string {
   return raw
@@ -14,8 +16,7 @@ function normalizeToken(raw: string): string {
 }
 
 function fileStem(file: MediaFile): string {
-  const path = file.path.replace(/\\/g, "/");
-  const fileName = path.slice(path.lastIndexOf("/") + 1);
+  const fileName = pathBaseName(file.path);
   const dot = fileName.lastIndexOf(".");
   const stem = dot >= 0 ? fileName.slice(0, dot) : fileName;
   return stripYtdlpStreamSuffix(stem);
@@ -35,7 +36,7 @@ export function displayAlbumName(raw: string | null | undefined): string {
  * Skips generic bucket folder names (music, downloads, etc.).
  */
 export function albumFromFolderPath(filePath: string): string | null {
-  const parts = filePath.replace(/\\/g, "/").split("/");
+  const parts = pathSegments(filePath);
   if (parts.length >= 2) {
     const parent = parts[parts.length - 2].trim();
     if (parent && !/^(music|downloads|playlists|videos|audio)$/i.test(parent)) {
@@ -188,7 +189,9 @@ export function buildMultiTrackAlbumGroups(
     }
     map.get(key)!.tracks.push(t);
   }
-  return [...map.values()].filter((g) => g.tracks.length >= 2);
+  return [...map.values()]
+    .map((g) => ({ ...g, tracks: dedupeAlbumTracks(g.tracks) }))
+    .filter((g) => g.tracks.length >= 2);
 }
 
 export function fileHasBrowsableAlbum(

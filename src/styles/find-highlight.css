@@ -1,0 +1,9 @@
+/* Find bar matches (src/lib/findEngine.js). Kept out of index.css: Tailwind's CSS optimizer warns on ::highlight() there. */
+::highlight(rf-find) {
+  background-color: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+::highlight(rf-find-active) {
+  background-color: var(--accent);
+  color: var(--rf-on-accent, #0c0c0c);
+}

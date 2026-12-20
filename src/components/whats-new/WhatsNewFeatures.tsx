@@ -2,19 +2,78 @@ import { ArrowUpRight, Play } from "lucide-react";
 import { useReducedMotion } from "motion/react";
 import type { WhatsNewTile } from "@/lib/whatsNew";
 import { AREAS, FALLBACK_AREA } from "./areas";
+import { ArtTileRow } from "./ArtTiles";
+import { rowCols } from "./rowCols";
 
 type Handlers = {
   onGo: (go: () => void) => void;
   onPreview: (key: string) => void;
 };
 
+/** The first area with a stage gets it; its tile leaves the list, since the stage carries its label and text. */
+function splitStage(tiles: WhatsNewTile[]) {
+  const owner = tiles.find((t) => AREAS[t.key]?.stage);
+  return { owner, listed: owner ? tiles.filter((t) => t !== owner) : tiles };
+}
+
 /** The first area with a clip leads the page; the rest drop to the list. */
-export function splitLead(tiles: WhatsNewTile[]) {
+function splitLead(tiles: WhatsNewTile[]) {
   const lead = tiles.find((t) => AREAS[t.key]?.clip);
   return { lead, rest: lead ? tiles.filter((t) => t !== lead) : tiles };
 }
 
-export function LeadFeature({ tile, onPreview }: { tile: WhatsNewTile; onPreview: (key: string) => void }) {
+/** A lead clip sits beside the stage with the rest below; without one, the stage leads and the first tiles stack beside it. */
+export function TileGrid({ tiles, onGo, onPreview }: { tiles: WhatsNewTile[] } & Handlers) {
+  const { owner, listed } = splitStage(tiles);
+  const { lead, rest } = splitLead(listed);
+  const Stage = owner ? AREAS[owner.key]?.stage : undefined;
+  const stage = Stage && owner ? <Stage tile={owner} onGo={onGo} /> : null;
+  if (lead) {
+    return (
+      <>
+        <div className="flex flex-col gap-3 sm:h-[252px] sm:flex-row">
+          <LeadFeature tile={lead} onPreview={onPreview} />
+          {stage}
+        </div>
+        {rest.length > 0 ? (
+          <>
+            <p className="mb-2.5 mt-5 text-[10px] font-bold uppercase tracking-[0.16em] text-stone-500">Also new</p>
+            <FeatureList tiles={rest} onGo={onGo} onPreview={onPreview} />
+          </>
+        ) : null}
+      </>
+    );
+  }
+  if (stage && owner && AREAS[owner.key]?.wide) {
+    return (
+      <>
+        {stage}
+        {rest.length > 0 ? (
+          <div className="mt-3">
+            <ArtTileRow tiles={rest} onGo={onGo} />
+          </div>
+        ) : null}
+      </>
+    );
+  }
+  return (
+    <>
+      <div className="flex flex-col gap-3 sm:min-h-[252px] sm:flex-row">
+        {stage ? <div className="flex">{stage}</div> : null}
+        <div className="min-w-0 flex-1">
+          <FeatureList tiles={rest.slice(0, BESIDE_STAGE)} onGo={onGo} onPreview={onPreview} beside />
+        </div>
+      </div>
+      {rest.length > BESIDE_STAGE ? (
+        <div className="mt-3">
+          <FeatureList tiles={rest.slice(BESIDE_STAGE)} onGo={onGo} onPreview={onPreview} />
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+function LeadFeature({ tile, onPreview }: { tile: WhatsNewTile; onPreview: (key: string) => void }) {
   const reduced = useReducedMotion();
   const clip = AREAS[tile.key]?.clip;
   if (!clip) return null;
@@ -91,7 +150,7 @@ function Feature({ tile, onGo, onPreview, inline, center, big }: { tile: WhatsNe
       size={clip ? 12 : 15}
       strokeWidth={2.5}
       fill={clip ? "currentColor" : "none"}
-      className={`shrink-0 text-stone-600 transition-[color,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5 group-hover:text-stone-200 ${clip ? "" : "group-hover:-translate-y-0.5"}`}
+      className="shrink-0 text-stone-600 transition-colors duration-150 group-hover:text-stone-200"
       aria-hidden
     />
   ) : null;
@@ -127,12 +186,9 @@ function Feature({ tile, onGo, onPreview, inline, center, big }: { tile: WhatsNe
 }
 
 /** Most tiles that sit beside the release stage; the rest run full width below it. */
-export const BESIDE_STAGE = 4;
+const BESIDE_STAGE = 4;
 
-// Column count that leaves no half-empty row: 3 as one strip, 4 as two pairs.
-const COLS: Record<number, string> = { 1: "", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-2" };
-
-export function FeatureList({
+function FeatureList({
   tiles,
   onGo,
   onPreview,
@@ -143,7 +199,7 @@ export function FeatureList({
     ? tiles.length === 4
       ? "h-full sm:grid-cols-2"
       : "h-full"
-    : (COLS[tiles.length] ?? (tiles.length % 2 === 0 ? "sm:grid-cols-2" : "sm:grid-cols-3"));
+    : rowCols(tiles.length);
   return (
     <div className={`grid grid-cols-1 gap-3 ${cols}`}>
       {tiles.map((tile, i) => (

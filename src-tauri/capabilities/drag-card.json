@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "drag-card",
+  "description": "The card that follows the cursor when a library file is dragged out of RuForge. Core access is only its refresh ping. App commands are not limited by capabilities, so every command checks the calling webview's label itself; this window reaches only drag_card and drag_card_painted.",
+  "windows": ["drag-card"],
+  "permissions": ["core:event:default"]
+}

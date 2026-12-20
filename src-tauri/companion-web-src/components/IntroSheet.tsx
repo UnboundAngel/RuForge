@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { m, type PanInfo } from "motion/react";
 import { closeIntro, openIntro, useIntro, type Intro } from "../intro";
 import { clearArtCache, formatBytes, readUsage, removeAllSaved, type StorageUsage } from "../storage";
 import { readSettings, writeSettings, type OfflineSettings } from "../settings";
 import { cancelAll, dismissFailed, retryFailed, startSave, useOfflineState } from "../offlineStore";
-import { SHEET_CLOSE_PX, SHEET_CLOSE_VELOCITY, SHEET_TRANSITION, overlayFadeTransition } from "../motion";
+import { Sheet } from "./sheet/Sheet";
 import { InstallArt, OfflineArt, SaveArt } from "./IntroArt";
 import { Share, SquarePlus } from "./icons";
 import "./intro.css";
@@ -70,7 +69,7 @@ type Content = {
   commit: () => void;
 };
 
-function LimitPills({ value, onChange }: { value: number; onChange: (mb: number) => void }) {
+export function LimitPills({ value, onChange }: { value: number; onChange: (mb: number) => void }) {
   return (
     <div className="in-pills" role="radiogroup" aria-label="Storage limit">
       {LIMITS.map((l) => (
@@ -213,7 +212,7 @@ function useContent(intro: Intro): Content {
   };
 }
 
-function Sheet({ intro, open }: { intro: Intro; open: boolean }) {
+function IntroPanel({ intro, open }: { intro: Intro; open: boolean }) {
   const content = useContent(intro);
   const done = () => {
     content.commit();
@@ -223,50 +222,22 @@ function Sheet({ intro, open }: { intro: Intro; open: boolean }) {
     if (intro.id === "save") content.commit();
     closeIntro();
   };
-  const onDragEnd = (_: unknown, info: PanInfo) => {
-    if (info.offset.y > SHEET_CLOSE_PX || info.velocity.y > SHEET_CLOSE_VELOCITY) skip();
-  };
-
   return (
-    <div className={`in-root${open ? " in-root--open" : ""}`} aria-hidden={!open}>
-      <m.button
-        type="button"
-        className="in-scrim"
-        aria-label="Dismiss"
-        tabIndex={-1}
-        initial={false}
-        animate={{ opacity: open ? 0.6 : 0 }}
-        transition={overlayFadeTransition}
-        onClick={skip}
-      />
-      <m.div
-        className="in-panel"
-        role="dialog"
-        aria-label={content.title}
-        initial={{ y: "100%" }}
-        animate={{ y: open ? 0 : "100%" }}
-        transition={SHEET_TRANSITION}
-        drag="y"
-        dragConstraints={{ top: 0, bottom: 0 }}
-        dragElastic={{ top: 0, bottom: 1 }}
-        onDragEnd={onDragEnd}
-      >
-        <span className="in-grabber" aria-hidden />
-        <div className="in-scroll">
-          <div className="in-art" aria-hidden>
-            {content.hero}
-          </div>
-          <h2 className="in-title">{content.title}</h2>
-          <p className="in-sub">{content.sub}</p>
-          {content.rows && <div className="in-rows">{content.rows}</div>}
+  <Sheet open={open} onClose={skip} label={content.title} className="in-root">
+      <div className="in-scroll ph-sheet-scroll">
+        <div className="in-art" aria-hidden>
+          {content.hero}
         </div>
-        <div className="in-footer">
-          <button type="button" className="in-cta" onClick={done}>
-            {content.cta}
-          </button>
-        </div>
-      </m.div>
-    </div>
+        <h2 className="in-title">{content.title}</h2>
+        <p className="in-sub">{content.sub}</p>
+        {content.rows && <div className="in-rows">{content.rows}</div>}
+      </div>
+      <div className="in-footer">
+        <button type="button" className="in-cta" onClick={done}>
+          {content.cta}
+        </button>
+      </div>
+    </Sheet>
   );
 }
 
@@ -279,5 +250,5 @@ export function Intros() {
   }, [intro]);
   const shown = intro ?? last;
   if (!shown) return null;
-  return <Sheet key={shown.id} intro={shown} open={!!intro} />;
+  return <IntroPanel key={shown.id} intro={shown} open={!!intro} />;
 }

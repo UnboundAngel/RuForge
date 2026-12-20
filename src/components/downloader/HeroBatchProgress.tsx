@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
 import { ProgressBarStreak } from "./ProgressBarStreak";
-import type { ImmersiveDownloadPhase } from "./ImmersiveDownloadHero";
+import type { ImmersiveDownloadPhase } from "./immersiveDownloadPhase";
 
 type Props = {
   phase: ImmersiveDownloadPhase;

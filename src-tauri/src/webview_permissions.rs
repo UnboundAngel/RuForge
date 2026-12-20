@@ -22,15 +22,58 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
                     }
                 });
             }
-            #[cfg(not(windows))]
+            #[cfg(target_os = "linux")]
+            {
+                let webview = webview.clone();
+                tauri::async_runtime::spawn(async move {
+                    if let Err(e) = webview.with_webview(|platform| {
+                        linux_impl::install(&platform.inner());
+                    }) {
+                        log::warn!("[webview-permissions] with_webview failed: {e}");
+                    }
+                });
+            }
+            #[cfg(not(any(windows, target_os = "linux")))]
             let _ = webview;
         })
         .build()
 }
 
+/// The app's own origin: packaged `tauri://`, the dev server, and the Windows-style host.
+#[cfg(windows)]
+fn is_app_origin(uri: &str) -> bool {
+    let Ok(url) = tauri::Url::parse(uri) else {
+        return false;
+    };
+    match url.scheme() {
+        "tauri" => true,
+        "http" | "https" => matches!(url.host_str(), Some("localhost" | "tauri.localhost")),
+        _ => false,
+    }
+}
+
+/// WebKitGTK has no permission UI of its own and a webview with no handler on this signal gets
+/// browser-default behavior that differs per build, so every request is denied here. Media capture
+/// is switched off too: listing or opening devices goes through the xdg Camera portal, which pops
+/// "Allow app to use the camera?" before any permission-request fires (the app never captures, and
+/// WebKitGTK has no setSinkId, so the mic-for-labels grant Windows needs has no use here).
+#[cfg(target_os = "linux")]
+mod linux_impl {
+    use webkit2gtk::{PermissionRequestExt, SettingsExt, WebView, WebViewExt};
+
+    pub fn install(webview: &WebView) {
+        if let Some(settings) = WebViewExt::settings(webview) {
+            settings.set_enable_media_stream(false);
+        }
+        webview.connect_permission_request(|_, request| {
+            request.deny();
+            true
+        });
+    }
+}
+
 #[cfg(windows)]
 mod windows_impl {
-    use tauri::Url;
     use webview2_com::Microsoft::Web::WebView2::Win32::{
         ICoreWebView2Controller, ICoreWebView2PermissionRequestedEventArgs,
         COREWEBVIEW2_PERMISSION_KIND, COREWEBVIEW2_PERMISSION_KIND_CLIPBOARD_READ,
@@ -70,20 +113,9 @@ mod windows_impl {
         let uri = raw.to_string().unwrap_or_default();
         CoTaskMemFree(Some(raw.0 as *const _));
 
-        if is_app_origin(&uri) {
+        if super::is_app_origin(&uri) {
             args.SetState(COREWEBVIEW2_PERMISSION_STATE_ALLOW)?;
         }
         Ok(())
-    }
-
-    fn is_app_origin(uri: &str) -> bool {
-        let Ok(url) = Url::parse(uri) else {
-            return false;
-        };
-        match url.scheme() {
-            "tauri" => true,
-            "http" | "https" => matches!(url.host_str(), Some("localhost" | "tauri.localhost")),
-            _ => false,
-        }
     }
 }

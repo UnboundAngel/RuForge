@@ -8,6 +8,7 @@
 use std::borrow::Cow;
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
+use std::path::{Path, PathBuf};
 
 use http_range::HttpRange;
 use tauri::http::{header::*, Method, Request, Response, StatusCode};
@@ -32,7 +33,7 @@ const VERSIONED_IMAGE_CACHE_CONTROL: &str = "private, max-age=604800, immutable"
 
 type AssetResponse = Response<Cow<'static, [u8]>>;
 
-fn app_origin<R: Runtime>(app: &AppHandle<R>) -> String {
+pub(crate) fn app_origin<R: Runtime>(app: &AppHandle<R>) -> String {
     if tauri::is_dev() {
         if let Some(url) = app.config().build.dev_url.as_ref() {
             return url.origin().ascii_serialization();
@@ -47,7 +48,7 @@ fn app_origin<R: Runtime>(app: &AppHandle<R>) -> String {
 
 /// Unknown extensions fall back to octet-stream, and anything a browser would render as a
 /// document is downgraded to plain text, so navigating to an asset URL never runs script.
-fn safe_mime(magic: &[u8], path: &str) -> String {
+pub(crate) fn safe_mime(magic: &[u8], path: &str) -> String {
     let mime = MimeType::parse_with_fallback(magic, path, MimeType::OctetStream);
     let essence = mime.split(';').next().unwrap_or("").trim().to_ascii_lowercase();
     if matches!(essence.as_str(), "text/html" | "application/xhtml+xml" | "text/xml" | "application/xml") {
@@ -76,30 +77,66 @@ fn status(origin: &str, code: StatusCode) -> AssetResponse {
     base(origin).status(code).body(Cow::Borrowed(&[][..])).unwrap()
 }
 
-/// The decoded file path of a request, or the status to refuse it with. The query string is not
-/// part of `uri().path()`, so `?v=` and `?thumb=` never reach the filesystem.
-fn allowed_path(request: &Request<Vec<u8>>, scope: &tauri::scope::fs::Scope) -> Result<String, StatusCode> {
+/// A webview may read local files only when its label is one of RuForge's own and it is showing
+/// the app's own origin right now: a trusted label could still be showing a remote page.
+pub(crate) fn is_trusted_app_webview<R: Runtime>(app: &AppHandle<R>, label: &str) -> bool {
+    is_app_webview(label)
+        && app
+            .get_webview(label)
+            .and_then(|webview| webview.url().ok())
+            .is_some_and(|url| {
+                tauri::Url::parse(&app_origin(app))
+                    .is_ok_and(|origin| crate::webview_trust::is_on_app_origin(&url, &origin))
+            })
+}
+
+/// A requested file the scope allows: the path as asked for (its name picks the MIME fallback) and
+/// its canonical form, which is what the scope check saw and the only thing ever opened, so a link
+/// swapped in between cannot redirect the open.
+pub(crate) struct ScopedFile {
+    pub requested: String,
+    pub canonical: PathBuf,
+}
+
+/// Shared with the Linux loopback media server so both doors apply one rule. Only regular files
+/// pass: opening a FIFO would block the serving thread until something writes to it.
+pub(crate) fn resolve_in_scope(requested: String, scope: &tauri::scope::fs::Scope) -> Result<ScopedFile, StatusCode> {
+    if SafePathBuf::new(requested.as_str().into()).is_err() {
+        return Err(StatusCode::FORBIDDEN);
+    }
+    match std::fs::canonicalize(&requested) {
+        Ok(canonical) if scope.is_allowed(&canonical) => match std::fs::metadata(&canonical) {
+            Ok(meta) if meta.is_file() => Ok(ScopedFile { requested, canonical }),
+            _ => Err(StatusCode::NOT_FOUND),
+        },
+        Ok(_) => Err(StatusCode::FORBIDDEN),
+        // A missing file still answers 404 inside the scope and 403 outside it, as before.
+        Err(_) if scope.is_allowed(&requested) => Err(StatusCode::NOT_FOUND),
+        Err(_) => Err(StatusCode::FORBIDDEN),
+    }
+}
+
+/// The decoded file of a request, or the status to refuse it with. The query string is not part
+/// of `uri().path()`, so `?v=` and `?thumb=` never reach the filesystem.
+fn allowed_file(request: &Request<Vec<u8>>, scope: &tauri::scope::fs::Scope) -> Result<ScopedFile, StatusCode> {
     let raw = request.uri().path().as_bytes();
     let path = percent_encoding::percent_decode(raw.get(1..).unwrap_or_default())
         .decode_utf8_lossy()
         .to_string();
-    if SafePathBuf::new(path.clone().into()).is_err() || !scope.is_allowed(&path) {
-        return Err(StatusCode::FORBIDDEN);
-    }
-    Ok(path)
+    resolve_in_scope(path, scope)
 }
 
 fn serve(request: &Request<Vec<u8>>, scope: &tauri::scope::fs::Scope, origin: &str) -> Result<AssetResponse, Box<dyn std::error::Error>> {
-    match allowed_path(request, scope) {
-        Ok(path) => serve_path(request, &path, origin),
+    match allowed_file(request, scope) {
+        Ok(file) => serve_path(request, &file.canonical, &file.requested, origin),
         Err(code) => Ok(status(origin, code)),
     }
 }
 
-/// `path` must come from [`allowed_path`] or be a thumbnail generated from such a path.
-fn serve_path(request: &Request<Vec<u8>>, path: &str, origin: &str) -> Result<AssetResponse, Box<dyn std::error::Error>> {
-    let path = path.to_string();
-    let mut file = match File::open(&path) {
+/// `path` must come from [`allowed_file`] or be a thumbnail generated from such a file; `name`
+/// only picks the MIME fallback.
+fn serve_path(request: &Request<Vec<u8>>, path: &Path, name: &str, origin: &str) -> Result<AssetResponse, Box<dyn std::error::Error>> {
+    let mut file = match File::open(path) {
         Ok(f) => f,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(status(origin, StatusCode::NOT_FOUND)),
         Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => {
@@ -111,7 +148,7 @@ fn serve_path(request: &Request<Vec<u8>>, path: &str, origin: &str) -> Result<As
     let mut magic = Vec::with_capacity(len.min(8192) as usize);
     (&mut file).take(8192).read_to_end(&mut magic)?;
     file.rewind()?;
-    let mime = safe_mime(&magic, &path);
+    let mime = safe_mime(&magic, name);
 
     let resp = base(origin).header(CONTENT_TYPE, &mime);
 
@@ -170,7 +207,7 @@ pub fn handle<R: Runtime>(ctx: UriSchemeContext<'_, R>, request: Request<Vec<u8>
     let app = ctx.app_handle().clone();
     let origin = app_origin(&app);
     let label = ctx.webview_label().to_string();
-    if !is_app_webview(&label) {
+    if !is_trusted_app_webview(&app, &label) {
         log::warn!("[asset] refused request from webview {label}");
         responder.respond(status(&origin, StatusCode::FORBIDDEN));
         return;
@@ -202,13 +239,15 @@ async fn serve_thumb<R: Runtime>(app: AppHandle<R>, request: Request<Vec<u8>>, o
     let dir = cover_thumbs::thumb_dir(&app);
     let probe = {
         let (app, request, dir) = (app.clone(), request.clone(), dir.clone());
-        tauri::async_runtime::spawn_blocking(move || -> Result<(String, cover_thumbs::Lookup), StatusCode> {
-            let path = allowed_path(&request, &app.asset_protocol_scope())?;
+        tauri::async_runtime::spawn_blocking(move || -> Result<(ScopedFile, cover_thumbs::Lookup), StatusCode> {
+            let file = allowed_file(&request, &app.asset_protocol_scope())?;
             let found = match &dir {
-                Some(dir) if cover_thumbs::is_thumbable_ext(&path) => cover_thumbs::lookup(dir, &path),
+                Some(dir) if cover_thumbs::is_thumbable_ext(&file.requested) => {
+                    cover_thumbs::lookup(dir, &file.canonical.to_string_lossy())
+                }
                 _ => cover_thumbs::Lookup::Skip,
             };
-            Ok((path, found))
+            Ok((file, found))
         })
         .await
     };
@@ -219,16 +258,18 @@ async fn serve_thumb<R: Runtime>(app: AppHandle<R>, request: Request<Vec<u8>>, o
     };
     let thumb = match (found, dir) {
         (cover_thumbs::Lookup::Ready(p), _) => Some(p),
-        (cover_thumbs::Lookup::Missing(stem), Some(dir)) => cover_thumbs::ensure(dir, src.clone(), stem).await,
+        (cover_thumbs::Lookup::Missing(stem), Some(dir)) => {
+            cover_thumbs::ensure(dir, src.canonical.to_string_lossy().into_owned(), stem).await
+        }
         _ => None,
     };
     let fail_origin = origin.clone();
     tauri::async_runtime::spawn_blocking(move || {
         let from_thumb = thumb
-            .and_then(|p| serve_path(&request, &p.to_string_lossy(), &origin).ok())
+            .and_then(|p| serve_path(&request, &p, &p.to_string_lossy(), &origin).ok())
             .filter(|r| r.status() == StatusCode::OK);
         from_thumb.unwrap_or_else(|| {
-            serve_path(&request, &src, &origin).unwrap_or_else(|e| {
+            serve_path(&request, &src.canonical, &src.requested, &origin).unwrap_or_else(|e| {
                 log::warn!("[asset] {e}");
                 status(&origin, StatusCode::INTERNAL_SERVER_ERROR)
             })

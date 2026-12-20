@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Check } from "lucide-react";
-import { invoke } from "@tauri-apps/api/core";
+import { readDevCapturePng, writeDevCapturePng } from "../../lib/devCaptureIpc";
 import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import {
   drawDevCaptureAnnotation,
@@ -17,7 +16,10 @@ import {
   type HitTarget,
 } from "./devCaptureAnnotateHit";
 import { measureTextLabel } from "./devCaptureTextBounds";
+import { DevCaptureAnnotateHeader } from "./DevCaptureAnnotateHeader";
+import { isSegmentTool, segmentBox } from "./devCaptureSegment";
 import { useAutoClear } from "@/hooks/useAutoClear";
+import { useMusicMenuEscape } from "../music/musicMenuDismiss";
 import type {
   DevCaptureAnnotation,
   DevCaptureAnnotateTool,
@@ -33,36 +35,8 @@ import {
 type DevCaptureAnnotateModalProps = {
   entry: DevCaptureEntry | null;
   onClose: () => void;
-  onSaved: (path: string) => void;
+  onSaved: () => void;
 };
-
-type SegmentTool = "line" | "arrow" | "box";
-
-const TOOL_BUTTON =
-  "px-3 py-1.5 rounded-lg text-[10px] font-black tracking-widest border transition-colors active:scale-95";
-const TOOL_ACTIVE =
-  "bg-[color:var(--accent)] text-[#1D1613] border-[color:var(--accent)]";
-const TOOL_IDLE = "bg-[#1D1613] text-stone-400 border-white/10 hover:text-stone-200";
-
-const noDragStyle = { WebkitAppRegion: "no-drag" } as CSSProperties;
-
-/** Matches main-window `WindowControls` cluster width so annotate chrome does not sit under maximize. */
-const WINDOW_CONTROLS_RESERVE_PX = 148;
-
-function isSegmentTool(tool: DevCaptureAnnotateTool): tool is SegmentTool {
-  return tool === "line" || tool === "arrow" || tool === "box";
-}
-
-function segmentBox(seg: DevCaptureSegment) {
-  const x = Math.min(seg.x1, seg.x2);
-  const y = Math.min(seg.y1, seg.y2);
-  return {
-    x,
-    y,
-    w: Math.abs(seg.x2 - seg.x1),
-    h: Math.abs(seg.y2 - seg.y1),
-  };
-}
 
 export function DevCaptureAnnotateModal({
   entry,
@@ -72,6 +46,7 @@ export function DevCaptureAnnotateModal({
   const lastEntryRef = useRef<DevCaptureEntry | null>(entry);
   if (entry) lastEntryRef.current = entry;
   const reduceMotion = useReducedMotion();
+  useMusicMenuEscape(entry != null, onClose);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const canvasHostRef = useRef<HTMLDivElement>(null);
@@ -140,11 +115,11 @@ export function DevCaptureAnnotateModal({
     drawSelectionHandles(ctx, annotation, selection, displayScale);
   }, [annotation, imageSize, segmentDraft, selection, tool]);
 
-  const openPath = entry?.path;
+  const openName = entry?.name;
 
   useEffect(() => {
-    const path = openPath;
-    if (!path) return;
+    const name = openName;
+    if (!name) return;
     let cancelled = false;
     setAnnotation(emptyDevCaptureAnnotation());
     setSelection(null);
@@ -154,9 +129,9 @@ export function DevCaptureAnnotateModal({
     dragRef.current = null;
     void (async () => {
       try {
-        const bytes = await invoke<number[]>("read_dev_capture_png", { path });
+        const bytes = await readDevCapturePng(name);
         if (cancelled) return;
-        const blob = new Blob([Uint8Array.from(bytes)], { type: "image/png" });
+        const blob = new Blob([bytes], { type: "image/png" });
         const url = URL.createObjectURL(blob);
         blobUrlRef.current = url;
         const img = new Image();
@@ -182,7 +157,7 @@ export function DevCaptureAnnotateModal({
       imageRef.current = null;
       setImageSize(null);
     };
-  }, [openPath]);
+  }, [openName]);
 
   useEffect(() => {
     redraw();
@@ -359,114 +334,37 @@ export function DevCaptureAnnotateModal({
         );
       });
 
-      await invoke("write_dev_capture_png", {
-        path: target.path,
-        bytes: Array.from(bytes),
-      });
-      onSaved(target.path);
+      await writeDevCapturePng(target.name, bytes);
+      onSaved();
     } catch (e) {
       console.error("[dev-captures] save failed", e);
       setSaving(false);
     }
   };
 
-  const tools: { id: DevCaptureAnnotateTool; label: string }[] = [
-    { id: "select", label: "SELECT" },
-    { id: "line", label: "LINE" },
-    { id: "arrow", label: "ARROW" },
-    { id: "box", label: "BOX" },
-    { id: "text", label: "TEXT" },
-    { id: "pin", label: "PIN" },
-  ];
-
   return createPortal(
     <AnimatePresence>
       {entry ? (
     <motion.div
       key={entry.path}
+      data-rf-capture-annotate
       className="fixed inset-0 z-[400] flex flex-col bg-[#110D0B] pt-[var(--rf-titlebar-h)]"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={motionDuration(reduceMotion, overlayFadeTransition)}
     >
-      <div
-        className="fixed top-0 inset-x-0 z-[401] flex h-[var(--rf-titlebar-h)] items-center gap-2 bg-[#110D0B] pl-5"
-        style={{ paddingRight: WINDOW_CONTROLS_RESERVE_PX + 20 }}
-      >
-        <div
-          className="absolute inset-0"
-          style={{ paddingRight: WINDOW_CONTROLS_RESERVE_PX }}
-          data-tauri-drag-region
-        />
-        <div
-          className="relative z-10 w-[min(34%,20rem)] shrink-0 min-w-0"
-          style={noDragStyle}
-        >
-          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-stone-500">
-            Dev captures
-          </p>
-          <button
-            type="button"
-            onClick={() => void copyFilename()}
-            className="block min-w-0 max-w-full text-left"
-          >
-            <div className="h-5 overflow-hidden">
-              <AnimatePresence mode="wait" initial={false}>
-                {copiedName ? (
-                  <motion.span
-                    key="copied-toast"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                    className="flex items-center gap-1 text-sm font-medium leading-5 text-[color:var(--accent)]"
-                  >
-                    <Check size={14} strokeWidth={2.5} className="shrink-0" />
-                    copied
-                  </motion.span>
-                ) : (
-                  <motion.span
-                    key="filename"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                    className="block truncate text-sm font-medium leading-5 text-stone-200 hover:text-stone-50"
-                  >
-                    {entry.name}
-                  </motion.span>
-                )}
-              </AnimatePresence>
-            </div>
-          </button>
-        </div>
-        <div className="relative z-10 min-w-0 flex-1" data-tauri-drag-region />
-        <div
-          className="relative z-10 flex shrink-0 items-center gap-1.5"
-          style={noDragStyle}
-        >
-          {tools.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => {
-                setTool(t.id);
-                setSegmentDraft(null);
-                setTextDraft(null);
-                dragRef.current = null;
-              }}
-              className={`${TOOL_BUTTON} ${tool === t.id ? TOOL_ACTIVE : TOOL_IDLE}`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div
-        className="fixed top-0 right-0 z-[405] h-[var(--rf-titlebar-h)] bg-[#110D0B] pointer-events-auto"
-        style={{ width: WINDOW_CONTROLS_RESERVE_PX }}
-        aria-hidden
+      <DevCaptureAnnotateHeader
+        name={entry.name}
+        copiedName={copiedName}
+        onCopyName={() => void copyFilename()}
+        tool={tool}
+        onToolChange={(next) => {
+          setTool(next);
+          setSegmentDraft(null);
+          setTextDraft(null);
+          dragRef.current = null;
+        }}
       />
 
       <div

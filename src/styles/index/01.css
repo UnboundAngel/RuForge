@@ -1,0 +1,696 @@
+
+@theme {
+  --shadow-float: 0 10px 28px rgb(0 0 0 / 0.45);
+  --shadow-dialog: 0 16px 48px rgb(0 0 0 / 0.45);
+}
+
+/* App dialog bezel: a lighter rim around a darker well. In the components layer so utilities can still override. */
+@layer components {
+  .rf-dialog-rim {
+    border-radius: 24px;
+    background-color: var(--rf-surface);
+    padding: 7px;
+  }
+  .rf-dialog-well {
+    border-radius: 18px;
+    background-color: var(--rf-surface-deep);
+  }
+}
+
+@font-face {
+  font-family: "Patrick Hand";
+  src: url("/fonts/patrick-hand-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cabinet Grotesk";
+  src: url("/fonts/cabinet-grotesk-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-hand {
+  font-family: var(--font-hand);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+@custom-variant snap-hover (&.is-hovered);
+
+@keyframes slideSquiggle {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-20px);
+  }
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  animation: marquee 15s linear infinite;
+}
+
+.animate-marquee-slow {
+  animation: marquee 22s linear infinite;
+}
+
+/* Ping-pong timing is driven from VideoByline.tsx (MarqueeLine); these only declare the animatable fade edges. */
+@property --rf-ping-pong-fade-l {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --rf-ping-pong-fade-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* Same soft clip as .rf-marquee-fade-left, but only on the side that still has hidden text. */
+.rf-ping-pong-fade {
+  --rf-ping-pong-fade-r: 0.5rem;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--rf-ping-pong-fade-l),
+    #000 calc(100% - var(--rf-ping-pong-fade-r)),
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--rf-ping-pong-fade-l),
+    #000 calc(100% - var(--rf-ping-pong-fade-r)),
+    transparent 100%
+  );
+}
+
+
+@keyframes rf-download-card-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.rf-download-card-shimmer {
+  background: linear-gradient(
+    105deg,
+    rgba(255, 255, 255, 0.015) 0%,
+    rgba(255, 255, 255, 0.055) 48%,
+    rgba(255, 255, 255, 0.015) 96%
+  );
+  background-size: 200% 100%;
+  animation: rf-download-card-shimmer 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-download-card-shimmer {
+    animation: none;
+  }
+}
+
+@keyframes rf-download-progress-indeterminate {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(280%);
+  }
+}
+
+.rf-download-progress-indeterminate {
+  width: 38%;
+  animation: rf-download-progress-indeterminate 1.15s ease-in-out infinite;
+}
+
+/* Glance: the content well sinks inward so the bezel reads as a wider frame around the page. */
+.rf-main-content-shell {
+  transition: transform 460ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html[data-glance] .rf-main-content-shell {
+  transform: scale(0.965);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-main-content-shell {
+    transition: none;
+  }
+}
+
+@keyframes rf-download-progress-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+.rf-download-progress-pulse {
+  animation: rf-download-progress-pulse 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-download-progress-indeterminate,
+  .rf-download-progress-pulse {
+    animation: none;
+    opacity: 0.75;
+  }
+
+  .rf-download-progress-indeterminate {
+    width: 100%;
+    transform: none;
+  }
+}
+
+/*
+ * Rounded media frame. overflow:hidden + border-radius clips every child on its own with
+ * anti-aliased edges, so art under a scrim, strip or progress track leaks through the
+ * bottom corners as light notches. One clip-path over a single filtered group clips the
+ * flattened result once. The Tailwind filter vars keep grayscale/brightness utilities
+ * working on the same element. clip-path also clips box-shadow: put shadows on a wrapper.
+ */
+.rf-art-clip {
+  clip-path: inset(0 round var(--rf-art-r, 16px));
+  filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,)
+    var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,)
+    var(--tw-drop-shadow,) opacity(1);
+}
+
+/* Soft clip only — no painted overlay (overlays mismatch menu / hover tints). */
+.rf-marquee-fade-left {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 0.85rem,
+    #000 calc(100% - 0.5rem),
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 0.85rem,
+    #000 calc(100% - 0.5rem),
+    transparent 100%
+  );
+}
+
+/* App density (Settings, Appearance). Registered so the switch interpolates; index.html sets the attribute before
+   first paint so launch does not morph. This is a one-off layout morph, which is why it is allowed to move layout. */
+@property --rf-density {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+html {
+  --rf-density: 0;
+  transition: --rf-density 360ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html[data-rf-density="compact"] {
+  --rf-density: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { transition: none; }
+}
+
+:root {
+  --color-media-page: #121212;
+  --color-media-panel: #1a1a1a;
+  --color-media-card: #242424;
+  --bg: #0a0a0a;
+  --rf-well: #121212;
+  --rf-well-raised: #1a1a1a;
+  /* Lighter than both bezel and well so a floating panel separates from the page behind it. */
+  --rf-popover-bg: #282828;
+  --rf-popover-raised: rgb(255 255 255 / 0.08);
+  /* Synced from RuForge settings (see `accentCss.ts`); defaults to sand gold */
+  --accent: #EDCF9B;
+  --accent-rgb: 237, 207, 155;
+  --accent-glow: rgba(237, 207, 155, 0.28);
+  --text: #fafaf9;
+  --text-muted: #a3a3a3;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --font-hand: "Patrick Hand", cursive;
+  --font-display: "Cabinet Grotesk", Inter, system-ui, sans-serif;
+  
+  --radius-input: 12px;
+  --radius-card: 20px;
+  --radius-modal: 24px;
+  --radius-pill: 999px;
+  /* Cozy 0 to Compact 1. Every density-sized token derives from this so a switch morphs instead of snapping.
+     Cozy is the pre-black-theme chrome (48px band, 56px rail); Compact is the slimmer chrome that came with it. */
+  --rf-titlebar-h: calc(48px - 6px * var(--rf-density));
+  /* The in-app island is 36px tall in both densities; this centers it in the band. */
+  --rf-island-top: calc((var(--rf-titlebar-h) - 36px) / 2);
+  /* Pills and round buttons that sit in the title band (Music Home + search). */
+  --rf-titlebar-ctl-h: 36px;
+  --rf-rail-w: calc(56px - 12px * var(--rf-density));
+  --rf-rail-btn: calc(44px - 4px * var(--rf-density));
+  --rf-rail-logo: calc(var(--rf-titlebar-h) - 7px);
+  /* Tab bulge strip: title band + label row (media/settings). */
+  --rf-tab-chrome-h: 40px;
+  --rf-tab-strip-h: calc(var(--rf-titlebar-h) + var(--rf-tab-chrome-h));
+  --rf-window-outer-radius: 12px;
+  /* MusicTopBar search pill; the Music island slot is laid out against it. */
+  --rf-music-search-w: min(420px, 32vw);
+  /* Video mode window chrome (title band, rail, tab bulges). */
+  --rf-bezel: #000000;
+  /* Floating panels, drawers and dialog rims. */
+  --rf-surface: #181818;
+  /* Inner well of dialogs and dark chips. */
+  --rf-surface-deep: #121212;
+  --rf-field: #242424;
+  --rf-field-raised: #2e2e2e;
+  --rf-field-hover: #383838;
+  /* Text and glyphs sitting on the accent fill. */
+  --rf-on-accent: #0a0a0a;
+}
+
+/* "Legacy colors in video player": opt-in warm brown, video mode only. Set on <html> before first paint (index.html) so portals follow and nothing flashes. */
+html[data-rf-video-palette="legacy"] {
+  --bg: #1c1512;
+  --color-media-page: #141414;
+  --color-media-panel: #1e1c1b;
+  --color-media-card: #262321;
+  --rf-well: #151211;
+  --rf-well-raised: #201c1a;
+  --rf-popover-bg: #322620;
+  --rf-popover-raised: rgb(255 255 255 / 0.06);
+  --rf-bezel: #271C18;
+  --rf-surface: #271C18;
+  --rf-surface-deep: #1D1613;
+  --rf-field: #261d18;
+  --rf-field-raised: #322620;
+  --rf-field-hover: #3e2f27;
+  --rf-on-accent: #1D1613;
+  --text-muted: #a8a29e;
+}
+
+/* Tailwind's warm stone ramp stays only for legacy. */
+html:not([data-rf-video-palette="legacy"]) {
+  --color-stone-50: oklch(98.5% 0 0);
+  --color-stone-100: oklch(97% 0 0);
+  --color-stone-200: oklch(92.2% 0 0);
+  --color-stone-300: oklch(87% 0 0);
+  --color-stone-400: oklch(70.8% 0 0);
+  --color-stone-500: oklch(55.6% 0 0);
+  --color-stone-600: oklch(43.9% 0 0);
+  --color-stone-700: oklch(37.1% 0 0);
+  --color-stone-800: oklch(26.9% 0 0);
+  --color-stone-900: oklch(20.5% 0 0);
+  --color-stone-950: oklch(14.5% 0 0);
+}
+
+html,
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  margin: 0;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+
+#root {
+  height: 100%;
+  background-color: var(--bg);
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Native bars hidden. Overlay thumb is .rf-scrollbar-thumb (RfScrollbarHost). */
+.rf-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.rf-scrollbar::-webkit-scrollbar,
+.rf-scrollbar::-webkit-scrollbar-button,
+.rf-scrollbar::-webkit-scrollbar-thumb,
+.rf-scrollbar::-webkit-scrollbar-track,
+.rf-scrollbar::-webkit-scrollbar-corner {
+  display: none;
+  width: 0;
+  height: 0;
+  background: transparent;
+}
+
+.rf-scrollbar-thumb {
+  position: absolute;
+  right: 3px;
+  top: 0;
+  width: 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  z-index: 40;
+  touch-action: none;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.rf-scrollbar-thumb:hover,
+.rf-scrollbar-thumb[data-dragging="true"] {
+  background: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+/* Overlay thumb only while the scroller is hovered (or thumb dragged). */
+.rf-scrollbar.rf-scrollbar-hover > .rf-scrollbar-thumb {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.15s ease;
+}
+.rf-scrollbar.rf-scrollbar-hover:hover > .rf-scrollbar-thumb,
+.rf-scrollbar.rf-scrollbar-hover > .rf-scrollbar-thumb[data-dragging="true"] {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+.app-container {
+  background-color: var(--bg);
+  background-image: 
+    radial-gradient(circle at 0% 0%, rgba(212, 163, 115, 0.05) 0%, transparent 50%),
+    radial-gradient(circle at 100% 100%, rgba(212, 163, 115, 0.03) 0%, transparent 50%);
+  height: 100%;
+}
+
+/* Text Selection */
+::selection {
+  background: var(--accent-glow);
+  color: var(--text);
+}
+
+/* Custom subtitle overlay (PlayerView / MiniPlayer); native `<track>` stays `hidden`. */
+.subtitle-overlay-host {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 1rem;
+  padding-bottom: max(5.5rem, env(safe-area-inset-bottom, 0px));
+  transition: padding-bottom 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+  pointer-events: none;
+  z-index: 25;
+}
+
+.controls-hidden .subtitle-overlay-host {
+  padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
+}
+
+/* Freeze-frame zoom (PlayerView / MiniPlayer): transform values come from useFreezeFrameZoom. */
+.freeze-zoom-viewport {
+  overflow: hidden;
+}
+
+.freeze-zoom-viewport[data-zoom="zoomed"] {
+  cursor: grab;
+}
+
+.freeze-zoom-viewport[data-zoom="dragging"] {
+  cursor: grabbing;
+}
+
+.freeze-zoom-media {
+  transform-origin: 0 0;
+  transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.freeze-zoom-media[data-zoom] {
+  cursor: inherit;
+}
+
+.freeze-zoom-media[data-zoom="dragging"] {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .freeze-zoom-media {
+    transition: none;
+  }
+}
+
+@media (max-width: 450px) {
+  .subtitle-overlay-host {
+    padding-bottom: max(4.5rem, env(safe-area-inset-bottom, 0px));
+  }
+  .controls-hidden .subtitle-overlay-host {
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.subtitle-overlay-drag-row {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  width: max-content;
+  max-width: min(96vw, 100%);
+  padding: 0;
+}
+
+.subtitle-overlay-drag-row:active {
+  cursor: grabbing;
+}
+
+.subtitle-overlay-text {
+  display: block;
+  box-sizing: border-box;
+  max-width: min(96vw, 100%);
+  margin-inline: 0;
+  padding: 0.5rem 1.1rem;
+  text-align: center;
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(11px, 2.2vw + 0.45vmin, 22px);
+  line-height: 1.35;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  overflow: visible;
+  text-shadow: none;
+  background: rgba(0, 0, 0, 0.82);
+  border-radius: 0.625rem;
+  pointer-events: none;
+}
+
+.subtitle-overlay-text:empty {
+  display: none;
+}
+
+/* Desktop island overlay window (label `island`): transparent frameless shell */
+html.ruforge-island-root,
+html.ruforge-island-root body,
+html.ruforge-island-root #root,
+html.ruforge-overlay-root,
+html.ruforge-overlay-root body,
+html.ruforge-overlay-root #root {
+  background-color: transparent !important;
+}
+
+html.ruforge-island-root body,
+html.ruforge-overlay-root body {
+  overflow: hidden;
+}
+
+html.ruforge-island-root #root {
+  height: 100%;
+}
+
+.rf-island-ring-indeterminate {
+  stroke-dasharray: 0.16 0.84;
+  animation: rf-island-ring-sweep 1.6s linear infinite;
+}
+
+@keyframes rf-island-ring-sweep {
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-island-ring-indeterminate {
+    animation: none;
+  }
+}
+
+.rf-notify-card {
+  background: color-mix(in srgb, var(--rf-surface) 62%, transparent);
+  backdrop-filter: blur(20px) saturate(1.15);
+  -webkit-backdrop-filter: blur(20px) saturate(1.15);
+  box-shadow:
+    0 12px 40px rgb(0 0 0 / 0.28),
+    inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+
+.rf-settings-page-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.875rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.rf-settings-section + .rf-settings-section {
+  margin-top: 2.5rem;
+}
+
+.rf-settings-section:not(:has(.rf-settings-row)) {
+  display: none;
+}
+
+.rf-settings-search-group:not(:has(.rf-settings-row)) {
+  display: none;
+}
+
+.rf-settings-search-group-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: rgb(231 229 228);
+  margin: 0 0 1rem;
+}
+
+.rf-settings-search-input {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.rf-settings-search-input::-webkit-search-decoration,
+.rf-settings-search-input::-webkit-search-cancel-button,
+.rf-settings-search-input::-webkit-search-results-button,
+.rf-settings-search-input::-webkit-search-results-decoration {
+  display: none;
+  -webkit-appearance: none;
+}
+
+.rf-settings-section-header {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgb(214 211 209);
+  margin: 0 0 0.625rem;
+}
+
+.rf-settings-section-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.rf-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0.625rem 0;
+}
+
+.rf-settings-row-label {
+  min-width: 0;
+  flex: 1;
+}
+
+.rf-settings-row-label h4 {
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.35;
+  transition: color 0.2s ease;
+}
+.rf-settings-row:hover .rf-settings-row-label h4.text-stone-400 {
+  color: rgb(231 229 228);
+}
+
+.rf-settings-row-control {
+  flex-shrink: 0;
+  align-self: center;
+}
+
+/* ── Sidebar nav (Claude-like flat list) ─────────────────────────────── */
+/* Same surface as `.rf-music-tooltip`. */
+.rf-sidebar {
+  z-index: 40;
+  background-color: transparent;
+  overflow: visible;
+  --rf-nav-label-size: 0.875rem;
+  --rf-nav-label-weight: 500;
+}
+
+/* Music mode palette - applied to the full app shell in music mode. */
+[data-music-mode="true"] {
+  --music-bg: #0a0a0a;
+  --music-shell-chrome: #000000;
+  --music-surface: #121212;
+  --music-surface-raised: #1a1a1a;
+  --music-border: rgba(255, 255, 255, 0.08);
+  --music-text-primary: #ffffff;
+  --music-text-secondary: rgba(255, 255, 255, 0.6);
+  --music-text-muted: rgba(255, 255, 255, 0.35);
+  --music-accent: #ff0033;
+  --music-accent-hover: #ff6688;
+  --music-sidebar-width: 280px;
+  --music-library-collapsed-width: 72px;
+  --music-sidebar-collapsed-width: 56px;
+  --music-nav-width: var(--music-sidebar-width);
+  --music-nav-width-collapsed: var(--music-sidebar-collapsed-width);
+  --music-right-panel-width: 320px;
+  --music-nowplaying-height: 90px;
+  --music-storage-strip-height: 36px;
+  --music-bottom-idle: 12px;
+  --music-panel-radius: 12px;
+  --music-shell-gap: 8px;
+  --music-explore-bar-height: 44px;
+
+  --bg: #0a0a0a;
+  /* Pull the global accent token to music red so all existing hover:text-[var(--accent)] surfaces get it for free. */
+  --accent: #ff0033;
+  --rf-popover-bg: #282828;
+  --rf-popover-raised: rgb(255 255 255 / 0.08);
+  /* Music chips go white when active, like the Home mood chips. */
+  --rf-popover-chip-on: #ffffff;
+  --rf-popover-chip-on-fg: #0a0a0a;
+  --rf-popover-cta-fg: #ffffff;
+}
+
+/* Immersive player (vinyl + full cover): pure black frame matches expanded hero. */
+[data-music-mode="true"][data-music-player-expanded="true"],
+[data-music-player-expanded="true"] {
+  --music-bg: #000000;
+  --music-shell-chrome: #000000;
+  --bg: #000000;
+}
+
+[data-music-mode="true"] .rf-scrollbar-thumb {
+  background: color-mix(in srgb, var(--music-accent) 45%, transparent);
+}
+

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { keepAcrossHmr } from "../../store/keepAcrossHmr";
 import type { MediaFile } from "../../types";
 import { useRuforgeStore } from "../../store/ruforgeStore";
 import {
@@ -13,7 +14,7 @@ import {
 export { nextVideo, previousVideo, videoEndPlan, type VideoQueueState } from "./logic";
 
 /** Video up-next queue. Lives for the session and stays apart from the Music queue. */
-export const useVideoQueueStore = create<VideoQueueState>(() => EMPTY_VIDEO_QUEUE);
+export const useVideoQueueStore = keepAcrossHmr(import.meta.hot, () => create<VideoQueueState>(() => EMPTY_VIDEO_QUEUE));
 
 const update = (fn: (s: VideoQueueState) => VideoQueueState) =>
   useVideoQueueStore.setState((s) => fn({ items: s.items, resumeAfter: s.resumeAfter }));

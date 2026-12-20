@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Slider } from "@/components/ui/Slider";
-import { playerBarChromeClass } from "./PlayerBarCluster";
+import { playerBarChromeClass } from "./playerBarClasses";
 
 type PlayerBarVolumeBubbleProps = {
   muted: boolean;

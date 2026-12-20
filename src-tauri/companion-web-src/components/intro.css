@@ -1,49 +1,12 @@
+/* The intro drawer: the shared sheet above everything, sized to its content. */
 .in-root {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 100%;
   z-index: 90;
-  pointer-events: none;
 }
 
-.in-root--open {
-  pointer-events: auto;
-}
-
-.in-scrim {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  background: #000;
-  opacity: 0;
-  cursor: default;
-}
-
-.in-panel {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  max-height: calc(100% - env(safe-area-inset-top) - 56px);
-  display: flex;
-  flex-direction: column;
+.in-root .ph-sheet-panel {
+  max-height: calc(100% - var(--ph-safe-top) - 56px);
   align-items: center;
-  border-radius: 28px 28px var(--ph-screen-r) var(--ph-screen-r);
-  background: #121212;
-  color: rgba(255, 255, 255, 0.6);
-  touch-action: none;
-  will-change: transform;
-}
-
-.in-grabber {
-  flex: none;
-  width: 36px;
-  height: 5px;
-  margin: 10px 0 0;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22);
+  padding-bottom: 0;
 }
 
 .in-scroll {
@@ -54,8 +17,6 @@
   padding: 18px 20px 12px;
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
-  touch-action: pan-y;
 }
 
 .in-art {

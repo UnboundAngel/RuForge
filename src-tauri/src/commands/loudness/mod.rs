@@ -49,10 +49,15 @@ pub(crate) enum Measured {
     Unreadable,
 }
 
-/// Stable across builds (unlike `DefaultHasher`), since digests are persisted. Case-insensitive.
+/// Stable across builds (unlike `DefaultHasher`), since digests are persisted. Case-insensitive on Windows only.
 pub(crate) fn path_digest(path: &str, tail: &[u8]) -> [u8; 32] {
     let mut h = Sha256::new();
-    h.update(path.to_lowercase().as_bytes());
+    // Windows paths are case-insensitive; Linux ones are not, and must not share cached results.
+    if cfg!(windows) {
+        h.update(path.to_lowercase().as_bytes());
+    } else {
+        h.update(path.as_bytes());
+    }
     h.update(tail);
     h.finalize().into()
 }

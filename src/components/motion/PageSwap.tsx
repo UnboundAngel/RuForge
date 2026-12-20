@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion, type Variants } from "motion/react";
-import { motionDuration, pageSlideTransition, pageTransition } from "@/lib/overlayMotion";
+import { exitTransition, motionDuration, pageSlideTransition, pageTransition } from "@/lib/overlayMotion";
 
 export type SwapDirection = "tab" | "forward" | "back";
 
@@ -20,10 +20,10 @@ const variants: Variants = {
   }),
   leave: (c: SwapDirection) =>
     c === "forward"
-      ? { opacity: 0, x: -28, transition: pageSlideTransition }
+      ? { opacity: 0, x: -28, transition: exitTransition(false, pageSlideTransition) }
       : c === "back"
-        ? { opacity: 0, x: 28, transition: pageSlideTransition }
-        : { opacity: 0, y: -8, transition: pageTransition },
+        ? { opacity: 0, x: 28, transition: exitTransition(false, pageSlideTransition) }
+        : { opacity: 0, y: -8, transition: exitTransition(false, pageTransition) },
 };
 
 const REDUCED: Variants = {
@@ -124,7 +124,7 @@ export function FadePresence({
           className={className}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
+          exit={{ opacity: 0, y: -8, transition: exitTransition(reduce, pageTransition) }}
           transition={motionDuration(reduce, pageTransition)}
         >
           {children}

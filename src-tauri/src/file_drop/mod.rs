@@ -16,7 +16,12 @@ use std::sync::Mutex;
 use tauri::plugin::{Builder, TauriPlugin};
 use tauri::Runtime;
 
+#[cfg(windows)]
 pub const MESSAGE_PREFIX: &str = "rf-file-drop:";
+/// WebKitGTK has no message bridge carrying the page's files, so the host parks the latest drop
+/// under this fixed id and the page collects it with `expand_drop`.
+#[cfg(target_os = "linux")]
+const LINUX_DROP_ID: &str = "linux-drop";
 // A drop the page never collects should not pin memory for the session.
 const MAX_PENDING: usize = 16;
 
@@ -59,11 +64,32 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
                     }
                 });
             }
-            #[cfg(not(windows))]
+            #[cfg(target_os = "linux")]
+            {
+                if webview.label() != "main" {
+                    return;
+                }
+                let webview = webview.clone();
+                tauri::async_runtime::spawn(async move {
+                    use tauri::Manager;
+                    let app = webview.app_handle().clone();
+                    if let Err(e) = webview.with_webview(move |platform| {
+                        linux_impl::install(&platform.inner(), app);
+                    }) {
+                        log::warn!("[file-drop] with_webview failed: {e}");
+                    }
+                });
+            }
+            #[cfg(not(any(windows, target_os = "linux")))]
             let _ = webview;
         })
         .build()
 }
+
+#[cfg(target_os = "linux")]
+mod linux_impl;
+#[cfg(target_os = "linux")]
+mod uri_list;
 
 #[cfg(windows)]
 mod windows_impl {

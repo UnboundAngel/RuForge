@@ -34,8 +34,15 @@ type RegroupResult = {
   moved: number;
   skipped: number;
   notFound: number;
+  failed: number;
+  errors: string[];
   folderPath: string;
 };
+
+function regroupSummary(r: RegroupResult): string {
+  const firstError = r.errors.length ? ` ${r.errors[0]}` : "";
+  return `Grouped ${r.moved} file(s) into playlist folder. ${r.notFound} not found, ${r.skipped} skipped, ${r.failed} failed.${firstError}`;
+}
 
 function resolveSourceIdForRegroup(
   item: PlaylistItem,
@@ -160,10 +167,7 @@ export function RegroupPlaylistModal({
         })),
       });
       await fetchEntries({ manageLoadingStart: true });
-      notify(
-        `Grouped ${result.moved} file(s) into playlist folder. ${result.notFound} not found, ${result.skipped} skipped.`,
-        "info",
-      );
+      notify(regroupSummary(result), result.failed > 0 ? "warning" : "info");
       if (result.moved > 0) onClose();
     } catch (e: unknown) {
       setError(String(e));
@@ -179,7 +183,7 @@ export function RegroupPlaylistModal({
       open={open}
       onClose={onClose}
       titleId="regroup-playlist-title"
-      title="Group playlist downloads"
+      title="Put playlist files in one folder"
       icon={Layers}
       description="Moves videos stored flat at the download root into a numbered playlist subfolder. Paste the playlist URL used when downloading. Scans the internal vault and your custom download path."
       zIndexClass="z-[200]"

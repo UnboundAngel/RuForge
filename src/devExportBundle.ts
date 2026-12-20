@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { gatherExportPlaybackEntries } from "./exportPlaybackGather";
+import { pathBaseName } from "./lib/pathKey";
 import { useRuforgeStore } from "./store/ruforgeStore";
 import type { GalleryEntry, MediaFile } from "./types";
 
@@ -48,7 +49,7 @@ function mediaFlags(file: MediaFile) {
 function summarizeMedia(file: MediaFile): ExportableSummary {
   const flags = mediaFlags(file);
   return {
-    title: file.name || file.path.split(/[/\\]/).pop() || "(untitled)",
+    title: file.name || pathBaseName(file.path) || "(untitled)",
     ...flags,
   };
 }
@@ -140,7 +141,7 @@ export function installDevExportBundleTest(): void {
     }
 
     const flags = mediaFlags(picked.file);
-    const title = picked.file.name || picked.file.path.split(/[/\\]/).pop();
+    const title = picked.file.name || pathBaseName(picked.file.path);
     console.log(
       `Export pick: "${title}" (${picked.reason}); subs=${flags.hasSubs} chapters=${flags.hasChapters} previews=${flags.hasPreviews}`,
     );

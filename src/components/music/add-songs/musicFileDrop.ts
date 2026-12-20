@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { libraryConfigToStoreFields, type LibraryConfig } from "@/lib/libraryConfig";
-import { mediaPathKey } from "@/lib/mediaPathMatch";
+import { dirKey, isPathInside } from "@/lib/pathKey";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { setDroppedFiles } from "./musicDroppedFiles";
 
@@ -14,15 +14,16 @@ export type ExplorerDrop = {
 
 type WebView2Bridge = { postMessageWithAdditionalObjects?: (message: string, objects: FileList) => void };
 
+// WebKitGTK has no bridge for the page's files; the host parks the drop under this fixed id.
+const LINUX_DROP_ID = "linux-drop";
 const POLL_MS = 25;
 const POLL_TRIES = 40;
 
-const key = (path: string) => mediaPathKey(path).replace(/\\+$/, "");
-
 function outermost(roots: string[]): string[] {
-  const keys = roots.map(key);
+  const keys = roots.map(dirKey);
   return roots.filter(
-    (_, i) => keys.indexOf(keys[i]) === i && !keys.some((k, j) => j !== i && keys[i].startsWith(`${k}\\`)),
+    (root, i) =>
+      keys.indexOf(keys[i]) === i && !roots.some((other, j) => keys[j] !== keys[i] && isPathInside(root, other)),
   );
 }
 
@@ -45,9 +46,14 @@ async function linkRoots(roots: string[]) {
  */
 export async function readExplorerDrop(files: FileList): Promise<ExplorerDrop | null> {
   const bridge = (window as { chrome?: { webview?: WebView2Bridge } }).chrome?.webview;
-  if (files.length === 0 || !bridge?.postMessageWithAdditionalObjects) return null;
-  const id = crypto.randomUUID();
-  bridge.postMessageWithAdditionalObjects(`rf-file-drop:${id}`, files);
+  if (files.length === 0) return null;
+  let id = LINUX_DROP_ID;
+  if (bridge?.postMessageWithAdditionalObjects) {
+    id = crypto.randomUUID();
+    bridge.postMessageWithAdditionalObjects(`rf-file-drop:${id}`, files);
+  } else if (!/Linux/.test(navigator.userAgent)) {
+    return null;
+  }
   let drop: ExplorerDrop | null = null;
   for (let i = 0; i < POLL_TRIES && !drop; i++) {
     drop = await invoke<ExplorerDrop | null>("expand_drop", { id });

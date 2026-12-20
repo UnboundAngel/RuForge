@@ -1,6 +1,8 @@
+import type { ReleaseGroup } from "@/lib/releaseNotes";
+
 const KEY = "ruforge.postInstallPayload.v1";
 
-export type ChangeItem = {
+type ChangeItem = {
   text: string;
   handle?: string;
 };
@@ -12,7 +14,23 @@ export type PostInstallPayload = {
   notes: string;
   additions?: ChangeItem[];
   fixes?: ChangeItem[];
+  /** The Version tab's cards; a build ships before its website page holds them. */
+  groups?: ReleaseGroup[];
 };
+
+const stringList = (raw: unknown): string[] => (Array.isArray(raw) ? raw.filter((x): x is string => typeof x === "string") : []);
+
+function normalizeGroups(raw: unknown): ReleaseGroup[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const groups = raw.flatMap((x): ReleaseGroup[] => {
+    if (!x || typeof x !== "object") return [];
+    const g = x as Record<string, unknown>;
+    if (typeof g.headline !== "string" || !g.headline) return [];
+    const tag = g.tag === "under-the-hood" ? "under-the-hood" : "look";
+    return [{ headline: g.headline, tag, additions: stringList(g.additions), fixes: stringList(g.fixes) }];
+  });
+  return groups.length ? groups : undefined;
+}
 
 export type BootUpdateVerifyResult =
   | { status: "none" }
@@ -61,28 +79,31 @@ function normalizeChangeItems(raw: unknown): ChangeItem[] | undefined {
 
 /** If `body` is JSON `{ notes?, additions?, fixes? }`, map it for the in-app changelog; else treat as plain `notes`. */
 export function buildPostInstallPayload(version: string, body: string): PostInstallPayload {
+  return structuredPayload(version, body) ?? { version, notes: body };
+}
+
+function structuredPayload(version: string, body: string): PostInstallPayload | null {
   const trimmed = body.trim();
-  if (trimmed.startsWith("{")) {
-    try {
-      const o = JSON.parse(trimmed) as Record<string, unknown>;
-      const notes = typeof o.notes === "string" ? o.notes : "";
-      const additions = normalizeChangeItems(o.additions);
-      const fixes = normalizeChangeItems(o.fixes);
-      const hasAdd = additions && additions.length > 0;
-      const hasFix = fixes && fixes.length > 0;
-      if (notes || hasAdd || hasFix) {
-        return {
-          version,
-          notes,
-          ...(hasAdd ? { additions } : {}),
-          ...(hasFix ? { fixes } : {}),
-        };
-      }
-    } catch {
-      /* plain text body */
-    }
+  if (!trimmed.startsWith("{")) return null;
+  let o: Record<string, unknown>;
+  try {
+    o = JSON.parse(trimmed) as Record<string, unknown>;
+  } catch {
+    return null;
   }
-  return { version, notes: body };
+  const notes = typeof o.notes === "string" ? o.notes : "";
+  // The normalizers return undefined for an empty list, so absent keys stay absent.
+  const additions = normalizeChangeItems(o.additions);
+  const fixes = normalizeChangeItems(o.fixes);
+  const groups = normalizeGroups(o.groups);
+  if (!notes && !additions && !fixes) return null;
+  return {
+    version,
+    notes,
+    ...(additions ? { additions } : {}),
+    ...(fixes ? { fixes } : {}),
+    ...(groups ? { groups } : {}),
+  };
 }
 
 const LAST_SHOWN_KEY = "ruforge.whatsNew.lastShown.v1";
@@ -124,6 +145,7 @@ function parsePendingPostInstallRaw(raw: string): PostInstallPayload | null {
       notes: typeof o.notes === "string" ? o.notes : "",
       additions: normalizeChangeItems(o.additions),
       fixes: normalizeChangeItems(o.fixes),
+      groups: normalizeGroups(o.groups),
     };
   } catch {
     return null;

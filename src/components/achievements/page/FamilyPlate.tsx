@@ -2,7 +2,7 @@ import { forwardRef, useEffect, useRef, useState, type CSSProperties } from "rea
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { motionDuration, overlaySettleTransition } from "@/lib/overlayMotion";
 import { RANK_NAME } from "../achievementCatalog";
-import { reachedLabel } from "../AchievementFace";
+import { reachedLabel } from "../reachedLabel";
 import type { FamilyProgress } from "../useAchievements";
 import { RANK_TINT } from "./rankTint";
 import { TierDeck } from "./TierDeck";

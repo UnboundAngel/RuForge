@@ -9,8 +9,11 @@
  *   node scripts/complexity-check.mjs --seed | --tighten
  */
 import { COMPLEXITY } from '../eslint.config.mjs';
-import { eslintFindings } from './eslint-run.mjs';
+import { exitWith, useHints } from './agent-hint.mjs';
+import { NO_LINTED_FILES, eslintFindings } from './eslint-run.mjs';
 import { gate } from './findings-gate.mjs';
+
+useHints();
 
 // "from 40 to the 15 allowed" (sonarjs) or "(6). Maximum allowed is 4" (core max-* rules).
 const SCORE = [/from (\d+) to the (\d+) allowed/, /\((\d+)\)\. Maximum allowed is (\d+)/];
@@ -25,7 +28,7 @@ function overBy(message) {
 
 const args = process.argv.slice(2);
 const run = await eslintFindings(args, (ruleId) => ruleId in COMPLEXITY);
-if (!run) process.exit(0);
+if (!run) exitWith(0, NO_LINTED_FILES);
 
 const findings = new Map(
   [...run.messages].map(([path, msgs]) => [

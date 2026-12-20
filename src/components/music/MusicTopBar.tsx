@@ -3,6 +3,7 @@ import { AnimatePresence } from "framer-motion";
 import { Icon } from "@iconify/react";
 import { Home, Search, X } from "lucide-react";
 import { RuForgeCaptureTrigger } from "@/components/dev-captures/RuForgeCaptureTrigger";
+import { BuildIris, BuildPlate } from "@/components/navigation/BuildPlate";
 import { matchHotkeyEvent, useHotkeyTooltip } from "@/hooks/useHotkeys";
 import { cn } from "@/lib/utils";
 import { bestCoverPath } from "@/mediaKind";
@@ -11,7 +12,7 @@ import type { MusicView } from "@/store/types";
 import { MusicSearchSuggestions, type MusicSearchSuggestion } from "./MusicSearchSuggestions";
 import { forgetMusicSearch, rememberMusicSearch, useMusicSearchHistory } from "./musicSearchHistory";
 import { useMusicLibraryTracks, useMusicPlaylistRecords } from "./useMusicPlaylists";
-import { MUSIC_RED_HOVER } from "./musicNavStyles";
+import { MUSIC_ICON_HOVER } from "./musicNavStyles";
 import { searchMusicLibrary } from "./musicLibrarySearch";
 import type { PlayHistoryEntry } from "./musicPlayHistory";
 import type { MediaFile } from "@/types";
@@ -154,10 +155,14 @@ export function MusicTopBar({
   return (
     // Drag region too: App.tsx's strips stop short of the centered group, so its gaps and the logo margins drag from here.
     <div className="absolute inset-x-0 top-0 z-[60] h-[var(--rf-titlebar-h)]" data-tauri-drag-region>
-      <div className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-auto">
-        <span className="rf-music-tooltip-anchor inline-flex" data-tooltip="RuForge Music">
-          <RuForgeCaptureTrigger screenLabel={captureScreenLabel} imgClassName="h-7 w-7 rounded-md object-cover" />
-        </span>
+      <BuildIris ink="var(--music-accent)" hubX="30px" hubY="calc(var(--rf-titlebar-h) / 2)" />
+      <div className="absolute left-4 top-1/2 flex -translate-y-1/2 items-center gap-2.5 pointer-events-auto" data-rf-brand>
+        <RuForgeCaptureTrigger
+          screenLabel={captureScreenLabel}
+          className="rf-music-tooltip-anchor"
+          imgClassName="h-7 w-7 object-cover"
+        />
+        <BuildPlate ink="var(--music-accent)" />
       </div>
 
       <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-2 pointer-events-none">
@@ -168,7 +173,7 @@ export function MusicTopBar({
             "rf-music-tooltip-anchor rf-music-press pointer-events-auto h-[var(--rf-titlebar-ctl-h)] w-[var(--rf-titlebar-ctl-h)] shrink-0 flex items-center justify-center rounded-full bg-white/[0.08] transition-colors duration-200",
             homeActive
               ? "text-[color:var(--music-accent)]"
-              : cn("text-white/60 hover:text-white", MUSIC_RED_HOVER),
+              : cn("text-white/60 hover:text-white", MUSIC_ICON_HOVER),
           )}
           aria-label={homeTooltip}
           aria-current={homeActive ? "page" : undefined}
@@ -257,6 +262,7 @@ export function MusicTopBar({
               aria-label={exploreTooltip}
               aria-current={exploreActive ? "page" : undefined}
               data-tooltip={exploreTooltip}
+              data-tip-anchor="explore"
             >
               <Icon
                 icon={YOUTUBE_MUSIC_ICON}
@@ -273,6 +279,3 @@ export function MusicTopBar({
     </div>
   );
 }
-
-/** Half the widest Home + search group (36px Home, 8px gap, 420px pill), plus slack. App.tsx's drag strips stop here. */
-export const MUSIC_TOP_BAR_HALF_WIDTH_PX = 240;

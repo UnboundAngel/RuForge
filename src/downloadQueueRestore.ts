@@ -1,4 +1,5 @@
-import { loadPersistedDownloadJobs, type DownloadJob } from "./downloadQueue";
+import type { DownloadJob } from "./downloadQueue";
+import { loadPersistedDownloadJobs } from "./downloadQueuePersist";
 
 /**
  * Rehydrate the in-memory queue from the saved queue file (launch, HMR, tab churn). Jobs added

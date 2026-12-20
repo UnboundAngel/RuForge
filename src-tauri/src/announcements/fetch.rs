@@ -14,16 +14,14 @@ fn cache_path(app: &AppHandle) -> Option<std::path::PathBuf> {
     app.path().app_data_dir().ok().map(|d| d.join(CACHE_FILE))
 }
 
-/// Loads the verified cache, then (release builds only) fetches on launch and every 15 min.
+/// Loads the verified cache, then fetches on launch and every 15 min. Debug builds fetch once, so a
+/// body fed through `announcements_ingest_debug` is not replaced mid-session.
 pub fn spawn_refresh(app: &AppHandle) {
     if let Some(text) = cache_path(app).and_then(|p| std::fs::read_to_string(p).ok()) {
         // The cache is re-verified: a file edited on disk gets no more trust than one off the wire.
         if let Err(e) = apply(app, &text) {
             log::warn!("announcements cache rejected: {e}");
         }
-    }
-    if cfg!(debug_assertions) {
-        return;
     }
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
@@ -37,7 +35,14 @@ pub fn spawn_refresh(app: &AppHandle) {
         let mut etag: Option<String> = None;
         let mut retry = FIRST_RETRY;
         loop {
-            let wait = match refresh(&app, &client, &mut etag).await {
+            let result = refresh(&app, &client, &mut etag).await;
+            if cfg!(debug_assertions) {
+                if let Err(e) = result {
+                    log::warn!("announcements fetch failed: {e}");
+                }
+                return;
+            }
+            let wait = match result {
                 Ok(()) => {
                     retry = FIRST_RETRY;
                     REFRESH_EVERY

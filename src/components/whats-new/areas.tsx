@@ -5,6 +5,7 @@ import {
   BellRing,
   Compass,
   Gamepad2,
+  Gauge,
   Keyboard,
   LayoutGrid,
   ListVideo,
@@ -13,9 +14,11 @@ import {
   PackageCheck,
   Palette,
   PanelTop,
+  PenLine,
   PictureInPicture2,
   Repeat,
   Settings2,
+  ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   AppWindow,
@@ -23,25 +26,54 @@ import {
 } from "lucide-react";
 import type { ComponentType } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { revealAllGames } from "@games";
 import { setNotificationPopoverOpen, setNotificationTab } from "@/notifications/notificationCenterStore";
+import { openStorePage } from "@/lib/storeInstall";
 import { useRuforgeStore } from "@/store/ruforgeStore";
-import type { SettingsTab } from "@/store/types";
+import type { ActiveTab, SettingsTab } from "@/store/types";
 import { BrandIcon } from "../icons/BrandIcon";
+import { closeLibraryPage } from "../library/creatorPageStore";
+import { useSystemCenterStore } from "../system-center/systemCenterStore";
+import { replayWelcome } from "../welcome/welcomeStore";
+import type { WhatsNewTile } from "@/lib/whatsNew";
+import { EqualizerStage } from "./EqualizerStage";
 import { revealAnchor } from "./revealAnchor";
+import { SystemCenterStage } from "./SystemCenterStage";
+import { GamesArt, LibraryArt, MusicArt, StoreArt } from "./tileArt";
 
 export type AreaClip = { src: string; poster: string };
 type AreaIcon = LucideIcon | ComponentType<{ size?: number; className?: string }>;
-export type Area = { Icon: AreaIcon; go?: () => void; cta?: string; clip?: AreaClip };
+export type StageProps = { tile: WhatsNewTile; onGo: (go: () => void) => void };
+/** `stage` is the big panel the release's headline area gets beside its tiles; the first tile with one takes it. */
+/** `wide` puts the stage across the top with the rest as art-led cards under it; `art` is that card's picture. */
+export type Area = {
+  Icon: AreaIcon;
+  go?: () => void;
+  cta?: string;
+  clip?: AreaClip;
+  stage?: ComponentType<StageProps>;
+  wide?: boolean;
+  art?: ComponentType;
+};
 
 // Filled marks read heavier than stroked ones, so the logo sits a touch smaller to match.
 const DiscordMark = ({ size = 16, className }: { size?: number; className?: string }) => (
   <BrandIcon name="discord" size={Math.round(size * 0.9)} className={className} />
 );
 
-function toLibrary(): void {
+function toTab(tab: ActiveTab): void {
   const s = useRuforgeStore.getState();
   s.setNavMode("default");
-  s.setActiveTab("media");
+  s.setActiveTab(tab);
+}
+
+/** Library home, where the tag shelf lives, even from inside a playlist, tag or creator page. */
+function toLibrary(): void {
+  toTab("media");
+  closeLibraryPage();
+  const s = useRuforgeStore.getState();
+  s.setSelectedPlaylist(null);
+  s.setGalleryFilter("all");
 }
 
 function toSettings(tab: SettingsTab, anchor?: string): void {
@@ -58,12 +90,6 @@ function measureLibrary(): void {
   toSettings("playback", "volume-leveling");
 }
 
-function toExplorer(): void {
-  const s = useRuforgeStore.getState();
-  s.setNavMode("default");
-  s.setActiveTab("explorer");
-}
-
 function toPlaylists(): void {
   toLibrary();
   useRuforgeStore.getState().setGalleryFilter("playlists");
@@ -74,7 +100,7 @@ function toPlaylists(): void {
  * Add `clip: { src, poster }` (assets in `src/assets/whats-new/`) to give a tile a preview view.
  */
 export const AREAS: Record<string, Area> = {
-  library: { Icon: LayoutGrid, go: toLibrary, cta: "Open library" },
+  library: { Icon: LayoutGrid, go: toLibrary, cta: "Open library", art: LibraryArt },
   playlists: {
     Icon: ListVideo,
     go: toPlaylists,
@@ -101,7 +127,7 @@ export const AREAS: Record<string, Area> = {
     },
     cta: "Open notifications",
   },
-  music: { Icon: Music, go: () => useRuforgeStore.getState().setNavMode("music"), cta: "Open Music" },
+  music: { Icon: Music, go: () => useRuforgeStore.getState().setNavMode("music"), cta: "Open Music", art: MusicArt },
   downloads: {
     Icon: ArrowDownToLine,
     go: () => {
@@ -112,15 +138,28 @@ export const AREAS: Record<string, Area> = {
   },
   shortcuts: { Icon: Keyboard, go: () => toSettings("shortcuts"), cta: "Open shortcuts" },
   appearance: { Icon: Palette, go: () => toSettings("appearance"), cta: "Open Appearance" },
-  equalizer: { Icon: SlidersHorizontal, go: () => toSettings("playback", "equalizer"), cta: "Open Equalizer" },
+  equalizer: {
+    Icon: SlidersHorizontal,
+    go: () => toSettings("playback", "equalizer"),
+    cta: "Open Equalizer",
+    stage: EqualizerStage,
+  },
   discord: { Icon: DiscordMark, go: () => toSettings("general", "discord"), cta: "Open Discord settings" },
-  explorer: { Icon: Compass, go: toExplorer, cta: "Open YouTube" },
+  explorer: { Icon: Compass, go: () => toTab("explorer"), cta: "Open YouTube" },
   "volume leveling": { Icon: AudioLines, go: measureLibrary, cta: "Even out older files" },
   "mini player": { Icon: PictureInPicture2 },
   window: { Icon: AppWindow },
   island: { Icon: PanelTop },
   "dynamic island": { Icon: PanelTop, go: () => toSettings("appearance"), cta: "Open Appearance" },
-  games: { Icon: Gamepad2 },
+  games: {
+    Icon: Gamepad2,
+    go: () => {
+      toTab("games");
+      revealAllGames();
+    },
+    cta: "Open Games",
+    art: GamesArt,
+  },
   "from the dev": {
     Icon: Megaphone,
     go: () => {
@@ -130,6 +169,20 @@ export const AREAS: Record<string, Area> = {
     cta: "Open notifications",
   },
   "smaller installer": { Icon: PackageCheck },
+  "my ruforge": {
+    Icon: Gauge,
+    go: () => useSystemCenterStore.getState().show(),
+    cta: "Open My RuForge",
+    stage: SystemCenterStage,
+    wide: true,
+  },
+  welcome: { Icon: PenLine, go: replayWelcome, cta: "Replay the welcome" },
+  "microsoft store": {
+    Icon: ShieldCheck,
+    go: () => void openStorePage().catch(() => undefined),
+    cta: "See it on the Store",
+    art: StoreArt,
+  },
   playback: { Icon: Repeat, go: toPlaylists, cta: "Open playlists" },
   player: { Icon: Repeat, go: toPlaylists, cta: "Open playlists" },
   settings: { Icon: Settings2, go: () => useRuforgeStore.getState().openSettings(), cta: "Open Settings" },

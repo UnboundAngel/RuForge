@@ -72,7 +72,7 @@ export function AchievementsHero({ state, onJump }: { state: AchievementsState |
         </motion.h1>
         <motion.p className="ach-hero-count" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={settle(0.08)}>
           <b>{state?.collected ?? 0}</b>
-          <span>of {state?.total ?? 33} collected</span>
+          <span>of {state?.total ?? 37} collected</span>
         </motion.p>
         {state ? (
           <div className="ach-hero-emblems">

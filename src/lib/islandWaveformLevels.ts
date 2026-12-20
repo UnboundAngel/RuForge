@@ -1,11 +1,10 @@
 import { createBandRanges } from "@/lib/islandBandRange";
 import {
   acquireAnalyserGraph,
-  ISLAND_BAND_COUNT,
-  readIslandBandLevels,
   releaseAnalyserGraph,
   type AnalyserGraph,
 } from "@/audioAnalyserGraph";
+import { ISLAND_BAND_COUNT, readIslandBandLevels } from "@/audioAnalyserIslandBands";
 import {
   getPlaybackMediaElement,
   subscribePlaybackMediaElement,

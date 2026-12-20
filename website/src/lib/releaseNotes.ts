@@ -5,7 +5,7 @@ interface ReleaseNoteLine {
 
 /** Newer notes lead with `Area: sentence.`; older ones are plain sentences. */
 function splitReleaseNote(line: string): ReleaseNoteLine {
-  const match = line.match(/^([A-Z][A-Za-z0-9 /&+-]{1,23}):\s+(.+)$/s);
+  const match = line.match(/^([A-Z][A-Za-z0-9 /&+'’-]{1,23}):\s+(.+)$/s);
   if (!match) return { area: null, text: line };
   return { area: match[1], text: match[2] };
 }

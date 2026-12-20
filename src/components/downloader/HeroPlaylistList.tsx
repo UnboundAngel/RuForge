@@ -1,12 +1,13 @@
 import type { PlaylistItem } from "../../types";
 import { setPlaylistRowsExcluded } from "../../lib/playlistPreviewState";
+import { useRuforgeStore } from "../../store/ruforgeStore";
 import { PlaylistPreviewList } from "./PlaylistPreviewList";
 import { PlaylistPreviewRow } from "./PlaylistPreviewRow";
 import type { useDownloaderView } from "./useDownloaderView";
 
 type Hero = ReturnType<typeof useDownloaderView>;
 
-/** The playlist rows under the hero: reorder, cancel per row, search, audio toggle per row. */
+/** The playlist rows under the hero: reorder, cancel per row (remove once queued), search, audio toggle per row. */
 export function HeroPlaylistList({ d, items }: { d: Hero; items: PlaylistItem[] }) {
   const queued = Boolean(d.batchQueuePlaylistView);
   return (
@@ -42,6 +43,11 @@ export function HeroPlaylistList({ d, items }: { d: Hero; items: PlaylistItem[] 
             batchJob={batchJob}
             excluded={queued ? undefined : controls.excluded}
             onToggleExcluded={queued ? undefined : controls.onToggleExcluded}
+            onRemove={
+              batchJob && batchJob.status !== "downloading"
+                ? () => void useRuforgeStore.getState().removeDownloadJob(batchJob.id, { manual: true })
+                : undefined
+            }
             sizeError={item.id ? d.playlistSizeErrors.get(item.id) : undefined}
             onToggleAudio={() =>
               batchJob

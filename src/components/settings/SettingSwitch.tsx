@@ -1,25 +1,7 @@
 import type { ReactNode } from "react";
-import { useRuforgeStore } from "@/store/ruforgeStore";
-import type { RuforgeSettings } from "@/store/types";
 import { Switch } from "../ui/Switch";
 import { SettingItem } from "./settingsChrome";
-
-type FlagKey = {
-  [K in keyof RuforgeSettings]-?: NonNullable<RuforgeSettings[K]> extends boolean ? K : never;
-}[keyof RuforgeSettings];
-
-/** Reads a boolean setting; `defaultOn` treats a missing value as on. Returns the value and a toggle. */
-export function useSettingFlag(key: FlagKey, defaultOn = false): [boolean, () => boolean] {
-  const on = useRuforgeStore((s) => (defaultOn ? s.settings[key] !== false : s.settings[key] === true));
-  const updateSetting = useRuforgeStore((s) => s.updateSetting);
-  return [
-    on,
-    () => {
-      void updateSetting(key, !on);
-      return !on;
-    },
-  ];
-}
+import { useSettingFlag, type FlagKey } from "./useSettingFlag";
 
 type SettingSwitchProps = {
   setting: FlagKey;
@@ -31,6 +13,8 @@ type SettingSwitchProps = {
   defaultOn?: boolean;
   /** Depends on another setting that is off: dimmed and not clickable. */
   disabled?: boolean;
+  /** Shows the switch off while the stored value stays, for a feature the machine cannot run. */
+  forcedOff?: boolean;
   /** Stored but has no effect right now. */
   muted?: boolean;
   tone?: "legacy";
@@ -42,6 +26,7 @@ export function SettingSwitch({
   setting,
   defaultOn,
   disabled,
+  forcedOff,
   muted,
   tone,
   onToggle,
@@ -59,7 +44,7 @@ export function SettingSwitch({
       active={on && !disabled}
       onClick={disabled ? undefined : flip}
       control={
-        <Switch checked={on} disabled={disabled} muted={muted} tone={tone} onChange={flip} />
+        <Switch checked={on && !forcedOff} disabled={disabled} muted={muted} tone={tone} onChange={flip} />
       }
     />
   );

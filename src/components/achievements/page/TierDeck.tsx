@@ -1,7 +1,8 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { overlaySettleTransition } from "@/lib/overlayMotion";
 import { RANK_NAME } from "../achievementCatalog";
-import { AchievementCard, reachedLabel } from "../AchievementFace";
+import { AchievementCard } from "../AchievementFace";
+import { reachedLabel } from "../reachedLabel";
 import type { FamilyProgress } from "../useAchievements";
 import { FlipCard } from "./CardBack";
 import { Tilt, TiltChrome } from "./Tilt";

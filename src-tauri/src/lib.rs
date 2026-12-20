@@ -1,3 +1,7 @@
+mod agent_profile;
+mod app_icon;
+mod app_setup;
+mod app_window;
 mod app_state;
 mod asset_protocol;
 pub mod commands;
@@ -6,29 +10,45 @@ mod cover_thumbs;
 pub mod debug_log;
 mod deno_binary;
 mod dev_gate;
+mod dir_walk;
+mod dev_server_guard;
 pub mod discord_rpc;
 mod media_engine_adapter;
+mod media_server;
 mod media_engine_spawn;
 #[cfg(test)]
 mod capability_audit;
 mod download_artifacts;
 mod download_job_manager;
+mod exec_retry;
 mod focus_protocol;
 #[cfg(ruforge_games)]
 mod games;
 mod hardware_acceleration;
+#[cfg(target_os = "linux")]
+mod linux_env;
+#[cfg(target_os = "linux")]
+mod linux_launcher;
+#[cfg(target_os = "linux")]
+mod linux_signals;
+mod island_support;
 mod window_classname;
 pub mod library;
 mod media_bundle;
 mod nav_guard;
 mod no_console;
 mod path_guard;
+mod playlist_import_cli;
 mod child_job;
+#[cfg(target_os = "linux")]
+mod process_group;
 mod process_tree;
 mod radial_nav_bridge;
 mod announcements;
 mod scheduled_gate;
+mod snap_layout;
 mod tray;
+mod tray_host;
 mod utils;
 mod webview_permissions;
 mod file_drop;
@@ -37,7 +57,7 @@ mod tools;
 mod youtube_id;
 mod ytdlp_binary;
 mod ytdlp_rate_limit;
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 mod media_controls;
 #[cfg(windows)]
 mod taskbar_thumbbar;
@@ -50,7 +70,7 @@ mod windows_playback_qos;
 
 use std::sync::Mutex;
 
-use tauri::{Emitter, EventTarget, Listener, Manager};
+use tauri::{Emitter, EventTarget, Manager};
 use crate::app_state::AppConfig;
 use crate::commands::deno_update::{download_deno, get_deno_status};
 use crate::commands::media_engine_cmd::{
@@ -58,8 +78,9 @@ use crate::commands::media_engine_cmd::{
     media_engine_runtime_status,
 };
 use crate::commands::dev_captures::{
-    capture_main_window_dev, delete_dev_captures, dev_captures_folder_path, list_dev_captures,
-    read_dev_capture_png, start_dev_capture_file_drag, write_dev_capture_png, DevCaptureMainWindow,
+    capture_main_window_dev, dev_capture_thumb, dev_captures_folder_path, list_dev_captures,
+    read_dev_capture_png, restore_dev_captures, start_dev_capture_file_drag, trash_dev_captures,
+    write_dev_capture_png,
 };
 use crate::commands::downloader::{
     get_music_browse_info, get_playlist_items_page, get_playlist_row_sizes, get_video_info,
@@ -90,7 +111,7 @@ use crate::commands::activity_log::{
     activity_watch_end, activity_watch_sponsor_skip, activity_watch_transfer,
 };
 use crate::commands::activity_stats::{
-    stats_bests, stats_calendar, stats_clock, stats_item, stats_milestones, stats_streaks,
+    stats_bests, stats_calendar, stats_clock, stats_grant_starter, stats_item, stats_milestones, stats_streaks,
     stats_summary, stats_take_milestone_notes, stats_top,
 };
 use crate::commands::lyrics::{backfill_lyrics, ensure_lyrics, lookup_lyrics, read_lyrics};
@@ -108,7 +129,6 @@ use crate::commands::island_overlay::{
 };
 use crate::commands::player::{
     eval_in_webview, get_embedded_explorer_webview_url, open_mini_player, open_music_mini_player,
-    open_youtube_explorer,
 };
 use crate::commands::playlist_sidecar::{
     find_playlist_sidecar_by_list_url, kickoff_playlist_download_sidecar,
@@ -136,12 +156,15 @@ use crate::commands::youtube_feed::{
 use crate::commands::channel_avatar::get_channel_avatar;
 use crate::commands::channel_profile::get_channel_profile;
 use crate::commands::disk_space::get_disk_space;
+use crate::commands::system_center::{
+    system_center_drives, system_center_info, system_center_open_folder, system_center_restore_settings, system_center_settings_backups,
+    system_center_storage, system_center_storage_cached,
+};
 use crate::commands::recently_deleted::{
     list_recently_deleted, remove_recently_deleted_entry, restore_recently_deleted,
 };
 use crate::commands::removable_drives::{
-    export_dest_dir_available, get_removable_drives, spawn_removable_drives_watcher,
-    RemovableDrivesState,
+    export_dest_dir_available, get_removable_drives, RemovableDrivesState,
 };
 use crate::commands::settings::{
     clear_ruforge_cache, get_hardware_acceleration_browser_args,
@@ -151,19 +174,15 @@ use crate::commands::settings::{
 };
 use crate::commands::sponsorblock::ensure_sponsorblock_segments;
 use crate::commands::system::{open_external_url, open_in_file_manager};
-use crate::commands::ytdlp_update::{
-    download_ytdlp_update, get_ytdlp_update_status, warm_ytdlp_release_cache_spawn,
-};
+use crate::commands::ytdlp_update::{download_ytdlp_update, get_ytdlp_update_status};
 use crate::debug_log::sync_debug_log_categories;
 use crate::download_job_manager::DownloadJobManager;
-use crate::focus_protocol::TRAY_SHOW_MAIN_EVENT;
 use crate::hardware_acceleration::apply_hardware_acceleration_prefs_to_context;
 use crate::library::commands::{
     get_library_priority, get_library_snapshot, library_get_config, library_priority_add,
     library_reindex, library_set_config,
 };
-use crate::library::LibraryState;
-use crate::tray::{setup_tray, tray_front_debug};
+use crate::tray::tray_front_debug;
 
 #[cfg(ruforge_games)]
 use crate::games::destroy_windows as destroy_games_windows;
@@ -177,15 +196,33 @@ fn destroy_games_windows(_app: &tauri::AppHandle) {}
 macro_rules! invoke_handler_with {
     ($($games:tt)*) => {
         tauri::generate_handler![
+            crate::media_server::media_server_info,
             capture_main_window_dev,
             dev_captures_folder_path,
             list_dev_captures,
             read_dev_capture_png,
             write_dev_capture_png,
-            delete_dev_captures,
+            dev_capture_thumb,
+            trash_dev_captures,
+            restore_dev_captures,
             start_dev_capture_file_drag,
+            crate::commands::agent_app::agent_app_status,
+            crate::commands::agent_app::agent_app_run,
+            crate::commands::dev_console::dev_console_write,
+            crate::commands::video_drag_out::start_library_file_drag,
+            crate::commands::video_drag_out::card_window::prepare_drag_card,
+            crate::commands::video_drag_out::card_window::drag_card,
+            crate::commands::video_drag_out::card_window::drag_card_painted,
+            crate::commands::video_drag_out::card_window::warm_drag_card,
             sync_debug_log_categories,
+            crate::commands::discord_invite::open_discord_invite,
+            crate::commands::store_install::is_store_install,
+            crate::commands::store_install::open_store_page,
+            crate::commands::store_install::store_autostart,
             tray_front_debug,
+            crate::tray_host::tray_host_available,
+            crate::island_support::island_overlay_supported,
+            crate::island_support::desktop_session_is_wayland,
             get_video_info,
             get_playlist_row_sizes,
             crate::commands::playlist_preview_stream::stream_playlist_preview,
@@ -219,6 +256,7 @@ macro_rules! invoke_handler_with {
             crate::commands::private_mailbox::private_mailbox_push,
             crate::commands::private_mailbox::private_mailbox_take,
             crate::file_drop::commands::expand_drop,
+            crate::playlist_import_cli::take_pending_playlist_import,
             start_download_job,
             pause_download_job,
             stop_all_active_download_jobs,
@@ -259,7 +297,6 @@ macro_rules! invoke_handler_with {
             update_playlist_download_sidecar_track,
             open_mini_player,
             open_music_mini_player,
-            open_youtube_explorer,
             get_embedded_explorer_webview_url,
             update_tray_config,
             extract_frames,
@@ -270,6 +307,13 @@ macro_rules! invoke_handler_with {
             get_storage_stats,
             get_disk_space,
             clear_ruforge_cache,
+            system_center_info,
+            system_center_drives,
+            system_center_storage,
+            system_center_storage_cached,
+            system_center_settings_backups,
+            system_center_restore_settings,
+            system_center_open_folder,
             eval_in_webview,
             is_linux_host,
             embedded_explorer_webview_label,
@@ -279,6 +323,8 @@ macro_rules! invoke_handler_with {
             set_hardware_acceleration_pref,
             get_show_debugging_settings_pref,
             set_show_debugging_settings_pref,
+            app_icon::candidate::set_candidate_app_icon,
+            app_icon::candidate::candidate_app_icon_png,
             get_hardware_acceleration_browser_args,
             open_windows_sound_settings,
             probe_local_media_ffprobe,
@@ -299,7 +345,11 @@ macro_rules! invoke_handler_with {
             download_deno,
             crate::tools::install::install_tools,
             crate::tools::status::get_tools_status,
+            crate::tools::codecs::install_codec_pack,
+            crate::tools::codecs::install_codec_pack_in_terminal,
             show_island_overlay,
+            crate::snap_layout::snap_bounds_update,
+            crate::snap_layout::snap_bounds_detach,
             hide_island_overlay,
             app_is_foreground,
             sync_island_overlay_bounds,
@@ -360,6 +410,7 @@ macro_rules! invoke_handler_with {
             stats_item,
             stats_milestones,
             stats_take_milestone_notes,
+            stats_grant_starter,
             crate::scheduled_gate::scheduled_status,
             crate::scheduled_gate::scheduled_invoke,
             crate::announcements::announcements_get,
@@ -380,7 +431,7 @@ macro_rules! invoke_handler_with {
             crate::discord_rpc::commands::discord_rpc_status,
             #[cfg(windows)]
             taskbar_thumbbar::sync_taskbar_transport,
-            #[cfg(windows)]
+            #[cfg(any(windows, target_os = "linux"))]
             media_controls::media_controls_sync,
             $($games)*
         ]
@@ -389,9 +440,25 @@ macro_rules! invoke_handler_with {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    if let Some(code) = playlist_import_cli::run_terminal_command() {
+        std::process::exit(code);
+    }
+
+    agent_profile::close_cdp_unless_agent();
+
+    #[cfg(target_os = "linux")]
+    linux_signals::install();
+
     #[allow(unused_mut)]
     let mut context = tauri::generate_context!();
+    agent_profile::apply(&mut context);
     apply_hardware_acceleration_prefs_to_context(&mut context);
+
+    #[cfg(target_os = "linux")]
+    linux_env::apply(
+        crate::hardware_acceleration::HardwareAccelerationDisk::load(&context.config().identifier)
+            .hardware_acceleration,
+    );
 
     #[cfg(windows)]
     {
@@ -415,13 +482,14 @@ pub fn run() {
 
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
     {
-        builder = builder.plugin(tauri_plugin_single_instance::init(|_app, _argv, _cwd| {
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
             // `tauri-plugin-single-instance` with the `deep-link` feature forwards argv to
             // `tauri-plugin-deep-link`, which emits `deep-link://new-url` on the running instance.
+            playlist_import_cli::accept_from_args(app, &argv);
         }));
     }
 
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "linux"))]
     {
         builder = builder.plugin(media_controls::explorer::init());
     }
@@ -438,6 +506,7 @@ pub fn run() {
         .manage(crate::discord_rpc::DiscordRpcState::new())
         .manage(crate::commands::private_mailbox::PrivateMailbox::default())
         .manage(crate::file_drop::FileDropState::default())
+        .manage(crate::playlist_import_cli::PendingPlaylistImport::default())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_shell::init())
@@ -445,7 +514,13 @@ pub fn run() {
         .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, Some(vec!["--silently"])))
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_opener::init())
+        // On Linux the plugin's link-click script would open links with RuForge's environment
+        // (forced x11, AppImage paths); the frontend sends them through open_external_url instead.
+        .plugin(
+            tauri_plugin_opener::Builder::new()
+                .open_js_links_on_click(!cfg!(target_os = "linux"))
+                .build(),
+        )
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(webview_permissions::init())
@@ -454,14 +529,6 @@ pub fn run() {
         .plugin(nav_guard::init())
         .register_asynchronous_uri_scheme_protocol("asset", asset_protocol::handle)
         .plugin(
-            tauri_plugin_snap_layout::init()
-                .button_id("ruforge-tb-maximize")
-                .build(),
-        )
-        .append_invoke_initialization_script(
-            r";(function(){try{var h=(window.location.hostname||'').toLowerCase();if(h==='tauri.localhost'||h==='localhost'||h==='127.0.0.1'||h.endsWith('.tauri.localhost'))return;if((window.location.protocol||'')==='tauri:')return;window.__snapLayoutInit=true;}catch(e){}})();",
-        )
-        .plugin(
             tauri_plugin_log::Builder::new()
                 .level(crate::debug_log::plugin_max_level())
                 .filter(|meta| crate::debug_log::log_filter(meta))
@@ -469,140 +536,7 @@ pub fn run() {
         );
 
     builder
-        .setup(|app| {
-            let setup_started = std::time::Instant::now();
-            let handle = app.handle().clone();
-            handle
-                .state::<crate::discord_rpc::DiscordRpcState>()
-                .attach(handle.clone());
-            crate::ytdlp_binary::start_userdata_ytdlp_reconcile(&handle);
-
-            // Rust is the sole authority for library config + index. Seed/load
-            // persisted config now, before any command can race the first
-            // `get_library_snapshot` / companion start call.
-            let library_config = crate::library::config::load_or_init(&handle)
-                .map_err(|e| format!("failed to load library config: {e}"))?;
-            let library_state = LibraryState::new(library_config);
-            if let Ok(cache_dir) = handle.path().app_cache_dir() {
-                library_state.preload_caches(&cache_dir);
-            }
-            app.manage(library_state);
-            app.state::<LibraryState>().spawn_priority_phase(&handle);
-
-            let job_manager_for_engine = app.state::<DownloadJobManager>().inner().clone();
-            let active_probe = std::sync::Arc::new(move || {
-                job_manager_for_engine
-                    .has_active_downloads()
-                    .unwrap_or(false)
-            });
-            app.manage(crate::media_engine_adapter::MediaEngineState::new(
-                handle.clone(),
-                1,
-                active_probe,
-            ));
-
-            crate::companion::register_progress_query_listener(&handle);
-
-            warm_ytdlp_release_cache_spawn(handle.clone());
-            crate::scheduled_gate::spawn_refresh(&handle);
-            crate::announcements::spawn_refresh(&handle);
-            crate::cover_thumbs::spawn_prune(&handle);
-
-            spawn_removable_drives_watcher(app.handle());
-            app.manage(crate::commands::watchlist::WatchlistState::load(app.handle()));
-            crate::commands::watchlist::poller::spawn_watchlist_poller(app.handle());
-            app.manage(crate::commands::playlist_watch::PlaylistWatchState::load(app.handle()));
-            crate::commands::playlist_watch::poller::spawn_playlist_poller(app.handle());
-
-            setup_tray(app)?;
-
-            focus_protocol::setup_focus_protocol(app)?;
-
-            #[cfg(windows)]
-            windows_audio_brand::apply_window_taskbar_icons(app.handle());
-
-            // Disk-heavy (log scans, rollup rebuild, milestone eval) and would freeze the
-            // undecorated window's drag if run here. Every reader takes the same log mutexes
-            // or rebuilds rollups idempotently, so results match whether this has finished or not.
-            {
-                let handle = app.handle().clone();
-                tauri::async_runtime::spawn_blocking(move || {
-                    let t = std::time::Instant::now();
-                    if let Err(e) =
-                        crate::commands::music_listen_log::music_listen_startup_housekeeping(&handle)
-                    {
-                        crate::rf_log!(
-                            "core.startup",
-                            log::Level::Warn,
-                            "listen log startup housekeeping failed: {e}"
-                        );
-                    }
-                    let listen_ms = t.elapsed().as_millis();
-                    if let Err(e) =
-                        crate::commands::activity_log::activity_startup_housekeeping(&handle)
-                    {
-                        crate::rf_log!(
-                            "core.startup",
-                            log::Level::Warn,
-                            "activity log startup housekeeping failed: {e}"
-                        );
-                    }
-                    crate::rf_log!(
-                        "core.startup",
-                        log::Level::Info,
-                        "background housekeeping done: listen {listen_ms}ms, total {}ms",
-                        t.elapsed().as_millis()
-                    );
-                });
-            }
-
-            {
-                let handle = app.handle().clone();
-                tauri::async_runtime::spawn(async move {
-                    spawn_activity_library_backfill(handle).await;
-                });
-            }
-
-            #[cfg(windows)]
-            {
-                let display_name = app
-                    .config()
-                    .product_name
-                    .clone()
-                    .unwrap_or_else(|| "RuForge".to_string());
-                let icon_path = std::env::current_exe().unwrap_or_default();
-                windows_audio_brand::spawn_mixer_branding_thread(display_name, icon_path);
-            }
-
-            if let Some(main) = app.get_webview_window("main") {
-                app.manage(DevCaptureMainWindow(main.clone()));
-                note_main_window_monitor(app.handle());
-                let _ = main.listen(TRAY_SHOW_MAIN_EVENT, |_event| {
-                    crate::rf_log!(
-                        "core.tray",
-                        log::Level::Info,
-                        "main webview received `{TRAY_SHOW_MAIN_EVENT}` (routing OK)"
-                    );
-                });
-            } else {
-                crate::rf_log!(
-                    "core.tray",
-                    log::Level::Warn,
-                    "setup could not resolve main webview — tray emit will miss"
-                );
-            }
-
-            #[cfg(windows)]
-            taskbar_thumbbar::attach_to_main(app);
-
-            crate::rf_log!(
-                "core.startup",
-                log::Level::Info,
-                "setup closure blocked main thread for {}ms",
-                setup_started.elapsed().as_millis()
-            );
-            Ok(())
-        })
+        .setup(app_setup::setup)
         .on_window_event(|window, event| {
             // Only the video mini registers system-wide shortcuts (ghost mode). Its JS cleanup
             // does not run if the webview dies, and a leftover registration keeps stealing those
@@ -611,7 +545,7 @@ pub fn run() {
                 use tauri_plugin_global_shortcut::GlobalShortcutExt;
                 let _ = window.app_handle().global_shortcut().unregister_all();
             }
-            #[cfg(windows)]
+            #[cfg(any(windows, target_os = "linux"))]
             if matches!(event, tauri::WindowEvent::Destroyed) {
                 media_controls::window_destroyed(window.label());
             }
@@ -621,13 +555,24 @@ pub fn run() {
                     | tauri::WindowEvent::Resized(_)
                     | tauri::WindowEvent::ScaleFactorChanged { .. } => {
                         note_main_window_monitor(window.app_handle());
+                        #[cfg(target_os = "linux")]
+                        crate::commands::explorer_embed::linux_follow_main(window.app_handle());
+                    }
+                    #[cfg(target_os = "linux")]
+                    tauri::WindowEvent::Focused(true) => {
+                        crate::commands::explorer_embed::linux_follow_main(window.app_handle());
+                    }
+                    tauri::WindowEvent::ThemeChanged(theme) => {
+                        app_icon::apply_brand_icons(window.app_handle(), *theme);
                     }
                     tauri::WindowEvent::CloseRequested { api, .. } => {
                         let state = window.state::<AppConfig>();
                         let minimize_to_tray = *state.minimize_to_tray.lock().unwrap();
-                        if minimize_to_tray {
+                        if minimize_to_tray && tray_host::available() {
                             note_main_window_monitor(window.app_handle());
                             let _ = window.hide();
+                            #[cfg(target_os = "linux")]
+                            crate::commands::explorer_embed::linux_main_hidden(window.app_handle());
                             api.prevent_close();
                             let _ = window.app_handle().emit_to(
                                 EventTarget::webview_window("main"),
@@ -646,6 +591,8 @@ pub fn run() {
                         destroy_games_windows(window.app_handle());
                         #[cfg(windows)]
                         taskbar_thumbbar::on_main_destroyed();
+                        #[cfg(target_os = "linux")]
+                        linux_launcher::clear();
                     }
                     _ => {}
                 }
@@ -661,77 +608,13 @@ pub fn run() {
                     state.shutdown();
                 }
             }
+            // Windows kills children through job objects; elsewhere shell-plugin children have
+            // no kernel hook and the download group is outside RuForge's own, so sweep what is
+            // left. On Linux the
+            // termination signals run the same sweep (linux_signals).
+            #[cfg(unix)]
+            if matches!(event, tauri::RunEvent::Exit) {
+                crate::child_job::kill_all_children();
+            }
         });
-}
-
-async fn spawn_activity_library_backfill(app: tauri::AppHandle) {
-    use crate::commands::activity_log::run_library_backfill;
-    use crate::commands::gallery::GalleryEntry;
-    use crate::library::LibraryState;
-    use tauri::Manager;
-
-    let Some(state) = app.try_state::<LibraryState>() else {
-        return;
-    };
-    // Cached rows can be stale; the activity log must be backfilled from a real walk.
-    if let Err(e) = state.wait_desktop_fresh(&app).await {
-        crate::rf_log!(
-            "core.startup",
-            log::Level::Warn,
-            "activity backfill: library snapshot failed: {e}"
-        );
-        return;
-    }
-    let (_version, _ready, entries) = state.desktop_snapshot().await;
-    let mut files = Vec::new();
-    for entry in entries {
-        match entry {
-            GalleryEntry::Media { file } => {
-                files.push((
-                    file.path.clone(),
-                    file.size,
-                    file.duration,
-                    file.created,
-                    Some(file.name.clone()),
-                    file.source_id.clone().or_else(|| {
-                        file.source_url.as_ref().and_then(|u| {
-                            // Keep only a bare id when the URL is a typical watch link; never guess.
-                            let id = u.split("v=").nth(1)?.split('&').next()?;
-                            if id.is_empty() {
-                                None
-                            } else {
-                                Some(id.to_string())
-                            }
-                        })
-                    }),
-                    file.youtube.as_ref().and_then(|y| y.channel_id.clone()),
-                    file.youtube.as_ref().and_then(|y| y.channel.clone()),
-                ));
-            }
-            GalleryEntry::Playlist { playlist } => {
-                for file in playlist.items {
-                    files.push((
-                        file.path.clone(),
-                        file.size,
-                        file.duration,
-                        file.created,
-                        Some(file.name.clone()),
-                        file.source_id.clone(),
-                        file.youtube.as_ref().and_then(|y| y.channel_id.clone()),
-                        file.youtube.as_ref().and_then(|y| y.channel.clone()),
-                    ));
-                }
-            }
-        }
-    }
-    let report = run_library_backfill(&app, &files);
-    if report.skipped_reason.is_none() {
-        crate::rf_log!(
-            "core.startup",
-            log::Level::Info,
-            "activity backfill: download_finished={} library_snapshot={}",
-            report.download_finished,
-            report.library_snapshot
-        );
-    }
 }

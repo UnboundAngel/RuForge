@@ -1,9 +1,8 @@
 import type { DuplicateDownloadChoice } from "./components/DuplicateDownloadDialog";
 import { DEFAULT_FILENAME_TEMPLATE, SAVE_AS_NEW_FILENAME_TEMPLATE } from "./duplicateDownload";
-import { normalizeYouTubeUrlForCompare } from "./youtubeUrl";
-import { readQueueRaw, writeQueueRaw } from "./downloadQueueDisk";
 import {
   normalizeDownloadAudioFormat,
+  ytdlpAudioOnlyFormat,
   ytdlpFormatFromPreferredQuality,
   ytdlpFormatFromSettings,
 } from "./downloadFormat";
@@ -125,6 +124,11 @@ export type DownloadJobStatus =
   /** Brief UI state before row removal when auto-skip duplicates is on and the file is in library. */
   | "skipped";
 
+/** The job has ended one way or another; late progress or finish events for it are stale. */
+export function isSettledDownloadStatus(status: DownloadJobStatus): boolean {
+  return status === "completed" || status === "failed" || status === "timed_out" || status === "skipped";
+}
+
 export const LIBRARY_DUPLICATE_SKIP_MESSAGE = "Already in library";
 
 export const DOWNLOAD_TIMED_OUT_MESSAGE =
@@ -162,11 +166,13 @@ export interface DownloadJobOptions {
   autoScrubberPreviews: boolean;
   /** Sanitized subfolder for playlist batch jobs. */
   playlistOutputFolder?: string | null;
+  /** The playlist's real title, kept so Queued downloads can still name it after a restart. */
+  playlistTitle?: string | null;
+  /** The playlist link the user pasted, so its link chip (and the X that removes the queue) survives a restart. */
+  playlistSourceUrl?: string | null;
   /** 1-based playlist index for ordered filenames. */
   playlistIndex?: number | null;
   playlistIndexWidth?: number | null;
-  /** When true, audio download enrich stamps artist genres on track sidecars. */
-  stampArtistTags: boolean;
   /** When true, single-video downloads fetch YouTube comments into `{stem}.comments.json`. */
   downloadComments: boolean;
 }
@@ -266,13 +272,12 @@ export function patchDownloadJobOptionsForAudio(
     ...options,
     audioOnly,
     format: audioOnly
-      ? "bestaudio/best"
+      ? ytdlpAudioOnlyFormat()
       : ytdlpFormatFromPreferredQuality(settings.preferredQuality),
     subLangs: audioOnly ? "" : effectiveDownloadSubLangs(settings),
     audioFormat: normalizeDownloadAudioFormat(settings.downloadAudioFormat),
     autoScrubberPreviews:
       !audioOnly && settings.autoDownloadScrubberPreviews !== false,
-    stampArtistTags: settings.stampTrackSidecarArtistTags !== false,
     downloadComments:
       !audioOnly && settings.downloadComments === true,
   };
@@ -286,18 +291,16 @@ export function patchDownloadJobOptionsFromSettings(
   const subLangs = options.audioOnly ? "" : effectiveDownloadSubLangs(settings);
   const autoScrubberPreviews =
     !options.audioOnly && settings.autoDownloadScrubberPreviews !== false;
-  const stampArtistTags = settings.stampTrackSidecarArtistTags !== false;
   const downloadComments =
     !options.audioOnly && settings.downloadComments === true;
   if (
     options.subLangs === subLangs &&
     options.autoScrubberPreviews === autoScrubberPreviews &&
-    options.stampArtistTags === stampArtistTags &&
     options.downloadComments === downloadComments
   ) {
     return options;
   }
-  return { ...options, subLangs, autoScrubberPreviews, stampArtistTags, downloadComments };
+  return { ...options, subLangs, autoScrubberPreviews, downloadComments };
 }
 
 /** Cookie context for yt-dlp metadata simulate and download (matches `DownloadOptions`). */
@@ -333,7 +336,6 @@ export function buildDownloadJobOptions(
       audioOnly: false,
       audioFormat: normalizeDownloadAudioFormat(settings.downloadAudioFormat),
       autoScrubberPreviews: settings.autoDownloadScrubberPreviews !== false,
-      stampArtistTags: settings.stampTrackSidecarArtistTags !== false,
       downloadComments: settings.downloadComments === true,
     },
     audioOnly,
@@ -355,7 +357,6 @@ export function toInvokeDownloadOptions(opts: DownloadJobOptions) {
     playlist_output_folder: opts.playlistOutputFolder ?? null,
     playlist_index: opts.playlistIndex ?? null,
     playlist_index_width: opts.playlistIndexWidth ?? null,
-    stamp_artist_tags: opts.stampArtistTags !== false,
     download_comments: opts.downloadComments === true,
   };
 }
@@ -364,165 +365,14 @@ export type PlaylistBatchEnqueueMeta = {
   title?: string;
   approval?: "auto" | "pending" | "held";
   playlistOutputFolder?: string;
+  playlistTitle?: string;
+  playlistSourceUrl?: string;
   playlistIndex?: number;
   playlistIndexWidth?: number;
   enqueueSource?: DownloadEnqueueSource;
 };
 
-function normalizePersistedDownloadJob(j: DownloadJob): DownloadJob | null {
-  if (!j || typeof j.id !== "string" || typeof j.url !== "string") return null;
-  if (
-    j.status !== "queued" &&
-    j.status !== "paused" &&
-    j.status !== "downloading"
-  ) {
-    return null;
-  }
-
-  const wasActive = j.status === "downloading";
-
-  /**
-   * Music mode has no queue UI to resume from, so songs headed for a playlist go straight back
-   * into the auto pump. A fresh id keeps the killed yt-dlp's late "paused" event off the new row.
-   */
-  if (j.enqueueSource === "musicPlaylistAdd") {
-    return {
-      ...j,
-      id: createDownloadJobId(),
-      status: "queued",
-      approval: "auto",
-      options: normalizePersistedOptions(j.options),
-      resumeOnStart: wasActive || j.status === "paused" || j.resumeOnStart === true,
-      error: null,
-      progress: null,
-      downloadingSince: undefined,
-    };
-  }
-
-  /** yt-dlp does not survive a full app reload — show the row as paused until the user resumes. */
-  const status: DownloadJob["status"] = wasActive ? "paused" : j.status;
-
-  let approval = j.approval;
-  if (!approval) {
-    approval = status === "paused" ? "manual" : "held";
-  } else if (status === "queued" && approval === "auto") {
-    /** Never auto-start a cold session from sessionStorage (pre-download queue). */
-    approval = "held";
-  } else if (status === "paused" && approval === "auto") {
-    /** Paused / in-flight rows must not re-enter the auto pump on refresh. */
-    approval = "manual";
-  }
-
-  const resumeOnStart =
-    wasActive || j.resumeOnStart === true ? true : Boolean(j.resumeOnStart);
-
-  return {
-    ...j,
-    status,
-    approval,
-    options: normalizePersistedOptions(j.options),
-    resumeOnStart,
-    error: wasActive ? null : j.error,
-  };
-}
-
-function normalizePersistedOptions(opts: DownloadJobOptions): DownloadJobOptions {
-  let options: DownloadJobOptions = {
-    ...opts,
-    audioOnly: opts?.audioOnly === true,
-    audioFormat: normalizeDownloadAudioFormat(opts?.audioFormat),
-    autoScrubberPreviews: opts?.autoScrubberPreviews !== false,
-    stampArtistTags: opts?.stampArtistTags !== false,
-    downloadComments: opts?.downloadComments === true,
-  };
-  if (options.audioOnly) {
-    options = {
-      ...options,
-      format: "bestaudio/best",
-      subLangs: "",
-    };
-  }
-  return options;
-}
-
-function downloadJobUrlRank(j: DownloadJob): number {
-  if (j.status === "downloading") return 4;
-  if (j.status === "paused") return 3;
-  if (j.status === "queued") return 2;
-  return 1;
-}
-
 /** Where a job's file lands: its playlist folder, or "" for a plain single. */
 export function downloadJobDestinationKey(options: Pick<DownloadJobOptions, "playlistOutputFolder">): string {
   return options.playlistOutputFolder?.trim() ?? "";
-}
-
-function collapseKey(j: DownloadJob): string {
-  return `${normalizeYouTubeUrlForCompare(j.url)}\u0000${downloadJobDestinationKey(j.options)}`;
-}
-
-/**
- * One queue row per video URL and destination, keeping the most active / newest job. A track
- * shared by two playlists keeps a row per playlist folder.
- */
-export function collapseDownloadJobsByUrl(jobs: DownloadJob[]): DownloadJob[] {
-  const byUrl = new Map<string, DownloadJob>();
-  for (const j of jobs) {
-    const key = collapseKey(j);
-    const prev = byUrl.get(key);
-    if (!prev) {
-      byUrl.set(key, j);
-      continue;
-    }
-    const keep =
-      downloadJobUrlRank(j) > downloadJobUrlRank(prev) ||
-      (downloadJobUrlRank(j) === downloadJobUrlRank(prev) &&
-        j.createdAt >= prev.createdAt)
-        ? j
-        : prev;
-    byUrl.set(key, keep);
-  }
-  return jobs.filter((j) => byUrl.get(collapseKey(j)) === j);
-}
-
-export function loadPersistedDownloadJobs(): DownloadJob[] {
-  try {
-    const raw = readQueueRaw();
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as DownloadJob[];
-    if (!Array.isArray(parsed)) return [];
-    const normalized = parsed
-      .map((j) => normalizePersistedDownloadJob(j as DownloadJob))
-      .filter((j): j is DownloadJob => j != null);
-    return collapseDownloadJobsByUrl(normalized);
-  } catch {
-    return [];
-  }
-}
-
-/** Store bootstrap: restored queue + a sensible hero focus (no pump). */
-export function loadInitialDownloadQueueState(): {
-  downloadJobs: DownloadJob[];
-  focusedJobId: string | null;
-} {
-  const downloadJobs = loadPersistedDownloadJobs();
-  const focusedJobId =
-    downloadJobs.find((j) => j.status === "paused")?.id ??
-    downloadJobs.find((j) => j.status === "queued")?.id ??
-    null;
-  return { downloadJobs, focusedJobId };
-}
-
-export function persistDownloadJobs(jobs: DownloadJob[]) {
-  try {
-    const toSave = jobs.filter(
-      (j) =>
-        j.status === "queued" ||
-        j.status === "paused" ||
-        j.status === "downloading",
-    );
-    writeQueueRaw(toSave.length === 0 ? null : JSON.stringify(toSave));
-  } catch {
-    /* unserializable job: keep the last saved queue */
-  }
 }

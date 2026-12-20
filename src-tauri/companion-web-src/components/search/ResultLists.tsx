@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
+import { m } from "motion/react";
+import { contentFade, enterUp, staggerDelay } from "../../motion";
 import { AlbumGridCard, AlbumRow, ArtistRow, VideoCard } from "../Cards";
+import { SwipeRow } from "../SwipeRow";
 import { TrackRow } from "../TrackRow";
 import type { CompanionItem } from "../../types";
 import type { Group } from "../../library";
@@ -16,9 +19,12 @@ export type ListProps = {
   onOpen: (group: Group) => void;
 };
 
-export function Section({ title, onMore, children }: { title: string; onMore?: () => void; children: ReactNode }) {
+type SectionProps = { title: string; onMore?: () => void; children: ReactNode; /** Place on the page, for the entrance stagger. */ order?: number };
+
+/** A result group; it rises in after the ones above it when it first appears, then stays put while the query changes. */
+export function Section({ title, onMore, children, order = 0 }: SectionProps) {
   return (
-    <section className="ph-find-sec">
+    <m.section className="ph-find-sec" {...enterUp} transition={contentFade(staggerDelay(order))}>
       <div className="ph-find-head ph-pad-x">
         <h2 className="ph-find-title">{title}</h2>
         {onMore ? (
@@ -28,7 +34,7 @@ export function Section({ title, onMore, children }: { title: string; onMore?: (
         ) : null}
       </div>
       {children}
-    </section>
+    </m.section>
   );
 }
 
@@ -36,15 +42,16 @@ export function TrackList({ items, kindLabel, ...p }: ListProps & { items: Compa
   return (
     <div className="ph-list ph-pad-x">
       {items.slice(0, LIST_MAX).map((item) => (
-        <TrackRow
-          key={item.id}
-          item={item}
-          active={item.id === p.activeId}
-          playable={p.playsHere(item)}
-          kindLabel={kindLabel}
-          mark={p.q}
-          onPlay={() => p.onPlay(item)}
-        />
+        <SwipeRow key={item.id} item={item} enabled={p.playsHere(item)}>
+          <TrackRow
+            item={item}
+            active={item.id === p.activeId}
+            playable={p.playsHere(item)}
+            kindLabel={kindLabel}
+            mark={p.q}
+            onPlay={() => p.onPlay(item)}
+          />
+        </SwipeRow>
       ))}
     </div>
   );

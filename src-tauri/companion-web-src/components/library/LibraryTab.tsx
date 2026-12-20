@@ -1,7 +1,6 @@
 import { memo, useMemo } from "react";
-import { HardDrive, Search } from "../icons";
+import { Search } from "../icons";
 import { HeaderButton, PageHeader } from "../PageHeader";
-import { openIntro } from "../../intro";
 import { useOfflineState } from "../../offlineStore";
 import type { StackPage } from "../../library";
 import type { CompanionItem } from "../../types";
@@ -34,9 +33,6 @@ export const LibraryTab = memo(function LibraryTab({ items, activeId, playsHere,
         title="Library"
         trailing={
           <>
-            <HeaderButton label="Downloads and storage" onClick={() => openIntro("storage")}>
-              <HardDrive size={22} strokeWidth={2} />
-            </HeaderButton>
             <HeaderButton label="Search your library" onClick={onSearch}>
               <Search size={22} strokeWidth={2.25} />
             </HeaderButton>

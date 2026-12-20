@@ -1,6 +1,6 @@
 import type { DownloadJob } from "./downloadQueue";
 import { downloadJobDisplayFileSizeBytes } from "./downloadJobFileSizes";
-import { mediaPathsMatch } from "./lib/mediaPathMatch";
+import { dirKey } from "./lib/pathKey";
 
 export const NOT_ENOUGH_STORAGE_LABEL = "Not enough storage";
 
@@ -40,16 +40,16 @@ export function downloadJobEstimateBytes(job: DownloadJob): number | null {
 }
 
 function normDir(dir: string): string {
-  return dir.trim().replace(/[\\/]+$/, "");
+  return dirKey(dir.trim());
 }
 
 function findProbe(disks: DiskSpaceProbe[], dir: string): DiskSpaceProbe | null {
   const d = normDir(dir);
-  return disks.find((p) => mediaPathsMatch(normDir(p.dir), d)) ?? null;
+  return disks.find((p) => normDir(p.dir) === d) ?? null;
 }
 
 function volumeKey(disks: DiskSpaceProbe[], dir: string): string {
-  return findProbe(disks, dir)?.volume ?? `dir:${normDir(dir).toLowerCase()}`;
+  return findProbe(disks, dir)?.volume ?? `dir:${normDir(dir)}`;
 }
 
 function remainingFraction(job: DownloadJob): number {
@@ -74,7 +74,7 @@ export function planStorageFit(
   const diskReserved = new Map<string, number>();
   let capReserved = 0;
   const cap = ctx.vaultCap && ctx.vaultCap.limitBytes > 0 ? ctx.vaultCap : null;
-  const inVault = (job: DownloadJob) => !!cap && mediaPathsMatch(normDir(job.options.outputDir), normDir(cap.dir));
+  const inVault = (job: DownloadJob) => !!cap && normDir(job.options.outputDir) === normDir(cap.dir);
 
   for (const job of jobs) {
     if (job.status !== "downloading" && job.status !== "paused") continue;

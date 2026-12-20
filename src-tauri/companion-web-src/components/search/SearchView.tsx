@@ -1,6 +1,6 @@
 import { memo, useCallback, useDeferredValue, useMemo, useState } from "react";
-import { m } from "motion/react";
-import { enterUp, pageTransition } from "../../motion";
+import { AnimatePresence, m } from "motion/react";
+import { CONTENT_ENTER, FADE_OUT, enterUp } from "../../motion";
 import { useOfflineState } from "../../offlineStore";
 import { byRecent, type Group } from "../../library";
 import { BrowseGrid, type BrowsePick } from "./BrowseGrid";
@@ -87,41 +87,48 @@ export const SearchView = memo(function SearchView({ items: allItems, query, rec
           onChange={onQuery}
           onSubmit={remember}
         />
-        {query.trim() || browsing ? (
-          <FilterChips scope={scope} savedOnly={savedOnly} onScope={setScope} onSaved={setSavedOnly} />
-        ) : null}
+        <AnimatePresence initial={false}>
+          {query.trim() || browsing ? (
+            <m.div key="chips" {...enterUp} exit={{ opacity: 0, y: -6, transition: FADE_OUT }} transition={CONTENT_ENTER}>
+              <FilterChips scope={scope} savedOnly={savedOnly} onScope={setScope} onSaved={setSavedOnly} />
+            </m.div>
+          ) : null}
+        </AnimatePresence>
       </PageHeader>
-      <m.div key={hits ? `hits-${scope}` : "rest"} {...enterUp} transition={pageTransition}>
-        {hits ? (
-          <SearchResults
-            hits={hits}
-            scope={scope}
-            q={q}
-            raw={query.trim()}
-            narrowed={scope !== "all" || savedOnly}
-            activeId={activeId}
-            playsHere={playsHere}
-            onPlay={play}
-            onOpen={open}
-            onScope={setScope}
-            onWiden={widen}
-            onClear={() => onQuery("")}
-          />
-        ) : (
-          <SearchRest
-            recent={recent}
-            played={played}
-            artists={artists}
-            browse={allItems.length > 0 ? <BrowseGrid index={index} saved={savedItems} onPick={pick} /> : null}
-            activeId={activeId}
-            onPick={onQuery}
-            onDrop={(term) => setRecent(dropSearch(term))}
-            onClear={() => setRecent(clearSearches())}
-            onPlay={onPlay}
-            onOpen={open}
-          />
-        )}
-      </m.div>
+      {/* The old body fades out before the new one rises, so swapping results and browse never cuts. */}
+      <AnimatePresence mode="wait" initial={false}>
+        <m.div key={hits ? "hits" : "rest"} {...enterUp} exit={{ opacity: 0, transition: FADE_OUT }} transition={CONTENT_ENTER}>
+          {hits ? (
+            <SearchResults
+              hits={hits}
+              scope={scope}
+              q={q}
+              raw={query.trim()}
+              narrowed={scope !== "all" || savedOnly}
+              activeId={activeId}
+              playsHere={playsHere}
+              onPlay={play}
+              onOpen={open}
+              onScope={setScope}
+              onWiden={widen}
+              onClear={() => onQuery("")}
+            />
+          ) : (
+            <SearchRest
+              recent={recent}
+              played={played}
+              artists={artists}
+              browse={allItems.length > 0 ? <BrowseGrid index={index} saved={savedItems} onPick={pick} /> : null}
+              activeId={activeId}
+              onPick={onQuery}
+              onDrop={(term) => setRecent(dropSearch(term))}
+              onClear={() => setRecent(clearSearches())}
+              onPlay={onPlay}
+              onOpen={open}
+            />
+          )}
+        </m.div>
+      </AnimatePresence>
     </div>
   );
 });

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { collectLikedCoverPaths } from "@/components/music/LikedSongsCover";
+import { collectLikedCoverPaths } from "@/components/music/likedCoverPaths";
 import { playlistCoverFile, resolveMusicPlaylistTracks } from "@/components/music/musicPlaylists";
 import { useMusicLibraryTracks, useMusicPlaylistRecords } from "@/components/music/useMusicPlaylists";
 import { bestCoverPath } from "@/mediaKind";

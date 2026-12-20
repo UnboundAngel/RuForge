@@ -1,4 +1,5 @@
-import { DEBUG_LOG_INTRO, DebugLogCategoryTree } from "../DebugLogCategoryTree";
+import { DebugLogCategoryTree } from "../DebugLogCategoryTree";
+import { DEBUG_LOG_INTRO } from "../debugLogIntro";
 import { DevCapturesSettingsSection } from "../../dev-captures/DevCapturesSection";
 import { SearchableBlock, SettingsSection } from "../settingsChrome";
 

@@ -2,8 +2,6 @@ import type { ReactNode } from "react";
 import { EdgeSquishScroll } from "@/components/ui/EdgeSquishScroll";
 import { cn } from "@/lib/utils";
 
-export const MUSIC_SHELF_GAP_HOME_PX = 20;
-export const MUSIC_SHELF_GAP_RECENT_PX = 40;
 
 /** Titled Music row of cards: squish scroller with the hover edge arrows. */
 export function MusicShelf({

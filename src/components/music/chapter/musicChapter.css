@@ -1,0 +1,60 @@
+/* Music chapter 2: the shared pen steps in Music red on black. */
+.rf-music-chapter {
+  --accent: var(--music-accent);
+  /* The step you're on is raised one tone, leaning faintly red so it reads as Music's; the ones ahead wait in grey. */
+  --rf-steps-spot: #261c1e;
+  --rf-steps-ahead: var(--music-text-secondary);
+}
+
+/* Music mode draws doodles white elsewhere; this card is red throughout, like its buttons. */
+[data-music-mode="true"] .rf-music-chapter .rf-doodle {
+  color: var(--music-accent);
+}
+
+/* The trail and loop only guide the eye, so they sit in a deep red under the bright button instead of competing. */
+[data-music-mode="true"] .rf-tip-ink.rf-chapter-trail {
+  --rf-tip-ink: #9e1029;
+}
+
+.rf-chapter-trail .rf-tip-trail {
+  stroke: var(--rf-tip-ink);
+  stroke-width: 3;
+  stroke-dasharray: 0.1 8;
+}
+
+/* A quiet inset hairline between the title and the steps, like a Discord modal's. */
+.rf-chapter-rule {
+  height: 1px;
+  background: rgb(255 255 255 / 0.06);
+}
+
+.rf-music-chapter-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font: 600 14px var(--font-display);
+  background: var(--music-accent);
+  color: #fff;
+  transition:
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* Hover goes darker, not pinker: white on light pink loses its contrast. */
+.rf-music-chapter-btn:hover {
+  background: #cc0029;
+}
+.rf-music-chapter-btn:active {
+  transform: scale(0.97);
+}
+
+.rf-music-chapter-skip {
+  font: 500 14px var(--font-display);
+  color: var(--music-text-secondary);
+  transition: color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rf-music-chapter-skip:hover {
+  color: var(--music-text-primary);
+  text-decoration: underline;
+}

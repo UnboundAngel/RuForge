@@ -29,7 +29,7 @@ const ls = vi.hoisted(() => {
 });
 
 import type { DownloadJob } from "../downloadQueue";
-import type { RuforgeStore } from "../store/ruforgeStore";
+import type { RuforgeStore } from "../store/ruforgeStoreTypes";
 import type { ProgressPayload } from "../types";
 import {
   DEV_SIMULATE_DOWNLOAD_MAX_MS,
@@ -60,7 +60,6 @@ function makeJob(partial: Partial<DownloadJob> & Pick<DownloadJob, "id" | "url">
       browserCookies: "",
       cookieFile: "",
       autoScrubberPreviews: true,
-      stampArtistTags: true,
       downloadComments: false,
       ...partial.options,
     },
@@ -156,7 +155,6 @@ describe("devSimulateDownloadTimeline", () => {
           browserCookies: "",
           cookieFile: "",
           autoScrubberPreviews: true,
-          stampArtistTags: true,
           downloadComments: false,
           playlistOutputFolder: folder,
           playlistIndex: n,

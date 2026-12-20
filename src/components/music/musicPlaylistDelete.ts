@@ -1,4 +1,4 @@
-import { askConfirm } from "@/components/ConfirmDialog";
+import { askConfirm } from "@/components/confirmApi";
 import { bestCoverPath } from "@/mediaKind";
 import type { MediaFile } from "@/types";
 import type { VirtualPlaylistRecord } from "@/virtualPlaylists";

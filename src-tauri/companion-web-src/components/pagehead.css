@@ -6,7 +6,7 @@
   position: sticky;
   top: calc(-1 * var(--sh-row));
   z-index: 5;
-  padding-top: env(safe-area-inset-top);
+  padding-top: var(--ph-safe-top);
   padding-bottom: 14px;
   background: var(--ph-bg);
 }
@@ -66,7 +66,7 @@
 .ph-fc {
   display: flex;
   gap: 8px;
-  padding: 12px max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+  padding: 12px 0 0 max(16px, env(safe-area-inset-left));
   overflow-x: auto;
   scrollbar-width: none;
   animation: ph-fc-in 220ms var(--ph-ease) both;
@@ -74,6 +74,13 @@
 
 .ph-fc::-webkit-scrollbar {
   display: none;
+}
+
+/* A flex scroller's end padding is left out of its scroll range on older WebKit, so the last chip stopped flush
+   with the screen edge. A spacer item always counts; the row's gap supplies the rest of the page inset. */
+.ph-fc::after {
+  content: "";
+  flex: 0 0 calc(max(16px, env(safe-area-inset-right)) - 8px);
 }
 
 @keyframes ph-fc-in {

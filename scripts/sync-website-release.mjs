@@ -3,7 +3,11 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { exitWith, setHint, useHints } from './agent-hint.mjs';
+import { ARCHIVE, changeGroups, readChanges } from './changes-lib.mjs';
+import { siteCalendarDate } from './calendar-date.mjs';
 
+useHints();
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const skipInstaller = args.includes('--skip-installer');
@@ -22,7 +26,7 @@ function releaseDate(pubDate) {
   if (Number.isNaN(d.getTime())) {
     throw new Error(`Invalid updater.json pub_date: ${pubDate}`);
   }
-  return d.toISOString().slice(0, 10);
+  return siteCalendarDate(d);
 }
 
 function yamlQuote(value) {
@@ -32,6 +36,30 @@ function yamlQuote(value) {
 function yamlList(key, items) {
   if (!items.length) return `${key}: []`;
   return [`${key}:`, ...items.map((item) => `  - ${yamlQuote(item)}`)].join('\n');
+}
+
+function yamlGroups(groups) {
+  if (!groups.length) return 'groups: []';
+  const indent = (text) => text.split('\n').map((row) => `    ${row}`).join('\n');
+  const rows = groups.map((g) =>
+    [`  - headline: ${yamlQuote(g.headline)}`, `    tag: ${yamlQuote(g.tag)}`, indent(yamlList('additions', g.additions)), indent(yamlList('fixes', g.fixes))].join('\n'),
+  );
+  return ['groups:', ...rows].join('\n');
+}
+
+/** Change files still exist at release step 7; on a rerun after step 9 the archive rows for this version stand in. */
+function releaseChanges(version) {
+  const live = readChanges();
+  if (live.length) return live;
+  const archive = join(repoRoot, ARCHIVE);
+  if (!existsSync(archive)) return [];
+  const byHeadline = new Map();
+  for (const row of readFileSync(archive, 'utf-8').split(/\r?\n/).filter(Boolean).map((r) => JSON.parse(r))) {
+    if (row.v !== version || !row.headline) continue;
+    if (!byHeadline.has(row.headline)) byHeadline.set(row.headline, { data: { headline: row.headline, card: row.card, tag: row.tag, added: [], fixed: [] } });
+    byHeadline.get(row.headline).data[row.type].push(row.area ? `${row.area}: ${row.text}` : row.text);
+  }
+  return [...byHeadline.values()];
 }
 
 function parseUpdaterNotes(raw) {
@@ -49,7 +77,7 @@ function parseUpdaterNotes(raw) {
   return { additions, fixes };
 }
 
-function writeReleaseMarkdown(version, date, additions, fixes) {
+function writeReleaseMarkdown(version, date, additions, fixes, groups) {
   const slug = releaseSlug(version);
   const outPath = join(repoRoot, 'website', 'src', 'content', 'releases', `${slug}.md`);
   const frontmatter = [
@@ -58,6 +86,7 @@ function writeReleaseMarkdown(version, date, additions, fixes) {
     `date: ${date}`,
     yamlList('additions', additions),
     yamlList('fixes', fixes),
+    yamlGroups(groups),
     '---',
     '',
   ].join('\n');
@@ -72,7 +101,11 @@ function runPowerShell(scriptPath) {
     { cwd: repoRoot, stdio: 'inherit' },
   );
   if (result.status !== 0) {
-    process.exit(result.status ?? 1);
+    if (result.error) console.error(`could not run powershell: ${result.error.message}`);
+    exitWith(
+      result.status ?? 1,
+      'The release page is written but copying the installer failed (see above); on Windows build the signed installer first, or rerun with --skip-installer if the website does not need it.',
+    );
   }
 }
 
@@ -84,7 +117,10 @@ function runWebsiteBuild() {
     shell: process.platform === 'win32',
   });
   if (result.status !== 0) {
-    process.exit(result.status ?? 1);
+    exitWith(
+      result.status ?? 1,
+      'The release page is written but the website build failed (errors above); fix it and run `npm run build` in website/, or rerun this with --skip-build.',
+    );
   }
 }
 
@@ -100,7 +136,8 @@ if (pkg.version !== shippedVersion) {
 
 const { additions, fixes } = parseUpdaterNotes(updater.notes);
 const date = releaseDate(updater.pub_date);
-const outPath = writeReleaseMarkdown(shippedVersion, date, additions, fixes);
+const groups = changeGroups(releaseChanges(shippedVersion), additions, fixes);
+const outPath = writeReleaseMarkdown(shippedVersion, date, additions, fixes, groups);
 console.log(`Wrote ${outPath}`);
 
 if (!skipInstaller) {
@@ -118,3 +155,4 @@ if (!skipBuild) {
 }
 
 console.log('Website release sync complete.');
+setHint(`The website now carries the v${shippedVersion} release page${skipBuild ? ' (build skipped)' : ' and builds'}; commit it with the release, then publish the website when Angel says so.`);

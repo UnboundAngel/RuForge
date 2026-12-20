@@ -31,7 +31,6 @@
   flex-shrink: 0;
   display: flex;
   color: var(--ph-accent);
-  will-change: transform;
 }
 
 .ph-lib-cat-rest {
@@ -191,7 +190,7 @@
 }
 
 .ph-lib-sort-label {
-  animation: ph-lib-swap 200ms var(--ph-ease) both;
+  animation: ph-lib-swap var(--m-selection, 85ms) var(--ph-ease) both;
 }
 
 @keyframes ph-lib-swap {
@@ -246,6 +245,12 @@
   gap: 4px;
   padding-left: max(8px, calc(env(safe-area-inset-left) - 8px));
   padding-right: max(8px, calc(env(safe-area-inset-right) - 8px));
+}
+
+/* Holds the height of song rows that are not built, so the scroll length never changes. */
+.ph-lib-spacer {
+  flex: none;
+  pointer-events: none;
 }
 
 .ph-le {

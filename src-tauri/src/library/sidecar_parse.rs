@@ -5,6 +5,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::commands::gallery::Chapter;
 
+use super::source_tag::detect_source;
+
 /// Canonical identity fields from a `{stem}.musicmeta.json` sidecar.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub(crate) struct CanonicalMeta {
@@ -108,6 +110,7 @@ pub(crate) struct InfoFields {
     pub source_url: Option<String>,
     pub source_id: Option<String>,
     pub playlist_index: Option<u32>,
+    pub source: Option<String>,
 }
 
 pub(crate) fn info_fields_from_json(json: &serde_json::Value) -> InfoFields {
@@ -159,6 +162,12 @@ pub(crate) fn info_fields_from_json(json: &serde_json::Value) -> InfoFields {
             .or_else(|| json["playlist_index"].as_i64().map(|i| i as u64))
             .map(|u| u as u32)
             .filter(|&n| n > 0),
+        source: Some(detect_source(
+            json["original_url"].as_str(),
+            json["webpage_url"].as_str(),
+            json["extractor_key"].as_str().or_else(|| json["extractor"].as_str()),
+            true,
+        )),
     }
 }
 

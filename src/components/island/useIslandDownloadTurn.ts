@@ -13,10 +13,11 @@ function checkpointReached(pct: number | null): number {
   return CHECKPOINTS.filter((c) => pct >= c).length;
 }
 
-/** Changes whenever the download hits something worth a peek: new lead job, start, or a quarter of progress. */
+/** Changes whenever the download hits something worth a peek: new lead job, start, a quarter of progress, or done. */
 export function islandDownloadMilestone(download: IslandDownload | null): string | null {
   if (!download) return null;
-  return `${download.key}:${download.waiting ? "w" : checkpointReached(download.pct)}`;
+  const step = download.doneCount ? "d" : download.waiting ? "w" : checkpointReached(download.pct);
+  return `${download.key}:${step}`;
 }
 
 /**

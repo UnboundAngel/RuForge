@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { channelAvatarPath } from "@/components/library/VideoByline";
+import { channelAvatarPath } from "@/components/library/channelAvatarPath";
 import { flattenGalleryScanToMediaFiles } from "@/galleryScan";
 import { statsTop, type TopRow } from "@/lib/activityStats";
 import { bestCoverPath } from "@/mediaKind";

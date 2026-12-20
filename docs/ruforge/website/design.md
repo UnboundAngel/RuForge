@@ -1,10 +1,10 @@
 # RuForge website design system
 
-Canonical reference for the public Astro site in `website/`. Source of truth for tokens is `src/styles/global.css` (`@theme` block). When this doc and the code disagree, the code wins.
+Canonical reference for the public Astro site in `website/`. Source of truth for tokens is `src/styles/tokens.css` (`@theme` block, imported by `global.css`). When this doc and the code disagree, the code wins.
 
 ## Design intent
 
-Warm dark "forge" aesthetic: deep brown backgrounds, sand-gold foreground, subtle paper grain and ambient glow on the landing page. The site mirrors the desktop app's palette closely but uses its own token names (`rf-*`) and a distinct typography stack (Cabinet Grotesk + Satoshi, not Inter).
+Charcoal + gold, matching the desktop app's default look: near-black charcoal surfaces, neutral off-white text, and sand gold only on CTAs, links, focus and active states. Subtle paper grain on the landing page, no glows. The old brown-and-gold look is the app's Legacy colors and is not used on the site. Tokens use their own names (`rf-*`) and a distinct typography stack (Cabinet Grotesk + Satoshi, not Inter).
 
 ---
 
@@ -14,14 +14,18 @@ Warm dark "forge" aesthetic: deep brown backgrounds, sand-gold foreground, subtl
 
 | Token | Hex / value | Tailwind class | Use |
 |-------|-------------|----------------|-----|
-| `rf-bg` | `#1d1613` | `bg-rf-bg` | Page background |
-| `rf-surface` | `#271c18` | `bg-rf-surface` | Cards, panels, header pill base |
-| `rf-text` | `#edd79c` | `text-rf-text` | Primary copy, headings |
-| `rf-text-muted` | `#c9b87a` | `text-rf-text-muted` | Body, nav links, secondary copy |
-| `rf-accent` | `#edd79c` | `text-rf-accent`, `bg-rf-accent` | Links, CTAs, highlights (same as primary text) |
-| `rf-border` | `rgb(237 215 156 / 0.12)` | `border-rf-border` | Hairline borders, dividers |
+| `rf-bg` | `#0a0a0a` | `bg-rf-bg` | Page background |
+| `rf-surface` | `#141414` | `bg-rf-surface` | Cards, panels, header pill base |
+| `rf-raised` | `#1e1e1e` | `bg-rf-raised` | Nested card, pill on a card |
+| `rf-raised-hover` | `#282828` | `bg-rf-raised-hover` | Hover of a raised element |
+| `rf-text` | `#fafaf9` | `text-rf-text` | Primary copy, headings |
+| `rf-text-muted` | `#a3a3a3` | `text-rf-text-muted` | Body, nav links, secondary copy |
+| `rf-accent` | `#edcf9b` | `text-rf-accent`, `bg-rf-accent` | Links, CTAs, focus, active state |
+| `rf-border` | `rgb(255 255 255 / 0.08)` | `border-rf-border` | Hairline borders |
 
-Accent and primary text share the same gold. Buttons invert: gold fill (`bg-rf-accent`) with dark text (`text-rf-bg`).
+Gold is for action only. Buttons: gold fill (`bg-rf-accent`) with dark text (`text-rf-bg`).
+
+**Tints in CSS:** write them through the channel triplets in `:root` of `tokens.css`, never a raw literal: `rgb(var(--rf-ink-rgb) / 0.08)` for neutral lines and hovers, `--rf-muted-rgb`, `--rf-bg-rgb` for scrims, `--rf-surface-rgb` for glass, `--rf-accent-rgb` for gold focus rings. SVG presentation attributes (`stroke=`, `fill=`) cannot read vars; use the literal `rgb(250 250 249 / x)` there.
 
 ### Semantic / changelog / roadmap
 
@@ -46,11 +50,10 @@ These are not `@theme` tokens but appear in components:
 
 | Value | Where | Use |
 |-------|-------|-----|
-| `#1a1412` → `#0d0a09` | Code snippet panels | Dark code block gradient |
-| `#1d1613` → `#241a16` (multi-stop) | `LandingBackdrop.astro` | Landing vertical gradient zones |
-| `rgb(237 215 156 / 0.25)` | `::selection`, scrollbars | Text selection, scrollbar thumb |
+| `#141414` → `#0c0c0c` | Code snippet panels | Dark code block gradient |
+| `#0a0a0a` → `#121212` (multi-stop) | `LandingBackdrop.astro` | Landing vertical gradient zones |
 | `#000` + white text | `.rf-icon-pill-tooltip` | Docs mega-menu icon tooltips |
-| `rgb(163 154 148 / 0.72)` | `.rf-docs-built-with__icon` | Monochrome tech icons at rest |
+| `rgb(var(--rf-muted-rgb) / 0.72)` | `.rf-docs-built-with__icon` | Monochrome tech icons at rest |
 | `#2c221e` | Tutorial sketch cards | Light panel copy on cream cards |
 
 ### Code syntax (Shiki)
@@ -59,27 +62,26 @@ Custom theme in `src/lib/ruforgeShikiTheme.ts`:
 
 | Role | Color |
 |------|-------|
-| Background | `#1a1412` |
-| Default text | `#edd79c` |
-| Comments | `#8a7355` (italic) |
+| Background | `#141414` |
+| Default text, variables | `#e5e5e5` |
+| Comments | `#737373` (italic) |
 | Strings | `#d4a373` |
 | Keywords | `#c9956a` (bold) |
 | Functions | `#e8c078` |
 | Types | `#ddb86a` |
-| Punctuation | `#c9b87a` |
+| Punctuation | `#a3a3a3` |
 
 ### Desktop app comparison
 
-The Tauri app (`src/index.css`) uses a related but not identical set:
+The site follows the app's default palette (`src/index.css`):
 
 | App | Website |
 |-----|---------|
-| `--bg: #1c1512` | `rf-bg: #1d1613` |
-| `--accent: #EDCF9B` (user-configurable) | `rf-accent: #edd79c` (fixed) |
-| `--text: #fafaf9` | `rf-text: #edd79c` |
+| `--bg: #0a0a0a` | `rf-bg: #0a0a0a` |
+| `--accent: #EDCF9B` (user-configurable) | `rf-accent: #edcf9b` (fixed) |
+| `--text: #fafaf9` | `rf-text: #fafaf9` |
+| `--text-muted: #a3a3a3` | `rf-text-muted: #a3a3a3` |
 | Inter | Satoshi + Cabinet Grotesk |
-
-When designing cross-surface assets, prefer website `rf-*` values for the site and app accent defaults for in-app UI.
 
 ---
 
@@ -102,7 +104,7 @@ Font files live under `website/public/fonts/`. Loaded in `src/styles/fonts.css`.
 
 | Asset | Path | Notes |
 |-------|------|-------|
-| App icon (site) | `src/assets/ruforge-logo.png` | Source: `public/neotubeIcon.png` |
+| App icon (site) | `src/assets/ruforge-logo.png` | Rendered from the app's `src/assets/brand/ruforge-logo.svg` |
 | Wordmark | Text "RuForge" in components | `text-xl font-semibold tracking-tight text-rf-text` |
 
 `Logo.astro` renders the PNG (rounded-md) with optional wordmark. Header uses logo only (no wordmark); footer and hero may show both.
@@ -143,7 +145,7 @@ Defined in `src/components/Icon.astro`, typed in `src/lib/icons.ts`.
 - YouTube `#FF0000`, Tauri `#24C8DB`, Rust `#F74C00`, React `#61DAFB`, FFmpeg `#3B8033`
 - yt-dlp, SponsorBlock, Zustand: SVG files under `public/icons/tech/`
 
-**Docs mega-menu (16 items):** monochrome treatment. Simple Icons paths inline; file-based marks for yt-dlp, Zustand, SponsorBlock. Resting color `rgb(163 154 148 / 0.72)`, hover `rgb(237 215 156 / 0.88)`. Image marks get a CSS filter to match.
+**Docs mega-menu (16 items):** monochrome treatment. Simple Icons paths inline; file-based marks for yt-dlp, Zustand, SponsorBlock. Resting color muted at 0.72, hover ink at 0.88. Image marks get a CSS filter to match.
 
 **Built-with pages:** `BuiltWithTechIcon.astro` (sizes sm 16px, md 20px, lg 22px).
 
@@ -165,7 +167,7 @@ CSS classes in `global.css` `@layer components`:
 |-------|---------|
 | `rf-container` | `max-w-5xl` centered content |
 | `rf-surface` | Rounded surface card |
-| `rf-btn` | Primary CTA (gold fill, dark text, glow on hover) |
+| `rf-btn` | Primary CTA (gold fill, dark text) |
 | `rf-btn-ghost` | Secondary outline button |
 | `rf-link-card` | Linked card row |
 | `rf-badge` + `rf-badge-*` | Pill badges (add/fix/todo/done/critical/high) |
@@ -197,13 +199,12 @@ Anything that moves the reader to another spot on the same page goes through `sr
 
 `LandingBackdrop.astro` layers:
 
-1. Multi-stop vertical gradient (`#1d1613` family)
+1. Multi-stop vertical charcoal gradient (`#0a0a0a` family), flat behind the hero
 2. Optional paper grain tile (`src/assets/landing-grain.webp`) at ~5.5% opacity
-3. CSS or image hero ember wash (gold radial at top)
-4. Five soft `bg-rf-accent/[0.02–0.055]` blurred orbs (ambient breathing)
-5. Optional features grid at 1.5% opacity
+3. Four soft `bg-rf-accent/[0.018-0.045]` blurred orbs below the hero (ambient breathing). No glow at the top of the page: Angel removed the hero ember wash and top orb.
+4. Optional features grid at 1.5% opacity
 
-Testimonial cards use rotating rim hues derived from avatar sets; default rim falls back to accent gold.
+Testimonial cards use rotating rim hues derived from avatar sets; default rim falls back to accent gold. No glow behind the testimonials section.
 
 ---
 
@@ -211,7 +212,7 @@ Testimonial cards use rotating rim hues derived from avatar sets; default rim fa
 
 | Concern | File |
 |---------|------|
-| Design tokens | `src/styles/global.css` |
+| Design tokens | `src/styles/tokens.css` |
 | Fonts | `src/styles/fonts.css`, `public/fonts/` |
 | UI icons | `src/components/Icon.astro`, `src/lib/icons.ts` |
 | Tech icons | `src/lib/techTickerIcons.ts`, `public/icons/tech/` |
@@ -224,7 +225,7 @@ Testimonial cards use rotating rim hues derived from avatar sets; default rim fa
 
 ## Usage notes for designers and agents
 
-1. Add new colors to `@theme` in `global.css` first, then reference here.
+1. Add new colors to `@theme` in `tokens.css` first, then reference here.
 2. Prefer existing `rf-*` Tailwind classes over hardcoded hex in components.
 3. New UI icons: add to `icons.ts` + `Icon.astro` (stroke style matches Lucide-like 24×24 grid).
 4. New third-party marks: Simple Icons path in `techTickerIcons.ts`, or SVG in `public/icons/tech/`.

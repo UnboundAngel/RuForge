@@ -1,4 +1,5 @@
 import type { GalleryEntry, MediaFile, PlaylistItem } from "./types";
+import { dirKey, pathBaseName } from "./lib/pathKey";
 import {
   extractYouTubePlaylistId,
   extractYouTubeVideoId,
@@ -63,7 +64,7 @@ function libraryIndex(entries: GalleryEntry[]): LibraryIndex {
     }
 
     if (file.duration > 0) {
-      const stem = file.path.split(/[/\\]/).pop()?.replace(/\.[^.]+$/, "") ?? "";
+      const stem = pathBaseName(file.path).replace(/\.[^.]+$/, "");
       for (const key of new Set([
         normalizeTitleForLibraryMatch(file.name ?? ""),
         normalizeTitleForLibraryMatch(stem),
@@ -141,11 +142,8 @@ export function findLibraryMatchForPlaylistItem(
 
 /** True when the media file lives directly under `outputDir` (not already in a playlist folder). */
 export function isFlatMediaAtGalleryRoot(file: MediaFile, outputDir: string): boolean {
-  const normRoot = outputDir.replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
-  const normPath = file.path.replace(/\\/g, "/").toLowerCase();
-  if (!normPath.startsWith(`${normRoot}/`)) return false;
-  const rest = normPath.slice(normRoot.length + 1);
-  return !rest.includes("/");
+  const parent = file.path.slice(0, file.path.length - pathBaseName(file.path).length);
+  return Boolean(parent) && dirKey(parent) === dirKey(outputDir);
 }
 
 export const DEFAULT_FILENAME_TEMPLATE = "%(title)s.%(ext)s";

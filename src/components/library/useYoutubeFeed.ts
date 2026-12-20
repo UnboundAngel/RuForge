@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { create } from "zustand";
+import { keepAcrossHmr } from "@/store/keepAcrossHmr";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { clearYoutubeProfileCache } from "@/lib/youtubeProfileSession";
 import {
@@ -32,13 +33,13 @@ type FeedState = {
   loaded: boolean;
 };
 
-export const useYoutubeFeedStore = create<FeedState>(() => ({
+export const useYoutubeFeedStore = keepAcrossHmr(import.meta.hot, () => create<FeedState>(() => ({
   items: [],
   hasMore: false,
   loading: false,
   error: null,
   loaded: false,
-}));
+})));
 
 let inFlight: Promise<void> | null = null;
 

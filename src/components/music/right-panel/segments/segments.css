@@ -1,0 +1,152 @@
+/* Segments tab: song map bars and chapter rows. Timing mirrors overlayMotion. */
+.rf-seg-map-part {
+  display: flex;
+  align-items: center;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.rf-seg-map-bar {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  transition:
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rf-seg-map-part:hover .rf-seg-map-bar {
+  transform: scaleY(1.5);
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.rf-seg-map-part[data-live="true"] .rf-seg-map-bar {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.rf-seg-map-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  background: var(--music-accent);
+  transition: transform 260ms linear;
+}
+
+.rf-seg-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: calc(100% - 8px);
+  height: 52px;
+  margin: 0 4px;
+  padding: 0 12px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rf-seg-row:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.rf-seg-row[data-active="true"] {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* The playing part's row is its own progress bar. */
+.rf-seg-row-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  background: color-mix(in srgb, var(--music-accent) 12%, transparent);
+  transition: transform 260ms linear;
+  pointer-events: none;
+}
+
+.rf-seg-row-title {
+  color: #fff;
+  transition: color 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rf-seg-row[data-active="true"] .rf-seg-row-title {
+  color: var(--music-accent);
+}
+
+.rf-seg-row[data-past="true"] .rf-seg-row-title {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Number at rest, a play glyph on hover, both in one cell so nothing shifts. */
+.rf-seg-row-lead {
+  position: relative;
+  display: grid;
+  width: 20px;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--music-text-muted);
+}
+
+.rf-seg-row-lead > * {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    opacity 150ms ease,
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rf-seg-row[data-active="true"] .rf-seg-row-lead [data-lead="rest"] {
+  color: var(--music-accent);
+}
+
+.rf-seg-row-lead [data-lead="hover"] {
+  color: #fff;
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.rf-seg-row:hover .rf-seg-row-lead [data-lead="rest"] {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.rf-seg-row:hover .rf-seg-row-lead [data-lead="hover"] {
+  opacity: 1;
+  transform: none;
+}
+
+.rf-seg-row-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  color: var(--rf-seg-kind);
+  background: color-mix(in srgb, var(--rf-seg-kind) 14%, #1a1a1a);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-seg-map-bar,
+  .rf-seg-map-fill,
+  .rf-seg-row-fill,
+  .rf-seg-row-lead > * {
+    transition: none;
+  }
+}

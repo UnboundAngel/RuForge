@@ -1,0 +1,140 @@
+/* Pages pushed from the sidebar tiles: plain facts and rows on the page background, grouped by space. */
+.ph-panel-sub {
+  margin: 6px 0 0;
+  font-size: 15px;
+  color: var(--ph-text-2);
+}
+
+.ph-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.ph-panel-head {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ph-text-3);
+}
+
+.ph-panel-list,
+.ph-panel-facts,
+.ph-panel-saved {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ph-panel-row,
+.ph-panel-fact,
+.ph-panel-saved-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 14px;
+  background: #1f1f1f;
+  color: var(--ph-text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.ph-panel-row {
+  transition: transform 150ms var(--ph-ease), background-color 150ms var(--ph-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ph-panel-row:active {
+  transform: scale(0.97);
+}
+
+.ph-panel-row[aria-pressed="true"] {
+  background: var(--ph-accent);
+  color: #fff;
+}
+
+.ph-panel-fact dt {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ph-text-2);
+}
+
+.ph-panel-fact dd {
+  margin: 0;
+  font-size: 15px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.ph-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.ph-panel-btn {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #2a2a2a;
+  color: var(--ph-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  transition: transform 150ms var(--ph-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ph-panel-btn:active {
+  transform: scale(0.96);
+}
+
+.ph-panel-btn--quiet {
+  background: #333;
+  color: var(--ph-text-2);
+}
+
+.ph-panel-note {
+  margin: 8px 16px 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ph-text-2);
+}
+
+.ph-panel-saved-row {
+  min-height: 64px;
+  padding-right: 10px;
+}
+
+.ph-panel-saved-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ph-panel-saved-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ph-panel-saved-meta {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ph-text-2);
+}

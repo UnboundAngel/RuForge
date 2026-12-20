@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { mediaPathsMatch } from "./lib/mediaPathMatch";
-import { spriteSheetIndexForHover } from "./scrubSpritePreview";
+import { spriteSheetIndexForHover } from "./scrubSpriteGrid";
 
 const SHORT_VIDEO_SHEET_MAX = 2;
 const NEIGHBOR_RADIUS = 1;

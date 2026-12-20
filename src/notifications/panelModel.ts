@@ -17,6 +17,7 @@ export function filterNotificationItems(
 /** These move the user to another surface, so the popover would only sit on top of it. */
 const CLOSING_ACTIONS: ReadonlySet<NotificationActionId> = new Set([
   "open-explorer",
+  "sign-in",
   "play",
   "open-storage-settings",
   "open-achievements",
@@ -26,8 +27,9 @@ export function actionClosesPopover(action: NotificationActionId): boolean {
   return CLOSING_ACTIONS.has(action);
 }
 
+/** The count hanging under the title bar bell; empty when nothing is unread. */
 export function unreadBadgeLabel(count: number): string {
-  return count > 9 ? "9+" : String(count);
+  return count > 99 ? "99+" : count > 0 ? String(count) : "";
 }
 
 /** Unread order: channel uploads, then dev announcements, then everything else. Read rows keep time order. */

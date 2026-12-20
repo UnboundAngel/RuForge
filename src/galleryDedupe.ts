@@ -1,4 +1,5 @@
 import type { GalleryEntry } from "./types";
+import { pathBaseName, pathSegments } from "./lib/pathKey";
 
 /** Match Rust `strip_ytdlp_stream_suffix` (`Title.f399` → `Title`). */
 export function stripYtdlpStreamSuffix(stem: string): string {
@@ -23,10 +24,9 @@ export function galleryEntryGroupKey(entry: GalleryEntry): string | null {
   const url = f.sourceUrl?.trim();
   if (url) return `url:${url}`;
 
-  const path = (f.path ?? "").replace(/\\/g, "/");
-  const slash = path.lastIndexOf("/");
-  const parent = slash >= 0 ? path.slice(0, slash) : "";
-  const file = slash >= 0 ? path.slice(slash + 1) : path;
+  const parts = pathSegments(f.path ?? "");
+  const file = parts.pop()!;
+  const parent = parts.join("/");
   const dot = file.lastIndexOf(".");
   const stem = dot >= 0 ? file.slice(0, dot) : file;
   const base = stripYtdlpStreamSuffix(stem);
@@ -39,7 +39,7 @@ export function galleryEntryGroupKey(entry: GalleryEntry): string | null {
 export function galleryEntryKeepScore(entry: GalleryEntry): number {
   if (entry.kind !== "media") return 0;
   const f = entry;
-  const path = (f.path ?? "").replace(/\\/g, "/");
+  const path = f.path ?? "";
   const ext = path.includes(".") ? path.slice(path.lastIndexOf(".") + 1).toLowerCase() : "";
   let score = 0;
   if (ext === "mp4" || ext === "mkv" || ext === "webm") score += 2_000_000_000;
@@ -47,7 +47,7 @@ export function galleryEntryKeepScore(entry: GalleryEntry): number {
   if (Number.isFinite(f.duration) && f.duration > 0) {
     score += Math.min(Math.floor(f.duration), 50_000_000);
   }
-  const file = path.slice(path.lastIndexOf("/") + 1);
+  const file = pathBaseName(path);
   const dot = file.lastIndexOf(".");
   const stem = dot >= 0 ? file.slice(0, dot) : file;
   if (stripYtdlpStreamSuffix(stem) !== stem) score -= 1_500_000_000;

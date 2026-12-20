@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { MediaFile } from "@/types";
 import { MusicQuickPickRow } from "./MusicQuickPickRow";
 import {
@@ -25,24 +25,16 @@ export function MusicQuickPicksGrid({
   const gridRef = useRef<HTMLDivElement>(null);
   const [cols, setCols] = useState(2);
 
-  const measure = useCallback(() => {
+  useEffect(() => {
     const el = gridRef.current;
     if (!el) return;
     setCols(quickPickColumnCount(el.clientWidth));
-  }, []);
-
-  useEffect(() => {
-    measure();
-    const el = gridRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(measure);
+    // The entry's own width: reading clientWidth here forced a second layout on every frame of the
+    // right panel's ease on WebKitGTK. The grid has no padding, so both widths match.
+    const ro = new ResizeObserver(([entry]) => setCols(quickPickColumnCount(entry.contentRect.width)));
     ro.observe(el);
-    window.addEventListener("resize", measure);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, [measure]);
+    return () => ro.disconnect();
+  }, []);
 
   const visible = files.slice(0, quickPickVisibleCount(cols));
 

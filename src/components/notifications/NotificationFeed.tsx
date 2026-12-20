@@ -9,7 +9,8 @@ import type {
   NotificationItem,
 } from "@/notifications/types";
 import { NotificationCreatorGroup } from "./NotificationCreatorGroup";
-import { NotificationRecordTiles, recordKind } from "./NotificationRecordRow";
+import { NotificationRecordTiles } from "./NotificationRecordRow";
+import { recordKind } from "./recordKind";
 import { NotificationRow } from "./NotificationRow";
 import { panelLabelClass, panelTextActionClass } from "./panelStyles";
 

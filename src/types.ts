@@ -14,6 +14,8 @@ export interface MediaFile {
   sourceId: string | null;
   /** yt-dlp `playlist_index` from sidecar when downloaded as part of a playlist. */
   playlistIndex?: number | null;
+  /** Download origin: `youtube`, `youtube_music`, `x`, a lowercased extractor key, `local` or `unknown`. */
+  source?: string | null;
   /** Artist tag (ID3/Vorbis/AAC). Audio-only files only. */
   artist?: string | null;
   /** Album name tag. Audio-only files only. */
@@ -53,6 +55,8 @@ export interface YoutubeSourceMeta {
   viewCount?: number;
   /** Recorded from a livestream (yt-dlp `was_live` / `live_status`). */
   wasLive?: boolean;
+  /** The creator's other name: a YouTube @handle, or the TikTok/Instagram name `channel` did not take. */
+  handle?: string;
 }
 
 export interface PlaylistCollection {

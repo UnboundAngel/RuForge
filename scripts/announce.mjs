@@ -10,6 +10,7 @@
  *   node scripts/announce.mjs remove <id>
  *   node scripts/announce.mjs verify
  */
+import { siteCalendarDate } from './calendar-date.mjs';
 import {
   createPrivateKey,
   createPublicKey,
@@ -21,7 +22,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { failWith, setHint, useHints } from './agent-hint.mjs';
 
+useHints();
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FILE = path.join(root, 'website', 'public', 'announcements.json');
 const TS_KEY = path.join(root, 'website', 'functions', '_shared', 'announcePubkey.ts');
@@ -34,9 +37,8 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const LINK_PREFIX = 'https://ruforge.app/';
 const SPKI_PREFIX_LEN = 12;
 
-function die(msg) {
-  console.error(msg);
-  process.exit(1);
+function die(msg, next = `announce.mjs stopped (${msg}) and changed no file; fix that and rerun the same command.`) {
+  failWith(msg, next);
 }
 
 function validDate(s) {
@@ -77,7 +79,12 @@ function rawPublicKey(pub) {
 }
 
 function loadPrivate() {
-  if (!fs.existsSync(KEY_PATH)) die(`No signing key at ${KEY_PATH}. Run: node scripts/announce.mjs keygen`);
+  if (!fs.existsSync(KEY_PATH)) {
+    die(
+      `No signing key at ${KEY_PATH}. Run: node scripts/announce.mjs keygen`,
+      "Nothing was signed because this machine has no announce key; signing happens on Angel's machine, so hand this step to Angel instead of running keygen.",
+    );
+  }
   return createPrivateKey(fs.readFileSync(KEY_PATH));
 }
 
@@ -128,10 +135,10 @@ function flags(args) {
 }
 
 function today() {
-  return new Date().toISOString().slice(0, 10);
+  return siteCalendarDate();
 }
 
-function hint(msg) {
+function publishSteps(msg) {
   console.log('\nPublish (dry-run first):');
   console.log('  node scripts/publish-snapshot.mjs --only website/public/announcements.json --dry-run');
   console.log(
@@ -142,7 +149,9 @@ function hint(msg) {
 const [cmd, ...rest] = process.argv.slice(2);
 
 if (cmd === 'keygen') {
-  if (fs.existsSync(KEY_PATH)) die(`Refusing to overwrite existing key at ${KEY_PATH}`);
+  if (fs.existsSync(KEY_PATH)) {
+    die(`Refusing to overwrite existing key at ${KEY_PATH}`, 'A signing key already exists and was kept, since a new one would break every published signature; use the existing key.');
+  }
   const { privateKey, publicKey } = generateKeyPairSync('ed25519');
   fs.mkdirSync(path.dirname(KEY_PATH), { recursive: true });
   fs.writeFileSync(KEY_PATH, privateKey.export({ type: 'pkcs8', format: 'pem' }), { mode: 0o600 });
@@ -150,16 +159,18 @@ if (cmd === 'keygen') {
   writeKeyFiles(hex);
   if (!fs.existsSync(FILE)) write({ version: 1, items: [] });
   console.log(`Private key: ${KEY_PATH}\nPublic key (hex): ${hex}`);
+  setHint('Made a new signing key and wrote its public half into the app and website; commit those two key files, and never commit or share the private key.');
 } else if (cmd === 'list') {
   const { payload } = readEnvelope();
   if (!payload.items.length) console.log('(no announcements)');
   for (const it of payload.items) {
     console.log(`${it.id}  ${it.kind}  ${it.published}${it.ends ? ` -> ${it.ends}` : ''}  ${it.title}`);
   }
+  setHint(`Listed ${payload.items.length} published announcement(s); add one only through the poll skill (.claude/skills/poll/SKILL.md).`);
 } else if (cmd === 'poll' || cmd === 'notice') {
   const f = flags(rest);
   const id = f._[0];
-  if (!id) die(`Usage: announce.mjs ${cmd} <id> --title T --body B ...`);
+  if (!id) die(`Usage: announce.mjs ${cmd} <id> --title T --body B ...`, `Nothing was added; rerun as \`node scripts/announce.mjs ${cmd} <kebab-id> --title "..."\` with the flags in the header.`);
   const { payload } = readEnvelope();
   if (payload.items.some((i) => i.id === id)) die(`Id "${id}" already exists`);
   if (cmd === 'poll' && f.body) die('Polls show only the question and options; drop --body.');
@@ -172,15 +183,19 @@ if (cmd === 'keygen') {
   payload.items.push(item);
   write(payload);
   console.log(`Added ${cmd} "${id}".`);
-  hint(`Announcement: ${id}`);
+  publishSteps(`Announcement: ${id}`);
+  setHint(`Signed ${cmd} "${id}" into announcements.json locally; it reaches users only after the dry-run and publish commands above, once Angel says yes.`);
 } else if (cmd === 'remove') {
   const id = rest[0];
   const { payload } = readEnvelope();
-  if (!payload.items.some((i) => i.id === id)) die(`No item "${id}"`);
+  if (!payload.items.some((i) => i.id === id)) {
+    die(`No item "${id}"`, `Nothing was removed because no announcement has id "${id}"; run \`node scripts/announce.mjs list\` for the real ids.`);
+  }
   payload.items = payload.items.filter((i) => i.id !== id);
   write(payload);
   console.log(`Removed "${id}".`);
-  hint(`Announcement removed: ${id}`);
+  publishSteps(`Announcement removed: ${id}`);
+  setHint(`Removed "${id}" from announcements.json locally; users still see it until the publish commands above run, once Angel says yes.`);
 } else if (cmd === 'verify') {
   const { env, bytes, payload } = readEnvelope();
   const pub = createPublicKey(loadPrivate());
@@ -191,6 +206,10 @@ if (cmd === 'keygen') {
   const tsHex = fs.readFileSync(TS_KEY, 'utf8').match(/"([0-9a-f]{64})"/)?.[1];
   if (tsHex !== rawPublicKey(pub).toString('hex')) die('announcePubkey.ts does not match the signing key');
   console.log(`OK: ${payload.items.length} item(s), signature valid.`);
+  setHint(`announcements.json verifies: ${payload.items.length} valid item(s) signed by the local key, which matches the app's public key; safe to publish.`);
 } else {
-  die('Commands: keygen | list | poll | notice | remove | verify');
+  die(
+    'Commands: keygen | list | poll | notice | remove | verify',
+    `${cmd ? `"${cmd}" is not an announce.mjs command` : 'announce.mjs needs a command'}; start with \`node scripts/announce.mjs list\`.`,
+  );
 }

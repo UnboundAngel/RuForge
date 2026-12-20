@@ -26,14 +26,13 @@ import {
   scheduledPrivatePathsOnDisk,
   snake,
 } from './scheduled-lib.mjs';
+import { exitWith, failWith, setHint, useHints } from './agent-hint.mjs';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const ID_RE = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)+$/;
+useHints();
 
-function die(msg) {
-  console.error(msg);
-  process.exit(1);
-}
+const die = failWith;
 
 function flag(args, name) {
   const i = args.indexOf(name);
@@ -46,7 +45,9 @@ function featureFile(id) {
 
 function requireFeature(id) {
   const f = readFeaturesFromDisk().find((x) => x.id === id);
-  if (!f) die(`no scheduled feature "${id}" (looked in ${TS_ROOT}/)`);
+  if (!f) {
+    die(`no scheduled feature "${id}" (looked in ${TS_ROOT}/)`, `There is no scheduled feature "${id}"; run \`node scripts/scheduled.mjs list\` for the real ids and rerun with one.`);
+  }
   return f;
 }
 
@@ -60,9 +61,15 @@ function writeIfMissing(path, text) {
 function add(args) {
   const id = args[0];
   const unlockAt = flag(args, '--unlock');
-  if (!id || !ID_RE.test(id)) die('id must be kebab-case with at least two words, e.g. some-feature');
-  if (!unlockAt || !DATE_RE.test(unlockAt)) die('--unlock YYYY-MM-DD is required');
-  if (existsSync(featureFile(id))) die(`${id} already exists`);
+  if (!id || !ID_RE.test(id)) {
+    die('id must be kebab-case with at least two words, e.g. some-feature', 'Nothing was created; rerun as `node scripts/scheduled.mjs add <two-word-id> --unlock YYYY-MM-DD`.');
+  }
+  if (!unlockAt || !DATE_RE.test(unlockAt)) {
+    die('--unlock YYYY-MM-DD is required', `Nothing was created; rerun with the release date, e.g. \`node scripts/scheduled.mjs add ${id} --unlock 2026-12-25\`.`);
+  }
+  if (existsSync(featureFile(id))) {
+    die(`${id} already exists`, `${id} is already scheduled, so nothing was created; edit ${TS_ROOT}/${id}/feature.json or pick a new id.`);
+  }
   const feature = {
     title: flag(args, '--title') ?? id,
     unlockAt,
@@ -108,11 +115,15 @@ pub async fn dispatch(_app: &AppHandle, method: &str, _args: Value) -> Result<Va
   console.log(`  ${TS_ROOT}/${id}/   (private until released)`);
   if (args.includes('--rust')) console.log(`  ${RS_ROOT}/${snake(id)}/`);
   console.log('next: add leakTerms to feature.json (names users would recognise), mount through a slot in src/lib/scheduled/registry.ts');
+  setHint(`Scheduled ${id} for ${unlockAt}; add its leakTerms to feature.json next, then build it behind <ScheduledSlot> (docs/agents/SCHEDULED.md).`);
 }
 
 function list() {
   const features = readFeaturesFromDisk();
-  if (!features.length) return console.log('no scheduled features');
+  if (!features.length) {
+    setHint('No scheduled features exist; add one with `node scripts/scheduled.mjs add <id> --unlock YYYY-MM-DD` when Angel dates a feature.');
+    return console.log('no scheduled features');
+  }
   const server = readUnlocks().features ?? {};
   const today = localToday();
   for (const f of features) {
@@ -120,6 +131,12 @@ function list() {
     const srv = server[f.id] ? `  server: ${server[f.id]}` : '';
     console.log(`${f.id.padEnd(28)} ${String(f.unlockAt).padEnd(11)} ${state}${srv}`);
   }
+  const due = features.filter((f) => !f.released && f.unlockAt && today >= f.unlockAt).map((f) => f.id);
+  setHint(
+    due.length
+      ? `Listed ${features.length} scheduled feature(s); ${due.join(', ')} passed the unlock date, so run \`node scripts/scheduled.mjs release <id>\` once it is live.`
+      : `Listed ${features.length} scheduled feature(s); none is past its unlock date, so nothing to release.`,
+  );
 }
 
 function check() {
@@ -142,15 +159,27 @@ function check() {
     for (const p of leaks) console.error(`  ${p}`);
     failed = true;
   }
-  if (failed) process.exit(1);
+  if (failed) {
+    exitWith(
+      1,
+      leaks.length
+        ? `${leaks.length} publishable file(s) above name an unreleased scheduled feature; move that text into the feature's private folder, then rerun \`node scripts/scheduled.mjs check\`.`
+        : 'A feature.json above has no valid unlockAt; set it to YYYY-MM-DD and rerun `node scripts/scheduled.mjs check`.',
+    );
+  }
   console.log(`scheduled: ${features.length} feature(s) ok`);
+  setHint(`All ${features.length} scheduled feature(s) are dated and nothing publishable names an unreleased one; publish-snapshot will not refuse over them.`);
 }
 
 function server(args) {
   const [id, value] = args;
-  if (!id || !value) die('usage: server <id> open|hold|YYYY-MM-DD|clear');
+  if (!id || !value) {
+    die('usage: server <id> open|hold|YYYY-MM-DD|clear', 'Nothing changed; rerun as `node scripts/scheduled.mjs server <id> open|hold|YYYY-MM-DD|clear`.');
+  }
   requireFeature(id);
-  if (!['open', 'hold', 'clear'].includes(value) && !DATE_RE.test(value)) die('value must be open, hold, clear or YYYY-MM-DD');
+  if (!['open', 'hold', 'clear'].includes(value) && !DATE_RE.test(value)) {
+    die('value must be open, hold, clear or YYYY-MM-DD', `Nothing changed; "${value}" is not open, hold, clear or a YYYY-MM-DD date.`);
+  }
   const data = readUnlocks();
   data.features ??= {};
   if (value === 'clear') delete data.features[id];
@@ -159,14 +188,18 @@ function server(args) {
   console.log(`${UNLOCKS_FILE}: ${id} -> ${value}`);
   console.log('This file is public once published, and it names the feature. Takes effect after:');
   console.log(`  commit and push, then RUFORGE_PUBLISH=1 node scripts/publish-snapshot.mjs --only ${UNLOCKS_FILE} "Unlocks: ${id} ${value}"`);
+  setHint(`Set ${id} to ${value} in ${UNLOCKS_FILE} locally; it takes effect only after commit and push plus the --only publish shown above, which needs Angel's go-ahead.`);
 }
 
 function release(args) {
   const id = args[0];
   const f = requireFeature(id);
-  if (f.released) die(`${id} is already released`);
+  if (f.released) die(`${id} is already released`, `${id} was released before, so nothing changed; there is nothing left to do for it here.`);
   if (localToday() < f.unlockAt && !args.includes('--early')) {
-    die(`${id} unlocks ${f.unlockAt}; releasing publishes its source. Pass --early to do it anyway.`);
+    die(
+      `${id} unlocks ${f.unlockAt}; releasing publishes its source. Pass --early to do it anyway.`,
+      `Nothing changed because ${id} is still locked until ${f.unlockAt}; add --early only if Angel asked to release it before then.`,
+    );
   }
   const file = featureFile(id);
   const json = JSON.parse(readFileSync(file, 'utf8'));
@@ -179,9 +212,15 @@ function release(args) {
   }
   console.log(`${id} released: its source publishes with the next snapshot and the gate is always open.`);
   console.log('Now: write its change file in docs/agents/release/changes/, flip any roadmap entry, then commit and push.');
+  setHint(`Marked ${id} released; write its change file and flip any roadmap entry next, then commit and push.`);
 }
 
 const [cmd, ...rest] = process.argv.slice(2);
 const commands = { add, list, check, server, release };
-if (!commands[cmd]) die('usage: scheduled.mjs add|list|check|server|release (see header)');
+if (!commands[cmd]) {
+  die(
+    'usage: scheduled.mjs add|list|check|server|release (see header)',
+    `${cmd ? `"${cmd}" is not a scheduled.mjs command` : 'scheduled.mjs needs a command'}; try \`node scripts/scheduled.mjs list\` to see what is scheduled.`,
+  );
+}
 commands[cmd](rest);

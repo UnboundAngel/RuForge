@@ -4,7 +4,7 @@ import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { isRuforgeAppInForeground } from "./appWindowFocus";
 import { isMuted } from "./notifications/mute";
 import type { NotificationMuteKey } from "./notifications/types";
-import type { RuforgeNotification, RuforgeNotificationAction } from "./store/ruforgeStore";
+import type { RuforgeNotification, RuforgeNotificationAction } from "./store/ruforgeStoreTypes";
 
 export type BackgroundNotifyKind = "info" | "warning" | "error";
 
@@ -76,6 +76,8 @@ export type DeliverUserNotificationOptions = {
   inAppType?: RuforgeNotification["type"];
   /** Button on the in-app toast only; the background overlay has no actions. */
   action?: RuforgeNotificationAction;
+  /** The island already shows this from its own state (finished downloads), so skip its notice pill. */
+  inAppOnly?: boolean;
 };
 
 /**
@@ -105,6 +107,7 @@ export async function deliverUserNotification(
     inAppNotify(inAppBody, inAppType, options.action);
     return;
   }
+  if (options.inAppOnly) return;
 
   try {
     await pushDesktopIslandNotice({ message: options.body, kind });

@@ -4,6 +4,14 @@ export type DevCaptureEntry = {
   modifiedMs: number;
 };
 
+export type DevCaptureScreenshotResult = DevCaptureEntry & {
+  width: number;
+  height: number;
+};
+
+/** Agent clips (scripts/dev/record.mjs --agent) share the folder with shots; they play instead of annotating. */
+export const isDevCaptureClip = (path: string) => /\.mp4$/i.test(path);
+
 export type DevCaptureSegment = {
   x1: number;
   y1: number;

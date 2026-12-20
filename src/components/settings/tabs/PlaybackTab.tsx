@@ -1,4 +1,5 @@
 import { GAMES_ENABLED, GamesSettingsSection } from "@games";
+import { useWaylandSession, withWaylandNote } from "@/hooks/useWaylandSession";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { MINI_GHOST_OPACITY_MIN, clampMiniGhostOpacity } from "@/store/types";
 import { Slider } from "../../ui/Slider";
@@ -37,6 +38,7 @@ function GhostOpacityControl() {
 }
 
 export function PlaybackTab() {
+  const wayland = useWaylandSession();
   return (
     <SettingsTabGroup tab="playback">
       <SettingsSection title="Playback">
@@ -61,7 +63,10 @@ export function PlaybackTab() {
         <SettingItem title="Default ghost opacity" description={GHOST_DESCRIPTION} control={<GhostOpacityControl />} />
         <SettingItem
           title="Ghost mode shortcut"
-          description="Turns ghost mode on or off from any app. Its playback keys work everywhere while it's on."
+          description={withWaylandNote(
+            "Turns ghost mode on or off from any app. Its playback keys work everywhere while it's on.",
+            wayland,
+          )}
           control={<HotkeyBindingControl id="player.ghostMode" />}
         />
       </SettingsSection>

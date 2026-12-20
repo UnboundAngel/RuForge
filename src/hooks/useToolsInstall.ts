@@ -1,7 +1,10 @@
 import { useEffect } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { askConfirm } from "@/components/ConfirmDialog";
+import { showTip, useTips } from "@/components/tips/tipStore";
+import { isWelcomeOpen } from "@/components/welcome/welcomeStore";
+import { welcomeRanThisSession } from "@/lib/starterProgress";
+import { getOnboardingIslandOccupied } from "@/lib/onboardingRadialBridge";
 import {
   applyDenoProgress,
   applyToolsProgress,
@@ -12,10 +15,59 @@ import {
 } from "@/lib/toolsInstallFlow";
 import { toolsMissing, type ToolsInstallProgress } from "@/store/toolsInstallStore";
 
-// "Later" holds until the next launch, so the flag lives for the page session only.
 let promptedThisSession = false;
 
 const PROMPT_DELAY_MS = 1500;
+const DEFERRED_KEY = "ruforge-tools-offer-deferred";
+
+/** True once the user answered "Later"; the Download tab offer takes over from the launch popup. */
+function toolsOfferDeferred(): boolean {
+  try {
+    return localStorage.getItem(DEFERRED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function deferToolsOffer(): void {
+  try {
+    localStorage.setItem(DEFERRED_KEY, "1");
+  } catch {
+    /* ignore quota / private mode */
+  }
+}
+
+/** The popup stays out of a first-run welcome, a deferred offer, and anything already asking for attention. */
+function popupAllowed(): boolean {
+  return (
+    !toolsOfferDeferred() &&
+    !isWelcomeOpen() &&
+    !welcomeRanThisSession() &&
+    !getOnboardingIslandOccupied() &&
+    useTips.getState().queue.length === 0
+  );
+}
+
+function showToolsOfferTip(mb: number): void {
+  let accepted = false;
+  showTip({
+    id: "tools-offer",
+    message: `Downloads need ffmpeg and yt-dlp first. One time, about ${mb} MB.`,
+    emphasis: `about ${mb} MB`,
+    action: {
+      label: "Download",
+      run: () => {
+        accepted = true;
+        void installTools();
+      },
+    },
+    dismissLabel: "Later",
+    anchor: "downloads",
+    onClose: () => {
+      if (!accepted) deferToolsOffer();
+    },
+  });
+}
 
 /** Mount once at the app root. Tracks the tools install and offers it at launch when tools are missing. */
 export function useToolsInstall(): void {
@@ -45,19 +97,11 @@ export function useToolsInstall(): void {
       if (disposed || !status || !toolsMissing(status) || status.installing) return;
       if (promptedThisSession) return;
       promptedThisSession = true;
-      // The confirm host mounts with the app; asking too early would resolve as declined.
+      if (!popupAllowed()) return;
+      // Lets the launch settle first, so the welcome or an onboarding tip that opens late still wins.
       promptTimer = window.setTimeout(() => {
-        if (isToolsInstalling()) return;
-        const mb = Math.max(1, Math.round(status.downloadBytes / (1024 * 1024)));
-        void askConfirm({
-          title: "Download tools",
-          message: `RuForge needs ffmpeg and yt-dlp to download videos. This is a one-time download of about ${mb} MB.`,
-          confirmLabel: "Download",
-          cancelLabel: "Later",
-          tone: "accent",
-        }).then((approved) => {
-          if (approved) void installTools();
-        });
+        if (isToolsInstalling() || !popupAllowed()) return;
+        showToolsOfferTip(Math.max(1, Math.round(status.downloadBytes / (1024 * 1024))));
       }, PROMPT_DELAY_MS);
     })();
 

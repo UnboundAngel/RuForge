@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import { isYoutubeChannelId } from "@/lib/musicExploreTracks";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { errorText } from "@/watchlist/channelManage";
 import { followChannel, unfollowChannel } from "@/watchlist/watchlistActions";
@@ -35,5 +36,7 @@ export function useChannelFollow(channelId: string | null | undefined, channel: 
     }
   }, [channelId, channel]);
 
-  return { following, pending, available: !!channelId && !!channel?.trim(), toggle };
+  // Uploaders from X and other sites carry their own ids; following only works for YouTube channels.
+  const available = !!channelId && isYoutubeChannelId(channelId) && !!channel?.trim();
+  return { following, pending, available, toggle };
 }

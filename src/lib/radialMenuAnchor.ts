@@ -4,6 +4,18 @@ export const RADIAL_MENU_SIZE_DEFAULT = 252;
 /** Room around the disc for its float shadow; the overlay webview clips anything past this. */
 export const RADIAL_MENU_FRAME_PADDING = 64;
 export const RADIAL_MENU_SAFE_MARGIN = 12;
+/** First slice points straight up; the rest follow clockwise. */
+export const RADIAL_MENU_START_ANGLE = -90;
+export const RADIAL_MENU_HUB_R = 36;
+
+/** Index of the slice hit area under an offset from the menu center, or null on the hub or outside. */
+export function sliceIndexAt(dx: number, dy: number, count: number, outer: number): number | null {
+  const dist = Math.hypot(dx, dy);
+  if (count === 0 || dist < RADIAL_MENU_HUB_R || dist > outer) return null;
+  const deg = (Math.atan2(dy, dx) * 180) / Math.PI;
+  const step = Math.round((deg - RADIAL_MENU_START_ANGLE) / (360 / count));
+  return ((step % count) + count) % count;
+}
 
 export function radialMenuHalfExtent(
   size = RADIAL_MENU_SIZE_DEFAULT,

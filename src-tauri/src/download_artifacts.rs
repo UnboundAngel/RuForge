@@ -196,7 +196,15 @@ fn push_unique(list: &mut Vec<PathBuf>, p: PathBuf) {
 }
 
 fn path_key(p: &Path) -> String {
-    p.to_string_lossy().replace('/', "\\").to_lowercase()
+    // Windows paths are case-insensitive and mix slashes; Linux/macOS paths are exact.
+    #[cfg(windows)]
+    {
+        p.to_string_lossy().replace('/', "\\").to_lowercase()
+    }
+    #[cfg(not(windows))]
+    {
+        p.to_string_lossy().into_owned()
+    }
 }
 
 fn contains_path(list: &[PathBuf], p: &Path) -> bool {

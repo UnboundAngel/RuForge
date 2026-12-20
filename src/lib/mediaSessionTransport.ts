@@ -8,7 +8,7 @@ import {
   subscribeMainPlaybackBridge,
 } from "@/lib/mainPlaybackBridge";
 import { createNativeMediaSync, nowPlayingMeta } from "@/lib/nativeMediaControls";
-import { isWindowsTauri } from "@/platformPaths";
+import { hasNativeMediaSession } from "@/platformPaths";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 
 function canUseMediaSession(): boolean {
@@ -127,7 +127,7 @@ function syncMediaSessionPosition(): void {
  * nexttrack / previoustrack need Media Session handlers on the main webview.
  */
 export function setupMediaSessionTransport(): () => void {
-  if (isWindowsTauri()) return setupNativeMediaTransport();
+  if (hasNativeMediaSession()) return setupNativeMediaTransport();
   if (!canUseMediaSession()) {
     return () => undefined;
   }

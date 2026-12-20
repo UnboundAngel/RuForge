@@ -1,5 +1,5 @@
 import type { MediaFile } from "@/types";
-import { collectLikedCoverPaths } from "@/components/music/LikedSongsCover";
+import { collectLikedCoverPaths } from "@/components/music/likedCoverPaths";
 import { primaryArtist } from "@/components/music/musicArtist";
 import {
   groupAudioByPlaylistFolder,

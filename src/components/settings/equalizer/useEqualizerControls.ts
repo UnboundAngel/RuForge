@@ -10,12 +10,14 @@ import {
   type EqPresetKey,
   type EqualizerSettings,
 } from "@/playback/equalizer/eqPresets";
+import type { EqProfileId } from "@/playback/equalizer/eqProfiles";
 
-/** Everything the Settings row and the player bar popover need to drive the equalizer the same way. */
-export function useEqualizerControls() {
-  const eq = useRuforgeStore((s) => s.settings.equalizer);
+/** Everything Settings and the players need to drive one mode's equalizer the same way. */
+export function useEqualizerControls(profile: EqProfileId) {
+  const eq = useRuforgeStore((s) => s.settings.equalizerProfiles[profile]);
   const updateSetting = useRuforgeStore((s) => s.updateSetting);
-  const save = (next: EqualizerSettings) => updateSetting("equalizer", next);
+  const save = (next: EqualizerSettings) =>
+    updateSetting("equalizerProfiles", { ...useRuforgeStore.getState().settings.equalizerProfiles, [profile]: next });
   const set = (next: Partial<EqualizerSettings>) => save({ ...eq, ...next });
 
   // Memoized so the curve editor only glides when the settings actually change.
@@ -37,7 +39,7 @@ export function useEqualizerControls() {
     pick: (key: EqPresetKey) => set({ preset: key, enabled: true }),
     setLevel: (level: number) => set({ level, enabled: true }),
     reset: () => save(eqResetTarget(eq)),
-    draft: (custom: number[]) => draftEqualizer(eqCustomFrom(eq, custom)),
+    draft: (custom: number[]) => draftEqualizer(profile, eqCustomFrom(eq, custom)),
     commit: (custom: number[]) => save(eqCustomFrom(eq, custom)),
   };
 }

@@ -1,8 +1,11 @@
 import { useMemo, useState } from "react";
 import { Check, Plus, Search } from "lucide-react";
 import { HoverMarqueeText } from "@/components/music/HoverMarqueeText";
-import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES, MusicMenuRow, MusicMenuSection } from "@/components/music/musicMenuUi";
-import type { LibraryTag } from "@/lib/libraryTags";
+import { MusicMenuRow, MusicMenuSection } from "@/components/music/musicMenuUi";
+import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
+import type { LibraryTag, TagLook } from "@/lib/libraryTags";
+import { NewTagForm } from "./style/NewTagForm";
+import { guessTagIcon } from "./style/tagIcons";
 import { cn } from "@/lib/utils";
 import { TagGlyph } from "./TagChips";
 import { useAllTags } from "./useVideoTags";
@@ -22,12 +25,12 @@ export function TagPicker({
 }: {
   checked: ReadonlySet<string>;
   onPick: (tag: LibraryTag) => void;
-  onCreate: (name: string) => void;
+  onCreate: (name: string, look: TagLook) => void;
   autoFocus?: boolean;
 }) {
   const tags = useAllTags();
   const [query, setQuery] = useState("");
-  const [naming, setNaming] = useState<string | null>(null);
+  const [naming, setNaming] = useState(false);
 
   const q = query.trim().toLowerCase();
   const visible = useMemo(
@@ -38,10 +41,10 @@ export function TagPicker({
   const plain = visible.filter((t) => t.kind === "plain");
   const exact = q ? tags.some((t) => t.name.trim().toLowerCase() === q) : true;
 
-  const create = (name: string) => {
+  const create = (name: string, look: TagLook) => {
     if (!name.trim()) return;
-    onCreate(name);
-    setNaming(null);
+    onCreate(name, look);
+    setNaming(false);
     setQuery("");
   };
 
@@ -54,7 +57,8 @@ export function TagPicker({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && q && !exact) create(query);
+            if (e.key === "Enter" && q && !exact)
+              create(query, { icon: guessTagIcon(query) });
           }}
           placeholder="Find a tag"
           className="min-w-0 flex-1 border-0 bg-transparent text-white outline-none placeholder:text-white/35"
@@ -62,51 +66,41 @@ export function TagPicker({
         />
       </label>
 
-      {games.length ? (
-        <MusicMenuSection label="Game" tone={tone}>
-          {games.map((tag) => (
-            <TagPickRow key={tag.id} tag={tag} checked={checked.has(tag.id)} onPick={onPick} />
-          ))}
-        </MusicMenuSection>
-      ) : null}
+      {naming ? (
+        <NewTagForm onCreate={create} onCancel={() => setNaming(false)} />
+      ) : (
+        <MusicMenuRow
+          tone={tone}
+          label={q && !exact ? `New tag “${query.trim()}”` : "New tag…"}
+          icon={<Plus size={MUSIC_MENU_ICON_SIZE} strokeWidth={2.25} />}
+          onClick={() =>
+            q && !exact
+              ? create(query, { icon: guessTagIcon(query) })
+              : setNaming(true)
+          }
+        />
+      )}
 
-      <MusicMenuSection label="Tags" tone={tone}>
-        {naming != null ? (
-          <form
-            className="flex h-8 items-center gap-2 rounded-lg bg-white/[0.06] px-1.5"
-            onSubmit={(e) => {
-              e.preventDefault();
-              create(naming);
-            }}
-          >
-            <Plus size={MUSIC_MENU_ICON_SIZE} strokeWidth={2.25} className="shrink-0" style={{ color: ACCENT }} aria-hidden />
-            <input
-              autoFocus
-              value={naming}
-              onChange={(e) => setNaming(e.target.value)}
-              onBlur={() => {
-                if (!naming.trim()) setNaming(null);
-              }}
-              placeholder="Tag name"
-              aria-label="New tag name"
-              className="min-w-0 flex-1 border-0 bg-transparent text-[12px] text-white outline-none placeholder:text-white/35"
-            />
-          </form>
-        ) : (
-          <MusicMenuRow
-            tone={tone}
-            label={q && !exact ? `New tag “${query.trim()}”` : "New tag…"}
-            icon={<Plus size={MUSIC_MENU_ICON_SIZE} strokeWidth={2.25} />}
-            onClick={() => (q && !exact ? create(query) : setNaming(""))}
-          />
-        )}
-        {plain.map((tag) => (
-          <TagPickRow key={tag.id} tag={tag} checked={checked.has(tag.id)} onPick={onPick} />
-        ))}
+      {/* About eight rows, so a big tag list scrolls here instead of growing to the window's height. */}
+      <div className="rf-scrollbar -mr-1 max-h-[16.5rem] overflow-y-auto overscroll-contain pr-1">
+        {games.length ? (
+          <MusicMenuSection label="Game" tone={tone}>
+            {games.map((tag) => (
+              <TagPickRow key={tag.id} tag={tag} checked={checked.has(tag.id)} onPick={onPick} />
+            ))}
+          </MusicMenuSection>
+        ) : null}
+        {plain.length ? (
+          <MusicMenuSection label="Tags" tone={tone}>
+            {plain.map((tag) => (
+              <TagPickRow key={tag.id} tag={tag} checked={checked.has(tag.id)} onPick={onPick} />
+            ))}
+          </MusicMenuSection>
+        ) : null}
         {q && visible.length === 0 ? (
           <p className="px-1.5 py-2 text-[11px] text-white/40">No tag matches</p>
         ) : null}
-      </MusicMenuSection>
+      </div>
     </>
   );
 }
@@ -140,7 +134,9 @@ function TagPickRow({
         style={checked ? { background: ACCENT } : undefined}
         aria-hidden
       >
-        {checked ? <Check size={10} strokeWidth={3} className="text-stone-900" /> : null}
+        {checked ? (
+          <Check size={10} strokeWidth={3} className="text-stone-900" />
+        ) : null}
       </span>
     </button>
   );

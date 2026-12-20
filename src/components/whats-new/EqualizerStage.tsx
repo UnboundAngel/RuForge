@@ -1,4 +1,5 @@
 import { bandCenterFrac, eqCurvePath, formatEqGain, gainToFrac } from "../settings/equalizer/eqCurveGeometry";
+import { FakeCursor } from "../ui/FakeCursor";
 import { PeekReactions } from "./PeekReactions";
 import "./equalizerStage.css";
 
@@ -73,9 +74,7 @@ export function EqualizerStage() {
         >
           4 kHz {formatEqGain(SHOWN[ACTIVE]!)}
         </span>
-        <svg viewBox="0 0 24 24" className="rf-wn-eq-cursor absolute h-4 w-4" style={{ left: ACTIVE_DOT.x + 3, top: ACTIVE_DOT.y + 3 }}>
-          <path d="M4 2.5 19.5 10l-6.6 2 -2.4 6.9Z" fill="#fff" stroke="#0f0f0f" strokeWidth={1.4} strokeLinejoin="round" />
-        </svg>
+        <FakeCursor height={18} className="absolute" style={{ left: ACTIVE_DOT.x + 3, top: ACTIVE_DOT.y + 3 }} />
       </div>
       <div className="relative mt-auto flex">
         <PeekReactions peek="equalizer" inline />

@@ -3,10 +3,7 @@ use tauri::{State, Webview};
 use crate::discord_rpc::{DiscordActivityPayload, DiscordRpcConnection, DiscordRpcState};
 
 fn require_main(webview: &Webview) -> Result<(), String> {
-    match webview.label() {
-        "main" => Ok(()),
-        other => Err(format!("discord presence refused webview label: {other}")),
-    }
+    crate::webview_trust::require_main(webview.label(), "discord presence")
 }
 
 #[tauri::command]

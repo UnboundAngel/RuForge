@@ -19,6 +19,11 @@ type AudioContextWithSink = AudioContext & {
   setSinkId?: (sinkId: string) => Promise<void>;
 };
 
+/** WebKitGTK has no `setSinkId`, so choosing an output there would silently do nothing. */
+export function audioOutputSelectionSupported(): boolean {
+  return typeof HTMLMediaElement !== "undefined" && typeof HTMLMediaElement.prototype.setSinkId === "function";
+}
+
 const listeners = new Set<() => void>();
 const deviceListListeners = new Set<() => void>();
 let bindingReady = false;
@@ -86,7 +91,9 @@ export async function listAudioOutputDevices(options?: {
   /** Attempt mic permission once so Chromium exposes labeled outputs. Default true. */
   unlock?: boolean;
 }): Promise<AudioOutputDevice[]> {
-  if (!navigator.mediaDevices?.enumerateDevices) return [];
+  // On WebKitGTK enumerateDevices also lists cameras through the xdg Camera portal, which pops
+  // "Allow app to use the camera?" for a list nothing can use without setSinkId.
+  if (!audioOutputSelectionSupported() || !navigator.mediaDevices?.enumerateDevices) return [];
   try {
     let devices = await navigator.mediaDevices.enumerateDevices();
     let mapped = mapOutputs(devices);
@@ -107,7 +114,7 @@ export async function listAudioOutputDevices(options?: {
 }
 
 export function subscribeAudioOutputDeviceChange(onChange: () => void): () => void {
-  if (!navigator.mediaDevices?.addEventListener) return () => {};
+  if (!audioOutputSelectionSupported() || !navigator.mediaDevices?.addEventListener) return () => {};
   const handler = () => {
     void listAudioOutputDevices({ unlock: false }).then(() => onChange());
   };

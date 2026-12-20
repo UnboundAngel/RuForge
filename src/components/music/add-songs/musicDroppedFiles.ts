@@ -1,5 +1,6 @@
 import type { MediaFile } from "@/types";
 import { mediaPathKey } from "@/lib/mediaPathMatch";
+import { pathBaseName } from "@/lib/pathKey";
 
 const PROBE_PATH = "\u0000rf-file-drop-probe";
 
@@ -9,7 +10,7 @@ const pending = new Map<string, MediaFile>();
 /** A bare MediaFile for a path the library has not indexed; `cover` makes it render as art. */
 export function stubMediaFile(path: string, cover: string | null = null): MediaFile {
   return {
-    name: path.split(/[\\/]/).pop() ?? path, path, size: 0, created: 0, duration: 0,
+    name: pathBaseName(path), path, size: 0, created: 0, duration: 0,
     thumbnailPath: cover, embeddedCoverPath: cover, ruforgePosterPath: null, subtitlePath: null, chapters: null,
     downloadMetadataHint: null, sourceUrl: null, sourceId: null,
   };

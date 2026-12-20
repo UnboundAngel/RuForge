@@ -1,6 +1,6 @@
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { useRef, useState, type SVGProps } from "react";
-import { ArrowDown, Loader2, Pause, Play } from "lucide-react";
+import { ArrowDown, Check, Loader2, Pause, Play } from "lucide-react";
 import { MarqueeText } from "@/components/downloader/DownloadJobQueuePanel";
 import {
   easeInOutCubic,
@@ -8,6 +8,7 @@ import {
   useProgressStreak,
   type StreakTiming,
 } from "@/hooks/useProgressStreak";
+import { ISLAND_SWAP_CONTENT, islandDownloadTitle } from "./islandLayout";
 
 export type IslandDownloadJob = {
   key: string;
@@ -15,7 +16,7 @@ export type IslandDownloadJob = {
   thumbnail: string | null;
   /** 0-100 once bytes flow; null while connecting, queued, or paused. */
   pct: number | null;
-  status: "downloading" | "queued" | "paused";
+  status: "downloading" | "queued" | "paused" | "done";
 };
 
 export type IslandDownload = {
@@ -31,51 +32,24 @@ export type IslandDownload = {
   remaining: number;
   /** Active job first, for the expanded list. */
   jobs: IslandDownloadJob[];
+  /** Set while the lead just finished: downloads finished in this run, the lead included. */
+  doneCount?: number;
 };
 
-/**
- * Music and download pills trade places by squeezing the shell to the idle pill and springing back
- * out: the old content shrinks with it, the new content grows once the squeeze lets go.
- */
-export const ISLAND_SWAP_SQUEEZE_MS = 150;
-const SWAP_SCALE = 0.55;
-const SWAP_DELAY = ISLAND_SWAP_SQUEEZE_MS / 1000;
-export const ISLAND_SWAP_CONTENT = {
-  initial: { opacity: 0, scale: SWAP_SCALE },
-  animate: {
-    opacity: 1,
-    scale: 1,
-    transition: {
-      scale: { type: "spring" as const, stiffness: 350, damping: 27, mass: 0.8, delay: SWAP_DELAY },
-      opacity: { duration: 0.08, delay: SWAP_DELAY },
-    },
-  },
-  exit: {
-    opacity: 0,
-    scale: SWAP_SCALE,
-    transition: { duration: SWAP_DELAY, ease: [0.4, 0, 1, 1] as const },
-  },
-};
-
-export const DOWNLOAD_ISLAND_WIDTH = 220;
-const DOWNLOAD_ISLAND_MIN_WIDTH = 140;
-/** pl-1.5 + thumb + gap, then gap + pr-3.5 around the status slot. */
-const DOWNLOAD_ISLAND_CHROME_W = 6 + 24 + 10 + 10 + 14;
-
-let measureCtx: CanvasRenderingContext2D | null = null;
-function titleTextWidth(text: string): number {
-  measureCtx ??= document.createElement("canvas").getContext("2d");
-  if (!measureCtx) return text.length * 6.6;
-  measureCtx.font = `500 12px ${getComputedStyle(document.body).fontFamily || "Inter, sans-serif"}`;
-  return measureCtx.measureText(text).width;
-}
-
-/** Hugs the title, capped at the music pill's resting width; past that the title marquees. */
-export function downloadIslandWidth(download: IslandDownload): number {
-  const status = download.waiting ? 24 : download.pct != null ? 30 : 12;
-  const extra = download.remaining > 0 ? 6 + 7 * (String(download.remaining).length + 1) : 0;
-  const natural = DOWNLOAD_ISLAND_CHROME_W + Math.ceil(titleTextWidth(download.title)) + status + extra;
-  return Math.min(DOWNLOAD_ISLAND_WIDTH, Math.max(DOWNLOAD_ISLAND_MIN_WIDTH, natural));
+/** Keyed by job, so each song in a fast run lands its own check instead of the pill popping. */
+function DoneCheck() {
+  const reduceMotion = useReducedMotion();
+  return (
+    <motion.span
+      initial={reduceMotion ? false : { opacity: 0, scale: 0.4 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ type: "spring", stiffness: 520, damping: 22, mass: 0.6 }}
+      className="flex text-[color:var(--accent)]"
+      aria-label="Finished"
+    >
+      <Check size={13} strokeWidth={3} />
+    </motion.span>
+  );
 }
 
 export function IslandDownloadContent({
@@ -102,7 +76,7 @@ export function IslandDownloadContent({
         )}
       </span>
       <MarqueeText
-        text={startHint ? "Start download" : download.title}
+        text={startHint ? "Start download" : islandDownloadTitle(download)}
         layoutKey={startHint ? "start-hint" : download.key}
         fadeLeadingEdge
         marqueeClassName="animate-marquee-slow"
@@ -127,6 +101,8 @@ export function IslandDownloadContent({
             <Pause size={12} strokeWidth={2.75} fill="currentColor" className="group-hover:hidden" />
             <Play size={12} strokeWidth={2.75} fill="currentColor" className="hidden translate-x-px group-hover:block" />
           </button>
+        ) : download.doneCount ? (
+          <DoneCheck key={download.key} />
         ) : download.pct != null ? (
           `${Math.round(download.pct)}%`
         ) : (
@@ -206,8 +182,9 @@ function RingPulse({
 }
 
 /**
- * Download progress traced around the pill edge. Geometry is CSS so it follows the shell's
- * spring width without re-measuring.
+ * Download progress traced around the pill edge. Percent geometry follows the shell's spring
+ * width without re-measuring. The svg sits 1px in so the rect can be 100%: WebKitGTK rejects
+ * calc() as rect width and drew no ring at all.
  */
 export function IslandProgressRing({
   pct,
@@ -222,17 +199,19 @@ export function IslandProgressRing({
   pulse?: boolean;
 }) {
   const rect = {
-    x: 1,
-    y: 1,
+    width: "100%",
+    height: "100%",
     rx: Math.max(0, radius - 1),
     ry: Math.max(0, radius - 1),
     fill: "none",
     strokeWidth: 2,
     pathLength: 1,
-    style: { width: "calc(100% - 2px)", height: "calc(100% - 2px)" },
   };
   return (
-    <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
+    <svg
+      className="pointer-events-none absolute inset-px h-[calc(100%-2px)] w-[calc(100%-2px)] overflow-visible"
+      aria-hidden
+    >
       <rect {...rect} stroke="rgb(255 255 255 / 0.1)" />
       {pct != null ? (
         <rect
@@ -241,7 +220,7 @@ export function IslandProgressRing({
           strokeLinecap="round"
           strokeDasharray="1"
           strokeDashoffset={1 - Math.min(100, Math.max(0, pct)) / 100}
-          style={{ ...rect.style, transition: "stroke-dashoffset 300ms linear" }}
+          style={{ transition: "stroke-dashoffset 300ms linear" }}
         />
       ) : null}
       {pct != null && pulse && pct >= 4 ? <RingPulse rect={rect} pct={pct} color={color} /> : null}

@@ -3,6 +3,8 @@
  * silence, so only sources known to be readable are ever styled.
  */
 
+import { localPathFromMediaUrl } from "@/lib/mediaSrc";
+
 /** Pure core, so the rule is testable without a DOM. */
 export function isStyleSafeSource(src: string, crossOrigin: string | null, pageOrigin: string): boolean {
   if (!src) return false;
@@ -14,8 +16,8 @@ export function isStyleSafeSource(src: string, crossOrigin: string | null, pageO
   }
   if (url.protocol === "blob:" || url.protocol === "data:") return true;
   if (url.origin === pageOrigin) return true;
-  // Local files come from asset.localhost, which serves CORS headers; the element must ask for them.
-  return url.hostname === "asset.localhost" && crossOrigin !== null;
+  // Local files come from asset.localhost (the loopback server on Linux), which serve CORS headers; the element must ask for them.
+  return localPathFromMediaUrl(url) !== null && crossOrigin !== null;
 }
 
 export function elementSource(el: HTMLMediaElement): string {

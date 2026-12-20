@@ -1,4 +1,5 @@
 import { getCurrentWindow, LogicalSize } from "@tauri-apps/api/window";
+import { isLinuxPlatform } from "./platformPaths";
 
 type ScreenshotFrameApi = {
   /** Resize main window for a 16:9 capture (default 1200×675). */
@@ -30,7 +31,7 @@ export function installDevScreenshotFrame(): void {
       await win.setResizable(!lockResize);
       console.log(
         `RuForge window: ${width}×${height}${lockResize ? " (resize locked)" : ""}. ` +
-          "Capture with Win+Shift+S or Snipping Tool. Run ruforgeScreenshot.unlock() when done.",
+          `${isLinuxPlatform() ? "Capture with your screenshot tool." : "Capture with Win+Shift+S or Snipping Tool."} Run ruforgeScreenshot.unlock() when done.`,
       );
     },
     async frameHd() {

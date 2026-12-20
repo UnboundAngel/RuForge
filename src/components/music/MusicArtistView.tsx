@@ -1,33 +1,27 @@
 import { useMemo, useState, useEffect } from "react";
-import { localThumbSrc } from "@/lib/localImageSrc";
 import { MapPin } from "lucide-react";
 import { BackButton } from "../ui/BackButton";
 import { MusicMissingCover } from "./MusicMissingCover";
 import { motion } from "framer-motion";
-import { useImageFallback } from "@/components/ui/FallbackImg";
+import { useImageFallback } from "@/components/ui/useImageFallback";
 import { useRuforgeStore } from "@/store/ruforgeStore";
-import { useOptionalMainAudioPlayback } from "@/playback/mainAudioPlaybackContext";
-import { isAudioOnlyPath, bestCoverPath } from "@/mediaKind";
+import { isAudioOnlyPath } from "@/mediaKind";
 import { coverPathChain } from "@/albumCoverPath";
 import { flattenGalleryScanToMediaFiles } from "@/galleryScan";
 import { formatDuration } from "@/components/downloader/downloaderFormat";
 import type { MediaFile } from "@/types";
 import { fileMatchesArtistKey, primaryArtist, rawArtistFromFile } from "./musicArtist";
-import { buildMultiTrackAlbumGroups, resolveDisplayAlbum } from "./musicShelfDedup";
+import { buildMultiTrackAlbumGroups } from "./musicShelfDedup";
 import { MusicRowContextMenu, type MusicRowContextMenuState } from "./MusicRowContextMenu";
 import { musicQueueSource, type MusicQueueSource } from "./musicQueueSource";
 import { useQueueSourcePlayback } from "./useActiveQueueSource";
 import { MusicSourcePlayControls } from "./MusicSourcePlayControls";
-import { MusicLikeButton } from "./MusicLikeButton";
-import { MusicTrackIndexPlay } from "./MusicTrackIndexPlay";
+import { AlbumCard } from "./artist/ArtistAlbumCard";
+import { SongRow } from "./artist/ArtistSongRow";
 import { ensureArtistMetaSidecar, readArtistMetaSidecar, type ArtistInfo } from "@/lib/musicMeta";
-import {
-  buildCoverAmbienceTheme,
-  extractCoverBackdropFromPath,
-  type CoverAmbienceTheme,
-} from "@/prominentColor";
+import { buildCoverAmbienceTheme, type CoverAmbienceTheme } from "@/coverAmbienceTheme";
+import { extractCoverBackdropFromPath } from "@/prominentColor";
 import { musicCollectionDragProps } from "./add-songs/musicCollectionDrag";
-import { musicTrackDragProps } from "./musicDragImage";
 
 const artistInfoInFlight = new Map<string, Promise<ArtistInfo | null>>();
 
@@ -38,88 +32,6 @@ function normalizeArtistInfoKey(value: string | null | undefined): string {
 function artistInfoKeysFor(artistKey: string, displayName: string): string[] {
   const keys = [normalizeArtistInfoKey(artistKey), normalizeArtistInfoKey(displayName)].filter(Boolean);
   return [...new Set(keys)];
-}
-
-// ---- Vinyl album card -------------------------------------------------------
-
-type AlbumCardProps = {
-  album: string;
-  covers: string[];
-  tracks: MediaFile[];
-  year?: number | null;
-  onClick: () => void;
-  onContextMenu?: (e: React.MouseEvent) => void;
-};
-
-function AlbumCard({ album, covers, tracks, year, onClick, onContextMenu }: AlbumCardProps) {
-  const { src: coverSrc, onError: handleCoverError } = useImageFallback(covers, { local: true });
-  const metaLabel = `${tracks.length} ${tracks.length === 1 ? "song" : "songs"}`;
-
-  return (
-    <button
-      type="button"
-      onClick={onClick} {...musicCollectionDragProps({ kind: "album", title: album, tracks, covers })}
-      onContextMenu={(e) => { e.preventDefault(); onContextMenu?.(e); }}
-      className="group/album flex min-w-0 flex-col rounded-2xl p-2 text-left transition-colors"
-      style={{ background: "var(--music-surface)" }}
-    >
-      <div className="relative aspect-square w-full overflow-hidden rounded-2xl">
-        {coverSrc ? (
-          <img
-            src={coverSrc}
-            alt=""
-            onError={handleCoverError}
-            className="h-full w-full transition-transform duration-200 group-hover/album:scale-[1.04]"
-            style={{ objectFit: "cover" }}
-          />
-        ) : (
-          <MusicMissingCover className="h-full w-full" />
-        )}
-        <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-20"
-          style={{
-            background: "linear-gradient(to top, rgba(8,6,6,0.88) 0%, rgba(8,6,6,0.42) 55%, rgba(8,6,6,0) 100%)",
-          }}
-        />
-        {year ? (
-          <span
-            className="absolute left-2 top-2 rounded-full px-2 py-1 text-[11px] font-semibold"
-            style={{ background: "rgba(8,6,6,0.72)", color: "var(--music-text-primary)" }}
-          >
-            {year}
-          </span>
-        ) : null}
-        <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between">
-          <span
-            className="rounded-full px-2 py-1 text-[11px] font-medium"
-            style={{ background: "rgba(8,6,6,0.76)", color: "var(--music-text-muted)" }}
-          >
-            {metaLabel}
-          </span>
-          <span
-            className="h-2.5 w-2.5 rounded-full"
-            style={{ background: "var(--music-accent)" }}
-            aria-hidden
-          />
-        </div>
-      </div>
-
-      <div className="px-1.5 pb-1 pt-2">
-        <div
-          className="truncate text-sm font-semibold leading-snug"
-          style={{ color: "var(--music-text-primary)" }}
-        >
-          {album}
-        </div>
-        <div
-          className="mt-0.5 text-[11px] uppercase tracking-widest"
-          style={{ color: "var(--music-text-muted)" }}
-        >
-          Album
-        </div>
-      </div>
-    </button>
-  );
 }
 
 function readArtistInfoInFlight(artistKey: string, displayName: string): Promise<ArtistInfo | null> | undefined {
@@ -160,106 +72,6 @@ async function loadArtistInfoFromSidecar(displayName: string): Promise<ArtistInf
   if (cached) return cached;
   await ensureArtistMetaSidecar(displayName, false);
   return readArtistMetaSidecar(displayName);
-}
-
-// ---- Song row --------------------------------------------------------------
-
-type SongRowProps = {
-  file: MediaFile;
-  index: number;
-  isPlaying: boolean;
-  onClick: () => void;
-  onContextMenu?: (e: React.MouseEvent) => void;
-  menuOpen?: boolean;
-  motionDelay: number;
-  rowHoverBg: string;
-};
-
-function SongRow({ file, index, isPlaying, onClick, onContextMenu, menuOpen, motionDelay, rowHoverBg }: SongRowProps) {
-  const cover = bestCoverPath(file);
-  const coverSrc = cover ? localThumbSrc(cover) : null;
-  const displayTitle = file.canonicalTitle || file.name;
-  const displayAlbum = resolveDisplayAlbum(file);
-  const playback = useOptionalMainAudioPlayback();
-  const showPauseOnHover = isPlaying && playback != null && !playback.paused;
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1], delay: motionDelay }}
-      className="group/row flex items-center gap-3 px-4 py-2 rounded-lg cursor-pointer" {...musicTrackDragProps(file)}
-      onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = rowHoverBg; }}
-      onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = ""; }}
-      onClick={onClick}
-      onContextMenu={(e) => { e.preventDefault(); onContextMenu?.(e); }}
-    >
-      <MusicTrackIndexPlay
-        indexLabel={index + 1}
-        isPlaying={isPlaying}
-        showPause={showPauseOnHover}
-        iconSize={12}
-        className="h-7 w-7"
-        labelClassName="text-xs"
-      />
-
-      <div
-        className="w-10 h-10 shrink-0 overflow-hidden"
-        style={{ borderRadius: "var(--music-card-radius, 10px)" }}
-      >
-        {coverSrc ? (
-          <img
-            src={coverSrc}
-            alt=""
-            className="w-full h-full"
-            style={{ objectFit: "cover" }}
-          />
-        ) : (
-          <MusicMissingCover className="w-full h-full" />
-        )}
-      </div>
-
-      {/* Title + album name */}
-      <div className="flex-1 min-w-0">
-        <div
-          className="text-sm font-medium truncate leading-snug"
-          style={{ color: isPlaying ? "var(--music-accent)" : "var(--music-text-primary)" }}
-        >
-          {displayTitle}
-        </div>
-        {displayAlbum && (
-          <div className="text-xs truncate mt-px" style={{ color: "var(--music-text-muted)" }}>
-            {displayAlbum}
-          </div>
-        )}
-      </div>
-
-      {/* Duration */}
-      <div className="text-xs shrink-0 tabular-nums w-10 text-right" style={{ color: "var(--music-text-muted)" }}>
-        {formatDuration(file.duration)}
-      </div>
-
-      <MusicLikeButton
-        file={file}
-        size={15}
-        className={menuOpen ? "opacity-100" : "opacity-0 group-hover/row:opacity-100 shrink-0"}
-      />
-
-      {onContextMenu && (
-        <button
-          type="button"
-          className={`shrink-0 w-7 h-7 flex items-center justify-center rounded-full border-0 bg-transparent transition-opacity duration-100 ${menuOpen ? "opacity-100" : "opacity-0 group-hover/row:opacity-60"}`}
-          style={{ color: "var(--music-text-muted)" }}
-          onClick={(e) => { e.stopPropagation(); onContextMenu(e); }}
-          aria-label="More options"
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-            <circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/>
-          </svg>
-        </button>
-      )}
-    </motion.div>
-  );
 }
 
 /** Newest album with any art, else the first track that has some. */

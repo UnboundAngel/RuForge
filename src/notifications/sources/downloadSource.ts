@@ -2,6 +2,7 @@ import { buildDownloadJobOptions, resolveDownloadOutputDir, type DownloadJob } f
 import { STORAGE_FULL_NOTIFY, storageBlocksNewDownloads } from "@/lib/storageBlocks";
 import { openInFileManager } from "@/openInFileManager";
 import { mediaPathsMatch } from "@/lib/mediaPathMatch";
+import { signInAndRetryDownloads } from "@/lib/downloadSignIn";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import type { GalleryEntry, MediaFile } from "@/types";
 import {
@@ -99,6 +100,9 @@ export const downloadSource: NotificationSource = {
         return;
       case "retry":
         return retryFromNotification(item);
+      case "sign-in":
+        signInAndRetryDownloads(() => retryFromNotification(item));
+        return;
       case "resume-queue":
         resumePausedQueue();
         upsertLocal({ ...item, actions: [], subtitle: "Resumed", read: true });

@@ -3,15 +3,8 @@ import { Eye, EyeOff, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { BackButton } from "../ui/BackButton";
 import type { PlaylistCollection } from "@/types";
 import { playlistDisplayTitle } from "@/lib/playlistDisplayTitle";
-import {
-  MUSIC_MENU_ICON_SIZE,
-  MUSIC_MENU_TONES,
-  MusicFloatingMenu,
-  MusicMenuRow,
-  MusicMenuSection,
-  menuAnchorPoint,
-  type MenuAt,
-} from "@/components/music/musicMenuUi";
+import { MusicFloatingMenu, MusicMenuRow, MusicMenuSection, menuAnchorPoint, type MenuAt } from "@/components/music/musicMenuUi";
+import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
 import { CoverPlate, type UpNext } from "./CoverPlate";
 import { PlaylistAvatarStack } from "./PlaylistAvatarStack";
 import { formatHoursMinutes } from "./playlistRows";

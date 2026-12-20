@@ -79,6 +79,20 @@ describe("parseM3u8", () => {
     expect(entries[1]).toMatchObject({ duration: null, artist: null, title: null });
   });
 
+  it("reads file://localhost URLs and keeps the root on posix paths", () => {
+    const text = ["file://localhost/home/me/a.ogg", "../up.mp3", "../../../top.mp3", "b.mp3"].join("\n");
+    expect(parseM3u8(text, "/music/mine.m3u8").entries.map((e) => e.path)).toEqual([
+      "/home/me/a.ogg",
+      "/up.mp3",
+      "/top.mp3",
+      "/music/b.mp3",
+    ]);
+    expect(parseM3u8("../x.mp3\nsub/y.mp3", "/mine.m3u8").entries.map((e) => e.path)).toEqual([
+      "/x.mp3",
+      "/sub/y.mp3",
+    ]);
+  });
+
   it("names a playlist after its file when there is no #PLAYLIST", () => {
     expect(playlistNameFromPath("C:\\Lists\\Gym mix.m3u8")).toBe("Gym mix");
   });

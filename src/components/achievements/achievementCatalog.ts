@@ -1,11 +1,12 @@
 /** Every achievement family, its tiers and the art each tier wears. Tier ids match `milestones.rs`. */
 
-export type AchievementFamily = "downloads" | "data" | "watch" | "listen" | "streak" | "playlists";
+export type AchievementFamily = "starter" | "downloads" | "data" | "watch" | "listen" | "streak" | "playlists";
 
-export type AchievementRank = "green" | "blue" | "purple" | "orange" | "gold" | "crimson" | "night" | "prism";
+export type AchievementRank = "starter" | "green" | "blue" | "purple" | "orange" | "gold" | "crimson" | "night" | "prism";
 
 export type AchievementLook =
   | "locked"
+  | "starter"
   | "uncommon"
   | "rare"
   | "rareSmall"
@@ -44,6 +45,7 @@ const LADDERS: Record<number, AchievementRank[]> = {
 };
 
 export const RANK_NAME: Record<AchievementRank, string> = {
+  starter: "Starter",
   green: "Uncommon",
   blue: "Rare",
   purple: "Epic",
@@ -65,9 +67,31 @@ type Spec = {
   title: (t: number) => string;
   short: (t: number) => string;
   unit: (n: number) => string;
+  /** Every tier wears this rank instead of a slice of the ladder. */
+  flatRank?: AchievementRank;
+};
+
+const STARTER_NAMES = ["download", "listen", "playlist", "follow"];
+
+/** What unlocks each starter, shown on the card the user is chasing. */
+export const STARTER_HINTS: Record<string, string> = {
+  "starter:download": "Download anything",
+  "starter:listen": "Play a song",
+  "starter:playlist": "Make a playlist",
+  "starter:follow": "Follow a channel",
 };
 
 const SPECS: Record<AchievementFamily, Spec> = {
+  // Thresholds count how many firsts are in hand; the tiers themselves can unlock in any order.
+  starter: {
+    name: "Firsts",
+    ids: STARTER_NAMES,
+    thresholds: [1, 2, 3, 4],
+    title: (t) => `First ${STARTER_NAMES[t - 1]}`,
+    short: (t) => STARTER_NAMES[t - 1],
+    unit: (n) => `${n} more ${n === 1 ? "first" : "firsts"}`,
+    flatRank: "starter",
+  },
   downloads: {
     name: "Downloads",
     ids: ["100", "500", "1000", "2500", "5000", "10000"],
@@ -118,12 +142,12 @@ const SPECS: Record<AchievementFamily, Spec> = {
   },
 };
 
-export const FAMILY_ORDER: AchievementFamily[] = ["downloads", "listen", "watch", "data", "streak", "playlists"];
+export const FAMILY_ORDER: AchievementFamily[] = ["starter", "downloads", "listen", "watch", "data", "streak", "playlists"];
 
 export const FAMILIES: Record<AchievementFamily, FamilyDef> = Object.fromEntries(
   FAMILY_ORDER.map((family) => {
     const s = SPECS[family];
-    const ladder = LADDERS[s.ids.length];
+    const ladder = s.flatRank ? s.ids.map(() => s.flatRank as AchievementRank) : LADDERS[s.ids.length];
     const tiers = s.ids.map((key, index) => ({
       id: `${family}:${key}`,
       family,
@@ -146,6 +170,23 @@ export function achievementTier(id: string): AchievementTier | null {
   return BY_ID.get(id.replace(/^stats:/, "")) ?? null;
 }
 
+/** The glyph a face wears: one per family, and one per starter since each first has its own subject. */
+export type MarkKey = Exclude<AchievementFamily, "starter"> | "follow";
+
+export function markFor(tier: Pick<AchievementTier, "family" | "id">): MarkKey {
+  if (tier.family !== "starter") return tier.family;
+  switch (tier.id) {
+    case "starter:download":
+      return "downloads";
+    case "starter:listen":
+      return "listen";
+    case "starter:playlist":
+      return "playlists";
+    default:
+      return "follow";
+  }
+}
+
 export type FaceSize = "card" | "banner" | "emblem";
 
 /** Emblems are too small for the arc horizon and a fine dot screen, so those ranks swap to denser textures. */
@@ -153,6 +194,8 @@ export function lookFor(rank: AchievementRank | null, size: FaceSize): Achieveme
   switch (rank) {
     case null:
       return "locked";
+    case "starter":
+      return "starter";
     case "green":
       return "uncommon";
     case "blue":

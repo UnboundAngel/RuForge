@@ -49,6 +49,16 @@ describe("buildDownloadNotification", () => {
     expect(n.actions).toEqual(["retry"]);
   });
 
+  it("shows the plain reason, offers Sign in first and keeps the raw text for Copy error", () => {
+    const error = "Download failed: [youtube] Nw4ZmqaaeTg: Sign in to confirm you're not a bot. This helps protect our community.\n\nFull yt-dlp log (exit code 1):\n...";
+    const n = buildDownloadNotification("download-failed", { jobId: "j3", error, signIn: true });
+    expect(n.subtitle).toBe("YouTube wants you signed in. Sign in once and RuForge can grab this one.");
+    expect(n.actions).toEqual(["sign-in", "retry"]);
+    expect(n.ref.error).toBe(error);
+    const running = { id: "j3", status: "queued", url: "" } as unknown as DownloadJob;
+    expect(withLiveDownloadActions([n], [running])[0].actions).toEqual([]);
+  });
+
   it("coalesces storage-full refusals into one row", () => {
     const a = buildDownloadNotification("download-blocked", { error: "full" }, 1);
     const b = buildDownloadNotification("download-blocked", { error: "full" }, 2);

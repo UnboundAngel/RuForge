@@ -10,6 +10,8 @@ import {
   activeRadialNavSurface,
   radialNavCursorClientPoint,
 } from "@/lib/radialNavOverlayHost";
+import { setNativeSurfaceCoveredBy } from "@/lib/nativeSurfaceCover";
+import { isLinuxPlatform } from "@/platformPaths";
 
 /** `overlay` paints in its own child webview because the YouTube webviews cover main-window DOM. */
 export type RadialNavPresentation = "dom" | "overlay";
@@ -36,6 +38,8 @@ export function useAltRadialNav(disabled: boolean) {
     ),
   );
   const [anchor, setAnchor] = useState(lastPointer.current);
+  /** Cursor offset from the menu center at open; nonzero when a window edge pushed the menu in under it. */
+  const [openPointer, setOpenPointer] = useState({ x: 0, y: 0 });
   const openSeq = useRef(0);
   const openRef = useRef(false);
   const presentationRef = useRef<RadialNavPresentation>("dom");
@@ -43,6 +47,7 @@ export function useAltRadialNav(disabled: boolean) {
   const close = useCallback(() => {
     openSeq.current += 1;
     openRef.current = false;
+    setNativeSurfaceCoveredBy("radial", false);
     setOpen(false);
   }, []);
 
@@ -50,15 +55,21 @@ export function useAltRadialNav(disabled: boolean) {
     if (openRef.current) return;
     openRef.current = true;
     const seq = ++openSeq.current;
-    const overlay = activeRadialNavSurface() !== null;
+    const onSurface = activeRadialNavSurface() !== null;
     let point = lastPointer.current;
-    if (overlay) {
+    if (onSurface) {
       point = (await radialNavCursorClientPoint()) ?? point;
       if (seq !== openSeq.current) return;
     }
-    presentationRef.current = overlay ? "overlay" : "dom";
+    // Linux has no overlay webview (`overlayWebview.ts`): the menu draws in the page and the
+    // YouTube surface window hides while it is open so it cannot paint over the menu.
+    const pageCoversSurface = onSurface && isLinuxPlatform();
+    if (pageCoversSurface) setNativeSurfaceCoveredBy("radial", true);
+    presentationRef.current = onSurface && !pageCoversSurface ? "overlay" : "dom";
     setPresentation(presentationRef.current);
-    setAnchor(clampRadialMenuCenter(point.x, point.y));
+    const center = clampRadialMenuCenter(point.x, point.y);
+    setAnchor(center);
+    setOpenPointer({ x: point.x - center.x, y: point.y - center.y });
     setOpen(true);
   }, []);
 
@@ -139,5 +150,5 @@ export function useAltRadialNav(disabled: boolean) {
     };
   }, [disabled, beginOpen, close]);
 
-  return { open, close, anchor, presentation };
+  return { open, close, anchor, openPointer, presentation };
 }

@@ -1,0 +1,1077 @@
+mod copy;
+mod plan;
+
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
+
+use chrono::Local;
+use serde::{Deserialize, Serialize};
+use tauri::{AppHandle, Emitter, State};
+
+use crate::utils::{is_media_ext, THUMB_DIR_NAME};
+
+use copy::{
+    copy_file_skip_if_exists, copy_media_bundle_for_job, is_destination_failure,
+    is_destination_failure_display,
+};
+pub use plan::canonical_path_dedup;
+use plan::{
+    canonical_path_key, expand_selections, plan_destination_jobs_v2, preflight_bytes,
+    preflight_file_total, preflight_video_bytes, PlannedJob,
+};
+
+const EXPORT_SUBFOLDER_PREFIX: &str = "RuForge Export ";
+const MANIFEST_FILENAME: &str = "ruforge-export-manifest.json";
+
+#[derive(Clone)]
+pub struct ExportBundleState {
+    cancel: Arc<AtomicBool>,
+}
+
+impl Default for ExportBundleState {
+    fn default() -> Self {
+        Self {
+            cancel: Arc::new(AtomicBool::new(false)),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExportPlaybackEntry {
+    pub source_path: String,
+    pub playback_position_sec: f64,
+    pub duration_sec: f64,
+    pub watched: bool,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExportMediaBundleOptions {
+    pub paths: Vec<String>,
+    pub dest_dir: String,
+    pub include_manifest: bool,
+    #[serde(default)]
+    pub playback_entries: Vec<ExportPlaybackEntry>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExportMediaBundleResult {
+    pub dest_dir: String,
+    pub files_copied: u32,
+    pub files_skipped: u32,
+    /// Planned file write count (matches progress `fileTotal`).
+    pub files_total: u32,
+    /// `files_copied` + `files_skipped` (matches progress `fileIndex` at end).
+    pub files_processed: u32,
+    pub bytes_copied: u64,
+    /// Preflight sum of source bytes (matches progress `bytesTotal`).
+    pub bytes_total: u64,
+    pub manifest_path: Option<String>,
+    pub cancelled: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub warnings: Vec<String>,
+}
+
+fn export_result_from_ctx(
+    ctx: &ExportRunContext,
+    dest_dir: String,
+    manifest_path: Option<String>,
+    cancelled: bool,
+) -> ExportMediaBundleResult {
+    ExportMediaBundleResult {
+        dest_dir,
+        files_copied: ctx.files_copied,
+        files_skipped: ctx.files_skipped,
+        files_total: ctx.file_total,
+        files_processed: ctx.files_copied.saturating_add(ctx.files_skipped),
+        bytes_copied: ctx.bytes_copied,
+        bytes_total: ctx.bytes_total,
+        manifest_path,
+        cancelled,
+        warnings: ctx.warnings.clone(),
+    }
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExportBundleProgress {
+    pub phase: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub current_path: Option<String>,
+    pub file_index: u32,
+    pub file_total: u32,
+    pub bytes_copied: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bytes_total: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub percent: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub detail: Option<String>,
+}
+
+struct ExportRunContext {
+    app: Option<AppHandle>,
+    _bundle_root: PathBuf,
+    cancel: Arc<AtomicBool>,
+    file_total: u32,
+    bytes_total: u64,
+    bytes_copied: u64,
+    video_bytes_total: u64,
+    video_bytes_copied: u64,
+    active_video_size: u64,
+    active_video_done: u64,
+    files_copied: u32,
+    files_skipped: u32,
+    warnings: Vec<String>,
+    last_percent_bucket: Option<u32>,
+    last_emitted_file_index: Option<u32>,
+    last_emitted_path: Option<String>,
+    last_emitted_detail: Option<String>,
+    completed_jobs: Vec<PlannedJob>,
+    /// Files and folders this run made, in creation order; a failed or cancelled run removes only these.
+    created: Vec<PathBuf>,
+}
+
+fn export_progress_percent(ctx: &ExportRunContext, file_index: u32) -> Option<f32> {
+    if ctx.file_total == 0 {
+        return None;
+    }
+    let mut units = file_index as f64;
+    if ctx.active_video_size > 0 {
+        units += ctx.active_video_done as f64 / ctx.active_video_size as f64;
+    }
+    Some(((units / ctx.file_total as f64) * 100.0).min(100.0) as f32)
+}
+
+fn progress_video_bytes_copied(ctx: &ExportRunContext) -> u64 {
+    ctx.video_bytes_copied.saturating_add(ctx.active_video_done)
+}
+
+fn is_media_path(path: &Path) -> bool {
+    is_media_ext(
+        path.extension()
+            .and_then(|e| e.to_str())
+            .unwrap_or(""),
+    )
+}
+
+fn path_display_name(path: &Path) -> String {
+    path.file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_else(|| path.display().to_string())
+}
+
+fn copy_step_detail(src: &Path, video_done: u64, video_size: u64) -> String {
+    let name = path_display_name(src);
+    if name.eq_ignore_ascii_case("folder.jpg") {
+        return format!("Playlist cover · {name}");
+    }
+    if src
+        .components()
+        .any(|c| c.as_os_str() == std::ffi::OsStr::new(THUMB_DIR_NAME))
+    {
+        return format!("Preview sprite · {name}");
+    }
+    if is_media_path(src) {
+        if video_size > 0 && video_done > 0 && video_done < video_size {
+            let pct = ((video_done * 100) / video_size).min(99);
+            return format!("Video · {name} ({pct}%)");
+        }
+        return format!("Video · {name}");
+    }
+    format!("Sidecar · {name}")
+}
+
+fn emit_progress(
+    ctx: &mut ExportRunContext,
+    phase: &str,
+    current: Option<&Path>,
+    file_index: u32,
+    detail: Option<String>,
+) {
+    let percent = export_progress_percent(ctx, file_index);
+    let video_bytes_live = progress_video_bytes_copied(ctx);
+
+    if phase == "copying" {
+        let path_key = current.map(|p| p.to_string_lossy().to_string());
+        let advanced = match ctx.last_emitted_file_index {
+            Some(last) => file_index > last,
+            None => true,
+        };
+        let path_changed = path_key != ctx.last_emitted_path;
+        let detail_changed = detail != ctx.last_emitted_detail;
+        if advanced || path_changed || detail_changed {
+            ctx.last_emitted_file_index = Some(file_index);
+            ctx.last_emitted_path = path_key;
+            ctx.last_emitted_detail = detail.clone();
+            ctx.last_percent_bucket = None;
+        } else if let Some(pct) = percent {
+            let bucket = if ctx.active_video_size > 0 {
+                (pct.floor() as u32).min(100)
+            } else {
+                (pct.floor() as u32).min(100) / 5
+            };
+            if ctx.last_percent_bucket == Some(bucket) {
+                return;
+            }
+            ctx.last_percent_bucket = Some(bucket);
+        } else {
+            return;
+        }
+    }
+
+    if let Some(app) = &ctx.app {
+        let _ = app.emit(
+            "export-bundle-progress",
+            ExportBundleProgress {
+                phase: phase.to_string(),
+                current_path: current.map(|p| p.to_string_lossy().to_string()),
+                file_index,
+                file_total: ctx.file_total,
+                bytes_copied: video_bytes_live,
+                bytes_total: if ctx.video_bytes_total > 0 {
+                    Some(ctx.video_bytes_total)
+                } else {
+                    None
+                },
+                percent,
+                detail,
+            },
+        );
+    }
+}
+
+fn export_timestamp_folder_name() -> String {
+    let now = Local::now();
+    format!(
+        "{}{}",
+        EXPORT_SUBFOLDER_PREFIX,
+        now.format("%Y-%m-%d %H%M%S")
+    )
+}
+
+fn is_ruforge_export_bundle_dir(path: &Path) -> bool {
+    path.file_name()
+        .and_then(|n| n.to_str())
+        .is_some_and(|n| n.starts_with(EXPORT_SUBFOLDER_PREFIX))
+}
+
+/// `create_dir_all` that records each folder it had to make, outermost first.
+fn create_dir_all_tracked(dir: &Path, created: &mut Vec<PathBuf>) -> std::io::Result<()> {
+    let missing: Vec<PathBuf> = dir
+        .ancestors()
+        .take_while(|p| !p.as_os_str().is_empty() && !p.exists())
+        .map(Path::to_path_buf)
+        .collect();
+    let result = std::fs::create_dir_all(dir);
+    created.extend(missing.into_iter().rev().filter(|p| p.is_dir()));
+    result
+}
+
+fn resolve_bundle_root(dest_parent: &Path, created: &mut Vec<PathBuf>) -> Result<PathBuf, String> {
+    if is_ruforge_export_bundle_dir(dest_parent) {
+        create_dir_all_tracked(dest_parent, created).map_err(|e| {
+            format!(
+                "Could not access export folder: {} ({})",
+                dest_parent.display(),
+                e
+            )
+        })?;
+        return Ok(dest_parent.to_path_buf());
+    }
+
+    let bundle_root = dest_parent.join(export_timestamp_folder_name());
+    create_dir_all_tracked(&bundle_root, created).map_err(|e| {
+        format!(
+            "Could not create export folder: {} ({})",
+            bundle_root.display(),
+            e
+        )
+    })?;
+    Ok(bundle_root)
+}
+
+/// Undoes a failed or cancelled run. A bundle folder this run made goes whole, as before; when
+/// the destination was an existing export folder, only the files and folders this run added go,
+/// so earlier exports in it survive.
+fn cleanup_bundle_root(bundle_root: &Path, created: &[PathBuf]) {
+    if created.iter().any(|p| p == bundle_root) {
+        let _ = std::fs::remove_dir_all(bundle_root);
+        return;
+    }
+    for path in created.iter().rev().filter(|p| p.starts_with(bundle_root)) {
+        if path.is_dir() {
+            // Not remove_dir_all: a folder this run made may also hold files it skipped as already exported.
+            let _ = std::fs::remove_dir(path);
+        } else {
+            let _ = std::fs::remove_file(path);
+        }
+    }
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ManifestFile {
+    manifest_version: u32,
+    exported_at: String,
+    app_version: String,
+    entries: Vec<ManifestEntry>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ManifestEntry {
+    relative_path: String,
+    playback_position_sec: f64,
+    duration_sec: f64,
+    watched: bool,
+    source_path_hint: String,
+}
+
+fn write_manifest(
+    bundle_root: &Path,
+    app_version: &str,
+    jobs: &[PlannedJob],
+    playback_by_canonical: &HashMap<PathBuf, ExportPlaybackEntry>,
+) -> Result<PathBuf, String> {
+    let mut entries: Vec<ManifestEntry> = Vec::new();
+    for job in jobs {
+        let key = canonical_path_key(&job.src_media);
+        let playback = playback_by_canonical.get(&key);
+        entries.push(ManifestEntry {
+            relative_path: job.relative_path.clone(),
+            playback_position_sec: playback.map(|p| p.playback_position_sec).unwrap_or(0.0),
+            duration_sec: playback.map(|p| p.duration_sec).unwrap_or(0.0),
+            watched: playback.map(|p| p.watched).unwrap_or(false),
+            source_path_hint: job.source_path_hint.clone(),
+        });
+    }
+
+    let manifest = ManifestFile {
+        manifest_version: 1,
+        exported_at: chrono::Utc::now().to_rfc3339(),
+        app_version: app_version.to_string(),
+        entries,
+    };
+
+    let path = bundle_root.join(MANIFEST_FILENAME);
+    let json = serde_json::to_string_pretty(&manifest).map_err(|e| e.to_string())?;
+    std::fs::write(&path, json).map_err(|e| {
+        if is_destination_failure(&e) {
+            e.to_string()
+        } else {
+            format!("Write manifest: {e}")
+        }
+    })?;
+    Ok(path)
+}
+
+struct ExportBlockingArgs {
+    app: Option<AppHandle>,
+    options: ExportMediaBundleOptions,
+    cancel: Arc<AtomicBool>,
+    app_version: String,
+}
+
+fn run_export_blocking(args: ExportBlockingArgs) -> Result<ExportMediaBundleResult, String> {
+    let ExportBlockingArgs {
+        app,
+        options,
+        cancel,
+        app_version,
+    } = args;
+
+    let dest_parent = PathBuf::from(&options.dest_dir);
+    let mut created = Vec::new();
+    create_dir_all_tracked(&dest_parent, &mut created).map_err(|e| {
+        format!(
+            "Destination folder not writable: {} ({})",
+            dest_parent.display(),
+            e
+        )
+    })?;
+
+    let bundle_root = resolve_bundle_root(&dest_parent, &mut created)?;
+
+    let selections: Vec<PathBuf> = options.paths.iter().map(PathBuf::from).collect();
+    let deduped = canonical_path_dedup(selections);
+
+    let mut ctx = ExportRunContext {
+        app: app.clone(),
+        _bundle_root: bundle_root.clone(),
+        cancel,
+        file_total: 0,
+        bytes_total: 0,
+        bytes_copied: 0,
+        video_bytes_total: 0,
+        video_bytes_copied: 0,
+        active_video_size: 0,
+        active_video_done: 0,
+        files_copied: 0,
+        files_skipped: 0,
+        warnings: Vec::new(),
+        last_percent_bucket: None,
+        last_emitted_file_index: None,
+        last_emitted_path: None,
+        last_emitted_detail: None,
+        completed_jobs: Vec::new(),
+        created,
+    };
+
+    emit_progress(
+        &mut ctx,
+        "preparing",
+        None,
+        0,
+        Some("Scanning selection…".to_string()),
+    );
+
+    let (raw_jobs, extras) = expand_selections(&deduped, &mut ctx.warnings);
+
+    if raw_jobs.is_empty() {
+        cleanup_bundle_root(&bundle_root, &ctx.created);
+        return Err("No media files to export.".into());
+    }
+
+    let planned = plan_destination_jobs_v2(raw_jobs, &bundle_root);
+
+    let playback_by_canonical: HashMap<PathBuf, ExportPlaybackEntry> = options
+        .playback_entries
+        .into_iter()
+        .map(|e| (canonical_path_key(Path::new(&e.source_path)), e))
+        .collect();
+
+    let file_total = preflight_file_total(&planned, &extras);
+    let bytes_total = preflight_bytes(&planned, &extras);
+    let video_bytes_total = preflight_video_bytes(&planned);
+    ctx.file_total = file_total;
+    ctx.bytes_total = bytes_total;
+    ctx.video_bytes_total = video_bytes_total;
+
+    emit_progress(
+        &mut ctx,
+        "preparing",
+        None,
+        0,
+        Some(format!("Counted {file_total} files to copy")),
+    );
+
+    emit_progress(
+        &mut ctx,
+        "copying",
+        None,
+        0,
+        Some(format!("Starting copy · {file_total} files")),
+    );
+
+    let mut successful = 0u32;
+    let mut dest_failed = false;
+
+    for extra in extras.iter() {
+        if ctx.cancel.load(Ordering::SeqCst) {
+            cleanup_bundle_root(&bundle_root, &ctx.created);
+            return Ok(export_result_from_ctx(
+                &ctx,
+                bundle_root.to_string_lossy().to_string(),
+                None,
+                true,
+            ));
+        }
+        let (src, rel) = extra;
+        let dest = bundle_root.join(rel);
+        match copy_file_skip_if_exists(src, &dest, &mut ctx) {
+            Ok(_) => successful += 1,
+            Err(e) => {
+                if is_destination_failure_display(&e) {
+                    dest_failed = true;
+                    ctx.warnings.push(e);
+                    break;
+                }
+                ctx.warnings
+                    .push(format!("folder.jpg {}: {}", src.display(), e));
+            }
+        }
+    }
+
+    for job in planned.iter() {
+        if ctx.cancel.load(Ordering::SeqCst) {
+            cleanup_bundle_root(&bundle_root, &ctx.created);
+            return Ok(export_result_from_ctx(
+                &ctx,
+                bundle_root.to_string_lossy().to_string(),
+                None,
+                true,
+            ));
+        }
+
+        if copy_media_bundle_for_job(job, &mut ctx) {
+            successful += 1;
+            ctx.completed_jobs.push(job.clone());
+        } else if ctx.cancel.load(Ordering::SeqCst) {
+            cleanup_bundle_root(&bundle_root, &ctx.created);
+            return Ok(export_result_from_ctx(
+                &ctx,
+                bundle_root.to_string_lossy().to_string(),
+                None,
+                true,
+            ));
+        } else if ctx
+            .warnings
+            .last()
+            .is_some_and(|w| is_destination_failure_display(w))
+        {
+            dest_failed = true;
+            break;
+        }
+    }
+
+    if dest_failed {
+        cleanup_bundle_root(&bundle_root, &ctx.created);
+        emit_progress(&mut ctx, "failed", None, file_total, None);
+        let msg = ctx
+            .warnings
+            .last()
+            .cloned()
+            .unwrap_or_else(|| "Destination unavailable.".to_string());
+        return Err(msg);
+    }
+
+    if successful == 0 {
+        cleanup_bundle_root(&bundle_root, &ctx.created);
+        emit_progress(&mut ctx, "failed", None, file_total, None);
+        return Err(
+            ctx.warnings
+                .first()
+                .cloned()
+                .unwrap_or_else(|| "Export failed: no files copied.".to_string()),
+        );
+    }
+
+    let manifest_path = if options.include_manifest {
+        emit_progress(
+            &mut ctx,
+            "writing_manifest",
+            None,
+            file_total,
+            Some("Writing playback manifest…".to_string()),
+        );
+        let manifest_file = bundle_root.join(MANIFEST_FILENAME);
+        if !manifest_file.exists() {
+            ctx.created.push(manifest_file);
+        }
+        match write_manifest(
+            &bundle_root,
+            &app_version,
+            &ctx.completed_jobs,
+            &playback_by_canonical,
+        ) {
+            Ok(p) => Some(p.to_string_lossy().to_string()),
+            Err(e) => {
+                if is_destination_failure_display(&e) {
+                    cleanup_bundle_root(&bundle_root, &ctx.created);
+                    emit_progress(&mut ctx, "failed", None, file_total, None);
+                    return Err(e);
+                }
+                ctx.warnings.push(format!("Manifest: {e}"));
+                None
+            }
+        }
+    } else {
+        None
+    };
+
+    emit_progress(
+        &mut ctx,
+        "done",
+        None,
+        file_total,
+        Some("Export complete".to_string()),
+    );
+
+    Ok(export_result_from_ctx(
+        &ctx,
+        bundle_root.to_string_lossy().to_string(),
+        manifest_path,
+        false,
+    ))
+}
+
+#[tauri::command]
+pub fn cancel_export_bundle(state: State<'_, ExportBundleState>) -> Result<(), String> {
+    state.cancel.store(true, Ordering::SeqCst);
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn export_media_bundle(
+    app: AppHandle,
+    state: State<'_, ExportBundleState>,
+    options: ExportMediaBundleOptions,
+) -> Result<ExportMediaBundleResult, String> {
+    state.cancel.store(false, Ordering::SeqCst);
+    let cancel = state.cancel.clone();
+    let app_version = app.package_info().version.to_string();
+
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        run_export_blocking(ExportBlockingArgs {
+            app: Some(app),
+            options,
+            cancel,
+            app_version,
+        })
+    })
+    .await
+    .map_err(|e| format!("Export task join error: {e}"))?;
+
+    result
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
+
+    fn write_minimal_info_json(path: &Path, with_chapters: bool) {
+        let chapters = if with_chapters {
+            r#","chapters":[{"title":"Intro","start_time":0.0,"end_time":60.0}]"#
+        } else {
+            ""
+        };
+        let json = format!(
+            r#"{{"id":"testvid","title":"Test Video","duration":120.0{chapters}}}"#
+        );
+        std::fs::File::create(path)
+            .unwrap()
+            .write_all(json.as_bytes())
+            .unwrap();
+    }
+
+    fn setup_rich_media_fixture(root: &Path) -> PathBuf {
+        let media_dir = root.join("My Playlist");
+        std::fs::create_dir_all(&media_dir).unwrap();
+        let stem = "Ep1";
+        let media = media_dir.join(format!("{stem}.mp4"));
+        std::fs::write(&media, b"fake-mp4-payload-for-export-test").unwrap();
+        write_minimal_info_json(&media_dir.join(format!("{stem}.info.json")), true);
+        std::fs::write(media_dir.join(format!("{stem}.jpg")), b"jpg").unwrap();
+        std::fs::write(media_dir.join(format!("{stem}.vtt")), b"WEBVTT\n").unwrap();
+        std::fs::write(media_dir.join(format!("{stem}.en.vtt")), b"WEBVTT\nen").unwrap();
+        std::fs::write(
+            media_dir.join(format!("{stem}.sponsorblock.json")),
+            br#"{"segments":[]}"#,
+        )
+        .unwrap();
+        std::fs::write(media_dir.join("folder.jpg"), b"stack").unwrap();
+        let thumb_dir = media_dir.join(THUMB_DIR_NAME).join(stem);
+        std::fs::create_dir_all(&thumb_dir).unwrap();
+        std::fs::write(thumb_dir.join(crate::utils::POSTER_FILE), b"poster").unwrap();
+        std::fs::write(thumb_dir.join("sprite_001.jpg"), b"sprite").unwrap();
+        media
+    }
+
+    #[test]
+    fn export_round_trip_scan_and_skip_if_exists() {
+        let src_root = tempfile::tempdir().unwrap();
+        let dest_parent = tempfile::tempdir().unwrap();
+        let media = setup_rich_media_fixture(src_root.path());
+
+        let options = ExportMediaBundleOptions {
+            paths: vec![media.to_string_lossy().to_string()],
+            dest_dir: dest_parent.path().to_string_lossy().to_string(),
+            include_manifest: true,
+            playback_entries: vec![ExportPlaybackEntry {
+                source_path: media.to_string_lossy().to_string(),
+                playback_position_sec: 42.0,
+                duration_sec: 120.0,
+                watched: false,
+            }],
+        };
+
+        let first = run_export_blocking(ExportBlockingArgs {
+            app: None,
+            options: options.clone(),
+            cancel: Arc::new(AtomicBool::new(false)),
+            app_version: "0.1.8".into(),
+        })
+        .expect("first export");
+
+        assert!(!first.cancelled);
+        assert!(first.files_copied > 0);
+        let bundle = PathBuf::from(&first.dest_dir);
+        assert!(bundle.join("Ep1.mp4").is_file());
+        assert!(bundle.join("Ep1.info.json").is_file());
+        assert!(bundle.join("Ep1.vtt").is_file());
+        assert!(bundle.join("Ep1.en.vtt").is_file());
+        assert!(bundle.join("Ep1.sponsorblock.json").is_file());
+        assert!(bundle
+            .join(THUMB_DIR_NAME)
+            .join("Ep1")
+            .join(crate::utils::POSTER_FILE)
+            .is_file());
+        assert!(bundle.join(MANIFEST_FILENAME).is_file());
+
+        let info_txt =
+            std::fs::read_to_string(bundle.join("Ep1.info.json")).expect("info.json");
+        assert!(info_txt.contains("chapters"));
+
+        let mut ctx = ExportRunContext {
+            app: None,
+            _bundle_root: bundle.clone(),
+            cancel: Arc::new(AtomicBool::new(false)),
+            file_total: 1,
+            bytes_total: 0,
+            bytes_copied: 0,
+            video_bytes_total: 0,
+            video_bytes_copied: 0,
+            active_video_size: 0,
+            active_video_done: 0,
+            files_copied: 0,
+            files_skipped: 0,
+            warnings: vec![],
+            last_percent_bucket: None,
+            last_emitted_file_index: None,
+            last_emitted_path: None,
+            last_emitted_detail: None,
+            completed_jobs: vec![],
+            created: vec![],
+        };
+        // The export above already wrote bundle/Ep1.mp4, so the first copy needs a fresh destination.
+        let skip_check = tempfile::tempdir().unwrap();
+        let dest_media = skip_check.path().join("Ep1.mp4");
+        copy_file_skip_if_exists(&media, &dest_media, &mut ctx).expect("copy");
+        assert_eq!(ctx.files_copied, 1);
+        copy_file_skip_if_exists(&media, &dest_media, &mut ctx).expect("skip");
+        assert_eq!(ctx.files_skipped, 1);
+
+        let second = run_export_blocking(ExportBlockingArgs {
+            app: None,
+            options: ExportMediaBundleOptions {
+                paths: vec![media.to_string_lossy().to_string()],
+                dest_dir: bundle.to_string_lossy().to_string(),
+                include_manifest: true,
+                playback_entries: vec![],
+            },
+            cancel: Arc::new(AtomicBool::new(false)),
+            app_version: "0.1.8".into(),
+        })
+        .expect("re-export into same bundle");
+        assert_eq!(second.dest_dir, bundle.to_string_lossy().to_string());
+        assert!(second.files_skipped > 0);
+    }
+
+    fn earlier_export(parent: &Path) -> PathBuf {
+        let bundle = parent.join(format!("{EXPORT_SUBFOLDER_PREFIX}2025-01-01 000000"));
+        std::fs::create_dir_all(bundle.join(THUMB_DIR_NAME).join("Old")).unwrap();
+        std::fs::write(bundle.join("Old.mp4"), b"earlier export").unwrap();
+        std::fs::write(bundle.join(MANIFEST_FILENAME), b"{}").unwrap();
+        std::fs::write(bundle.join(THUMB_DIR_NAME).join("Old").join("p.jpg"), b"p").unwrap();
+        bundle
+    }
+
+    fn assert_earlier_export_intact(bundle: &Path) {
+        assert_eq!(std::fs::read(bundle.join("Old.mp4")).unwrap(), b"earlier export");
+        assert!(bundle.join(MANIFEST_FILENAME).is_file());
+        assert!(bundle.join(THUMB_DIR_NAME).join("Old").join("p.jpg").is_file());
+    }
+
+    fn export_into(dest: &Path, paths: Vec<String>, cancelled: bool) -> Result<ExportMediaBundleResult, String> {
+        run_export_blocking(ExportBlockingArgs {
+            app: None,
+            options: ExportMediaBundleOptions {
+                paths,
+                dest_dir: dest.to_string_lossy().to_string(),
+                include_manifest: true,
+                playback_entries: vec![],
+            },
+            cancel: Arc::new(AtomicBool::new(cancelled)),
+            app_version: "0.1.8".into(),
+        })
+    }
+
+    #[test]
+    fn failed_or_cancelled_export_into_existing_folder_keeps_earlier_exports() {
+        let dest = tempfile::tempdir().unwrap();
+        let bundle = earlier_export(dest.path());
+        let empty_src = tempfile::tempdir().unwrap();
+
+        let err = export_into(&bundle, vec![empty_src.path().to_string_lossy().to_string()], false)
+            .expect_err("nothing to export");
+        assert!(err.contains("No media"), "{err}");
+        assert_earlier_export_intact(&bundle);
+
+        let src_root = tempfile::tempdir().unwrap();
+        let media = setup_rich_media_fixture(src_root.path());
+        let result = export_into(&bundle, vec![media.to_string_lossy().to_string()], true).unwrap();
+        assert!(result.cancelled);
+        assert_earlier_export_intact(&bundle);
+    }
+
+    #[test]
+    fn cleanup_removes_only_what_this_run_created() {
+        let dest = tempfile::tempdir().unwrap();
+        let bundle = earlier_export(dest.path());
+        let mut created = Vec::new();
+        let new_thumbs = bundle.join(THUMB_DIR_NAME).join("Ep1");
+        create_dir_all_tracked(&new_thumbs, &mut created).unwrap();
+        assert_eq!(created, vec![new_thumbs.clone()]);
+        std::fs::write(new_thumbs.join("p.jpg"), b"new").unwrap();
+        created.push(new_thumbs.join("p.jpg"));
+        std::fs::write(bundle.join("Ep1.mp4"), b"partial").unwrap();
+        created.push(bundle.join("Ep1.mp4"));
+
+        cleanup_bundle_root(&bundle, &created);
+
+        assert_earlier_export_intact(&bundle);
+        assert!(!bundle.join("Ep1.mp4").exists());
+        assert!(!new_thumbs.exists());
+    }
+
+    #[test]
+    fn failed_export_into_fresh_folder_removes_the_folder_it_made() {
+        let dest = tempfile::tempdir().unwrap();
+        let empty_src = tempfile::tempdir().unwrap();
+        export_into(dest.path(), vec![empty_src.path().to_string_lossy().to_string()], false)
+            .expect_err("nothing to export");
+        assert_eq!(std::fs::read_dir(dest.path()).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn export_playlist_folder_preserves_layout() {
+        let src_root = tempfile::tempdir().unwrap();
+        let dest_parent = tempfile::tempdir().unwrap();
+        let _media = setup_rich_media_fixture(src_root.path());
+        let playlist = src_root.path().join("My Playlist");
+
+        let result = run_export_blocking(ExportBlockingArgs {
+            app: None,
+            options: ExportMediaBundleOptions {
+                paths: vec![playlist.to_string_lossy().to_string()],
+                dest_dir: dest_parent.path().to_string_lossy().to_string(),
+                include_manifest: false,
+                playback_entries: vec![],
+            },
+            cancel: Arc::new(AtomicBool::new(false)),
+            app_version: "0.1.8".into(),
+        })
+        .expect("folder export");
+
+        let bundle = PathBuf::from(&result.dest_dir);
+        assert!(bundle.join("My Playlist").join("Ep1.mp4").is_file());
+        assert!(bundle.join("My Playlist").join("folder.jpg").is_file());
+
+        assert!(bundle.join("My Playlist").join("Ep1.mp4").is_file());
+        assert!(bundle
+            .join("My Playlist")
+            .join(THUMB_DIR_NAME)
+            .join("Ep1")
+            .join("poster.jpg")
+            .is_file());
+    }
+
+    #[test]
+    fn preflight_file_total_matches_files_copied_on_rich_fixture() {
+        let src_root = tempfile::tempdir().unwrap();
+        let dest_parent = tempfile::tempdir().unwrap();
+        let media = setup_rich_media_fixture(src_root.path());
+
+        let selections = vec![media.clone()];
+        let deduped = canonical_path_dedup(selections);
+        let mut warnings = Vec::new();
+        let (raw_jobs, extras) = expand_selections(&deduped, &mut warnings);
+        let bundle_root = dest_parent.path().join("RuForge Export test");
+        let planned = plan_destination_jobs_v2(raw_jobs, &bundle_root);
+        let expected_total = preflight_file_total(&planned, &extras);
+        assert!(
+            expected_total > 1,
+            "fixture should include media, sidecars, and thumb files"
+        );
+
+        let result = run_export_blocking(ExportBlockingArgs {
+            app: None,
+            options: ExportMediaBundleOptions {
+                paths: vec![media.to_string_lossy().to_string()],
+                dest_dir: dest_parent.path().to_string_lossy().to_string(),
+                include_manifest: false,
+                playback_entries: vec![],
+            },
+            cancel: Arc::new(AtomicBool::new(false)),
+            app_version: "0.1.8".into(),
+        })
+        .expect("export");
+
+        assert_eq!(result.files_total, expected_total);
+        assert_eq!(result.files_copied, expected_total);
+        assert_eq!(result.files_processed, expected_total);
+        assert_eq!(result.files_skipped, 0);
+        assert!(result.bytes_total > 0);
+        assert_eq!(result.bytes_copied, result.bytes_total);
+    }
+
+    #[test]
+    fn skip_if_exists_advances_bytes_and_file_index() {
+        let dir = tempfile::tempdir().unwrap();
+        let src = dir.path().join("src.bin");
+        let dest = dir.path().join("dest.bin");
+        std::fs::write(&src, b"0123456789").unwrap();
+        let mut ctx = ExportRunContext {
+            app: None,
+            _bundle_root: dir.path().to_path_buf(),
+            cancel: Arc::new(AtomicBool::new(false)),
+            file_total: 2,
+            bytes_total: 20,
+            bytes_copied: 0,
+            video_bytes_total: 0,
+            video_bytes_copied: 0,
+            active_video_size: 0,
+            active_video_done: 0,
+            files_copied: 0,
+            files_skipped: 0,
+            warnings: vec![],
+            last_percent_bucket: None,
+            last_emitted_file_index: None,
+            last_emitted_path: None,
+            last_emitted_detail: None,
+            completed_jobs: vec![],
+            created: vec![],
+        };
+        copy_file_skip_if_exists(&src, &dest, &mut ctx).unwrap();
+        assert_eq!(ctx.files_copied, 1);
+        assert_eq!(ctx.bytes_copied, 10);
+        copy_file_skip_if_exists(&src, &dest, &mut ctx).unwrap();
+        assert_eq!(ctx.files_skipped, 1);
+        assert_eq!(ctx.files_copied, 1);
+        assert_eq!(ctx.bytes_copied, 20);
+        assert_eq!(
+            ctx.files_copied.saturating_add(ctx.files_skipped),
+            2
+        );
+    }
+
+    #[test]
+    fn reexport_skips_all_files_but_progress_units_complete() {
+        let src_root = tempfile::tempdir().unwrap();
+        let dest_parent = tempfile::tempdir().unwrap();
+        let media = setup_rich_media_fixture(src_root.path());
+        let options = ExportMediaBundleOptions {
+            paths: vec![media.to_string_lossy().to_string()],
+            dest_dir: dest_parent.path().to_string_lossy().to_string(),
+            include_manifest: false,
+            playback_entries: vec![],
+        };
+        let first = run_export_blocking(ExportBlockingArgs {
+            app: None,
+            options: options.clone(),
+            cancel: Arc::new(AtomicBool::new(false)),
+            app_version: "0.1.8".into(),
+        })
+        .expect("first export");
+        assert!(first.files_copied > 0);
+        assert_eq!(first.files_total, first.files_processed);
+        assert_eq!(first.files_copied, first.files_total);
+
+        let second = run_export_blocking(ExportBlockingArgs {
+            app: None,
+            options: ExportMediaBundleOptions {
+                paths: vec![media.to_string_lossy().to_string()],
+                dest_dir: first.dest_dir.clone(),
+                include_manifest: false,
+                playback_entries: vec![],
+            },
+            cancel: Arc::new(AtomicBool::new(false)),
+            app_version: "0.1.8".into(),
+        })
+        .expect("re-export");
+        assert_eq!(second.files_total, first.files_total);
+        assert_eq!(second.files_skipped, second.files_total);
+        assert_eq!(second.files_copied, 0);
+        assert_eq!(second.files_processed, second.files_total);
+        assert_eq!(second.bytes_copied, second.bytes_total);
+    }
+
+    #[test]
+    fn skip_if_exists_counts_skipped_not_copied() {
+        let dir = tempfile::tempdir().unwrap();
+        let src = dir.path().join("src.bin");
+        let dest = dir.path().join("dest.bin");
+        std::fs::write(&src, b"payload").unwrap();
+        let mut ctx = ExportRunContext {
+            app: None,
+            _bundle_root: dir.path().to_path_buf(),
+            cancel: Arc::new(AtomicBool::new(false)),
+            file_total: 1,
+            bytes_total: 0,
+            bytes_copied: 0,
+            video_bytes_total: 0,
+            video_bytes_copied: 0,
+            active_video_size: 0,
+            active_video_done: 0,
+            files_copied: 0,
+            files_skipped: 0,
+            warnings: vec![],
+            last_percent_bucket: None,
+            last_emitted_file_index: None,
+            last_emitted_path: None,
+            last_emitted_detail: None,
+            completed_jobs: vec![],
+            created: vec![],
+        };
+        copy_file_skip_if_exists(&src, &dest, &mut ctx).unwrap();
+        assert_eq!(ctx.files_copied, 1);
+        copy_file_skip_if_exists(&src, &dest, &mut ctx).unwrap();
+        assert_eq!(ctx.files_skipped, 1);
+        assert_eq!(ctx.files_copied, 1);
+    }
+
+    fn test_export_ctx(file_total: u32, file_index: u32, video_frac: f64) -> ExportRunContext {
+        let active_video_size = if video_frac > 0.0 { 100u64 } else { 0 };
+        let active_video_done = (video_frac * 100.0) as u64;
+        ExportRunContext {
+            app: None,
+            _bundle_root: PathBuf::new(),
+            cancel: Arc::new(AtomicBool::new(false)),
+            file_total,
+            bytes_total: 0,
+            bytes_copied: 0,
+            video_bytes_total: 0,
+            video_bytes_copied: 0,
+            active_video_size,
+            active_video_done,
+            files_copied: 0,
+            files_skipped: 0,
+            warnings: vec![],
+            last_percent_bucket: None,
+            last_emitted_file_index: None,
+            last_emitted_path: None,
+            last_emitted_detail: None,
+            completed_jobs: vec![],
+            created: vec![],
+        }
+    }
+
+    #[test]
+    fn export_progress_percent_weights_files_and_inflight_video() {
+        let ctx = test_export_ctx(8, 7, 0.0);
+        assert_eq!(export_progress_percent(&ctx, 7), Some(87.5));
+        let mut in_flight = test_export_ctx(8, 7, 0.5);
+        assert_eq!(export_progress_percent(&in_flight, 7), Some(93.75));
+        in_flight.active_video_size = 0;
+        in_flight.active_video_done = 0;
+        assert_eq!(export_progress_percent(&in_flight, 8), Some(100.0));
+    }
+
+    #[test]
+    fn canonical_dedup_folder_wins_over_child_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let folder = dir.path().join("pl");
+        std::fs::create_dir_all(&folder).unwrap();
+        let file = folder.join("a.mp4");
+        std::fs::write(&file, b"x").unwrap();
+        let out = canonical_path_dedup(vec![file.clone(), folder.clone()]);
+        assert_eq!(out.len(), 1);
+        assert!(out[0].is_dir());
+    }
+}

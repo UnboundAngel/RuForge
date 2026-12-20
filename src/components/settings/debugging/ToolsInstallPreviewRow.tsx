@@ -9,10 +9,9 @@ export function ToolsInstallPreviewRow() {
 
   return (
     <SettingItem
-      title="Preview tools install ring"
-      description="Fake a download of ffmpeg and yt-dlp, then a yt-dlp update, for 15 seconds so the progress ring on the Download rail icon can be checked."
-      keywords="tools ffmpeg yt-dlp install progress ring rail"
-      active={previewing}
+      title="Tools ring on the Download button"
+      description="For 15 seconds, acts like ffmpeg and yt-dlp are downloading, then yt-dlp updating, so you can watch the progress ring on the Download button. Nothing downloads."
+      keywords="tools ffmpeg yt-dlp install progress ring rail preview"
       control={
         <Switch
           checked={previewing}

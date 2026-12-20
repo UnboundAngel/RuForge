@@ -1,0 +1,8 @@
+[package]
+name = "rf_download_job_manager_harness"
+version = "0.0.0"
+edition = "2021"
+
+[workspace]
+
+[dependencies]

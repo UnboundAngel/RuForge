@@ -27,12 +27,13 @@ function media(path: string, name = path): MediaFile {
 describe("galleryEntries", () => {
   it("removes a flat media row by path", () => {
     const entries: GalleryEntry[] = [
-      { ...media("a.mp4"), kind: "media" },
-      { ...media("b.mp4"), kind: "media" },
+      { ...media("C:\\m\\a.mp4"), kind: "media" },
+      { ...media("C:\\m\\b.mp4"), kind: "media" },
     ];
-    const next = removePathFromGalleryEntries(entries, "A.mp4");
+    // Windows paths are case-insensitive and may mix slashes.
+    const next = removePathFromGalleryEntries(entries, "c:/m/A.mp4");
     expect(next).toHaveLength(1);
-    expect(next[0].kind === "media" && next[0].path).toBe("b.mp4");
+    expect(next[0].kind === "media" && next[0].path).toBe("C:\\m\\b.mp4");
   });
 
   it("removes an item from a playlist and drops empty playlists", () => {

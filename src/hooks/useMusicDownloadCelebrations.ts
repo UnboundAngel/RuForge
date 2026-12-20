@@ -43,11 +43,18 @@ function terminalPayload(prevJob: DownloadJob, kind: CollapsedCelebrate["kind"])
   };
 }
 
+/** A failed row, or a timeout that was already on screen, is not a new ending to celebrate. */
+function alreadySettled(prev: DownloadJob[], cur: DownloadJob | undefined): boolean {
+  if (cur?.status === "failed") return true;
+  return cur?.status === "timed_out" && prev.some((j) => j.id === cur.id && j.status === "timed_out");
+}
+
 export function detectDownloadJobCelebrations(
   prev: DownloadJob[],
   next: DownloadJob[],
 ): CollapsedCelebrate[] {
   const out: CollapsedCelebrate[] = [];
+  const cancels: CollapsedCelebrate[] = [];
   const handled = new Set<string>();
 
   for (const prevJob of prev) {
@@ -61,15 +68,12 @@ export function detectDownloadJobCelebrations(
     }
 
     const cur = next.find((j) => youtubeUrlsMatch(j.url, prevJob.url));
-    if (cur?.status === "failed") continue;
-    if (cur?.status === "timed_out") {
-      if (prev.some((j) => j.id === cur.id && j.status === "timed_out")) continue;
-    }
+    if (alreadySettled(prev, cur)) continue;
 
     handled.add(key);
 
     if (takeMusicDownloadManualCancel(prevJob.url)) {
-      out.push(terminalPayload(prevJob, "cancel"));
+      cancels.push(terminalPayload(prevJob, "cancel"));
       continue;
     }
 
@@ -79,7 +83,8 @@ export function detectDownloadJobCelebrations(
     });
   }
 
-  return out;
+  // Clearing several rows at once leaves nothing to look at: a hold per row kept removed videos on the chip.
+  return cancels.length === 1 ? [...cancels, ...out] : out;
 }
 
 function useCelebrationQueue() {

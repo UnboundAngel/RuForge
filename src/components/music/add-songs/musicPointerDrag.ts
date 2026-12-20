@@ -1,7 +1,14 @@
-import { useEffect, useId, useRef, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from "react";
+import { useSyncExternalStore, type PointerEvent as ReactPointerEvent } from "react";
 import { buildMusicDragGhost, type MusicDragGhost } from "../musicDragImage";
 import type { MusicCollection } from "./musicCollectionDrag";
 import type { ExplorerDrop } from "./musicFileDrop";
+import { filesToHandOff, outsideWindow, scrollParent } from "./musicDragSupport";
+import { followMusicDragReturn } from "./musicDragReturn";
+import { musicSpringTracker, zoneFrom } from "./musicDropZones";
+import { dragMoveKey } from "@/lib/shortcutLabels";
+import { prepareDragCard, startLibraryFileDrag, warmDragCard } from "@/lib/fileDragOut";
+import { isLinuxPlatform } from "@/platformPaths";
+import type { MediaFile } from "@/types";
 
 export type MusicDragPayload =
   | {
@@ -9,12 +16,16 @@ export type MusicDragPayload =
       paths: string[];
       /** Dragged from a playlist that can be reordered, so its own rows take it. */
       reorder?: boolean;
-      /** The playlist the songs were dragged out of; Alt on drop moves them instead of adding. */
+      /** The playlist the songs were dragged out of; the move key (Alt, Shift on Linux) on drop moves them instead of adding. */
       fromPlaylistId?: string;
       /** Folder the songs were dropped from in File Explorer; names a playlist made from them. */
       title?: string;
     }
   | { kind: "collection"; collection: MusicCollection };
+
+/** Library videos ride the same engine, but only zones with `takeVideos` (tags) ever see them. */
+type VideoDragPayload = { kind: "videos"; files: MediaFile[] };
+export type DragPayload = MusicDragPayload | VideoDragPayload;
 
 export type MusicDragMods = { alt: boolean };
 
@@ -34,33 +45,30 @@ export type MusicDropZone = {
   /** Takes a File Explorer drop before `drop` sees it as paths; true when it handled it. */
   dropFiles?: (drop: ExplorerDrop) => boolean;
   dropImage?: (path: string, x: number, y: number) => void;
+  takeVideos?: (files: MediaFile[]) => boolean;
+  dropVideos?: (files: MediaFile[]) => void;
+  videoLabel?: (files: MediaFile[]) => string | undefined;
 };
 
 export type MusicDragStart = {
-  payload: MusicDragPayload;
+  payload: DragPayload;
   ghost: MusicDragGhost;
   /** Runs after the drop (or cancel), so drop handlers still see the drag's state. */
   onEnd?: () => void;
 };
 
-export const MUSIC_DROP_ATTR = "data-music-drop";
+export { MUSIC_DROP_ATTR, musicSpringTracker, musicZoneAt, useMusicDropZone } from "./musicDropZones";
 
 const THRESHOLD_PX = 5;
 const CURSOR_OFFSET = 14;
 const EDGE_PX = 48;
 const EDGE_SPEED = 14;
 export const MUSIC_SPRING_MS = 700;
+/** How long after a Linux drag-out the click from the view's stand-in button release is eaten. */
+const STRAY_CLICK_MS = 300;
 
-// One registry per page: the dev server can load this module under two URLs (and hot reload
-// swaps it), and drag sources and drop rows must still meet.
-const ZONES_KEY = "__rfMusicDropZones";
-const zones: Map<string, MusicDropZone> = ((globalThis as Record<string, unknown>)[ZONES_KEY] ??=
-  new Map()) as Map<string, MusicDropZone>;
-const SEQ_KEY = "__rfMusicDropZoneSeq";
-const zoneSeq = ((globalThis as Record<string, unknown>)[SEQ_KEY] ??= { next: 1, of: new WeakMap() }) as {
-  next: number;
-  of: WeakMap<MusicDropZone, number>;
-};
+const moveKeyHeld = (ev: MouseEvent) => (dragMoveKey() === "Shift" ? ev.shiftKey : ev.altKey);
+
 let dragging = false;
 let dropOrigin: DOMRect | null = null;
 /** Where the drag card's cover sat when it was released, so a drop can fly it into place. */
@@ -85,113 +93,26 @@ export function useMusicDragPayload(): MusicDragPayload | null {
   return useSyncExternalStore(subscribeActive, () => activePayload);
 }
 
-/**
- * Registers the element carrying `{[MUSIC_DROP_ATTR]: id}` as a drop zone. Handlers are read
- * through a ref, so the zone never re-registers and callers need not memoize them.
- */
-export function useMusicDropZone(zone: MusicDropZone): string {
-  const id = useId();
-  const live = useRef(zone);
-  live.current = zone;
-  useEffect(() => {
-    const entry: MusicDropZone = {
-      accepts: (p) => live.current.accepts(p),
-      drop: (p, mods) => live.current.drop(p, mods),
-      setOver: (over) => live.current.setOver?.(over),
-      blocks: (p) => !!live.current.blocks?.(p),
-      get label() {
-        return live.current.label;
-      },
-      get spring() {
-        return live.current.spring;
-      },
-      get dropFiles() {
-        return live.current.dropFiles;
-      },
-      get dropImage() {
-        return live.current.dropImage;
-      },
-    };
-    zones.set(id, entry);
-    zoneSeq.of.set(entry, zoneSeq.next++);
-    return () => {
-      if (zones.get(id) === entry) zones.delete(id);
-    };
-  }, [id]);
-  return id;
-}
-
-/**
- * Puts the view back after a drag that spring-loaded a page, unless the drop landed on what it
- * opened: a sprung row, or a zone that mounted after the first spring (the page and its rows).
- */
-export function musicSpringTracker() {
-  let undo: (() => void) | null = null;
-  let since = 0;
-  const sprung = new Set<MusicDropZone>();
-  return {
-    fire(zone: MusicDropZone) {
-      const back = zone.spring?.();
-      sprung.add(zone);
-      // Only the first undo counts: it returns to the page the drag started on.
-      if (!undo && back) {
-        undo = back;
-        since = zoneSeq.next;
-      }
-    },
-    settle(landed: MusicDropZone | null) {
-      const back = undo;
-      const keep = !!landed && (sprung.has(landed) || (zoneSeq.of.get(landed) ?? 0) >= since);
-      undo = null;
-      sprung.clear();
-      if (back && !keep) back();
-    },
-  };
-}
-
-// A zone that turns the payload down passes it to the zone around it (cover, then playlist view),
-// unless it also blocks it.
-function zoneFrom(
-  hit: Element | null,
-  take: (z: MusicDropZone) => boolean,
-  stop?: (z: MusicDropZone) => boolean,
-): MusicDropZone | null {
-  let el = hit?.closest(`[${MUSIC_DROP_ATTR}]`);
-  while (el) {
-    const z = zones.get(el.getAttribute(MUSIC_DROP_ATTR) ?? "");
-    if (z && take(z)) return z;
-    if (z && stop?.(z)) return null;
-    el = el.parentElement?.closest(`[${MUSIC_DROP_ATTR}]`);
-  }
-  return null;
-}
-
-export function musicZoneAt(x: number, y: number, take: (z: MusicDropZone) => boolean): MusicDropZone | null {
-  return zoneFrom(document.elementFromPoint(x, y), take);
-}
-
 /** Files hovering from File Explorer show the drag-only targets (queue cards, Create hint). */
 export function setMusicFileDragPayload(payload: MusicDragPayload | null) {
   if (dragging || activePayload === payload) return;
   setActivePayload(payload);
 }
 
-function scrollParent(el: Element | null): HTMLElement | null {
-  for (let node = el; node && node !== document.body; node = node.parentElement) {
-    if (!(node instanceof HTMLElement) || node.scrollHeight <= node.clientHeight) continue;
-    const { overflowY } = getComputedStyle(node);
-    if (overflowY === "auto" || overflowY === "scroll") return node;
-  }
-  return null;
-}
-
 /**
  * Starts a music drag from a pointerdown. Native HTML5 drag runs through WebView2's OLE loop,
  * which delivers dragover late and in bursts, so the card trailed the cursor; pointer events
  * arrive every frame. `start` runs once the pointer passes the threshold; null cancels.
+ * `carriesFiles` is false for drags that can never leave the window as files, so they skip
+ * loading the card window.
  */
-export function beginMusicPointerDrag(e: ReactPointerEvent, start: () => MusicDragStart | null): void {
+export function beginMusicPointerDrag(
+  e: ReactPointerEvent,
+  start: () => MusicDragStart | null,
+  carriesFiles = true,
+): void {
   if (e.button !== 0 || dragging) return;
+  if (carriesFiles) warmDragCard();
   const source = e.currentTarget as HTMLElement;
   const pointerId = e.pointerId;
   const x0 = e.clientX;
@@ -218,8 +139,10 @@ export function beginMusicPointerDrag(e: ReactPointerEvent, start: () => MusicDr
   const showLabel = () => {
     if (!session) return;
     const { over, start: s, mods } = session;
+    const p = s.payload;
     const raw = over?.label;
-    const hint = typeof raw === "function" ? raw(s.payload, mods) : raw;
+    const hint =
+      p.kind === "videos" ? over?.videoLabel?.(p.files) : typeof raw === "function" ? raw(p, mods) : raw;
     session.sub.textContent = hint ?? session.subText;
     session.sub.classList.toggle("rf-music-drag-ghost-hint", !!hint);
   };
@@ -251,8 +174,12 @@ export function beginMusicPointerDrag(e: ReactPointerEvent, start: () => MusicDr
     if (hit === session.hit) return;
     session.hit = hit;
     session.scroller = scrollParent(hit);
-    const payload = session.start.payload;
-    setOver(zoneFrom(hit, (z) => z.accepts(payload), (z) => !!z.blocks?.(payload)));
+    const p = session.start.payload;
+    setOver(
+      p.kind === "videos"
+        ? zoneFrom(hit, (z) => !!z.takeVideos?.(p.files))
+        : zoneFrom(hit, (z) => z.accepts(p), (z) => !!z.blocks?.(p)),
+    );
   };
 
   const tick = () => {
@@ -287,7 +214,11 @@ export function beginMusicPointerDrag(e: ReactPointerEvent, start: () => MusicDr
     const sub = ghost.querySelector<HTMLElement>(".rf-music-drag-ghost-artist") ?? ghost;
     session = { start: s, ghost, sub, subText: sub.textContent ?? "", over: null, hit: null, scroller: null, cancelled: false, mods: { alt: false }, springTimer: 0, springs: musicSpringTracker() };
     dragging = true;
-    setActivePayload(s.payload);
+    if (filesToHandOff(s.payload).length) {
+      void prepareDragCard(s.ghost).catch((err) => console.warn("[drag-out] card window failed", err));
+    }
+    // Music drop areas that appear mid-drag (queue cards, Create hint) have nothing for videos.
+    if (s.payload.kind !== "videos") setActivePayload(s.payload);
     return true;
   };
 
@@ -296,7 +227,7 @@ export function beginMusicPointerDrag(e: ReactPointerEvent, start: () => MusicDr
     ev.preventDefault();
   };
 
-  const finish = (drop: boolean) => {
+  const stopListening = () => {
     window.removeEventListener("pointermove", onMove, true);
     window.removeEventListener("pointerup", onUp, true);
     window.removeEventListener("pointercancel", onCancel, true);
@@ -304,6 +235,10 @@ export function beginMusicPointerDrag(e: ReactPointerEvent, start: () => MusicDr
     window.removeEventListener("keyup", onKeyUp, true);
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
+  };
+
+  const finish = (drop: boolean) => {
+    stopListening();
     if (!session) return;
     const { start: s, ghost, over, cancelled, mods, springTimer, springs } = session;
     const landed = drop && over && !cancelled ? over : null;
@@ -319,11 +254,95 @@ export function beginMusicPointerDrag(e: ReactPointerEvent, start: () => MusicDr
     window.addEventListener("click", swallowClick, { capture: true, once: true });
     window.setTimeout(() => window.removeEventListener("click", swallowClick, true), 0);
     try {
-      landed?.drop(s.payload, mods);
+      if (s.payload.kind === "videos") landed?.dropVideos?.(s.payload.files);
+      else landed?.drop(s.payload, mods);
     } finally {
       springs.settle(landed);
       s.onEnd?.();
     }
+  };
+
+  const dropAt = (px: number, py: number) => {
+    x = px;
+    y = py;
+    if (session && !session.cancelled) {
+      session.hit = null;
+      resolve();
+    }
+    finish(true);
+  };
+
+  // Out of the window GTK draws the card and nothing on the page is under the drag.
+  const park = () => {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    if (!session) return;
+    setOver(null);
+    session.hit = null;
+    session.ghost.remove();
+    setActivePayload(null);
+  };
+
+  const swallowStray = (ev: MouseEvent) => swallowClick(ev);
+
+  const returnOver = (ev: DragEvent): boolean => {
+    if (!session) return false;
+    if (!session.ghost.isConnected) {
+      document.body.appendChild(session.ghost);
+      if (session.start.payload.kind !== "videos") setActivePayload(session.start.payload);
+    }
+    x = ev.clientX;
+    y = ev.clientY;
+    setAlt(moveKeyHeld(ev));
+    if (frame) cancelAnimationFrame(frame);
+    tick();
+    return !!session.over;
+  };
+
+  const returnDrop = (ev: DragEvent) => {
+    setAlt(moveKeyHeld(ev));
+    dropAt(ev.clientX, ev.clientY);
+  };
+
+  // Linux: the session stays open behind the GTK drag, so carrying the songs back in resumes it.
+  // The view's stand-in button release at the drag's end would click the row the drag started on.
+  const followReturn = () => {
+    stopListening();
+    park();
+    document.documentElement.classList.remove("rf-music-pointer-dragging");
+    window.addEventListener("click", swallowStray, true);
+    const stop = followMusicDragReturn({ over: returnOver, leave: park, drop: returnDrop });
+    return () => {
+      stop();
+      finish(false);
+      window.setTimeout(() => window.removeEventListener("click", swallowStray, true), STRAY_CLICK_MS);
+    };
+  };
+
+  // Pointer capture keeps moves coming past the window edge. There the in-app drag ends and an OS
+  // file drag takes over while the button is still down, so the drop lands in the other app.
+  const handOff = (): boolean => {
+    if (!session || session.cancelled) return false;
+    const paths = filesToHandOff(session.start.payload);
+    if (!paths.length) return false;
+    try {
+      source.releasePointerCapture(pointerId);
+    } catch {
+      // Capture was already gone; the OS drag takes the mouse either way.
+    }
+    const ended = isLinuxPlatform() ? followReturn() : null;
+    if (!ended) finish(false);
+    void startLibraryFileDrag(paths)
+      .catch((err) => {
+        console.warn("[drag-out] native drag failed", err);
+        // Rust words its refusals for people (too many files, files gone from the library).
+        // Loaded lazily: the store reads localStorage at import, which node tests of this module lack.
+        if (typeof err === "string") {
+          void import("@/store/ruforgeStore").then(({ useRuforgeStore }) => useRuforgeStore.getState().notify(err, "error"));
+        }
+      })
+      .finally(() => ended?.());
+    return true;
   };
 
   function onMove(ev: PointerEvent) {
@@ -334,7 +353,7 @@ export function beginMusicPointerDrag(e: ReactPointerEvent, start: () => MusicDr
     }
     x = ev.clientX;
     y = ev.clientY;
-    setAlt(ev.altKey);
+    setAlt(moveKeyHeld(ev));
     if (!session) {
       if (Math.hypot(x - x0, y - y0) < THRESHOLD_PX) return;
       if (!begin()) {
@@ -342,18 +361,12 @@ export function beginMusicPointerDrag(e: ReactPointerEvent, start: () => MusicDr
         return;
       }
     }
+    if (outsideWindow(x, y) && handOff()) return;
     if (!frame) frame = requestAnimationFrame(tick);
   }
 
   function onUp(ev: PointerEvent) {
-    if (ev.pointerId !== pointerId) return;
-    x = ev.clientX;
-    y = ev.clientY;
-    if (session && !session.cancelled) {
-      session.hit = null;
-      resolve();
-    }
-    finish(true);
+    if (ev.pointerId === pointerId) dropAt(ev.clientX, ev.clientY);
   }
 
   function onCancel(ev: PointerEvent) {
@@ -362,10 +375,12 @@ export function beginMusicPointerDrag(e: ReactPointerEvent, start: () => MusicDr
 
   function onKey(ev: KeyboardEvent) {
     if (!session) return;
-    if (ev.key === "Alt") {
+    if (ev.key === dragMoveKey()) {
       // Alt switches add to move mid-drag; it must not also open the radial menu.
-      ev.preventDefault();
-      ev.stopImmediatePropagation();
+      if (ev.key === "Alt") {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+      }
       setAlt(true);
       return;
     }
@@ -380,9 +395,11 @@ export function beginMusicPointerDrag(e: ReactPointerEvent, start: () => MusicDr
   }
 
   function onKeyUp(ev: KeyboardEvent) {
-    if (!session || ev.key !== "Alt") return;
-    ev.preventDefault();
-    ev.stopImmediatePropagation();
+    if (!session || ev.key !== dragMoveKey()) return;
+    if (ev.key === "Alt") {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+    }
     setAlt(false);
   }
 

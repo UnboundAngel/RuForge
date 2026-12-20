@@ -1,4 +1,5 @@
 import { bestCoverPath } from "./mediaKind";
+import { pathJoin } from "./lib/pathKey";
 import {
   playlistSidecarLocationFromTrackPath,
   type PlaylistSidecarLocation,
@@ -7,9 +8,7 @@ import {
 export const PLAYLIST_COVER_FILENAME = ".ruforge-playlist-cover.jpg";
 
 export function playlistLocalCoverPath(location: PlaylistSidecarLocation): string {
-  const base = location.outputDir.replace(/[/\\]+$/, "");
-  const sep = location.outputDir.includes("\\") ? "\\" : "/";
-  return `${base}${sep}Playlists${sep}${location.folderName}${sep}${PLAYLIST_COVER_FILENAME}`;
+  return pathJoin(location.outputDir, location.bucket, location.folderName, PLAYLIST_COVER_FILENAME);
 }
 
 export function albumCoverPathForTrack(file: {

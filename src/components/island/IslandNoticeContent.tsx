@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
 import { AlertTriangle, CircleCheck, CircleX, Loader2 } from "lucide-react";
-import type { RuforgeNotification } from "@/store/ruforgeStore";
+import type { RuforgeNotification } from "@/store/ruforgeStoreTypes";
 
 export type IslandNotice = {
   id: number;
@@ -35,8 +35,4 @@ export function IslandNoticeContent({ notice, accentColor }: { notice: IslandNot
       </span>
     </motion.div>
   );
-}
-
-export function noticeIslandWidth(message: string): number {
-  return Math.min(350, Math.max(160, Math.ceil(message.length * 6.4) + 60));
 }

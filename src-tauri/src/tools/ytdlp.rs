@@ -9,6 +9,10 @@ use crate::ytdlp_binary::upstream_asset_basename;
 const LATEST_RELEASE: &str = "https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest";
 const SUMS_ASSET: &str = "SHA2-256SUMS";
 /// Used for the overall progress weight and the status estimate before the real size is known.
+/// The linux build bundles python and is over twice the exe; 18 MB there pinned the bar at 100% halfway in.
+#[cfg(target_os = "linux")]
+pub const ESTIMATED_BYTES: u64 = 40 * 1024 * 1024;
+#[cfg(not(target_os = "linux"))]
 pub const ESTIMATED_BYTES: u64 = 18 * 1024 * 1024;
 
 #[derive(Deserialize)]
@@ -87,10 +91,8 @@ async fn run_version_check(path: &std::path::Path) -> Result<(), String> {
         std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755))
             .map_err(|e| e.to_string())?;
     }
-    use crate::no_console::NoConsole;
-    let mut cmd = tokio::process::Command::new(path);
-    cmd.no_console().arg("--version").kill_on_drop(true);
-    let out = tokio::time::timeout(std::time::Duration::from_secs(30), cmd.output())
+    let attempt = crate::exec_retry::retry_text_file_busy(|| version_output(path));
+    let out = tokio::time::timeout(std::time::Duration::from_secs(30), attempt)
         .await
         .map_err(|_| "Downloaded yt-dlp did not start in time.".to_string())?
         .map_err(|e| format!("Downloaded yt-dlp could not start: {e}"))?;
@@ -99,6 +101,13 @@ async fn run_version_check(path: &std::path::Path) -> Result<(), String> {
     } else {
         Err("Downloaded yt-dlp failed its startup check.".into())
     }
+}
+
+async fn version_output(path: &std::path::Path) -> std::io::Result<std::process::Output> {
+    use crate::no_console::NoConsole;
+    let mut cmd = tokio::process::Command::new(path);
+    cmd.no_console().arg("--version").kill_on_drop(true);
+    cmd.output().await
 }
 
 #[cfg(test)]

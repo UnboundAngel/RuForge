@@ -11,7 +11,7 @@ import type { FeedVideo } from "@/components/library/youtubeFeed";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { rowTitle } from "./playlistRows";
 import { fleeingCards, type AddFly } from "./addFlyRegistry";
-import { CARD_W } from "./ShelfSlot";
+import { CARD_W } from "./shelfCardSize";
 
 const HOVER_IN =
   "opacity-0 translate-y-2 group-hover/card:opacity-100 group-hover/card:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0";

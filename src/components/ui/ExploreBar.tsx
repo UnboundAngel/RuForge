@@ -2,14 +2,12 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, Link2, Loader2, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { EXPLORE_BAR_BTN } from "./exploreBarBtn";
 import { motionDuration, pageFadeTransition } from "@/lib/overlayMotion";
 import { readSystemClipboardText } from "@/downloaderClipboardYoutube";
 
 /** The strip under an Explore webview: Music on its red palette, video mode on the user's accent. */
 type ExploreBarTheme = "music" | "video";
-
-export const EXPLORE_BAR_BTN =
-  "h-8 px-2.5 flex items-center justify-center gap-1.5 rounded-lg text-xs font-medium transition-colors hover:bg-white/8 shrink-0 select-none";
 
 const THEME = {
   music: {

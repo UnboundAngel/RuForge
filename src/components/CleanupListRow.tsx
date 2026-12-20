@@ -5,6 +5,7 @@ import { HoverMarqueeText } from "./music/HoverMarqueeText";
 import { cn } from "../lib/utils";
 import { useStuckHeader } from "../hooks/useStuckHeader";
 import { CLEANUP_CATEGORY_STYLE } from "./cleanupCategoryStyle";
+import { CLEANUP_HEADER_H } from "./cleanupLayout";
 import {
   CLEANUP_CATEGORY_LABEL,
   formatBytes,
@@ -15,7 +16,7 @@ import {
 } from "../cleanupCandidates";
 
 /** Shared by the header and each row so the columns line up. */
-export const CLEANUP_COLS =
+const CLEANUP_COLS =
   "grid grid-cols-[18px_56px_minmax(0,1fr)_88px_76px_64px] items-center gap-3 xl:grid-cols-[20px_88px_minmax(0,1fr)_108px_100px_76px] xl:gap-4 2xl:grid-cols-[22px_112px_minmax(0,1fr)_120px_112px_88px]";
 
 const addedLabel = (created: number) =>
@@ -32,8 +33,6 @@ type Props = {
   busy: boolean;
   onToggle: (path: string) => void;
 };
-
-export const CLEANUP_HEADER_H = 32;
 
 /**
  * Sticky, sortable column header: a line at rest, a raised fill once rows scroll under it.

@@ -1,0 +1,764 @@
+/* Phone on its side: the picture is the whole screen. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .ph-player[data-layout="watch"] {
+    padding: 0;
+  }
+
+  .ph-player[data-layout="watch"] .ph-player-stage {
+    flex: 1;
+    align-items: stretch;
+  }
+
+  .ph-player[data-layout="watch"] .ph-player-media--video {
+    height: auto;
+    aspect-ratio: auto;
+  }
+
+  .ph-player[data-layout="watch"] .ph-watch {
+    display: none;
+  }
+
+  .ph-vchrome-top,
+  .ph-vchrome-bottom {
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+
+  .ph-vchrome-bottom {
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+}
+
+/* Speed pill; its option list floats over it (opacity and transform only, no layout morph). */
+.ph-speed {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.ph-speed-size {
+  visibility: hidden;
+}
+
+.ph-speed-panel {
+  position: absolute;
+  left: 0;
+  min-width: 100%;
+  height: 100%;
+  border-radius: 17px;
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.ph-watch .ph-speed-panel {
+  background: var(--ph-surface-2);
+}
+
+.ph-speed[data-grow="up"] .ph-speed-panel,
+.ph-speed[data-grow="up"] .ph-speed-list {
+  bottom: 0;
+}
+
+.ph-speed[data-grow="down"] .ph-speed-panel,
+.ph-speed[data-grow="down"] .ph-speed-list {
+  top: 0;
+}
+
+.ph-speed-panel .ph-speed-pill {
+  width: 100%;
+  background: transparent;
+}
+
+.ph-speed-list {
+  position: absolute;
+  left: 0;
+  z-index: 11;
+  display: flex;
+  flex-direction: column;
+  width: 168px;
+  padding: 6px;
+  border-radius: 17px;
+  background: color-mix(in srgb, var(--ph-popover) 96%, transparent);
+  -webkit-backdrop-filter: var(--ph-glass-filter);
+  backdrop-filter: var(--ph-glass-filter);
+  box-shadow: var(--ph-glass-edge), 0 12px 32px rgb(0 0 0 / 0.45);
+}
+
+.ph-speed-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ph-text-2);
+  font-variant-numeric: tabular-nums;
+  transition: background-color 150ms;
+}
+
+.ph-speed-opt:active {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.ph-speed-opt--on {
+  color: var(--ph-text);
+}
+
+.ph-speed-opt--on svg {
+  color: var(--ph-accent);
+}
+
+.ph-player > * {
+  width: 100%;
+  max-width: var(--ph-column);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.ph-player-top {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  touch-action: none;
+}
+
+.ph-player-top .ph-icon-btn:first-child {
+  margin-left: -10px;
+}
+
+.ph-player-top .ph-icon-btn:last-child {
+  margin-right: -10px;
+}
+
+.ph-player-context {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.ph-player-context-name {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ph-text);
+}
+
+.ph-player-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 0 8px;
+  container-type: size;
+}
+
+.ph-player-media {
+  position: relative;
+  flex-shrink: 0;
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1;
+  border-radius: var(--ph-card-radius);
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.25);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+
+.ph-player-media--video {
+  width: 100cqw;
+  max-height: 100cqh;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  background: #000;
+}
+
+.ph-player-video {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+.ph-player-media--video .ph-player-video {
+  display: block;
+}
+
+.ph-player-art-slide {
+  position: absolute;
+  inset: 0;
+}
+
+.ph-skip {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--ph-text);
+  color: #0a0a0a;
+  font-size: 14px;
+  font-weight: 600;
+  transition: transform 150ms var(--ph-ease);
+}
+
+.ph-skip:active {
+  transform: scale(0.96);
+}
+
+.ph-player-body {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: 16px;
+}
+
+.ph-player-info {
+  min-width: 0;
+}
+
+.ph-player-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--ph-text);
+}
+
+.ph-marquee {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.ph-marquee-in {
+  display: inline-block;
+}
+
+.ph-marquee--run {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+}
+
+.ph-marquee--run .ph-marquee-in {
+  animation: ph-marquee var(--dur) linear infinite;
+}
+
+.ph-marquee--hover.ph-marquee--run {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+}
+
+.ph-marquee--hover.ph-marquee--run .ph-marquee-in {
+  animation: none;
+}
+
+:is(button, a):is(:hover, :active, :focus-visible) .ph-marquee--hover.ph-marquee--run {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+}
+
+:is(button, a):is(:hover, :active, :focus-visible) .ph-marquee--hover.ph-marquee--run .ph-marquee-in {
+  animation: ph-marquee var(--dur) linear infinite;
+}
+
+@keyframes ph-marquee {
+  0%, 15% { transform: translateX(0); }
+  45%, 60% { transform: translateX(calc(var(--shift) * -1)); }
+  90%, 100% { transform: translateX(0); }
+}
+
+.ph-player[data-layout="listen"] .ph-player-media {
+  border-radius: 6px;
+}
+
+.ph-utils-queue {
+  margin-right: -10px;
+}
+
+.ph-scrub--music .ph-scrub-track {
+  height: 4px;
+}
+
+.ph-scrub--music .ph-scrub-groove {
+  background: rgb(255 255 255 / 0.28);
+  box-shadow: none;
+}
+
+.ph-scrub--music .ph-scrub-fill {
+  background: #fff;
+}
+
+.ph-scrub--music .ph-scrub-knob {
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  background: #fff;
+}
+
+.ph-scrub--music .ph-scrub-times {
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.7);
+}
+
+.ph-player-artist {
+  margin: 4px 0 0;
+  font-size: 15px;
+  color: var(--ph-text-2);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ph-player-error {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ph-accent-soft);
+}
+
+/* Scrubber: desktop Music bar. */
+
+.ph-scrub {
+  position: relative;
+  margin-top: 20px;
+}
+
+.ph-scrub-hit {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.ph-scrub-track {
+  position: relative;
+  width: 100%;
+  height: 6px;
+}
+
+/* Desktop groove: dark inset channel that doubles in thickness while hovered or dragged. */
+.ph-scrub-groove {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.55);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  transform-origin: center;
+  transition: transform 150ms var(--ph-ease);
+}
+
+.ph-scrub--drag .ph-scrub-groove,
+.ph-scrub--hover .ph-scrub-groove {
+  transform: scaleY(2);
+}
+
+.ph-scrub-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--ph-accent);
+  transform-origin: left;
+}
+
+.ph-scrub-seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  opacity: 0.85;
+}
+
+.ph-scrub-rail {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.ph-scrub-knob {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 999px;
+  background: var(--ph-accent);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.55);
+  transition: transform 160ms var(--ph-ease);
+}
+
+.ph-scrub-bubble {
+  position: absolute;
+  bottom: calc(100% - 2px);
+  z-index: 5;
+  padding: 2px 8px;
+  border-radius: 2px;
+  background: rgb(0 0 0 / 0.8);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.ph-scrub-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--ph-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.ph-scrub-preview {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 4px);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.ph-scrub-card {
+  padding: 8px;
+  border-radius: 16px;
+  background: rgb(0 0 0 / 0.88);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 12px 32px rgb(0 0 0 / 0.5);
+}
+
+.ph-scrub-sprite {
+  border-radius: 8px;
+  background-color: #000;
+}
+
+.ph-scrub-preview-time {
+  padding: 4px 8px;
+  border-radius: 2px;
+  background: rgb(0 0 0 / 0.8);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ph-scrub-ghost {
+  position: absolute;
+  inset: 0;
+  background: rgb(255 255 255 / 0.14);
+  transform-origin: left;
+}
+
+.ph-scrub--video {
+  margin: 0;
+}
+
+.ph-scrub--noknob:not(.ph-scrub--drag) .ph-scrub-knob {
+  transform: scale(0);
+}
+
+.ph-scrub--video .ph-scrub-bubble,
+.ph-scrub--video .ph-scrub-preview {
+  bottom: calc(100% + 6px);
+}
+
+.ph-transport {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px -10px 0;
+}
+
+.ph-transport-side {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ph-text);
+  opacity: 0.7;
+  transition: transform 150ms var(--ph-ease), color 150ms, opacity 150ms;
+}
+
+.ph-transport-side:active {
+  transform: scale(0.92);
+}
+
+.ph-transport-side--on {
+  color: var(--ph-accent);
+  opacity: 1;
+}
+
+.ph-transport-side::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 999px;
+  background: var(--ph-accent);
+  transform: scale(0);
+  transition: transform 220ms var(--ph-ease);
+}
+
+.ph-transport-side--on::after {
+  transform: scale(1);
+}
+
+.ph-swap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ph-transport-btn {
+  width: 60px;
+  height: 60px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ph-text);
+  transition: transform 150ms var(--ph-ease), background-color 150ms;
+}
+
+.ph-transport-btn:active:not(:disabled) {
+  transform: scale(0.92);
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.ph-transport-btn:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.ph-play {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 999px;
+  background: var(--ph-text);
+  color: #0a0a0a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The ring sits just outside the light button, so it takes the light color instead of the icon's. */
+.ph-play .ph-buffer-ring {
+  color: var(--ph-text);
+}
+
+.ph-utils {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.ph-utils-spacer {
+  flex: 1;
+}
+
+.ph-util {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.22);
+  color: var(--ph-text-2);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: transform 150ms var(--ph-ease), color 150ms;
+}
+
+.ph-util:active {
+  transform: scale(0.96);
+}
+
+.ph-util--on {
+  color: var(--ph-accent);
+}
+
+/* Fullscreen picture: a fixed layer that never turns itself. Upright it is a centered 16:9 band on black; on its side it fills the screen. */
+.ph-player[data-layout="watch"] .ph-player-media--video.ph-fs {
+  position: fixed;
+  top: 50%;
+  left: 0;
+  z-index: 100;
+  width: 100vw;
+  height: auto;
+  max-height: none;
+  aspect-ratio: 16 / 9;
+  border-radius: 0;
+  transform: translateY(-50%);
+  box-shadow: 0 0 0 100vmax #000;
+}
+
+@media (orientation: landscape) {
+  .ph-player[data-layout="watch"] .ph-player-media--video.ph-fs {
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    aspect-ratio: auto;
+    transform: none;
+    box-shadow: none;
+    background: #000;
+  }
+}
+
+.ph-fs {
+  touch-action: none;
+}
+
+.ph-fs .ph-vchrome-top {
+  padding-top: max(6px, env(safe-area-inset-top));
+}
+
+/* A transformed or clipped ancestor would trap the fixed fullscreen layer inside the sheet. */
+.ph-player--fs,
+.ph-player--fs .ph-player-stage {
+  transform: none !important;
+  clip-path: none !important;
+  opacity: 1 !important;
+}
+
+.ph-player.ph-player--fs[data-layout="watch"] .ph-player-stage {
+  z-index: auto;
+}
+
+/* The mini bar's twin inside the sheet: same boxes as .ph-mini so the handoff is invisible. Doubled class so it beats miniplayer.css in any load order. */
+.ph-mini.ph-mini--ghost {
+  box-sizing: border-box;
+  margin: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+.ph-mini-ghost-bg {
+  position: absolute;
+  inset: 0;
+  background: var(--art-mini, var(--ph-surface-2));
+  border-radius: inherit;
+  z-index: 1;
+}
+
+/* Under the shrinking picture (z 2), over the page content. */
+.ph-mini--ghost > :not(.ph-mini-ghost-bg) {
+  position: relative;
+  z-index: 4;
+}
+
+/* Empty slot where the shrinking video lands. */
+.ph-mini-art.ph-mini-ghost-hole {
+  background: transparent;
+}
+
+.ph-player-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ph-player-heading > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.ph-offline-note {
+  border: 0;
+  font-family: inherit;
+  width: 100%;
+  max-width: calc(var(--ph-column) + 32px);
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--ph-surface-2);
+  color: var(--ph-text-2);
+  font-size: 13px;
+  text-align: center;
+}
+
+.ph-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ph-pull {
+  position: absolute;
+  top: calc(var(--ph-safe-top) + 10px);
+  left: 50%;
+  z-index: 31;
+  width: 32px;
+  height: 32px;
+  margin-left: -16px;
+  opacity: 0;
+  transform: scale(calc(0.6 + var(--pull, 0) * 0.4));
+  pointer-events: none;
+}
+
+.ph-pull svg {
+  display: block;
+  transform: rotate(-90deg);
+}
+
+.ph-pull circle {
+  fill: none;
+  stroke-width: 3;
+}
+
+.ph-pull-track {
+  stroke: rgb(255 255 255 / 0.14);
+}
+
+.ph-pull-fill {
+  stroke: var(--ph-accent);
+  stroke-linecap: round;
+  stroke-dashoffset: calc(88px * (1 - var(--pull, 0)));
+}
+
+/* Spins in the gap the held page leaves while the PC is re-checked. */
+.ph-pull--busy svg {
+  animation: ph-pull-spin 760ms linear infinite;
+}
+
+@keyframes ph-pull-spin {
+  from { transform: rotate(-90deg); }
+  to { transform: rotate(270deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-pull--busy svg { animation: none; }
+}

@@ -61,9 +61,17 @@ pub fn request_show_main(app: &AppHandle) {
 pub fn setup_focus_protocol(app: &tauri::App) -> Result<(), String> {
     use tauri_plugin_deep_link::DeepLinkExt;
 
-    // The dev build (tauri.dev.conf.json) must not repoint the release's ruforge:// handler at target/debug.
+    // A dev build must not repoint the release's ruforge:// handler at target/debug: the browser or
+    // OS would later launch that bare binary with no dev server behind it. The identifier check alone
+    // missed plain `tauri dev` (no tauri.dev.conf.json), so any debug build is excluded too.
+    // A Store install declares ruforge:// in its manifest, and its HKCU writes stay inside the package.
+    // A .deb ships a system .desktop file with the scheme already, so a per-user copy would only shadow it.
     #[cfg(any(windows, target_os = "linux"))]
-    if !app.config().identifier.ends_with(".dev") {
+    if !cfg!(debug_assertions)
+        && !app.config().identifier.ends_with(".dev")
+        && !crate::commands::store_install::is_packaged()
+        && tauri::utils::platform::bundle_type() != Some(tauri::utils::config::BundleType::Deb)
+    {
         if let Err(e) = app.deep_link().register_all() {
             crate::rf_log!(
                 "core.focus-protocol",
@@ -89,9 +97,57 @@ pub fn setup_focus_protocol(app: &tauri::App) -> Result<(), String> {
     Ok(())
 }
 
+/// Undoes what an earlier debug run registered before debug builds stopped registering: the
+/// per-user `ruforge-handler.desktop` (shared with release builds, it is named after the binary)
+/// and its mimeapps default, but only while they still point at this debug binary. Runs before the
+/// dev server check, since a launch through that stale handler is the one that finds no server.
+#[cfg(target_os = "linux")]
+pub(crate) fn release_debug_handler(app: &tauri::App) {
+    use tauri_plugin_deep_link::DeepLinkExt;
+
+    if !cfg!(debug_assertions) {
+        return;
+    }
+    let (Ok(exe), Ok(data)) = (tauri::utils::platform::current_exe(), app.path().data_dir()) else {
+        return;
+    };
+    let Some(name) = exe.file_name() else { return };
+    let dir = data.join("applications");
+    let entry = dir.join(format!("{}-handler.desktop", name.to_string_lossy()));
+    let Ok(text) = std::fs::read_to_string(&entry) else { return };
+    if !handler_execs(&text, &exe) {
+        return;
+    }
+    let _ = app.deep_link().unregister("ruforge");
+    if std::fs::remove_file(&entry).is_ok() {
+        let mut cmd = std::process::Command::new("update-desktop-database");
+        let _ = crate::no_console::HostEnv::host_env(&mut cmd).arg(&dir).status();
+    }
+}
+
+#[cfg(any(target_os = "linux", test))]
+fn handler_execs(desktop_entry: &str, exe: &std::path::Path) -> bool {
+    let quoted = format!("\"{}\"", exe.to_string_lossy());
+    desktop_entry
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("Exec="))
+        .any(|exec| exec.trim_start().starts_with(&quoted))
+}
+
 #[cfg(test)]
 mod tests {
-    use super::is_focus_only_url;
+    use super::{handler_execs, is_focus_only_url};
+
+    #[test]
+    fn handler_match_is_exact_binary() {
+        let exe = std::path::Path::new("/repo/src-tauri/target/debug/ruforge");
+        let entry = "[Desktop Entry]\nName=RuForge\nExec=\"/repo/src-tauri/target/debug/ruforge\" %u\n";
+        assert!(handler_execs(entry, exe));
+        let release = "[Desktop Entry]\nExec=\"/usr/bin/ruforge\" %u\n";
+        assert!(!handler_execs(release, exe));
+        let other_tree = "[Desktop Entry]\nExec=\"/repo/src-tauri/target/debug/ruforge-old\" %u\n";
+        assert!(!handler_execs(other_tree, exe));
+    }
 
     #[test]
     fn accepts_focus_route_only() {

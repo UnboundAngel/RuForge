@@ -32,13 +32,50 @@ export function placeMusicFloatingMenu(
         : Math.max(MUSIC_MENU_EDGE_PAD, y - height);
   }
   if (top < MUSIC_MENU_EDGE_PAD) top = MUSIC_MENU_EDGE_PAD;
-  return { left, top };
+  return { left: snapToDevicePixel(left), top: snapToDevicePixel(top) };
 }
 
-/** Where a menu hanging off `el` should open: under it, right edges aligned for `end`. */
-export function menuAnchorPoint(el: HTMLElement, align: "start" | "end" = "end"): { x: number; y: number } {
+/*
+ * A menu parked on a fractional pixel is composited at the subpixel during its entrance, then
+ * the first hover repaints a row's text on the pixel grid: that text visibly hops once.
+ */
+export function snapToDevicePixel(v: number): number {
+  const dpr = window.devicePixelRatio || 1;
+  return Math.round(v * dpr) / dpr;
+}
+
+/**
+ * Where a menu a click opens under `el` should sit: right edges aligned for `end`. Hover flyouts
+ * use `placeSideFlyout` instead, which centers on the trigger.
+ */
+export function menuAnchorPoint(
+  el: HTMLElement,
+  align: "start" | "end" = "end",
+  menuWidth = MUSIC_MENU_WIDTH,
+): { x: number; y: number } {
   const r = el.getBoundingClientRect();
-  return { x: align === "end" ? r.right - MUSIC_MENU_WIDTH : r.left, y: r.bottom + 6 };
+  return { x: align === "end" ? r.right - menuWidth : r.left, y: r.bottom + 6 };
+}
+
+const SIDE_FLYOUT_GAP = 4;
+
+/**
+ * A submenu opened by hovering `trigger` (a row or a notch): beside the menu that owns it, to the
+ * right unless that leaves the viewport, and vertically centered on the trigger's middle, never
+ * its top edge, then slid to stay on screen.
+ */
+export function placeSideFlyout(
+  trigger: { top: number; height: number },
+  owner: { left: number; right: number },
+  size: { width: number; height: number },
+  viewport: { width: number; height: number },
+): { left: number; top: number } {
+  let left = owner.right + SIDE_FLYOUT_GAP;
+  if (left + size.width > viewport.width - MUSIC_MENU_EDGE_PAD) left = owner.left - size.width - SIDE_FLYOUT_GAP;
+  left = Math.max(MUSIC_MENU_EDGE_PAD, left);
+  const centered = trigger.top + trigger.height / 2 - size.height / 2;
+  const top = Math.max(MUSIC_MENU_EDGE_PAD, Math.min(centered, viewport.height - size.height - MUSIC_MENU_EDGE_PAD));
+  return { left, top };
 }
 
 /** The accent where `el` sits; a body portal would otherwise miss a scoped override (Settings in Music mode is red). */

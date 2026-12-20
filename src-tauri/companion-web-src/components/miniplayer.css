@@ -30,6 +30,7 @@
 
 /* Puts the triangle's right edge as far from the card edge as the cover is from the left. */
 .ph-mini .ph-mini-play {
+  position: relative;
   width: 36px;
   height: 36px;
   margin-right: -2px;

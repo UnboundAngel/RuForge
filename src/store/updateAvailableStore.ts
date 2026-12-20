@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { keepAcrossHmr } from "./keepAcrossHmr";
 
 /** Bridge from App's updater state to the persistent "update available" chip (default rail, Music library panel). */
 type UpdateAvailableState = {
@@ -8,8 +9,8 @@ type UpdateAvailableState = {
   open: () => void;
 };
 
-export const useUpdateAvailableStore = create<UpdateAvailableState>(() => ({
+export const useUpdateAvailableStore = keepAcrossHmr(import.meta.hot, () => create<UpdateAvailableState>(() => ({
   version: null,
   previewVersion: null,
   open: () => {},
-}));
+})));

@@ -33,6 +33,14 @@ Uses SponsorBlock data licensed under CC BY-NC-SA 4.0 from
 https://sponsor.ajay.app/
 
 
+What's new sample images
+------------------------
+Stand-in pictures shown in the What's new dialog, from Wikimedia Commons
+(Unsplash uploads) and OpenGameArt (ansimuz). All are CC0 (public domain
+dedication). Per-file sources and authors:
+src/assets/whats-new/mock/CREDITS.md at https://github.com/UnboundAngel/RuForge
+
+
 Deno is not included in the installer. When installed from Settings it is
 downloaded from https://github.com/denoland/deno under the MIT License.
 

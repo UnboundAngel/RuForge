@@ -6,11 +6,12 @@ import {
 } from "@/lib/onboardingConditions";
 import {
   markOnboardingStepFinished,
-  resolveOnboardingSteps,
+  setOnboardingReplay,
   type OnboardingStep,
 } from "@/lib/onboardingSteps";
-import { readOnboardingLastSeenVersion } from "@/lib/onboardingStorage";
+import { noteIslandTipShown } from "@/lib/starterProgress";
 import { OnboardingIsland } from "./OnboardingIsland";
+import { altGraceRemainingMs, nextOfferableStep, resolveActiveOnboardingSteps } from "./onboardingFlowLogic";
 
 type OnboardingFlowProps = {
   onComplete: () => void;
@@ -22,6 +23,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
   useEffect(() => {
     if (pending.length === 0) {
+      setOnboardingReplay(false);
       onComplete();
       return;
     }
@@ -36,18 +38,26 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         setPending((list) => list.filter((s) => !alreadyDone.includes(s)));
         return true;
       }
-      const next = pending.find((s) => !s.showWhen || isOnboardingConditionMet(s.showWhen));
+      const next = nextOfferableStep(pending);
       if (!next) return false;
+      noteIslandTipShown();
       setCurrentId(next.id);
       return true;
     };
 
     if (pick()) return;
     let picked = false;
-    const unsubscribe = subscribeOnboardingConditions(() => {
+    const recheck = () => {
       if (!picked) picked = pick();
-    });
-    return unsubscribe;
+    };
+    const unsubscribe = subscribeOnboardingConditions(recheck);
+    // The Alt grace period ends without any store change, so wake up when it does.
+    const wait = altGraceRemainingMs(pending);
+    const timer = wait > 0 ? window.setTimeout(recheck, wait + 50) : undefined;
+    return () => {
+      unsubscribe();
+      window.clearTimeout(timer);
+    };
   }, [pending, currentId, onComplete]);
 
   const current = currentId ? pending.find((s) => s.id === currentId) : undefined;
@@ -73,8 +83,4 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       onDone={finishCurrent}
     />
   );
-}
-
-export function resolveActiveOnboardingSteps(): OnboardingStep[] {
-  return resolveOnboardingSteps(readOnboardingLastSeenVersion(), false);
 }

@@ -14,6 +14,7 @@ mod tests {
         ),
         ("mini-ghost.json", include_str!("../capabilities/mini-ghost.json")),
         ("explorer-media.json", include_str!("../capabilities/explorer-media.json")),
+        ("drag-card.json", include_str!("../capabilities/drag-card.json")),
         #[cfg(ruforge_games)]
         ("glance-popout.json", include_str!("../capabilities/glance-popout.json")),
         #[cfg(ruforge_games)]
@@ -151,16 +152,23 @@ mod tests {
                 continue;
             }
             assert_ne!(cap["local"], Value::Bool(false), "{name} must stay local-only");
-            let webviews = cap["webviews"].as_array().cloned().unwrap_or_default();
+            // A webview window (the Linux Explorer surface) matches through `windows` too.
+            let targets: Vec<Value> = ["webviews", "windows"]
+                .iter()
+                .flat_map(|key| cap[*key].as_array().cloned().unwrap_or_default())
+                .collect();
             for label in [
                 "explorer-view",
+                "explorer-surface",
+                "explorer",
+                "explorer-cookie-probe",
                 "music-explore-view",
                 "explorer-session-probe",
                 "guide-glance",
                 "glance-popout-page",
             ] {
                 assert!(
-                    !webviews.iter().any(|w| w == label),
+                    !targets.iter().any(|w| w == label),
                     "{name} grants local permissions to remote webview {label}"
                 );
             }

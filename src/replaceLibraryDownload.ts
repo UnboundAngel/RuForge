@@ -2,6 +2,7 @@ import type { DuplicateDownloadChoice } from "./components/DuplicateDownloadDial
 import { clearPlaybackStateForDeletedPaths } from "./cleanupCandidates";
 import { deleteMediaAtPath } from "./deleteMedia";
 import { findLibraryDuplicate } from "./duplicateDownload";
+import { deleteMediaErrorNotice } from "./lib/deleteMediaErrorNotice";
 import { forgetLoudnessProfiles } from "./playback/loudness/loudnessProfiles";
 import { releasePlaybackBeforeDelete } from "./releasePlaybackBeforeDelete";
 import { useRuforgeStore } from "./store/ruforgeStore";
@@ -34,14 +35,13 @@ export async function applyReplaceBeforeDownload(
     await deleteLibraryFileForReplace(dup.file.path);
     return { ok: true };
   } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    if (/os error 32|being used by another process/i.test(msg)) {
-      return {
-        ok: false,
-        reason:
-          "Could not remove the existing file. Close the player and try again.",
-      };
-    }
-    return { ok: false, reason: "Could not remove the existing file before replacing." };
+    const notice = deleteMediaErrorNotice(e, "existing file");
+    return {
+      ok: false,
+      reason:
+        notice.type === "warning"
+          ? notice.message
+          : "Could not remove the existing file before replacing.",
+    };
   }
 }

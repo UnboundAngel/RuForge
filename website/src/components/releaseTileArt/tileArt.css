@@ -12,10 +12,15 @@
   background: var(--color-rf-surface);
 }
 
-.rf-tile-art svg {
+.rf-tile-art svg,
+.rf-tile-art img {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.rf-tile-art img {
+  object-fit: cover;
 }
 
 .rf-tile-glyph {
@@ -172,6 +177,18 @@
 
 .rf-parts-group--compact .rf-tile-big {
   margin: 0 0.5rem 0.5rem;
+}
+
+/* A screenshot is the whole bigger view: no panel around it, cropped at the source to this banner shape so cover trims nothing that matters. */
+.rf-tile-big:has(.rf-tile-art--shot) {
+  padding: 0;
+  overflow: hidden;
+}
+
+.rf-tile-big .rf-tile-art.rf-tile-art--shot {
+  --w: 100%;
+  aspect-ratio: 12 / 5;
+  border-radius: inherit;
 }
 
 /* Art palette, all from tokens. */

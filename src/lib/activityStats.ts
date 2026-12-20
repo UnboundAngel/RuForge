@@ -199,3 +199,8 @@ export function statsMilestones(): Promise<MilestoneRow[]> {
 export function statsTakeMilestoneNotes(): Promise<MilestoneNote[]> {
   return invoke("stats_take_milestone_notes");
 }
+
+/** Starter achievements the activity log cannot see (a followed channel, a video playlist). Safe to repeat. */
+export function statsGrantStarter(id: "starter:playlist" | "starter:follow"): Promise<void> {
+  return invoke("stats_grant_starter", { id });
+}

@@ -2,6 +2,9 @@ import { clamp } from "./clamp";
 
 export const DEFAULT_ACCENT = "#EDCF9B";
 
+/** One-click accents, shared by the Settings picker and the first-run color quest. */
+export const ACCENT_PRESETS = ["#EDCF9B", "#F0A070", "#E07A5F", "#A8C686", "#7EB8C9", "#8FA8D8", "#C4A1E0", "#E8D5C4"] as const;
+
 export type Rgb = { r: number; g: number; b: number };
 export type Hsv = { h: number; s: number; v: number };
 

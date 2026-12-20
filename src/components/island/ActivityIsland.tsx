@@ -10,15 +10,10 @@ import {
   subscribeAudioOutputDeviceId,
   subscribeCachedAudioOutputDevices,
 } from "@/audioOutputDevices";
-import { useDevCaptureChrome } from "@/components/dev-captures/DevCaptureChromeProvider";
+import { useDevCaptureChrome } from "@/components/dev-captures/devCaptureChromeContext";
 import { isDevCaptureEnabled } from "@/lib/devCaptureGate";
-import { ISLAND_CAPTURE_AUTO_DISMISS_MS } from "@/lib/devCaptureDismiss";
-import {
-  crashPreviewCaptureContextLabel,
-  devCaptureIslandCaption,
-} from "@/lib/devCaptureScreenLabel";
+import { devCaptureIslandCaption } from "@/lib/devCaptureScreenLabel";
 import { useCrashRecoveryPreview } from "@/lib/crashRecoveryPreview";
-import type { DevCaptureEntry } from "@/lib/devCapturesTypes";
 import {
   getMainPlaybackBridge,
   subscribeMainPlaybackBridge,
@@ -39,11 +34,7 @@ import { useRuforgeStore } from "@/store/ruforgeStore";
 import { DynamicIsland, type IslandState } from "./DynamicIsland";
 import { useIslandNotifications } from "./useIslandNotifications";
 import { IslandClickOutBackdrop } from "./IslandClickOutBackdrop";
-type IslandSavedCapture = {
-  entry: DevCaptureEntry;
-  previewSrc: string;
-  contextLabel: string;
-};
+import { useIslandSavedCapture } from "./useIslandSavedCapture";
 
 export function ActivityIsland() {
   const activity = useCurrentActivity();
@@ -77,10 +68,15 @@ export function ActivityIsland() {
   const devCaptureChrome = useDevCaptureChrome();
   const devCaptureIsland =
     isDevCaptureEnabled(showDebuggingSettings) && crashRecoveryPreview != null;
-  const [captureHover, setCaptureHover] = useState(false);
-  const [savedCaptureHover, setSavedCaptureHover] = useState(false);
-  const [savedCapture, setSavedCapture] = useState<IslandSavedCapture | null>(null);
   const islandWrapRef = useRef<HTMLDivElement>(null);
+  const {
+    savedCapture,
+    captureHover,
+    setCaptureHover,
+    setSavedCaptureHover,
+    dismissSavedCapture,
+    handleIslandCapture,
+  } = useIslandSavedCapture(islandWrapRef, devCaptureChrome, crashRecoveryPreview);
   const [userExpanded, setUserExpanded] = useState(false);
   const onboardingOccupied = useSyncExternalStore(
     subscribeOnboardingIslandOccupiedChange,
@@ -160,35 +156,6 @@ export function ActivityIsland() {
     });
   }, [isExpanded]);
 
-  const dismissSavedCapture = useCallback(() => {
-    setSavedCapture((prev) => {
-      if (prev) URL.revokeObjectURL(prev.previewSrc);
-      return null;
-    });
-  }, []);
-
-  useEffect(() => {
-    if (!crashRecoveryPreview) {
-      dismissSavedCapture();
-      setCaptureHover(false);
-      setSavedCaptureHover(false);
-    }
-  }, [crashRecoveryPreview, dismissSavedCapture]);
-
-  useEffect(() => {
-    if (!savedCapture || savedCaptureHover) return;
-    const timer = window.setTimeout(dismissSavedCapture, ISLAND_CAPTURE_AUTO_DISMISS_MS);
-    return () => window.clearTimeout(timer);
-  }, [savedCapture, savedCaptureHover, dismissSavedCapture]);
-
-  useEffect(() => {
-    return () => {
-      setSavedCapture((prev) => {
-        if (prev) URL.revokeObjectURL(prev.previewSrc);
-        return null;
-      });
-    };
-  }, []);
   useEffect(() => {
     if (!canExpand) setUserExpanded(false);
   }, [canExpand]);
@@ -393,28 +360,6 @@ export function ActivityIsland() {
     if (islandState === "idle" && notificationsInIsland) setNotificationPopoverOpen(true);
   };
 
-  const handleIslandCapture = useCallback(
-    (e: React.MouseEvent) => {
-      e.stopPropagation();
-      const el = islandWrapRef.current;
-      if (!el || devCaptureChrome.capturing || !crashRecoveryPreview) return;
-      const contextLabel = crashPreviewCaptureContextLabel(crashRecoveryPreview);
-      void devCaptureChrome
-        .captureFromTrigger(el.getBoundingClientRect(), contextLabel, "island")
-        .then((result) => {
-          if (!result || !("previewSrc" in result)) return;
-          setSavedCapture((prev) => {
-            if (prev) URL.revokeObjectURL(prev.previewSrc);
-            return {
-              entry: result.entry,
-              previewSrc: result.previewSrc,
-              contextLabel: result.contextLabel,
-            };
-          });
-        });
-    },
-    [devCaptureChrome, crashRecoveryPreview],
-  );
   if (onboardingOccupied) return null;
 
   return createPortal(

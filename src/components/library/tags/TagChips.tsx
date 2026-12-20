@@ -1,14 +1,35 @@
-import { Gamepad2, Hash } from "lucide-react";
+import { Gamepad2 } from "lucide-react";
+import { FadePresence } from "@/components/motion/PageSwap";
+import { tagGlyphColor, tagIconComponent } from "./style/tagIcons";
 import { FallbackImg } from "@/components/ui/FallbackImg";
 import { HoverMarqueeText } from "@/components/music/HoverMarqueeText";
 import type { LibraryTag } from "@/lib/libraryTags";
+import type { TagColorId, TagIconId } from "@/lib/tagStyle";
+import { brandDarkTile } from "./style/tagBrands";
+import { tagBrandArt } from "./style/tagBrandArt";
 import { cn } from "@/lib/utils";
 import { openTag } from "./openTag";
-import { useGameIcon } from "./useVideoTags";
+import { useGameIcon } from "@/lib/gameIconsStore";
 
-export function TagGlyph({ tag, size = 12, className }: { tag: LibraryTag; size?: number; className?: string }) {
+type GlyphProps = { tag: LibraryTag; size?: number; className?: string; bare?: boolean };
+
+/** `bare` is for glyphs drawn on a tile that already wears the app's own tile color (TagTint). */
+export function TagGlyph({ tag, size = 12, className, bare }: GlyphProps) {
   const icon = useGameIcon(tag.gameId);
-  if (tag.kind !== "game") return <Hash size={size} strokeWidth={2.5} className={cn("shrink-0 text-stone-500", className)} />;
+  if (tag.kind !== "game") {
+    const Art = tagBrandArt(tag.icon, tag.color);
+    if (Art) return <Art size={size} bare={bare} className={cn("shrink-0", className)} />;
+    const Icon = tagIconComponent(tag.icon);
+    const color = tagGlyphColor(tag.icon, tag.color);
+    return (
+      <Icon
+        size={size}
+        strokeWidth={tag.icon ? 2.25 : 2.5}
+        className={cn("shrink-0", !color && "text-stone-500", className)}
+        style={color ? { color } : undefined}
+      />
+    );
+  }
   const fallback = <Gamepad2 size={size} strokeWidth={2.25} className={cn("shrink-0 text-stone-400", className)} />;
   return (
     <FallbackImg
@@ -18,6 +39,14 @@ export function TagGlyph({ tag, size = 12, className }: { tag: LibraryTag; size?
       style={{ width: size + 2, height: size + 2 }}
     />
   );
+}
+
+/** The wash behind a tag's tile: its color faintly, or a dark-tile app's own solid tile when no color is picked. */
+export function TagTint({ icon, color, opacity }: { icon?: TagIconId; color?: TagColorId; opacity: number }) {
+  const tile = color ? undefined : brandDarkTile(icon);
+  const tint = tile ?? tagGlyphColor(icon, color);
+  if (!tint) return null;
+  return <span className="absolute inset-0" style={{ background: tint, opacity: tile ? 1 : opacity }} aria-hidden />;
 }
 
 /**
@@ -40,7 +69,7 @@ export function TagLink({ tag, className }: { tag: LibraryTag; className?: strin
         className,
       )}
     >
-      {game ? (
+      {game || tag.icon || tag.color ? (
         <TagGlyph tag={tag} size={13} />
       ) : (
         <span aria-hidden className="-mr-1 text-stone-600 transition-colors duration-150 group-hover/tag:text-[color:var(--accent)]">
@@ -56,13 +85,24 @@ export function TagLink({ tag, className }: { tag: LibraryTag; className?: strin
  * Tag marker on the thumbnail, the way a store marks a platform: the game's icon sits in the
  * corner and opens out to its name while the card is hovered. A video with only plain tags gets
  * a `#` marker instead. The full list opens from the marker when there is more than one tag.
+ * `hidden` is for moments something else owns that corner (scrub preview build): it fades out.
  */
-export function TagBadge({ tags, expanded }: { tags: readonly LibraryTag[]; expanded: boolean }) {
-  if (!tags.length) return null;
+export function TagBadge({ tags, expanded, hidden = false }: BadgeProps & { hidden?: boolean }) {
+  return (
+    <FadePresence show={tags.length > 0 && !hidden} className="absolute left-2.5 top-2.5 z-30">
+      <TagBadgeChip tags={tags} expanded={expanded} />
+    </FadePresence>
+  );
+}
+
+type BadgeProps = { tags: readonly LibraryTag[]; expanded: boolean };
+
+function TagBadgeChip({ tags, expanded }: BadgeProps) {
   const [primary, ...rest] = tags;
+  if (!primary) return null;
   const label = rest.length ? `${primary.name} +${rest.length}` : primary.name;
   return (
-    <div className="group/badge absolute left-2.5 top-2.5 z-30" onClick={(e) => e.stopPropagation()}>
+    <div className="group/badge relative" onClick={(e) => e.stopPropagation()}>
       <button
         type="button"
         data-tooltip={primary.kind === "game" ? `Videos for ${primary.name}` : `Videos tagged ${primary.name}`}

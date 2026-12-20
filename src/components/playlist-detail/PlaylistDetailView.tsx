@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { motionDuration, pageTransition } from "@/lib/overlayMotion";
+import { exitTransition, motionDuration, pageTransition } from "@/lib/overlayMotion";
 import type { MediaFile, PlaylistCollection } from "@/types";
-import { askConfirm } from "@/components/ConfirmDialog";
+import { askConfirm } from "@/components/confirmApi";
 import { isVideoWatched } from "@/playbackStorage";
 import { getDiskPlaylistMeta, isLinkedToDiskPlaylist, loadDiskPlaylistMeta } from "@/lib/diskPlaylistMeta";
 import {
@@ -246,7 +246,7 @@ export const PlaylistDetailView = ({
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
+      exit={{ opacity: 0, y: -8, transition: exitTransition(reduceMotion, pageTransition) }}
       transition={motionDuration(reduceMotion, pageTransition)}
       className="relative flex h-full flex-col overflow-hidden bg-[color:var(--rf-well)]"
     >

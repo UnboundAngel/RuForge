@@ -10,6 +10,7 @@
   },
   "webviews": [
     "explorer-view",
+    "explorer-surface",
     "music-explore-view"
   ],
   "permissions": [

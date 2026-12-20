@@ -200,6 +200,14 @@ type Painter = (x: Ctx, w: number, h: number, dpr: number) => void;
 // Dot pitch shrinks on small faces so an emblem still shows a pattern, not a few blobs.
 const LOOKS: Record<AchievementLook, Painter> = {
   locked: (x, w, h) => flat(x, w, h, { base: linear(0, 0, 0.4, 1, [[0, "#232323"], [1, "#161616"]]), grain: 0.25 }),
+  // Starter: unglazed stone with one soft warm band, the plainest print on the page.
+  starter: (x, w, h, d) =>
+    aurora(x, w, h, {
+      base: linear(0, 0, 0.3, 1, [[0, "#3a352e"], [1, "#24211c"]]),
+      bands: [[0.45, 0.5, 0.9, 0.14, -0.4, "#cdbfa6", 0.5], [0.3, 0.2, 0.5, 0.2, 0, "#24211c", 0.7]],
+      blur: 0.14,
+      grain: 0.34,
+    }, d),
   uncommon: (x, w, h, d) =>
     aurora(x, w, h, {
       base: linear(0, 0, 0, 1, [[0, "#0c1a10"], [0.55, "#2f5d2a"], [1, "#0e2414"]]),

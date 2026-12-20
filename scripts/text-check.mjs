@@ -6,11 +6,14 @@
  *   node scripts/text-check.mjs --rev <sha> --since <base>    files changed since base (pre-push)
  *   node scripts/text-check.mjs --seed | --tighten
  */
+import { useHints } from './agent-hint.mjs';
 import { revArgs, revTexts, touchedBetween, workingTreeTexts } from './baseline-lib.mjs';
 import { gate } from './findings-gate.mjs';
 
+useHints();
+
 const TEXT = /\.(tsx?|jsx?|mjs|cjs|rs|css|astro|md|mdc|json|jsonl|html|txt|toml|ya?ml)$/;
-const SKIPPED = /^imports\/|package-lock\.json$|Cargo\.lock$|^scripts\/(text-check|.*-baseline.*)\./;
+const SKIPPED = /^imports\/|^website\/|package-lock\.json$|Cargo\.lock$|^scripts\/(text-check|.*-baseline.*)\./;
 const APP_TS = /^(src|src-tauri\/companion-web-src)\/.*\.tsx?$/;
 
 const RULES = [

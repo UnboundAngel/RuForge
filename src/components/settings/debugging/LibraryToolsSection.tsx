@@ -22,21 +22,21 @@ export function LibraryToolsSection() {
         keywords="library migrate metadata sidecar playlist folder maintenance"
       >
         <SettingItem
-          title="Enrich music metadata"
-          description="Scan library audio for missing sidecars and patch legacy sidecars without artist genres. Always includes artist tag stamping."
-          keywords="musicbrainz backfill genres"
+          title="Fill in missing song info"
+          description="Looks up songs that were never matched on MusicBrainz, or have no artist genres yet, and saves what it finds next to each file."
+          keywords="musicbrainz backfill genres enrich music metadata sidecar"
           onClick={() => setTool("metadata")}
         />
         <SettingItem
-          title="Migrate library layout"
-          description="Reorganize the flat media root into Videos/, Music/, and Playlists/ bucket folders with per-item subfolders. Preview first, then confirm to move."
-          keywords="move folders buckets"
+          title="Sort the library into folders"
+          description="Moves everything loose in the media folder into Videos, Music and Playlists, one subfolder per item. Shows what moves before anything does."
+          keywords="migrate library layout move folders buckets"
           onClick={() => setTool("migrate")}
         />
         <SettingItem
-          title="Group playlist downloads"
-          description="Move flat playlist files into a numbered subfolder so Media shows one stack card."
-          keywords="regroup stack"
+          title="Put playlist files in one folder"
+          description="Moves a playlist's loose files into one numbered folder, so the library shows the playlist as a single stack."
+          keywords="group playlist downloads regroup stack"
           onClick={() => setTool("regroup")}
         />
       </SettingsSection>

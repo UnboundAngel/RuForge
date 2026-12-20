@@ -1,4 +1,4 @@
-import type { RuforgeStore } from "../store/ruforgeStore";
+import type { RuforgeStore } from "../store/ruforgeStoreTypes";
 
 export const STORAGE_FULL_NOTIFY =
   "Library storage limit reached. Free space in Settings or switch to an external download folder.";

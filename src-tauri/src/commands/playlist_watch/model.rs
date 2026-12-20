@@ -166,13 +166,19 @@ mod tests {
         assert!(merge_entries(&mut pl, &many).is_empty());
     }
 
+    /// Overflow past `MAX_VIDEOS_PER_RECORD` is held back, so a seeded playlist reaches the cap
+    /// only through the baseline fetch or `remember` itself.
     #[test]
     fn playlist_watch_known_ids_are_capped() {
         let mut pl = watched(&[]);
-        merge_entries(&mut pl, &[]);
         let many: Vec<FeedEntry> = (0..MAX_KNOWN + 50).map(|i| entry(&format!("{i:011}"), false)).collect();
         merge_entries(&mut pl, &many);
         assert_eq!(pl.known_ids.len(), MAX_KNOWN);
+        assert_eq!(pl.known_ids[0], format!("{:011}", 50));
+
+        remember(&mut pl, (0..10).map(|i| format!("new{i:08}")));
+        assert_eq!(pl.known_ids.len(), MAX_KNOWN);
+        assert_eq!(pl.known_ids.last().unwrap(), "new00000009");
     }
 
     #[test]

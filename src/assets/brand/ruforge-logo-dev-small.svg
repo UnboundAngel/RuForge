@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Dev builds at 24 and 32 px: the small variant's geometry with the dev colors; the code mark would be a smudge here. -->
+  <defs>
+    <linearGradient id="graphite" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3A3D42"/>
+      <stop offset="1" stop-color="#2C2E33"/>
+    </linearGradient>
+    <path id="blade" d="M 350.7 -166 L 135.1 -166 A 214 214 0 0 1 151.3 -151.3 L 380.2 77.5 A 388 388 0 0 0 350.7 -166 Z"/>
+    <radialGradient id="ember" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="388">
+      <stop offset="0.4" stop-color="#F6622A"/>
+      <stop offset="0.78" stop-color="#B8351E"/>
+      <stop offset="1" stop-color="#8E1A1A"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#graphite)" style="fill: var(--accent, url(#graphite))" stroke="#000" stroke-width="24" d="M 668.8 32 c 113.1 0 169.7 0 212.9 22 a 202 202 0 0 1 88.3 88.3 c 22 43.2 22 99.8 22 212.9 l 0 313.6 c 0 113.1 0 169.7 -22 212.9 a 202 202 0 0 1 -88.3 88.3 c -43.2 22 -99.8 22 -212.9 22 l -313.6 0 c -113.1 0 -169.7 0 -212.9 -22 a 202 202 0 0 1 -88.3 -88.3 c -22 -43.2 -22 -99.8 -22 -212.9 l 0 -313.6 c 0 -113.1 0 -169.7 22 -212.9 a 202 202 0 0 1 88.3 -88.3 c 43.2 -22 99.8 -22 212.9 -22 Z"/>
+  <g transform="translate(512 512)">
+    <circle r="388" fill="#000"/>
+    <g fill="url(#ember)">
+      <use href="#blade"/>
+      <use href="#blade" transform="rotate(45)"/>
+      <use href="#blade" transform="rotate(90)"/>
+      <use href="#blade" transform="rotate(135)"/>
+      <use href="#blade" transform="rotate(180)"/>
+      <use href="#blade" transform="rotate(225)"/>
+      <use href="#blade" transform="rotate(270)"/>
+      <use href="#blade" transform="rotate(315)"/>
+    </g>
+    <circle r="388" fill="none" stroke="#000" stroke-width="64"/>
+    <path fill="#FFF" d="M -26 -130 L 26 -130 A 8 8 0 0 1 34 -122 L 34 20.2 A 4 4 0 0 0 39.4 24 L 81.9 7.9 A 8 8 0 0 1 91.1 20.2 L 9.6 127.4 A 12 12 0 0 1 -9.6 127.4 L -91.1 20.2 A 8 8 0 0 1 -81.9 7.9 L -39.4 24 A 4 4 0 0 0 -34 20.2 L -34 -122 A 8 8 0 0 1 -26 -130 Z"/>
+  </g>
+</svg>

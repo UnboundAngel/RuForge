@@ -1,12 +1,14 @@
 import { useRuforgeStore } from "../store/ruforgeStore";
 import type { MediaFile } from "../types";
 import type { GameRecord } from "./gamesSettings";
+import { mediaPathKey } from "./mediaPathMatch";
 import { allTags, reconcileGames, tagCountLabel } from "./libraryTags";
 import {
   commitLibraryTags,
   runTagRules,
   startLibraryTagsFileSync,
   tagTargetFromFile,
+  takeFreshDownload,
   useLibraryTags,
 } from "./libraryTagsStore";
 
@@ -16,7 +18,7 @@ export function libraryMediaFiles(): MediaFile[] {
   const out: MediaFile[] = [];
   for (const entry of useRuforgeStore.getState().entries) {
     for (const file of entry.kind === "media" ? [entry] : entry.items) {
-      const key = file.path.replace(/\//g, "\\").toLowerCase();
+      const key = mediaPathKey(file.path);
       if (seen.has(key)) continue;
       seen.add(key);
       out.push(file);
@@ -75,6 +77,34 @@ function reconcile(games: readonly GameRecord[]): void {
   }
 }
 
+/** Folder scans add files no download hook saw; the rules run once on each newly seen file. */
+async function watchNewLibraryFiles(): Promise<void> {
+  await whenLibraryLoaded();
+  const seen = new Set<string>();
+  let entries = useRuforgeStore.getState().entries;
+  const unseen = (): MediaFile[] =>
+    libraryMediaFiles().filter((f) => {
+      const key = mediaPathKey(f.path);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      // The download hook tagged it with facts the scan cannot know yet; a second pass would undo them.
+      return !takeFreshDownload(key);
+    });
+  // Queued, not run inline: the download hook marks its file right after the upsert that fires this.
+  const run = () => {
+    chain = chain
+      .then(() => runTagRules(unseen().map((f) => tagTargetFromFile(f)), useRuforgeStore.getState().settings.games))
+      .then(() => undefined)
+      .catch((e) => console.error("tag rules on new files failed", e));
+  };
+  run();
+  useRuforgeStore.subscribe((s) => {
+    if (s.entries === entries) return;
+    entries = s.entries;
+    run();
+  });
+}
+
 let started = false;
 
 /** Main window only: hydrate from the app-data file, then keep game tags in step with Settings > Games. */
@@ -82,6 +112,7 @@ export async function startLibraryTags(): Promise<void> {
   if (started) return;
   started = true;
   await startLibraryTagsFileSync();
+  void watchNewLibraryFiles();
   let games = useRuforgeStore.getState().settings.games;
   reconcile(games);
   useRuforgeStore.subscribe((s) => {

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>RuForge achievements spoiler</title>
+<style>
+@font-face {
+  font-family: "Cabinet Grotesk";
+  src: url("../../../../../website/public/fonts/cabinet-grotesk/CabinetGrotesk_Complete/Fonts/WEB/fonts/CabinetGrotesk-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+}
+@font-face {
+  font-family: "Satoshi";
+  src: url("../../../../../website/public/fonts/satoshi/Satoshi_Complete/Fonts/WEB/fonts/Satoshi-Variable.woff2") format("woff2");
+  font-weight: 300 900;
+}
+:root {
+  --display: "Cabinet Grotesk", Inter, system-ui, sans-serif;
+  --body: "Satoshi", Inter, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #000; }
+body { font-family: var(--body); -webkit-font-smoothing: antialiased; }
+
+.tex { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* Card faces: sizes in em, 1em = card width / 200 (banner: / 360). */
+.card, .banner, .emblem { position: relative; overflow: hidden; isolation: isolate; font-size: calc(var(--u) * 1px); }
+.card > *, .banner > *, .emblem > * { position: absolute; }
+.card { width: calc(var(--u) * 200px); aspect-ratio: 200 / 280; border-radius: 14em; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
+.banner { width: calc(var(--u) * 360px); aspect-ratio: 360 / 80; border-radius: 16em; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
+.emblem { width: 62px; aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16); }
+.card::after, .banner::after, .emblem::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
+
+.mark svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.card .mark { left: 50%; top: 36%; height: 30%; aspect-ratio: 1; translate: -50% -50%; }
+.banner .mark { right: 18em; top: 50%; height: 62%; aspect-ratio: 1; translate: 0 -50%; }
+.emblem .mark { left: 50%; top: 50%; height: 50%; aspect-ratio: 1; translate: -50% -50%; }
+
+.scrim { inset: 0; }
+.card .scrim { background: linear-gradient(0deg, rgb(0 0 0 / 0.5) 0%, rgb(0 0 0 / 0.18) 30%, transparent 50%); }
+.banner .scrim { background: linear-gradient(90deg, rgb(2 6 40 / 0.55) 0%, rgb(2 6 40 / 0.2) 40%, transparent 62%); }
+
+.text { display: flex; flex-direction: column; }
+.card .text { inset: auto 15em 15em 15em; gap: 3.5em; }
+.title { font-family: var(--display); font-size: 19em; font-weight: 800; line-height: 1.04; letter-spacing: -0.01em; color: #fff; }
+.sub { font-size: max(10em, 11px); font-weight: 500; color: rgb(255 255 255 / 0.72); font-variant-numeric: tabular-nums; }
+
+.banner .text { inset: 0 auto 0 15em; justify-content: center; gap: 5em; }
+.streak-line { display: flex; align-items: baseline; gap: 6em; margin: 0; }
+.streak-line b { font-size: 13.5em; font-weight: 700; color: #fff; }
+.streak-line b em { font-style: normal; font-family: var(--display); font-weight: 800; font-size: 1.65em; line-height: 1; margin-right: 0.3em; }
+.streak-line span { font-size: 11em; font-weight: 500; color: rgb(255 255 255 / 0.6); }
+.week { display: flex; gap: 5em; }
+.week i { width: 16em; height: 16em; border-radius: 50%; display: grid; place-items: center; background: rgb(255 255 255 / 0.92); color: #0b2bd0; }
+.week i svg { width: 10em; height: 10em; }
+
+/* Frame */
+.frame { position: relative; overflow: hidden; width: 1600px; height: 900px; background: #050407; }
+.stage { position: absolute; inset: 0; }
+.shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(5 4 7 / 0.92) 0%, rgb(5 4 7 / 0.7) 30%, transparent 52%); }
+
+.brand { position: absolute; left: 112px; top: 84px; display: flex; align-items: center; gap: 14px;
+  font-family: var(--display); font-weight: 800; font-size: 26px; color: #fff; letter-spacing: -0.01em; }
+.brand img { width: 42px; height: 42px; display: block; }
+.copy { position: absolute; left: 112px; top: 0; bottom: 0; width: 600px; display: flex; flex-direction: column; justify-content: center; }
+.eyebrow { font-size: 16px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: rgb(255 255 255 / 0.55); }
+h1 { margin: 18px 0 0; font-family: var(--display); font-weight: 800; font-size: 112px; line-height: 0.92; letter-spacing: -0.035em; color: #fff; }
+.lede { margin: 26px 0 0; max-width: 470px; font-size: 25px; line-height: 1.38; font-weight: 500; color: rgb(255 255 255 / 0.62); }
+.ladder { display: flex; gap: 14px; margin-top: 44px; }
+.date { position: absolute; left: 112px; bottom: 80px; font-size: 18px; font-weight: 600; color: rgb(255 255 255 / 0.5); }
+.date b { color: #fff; font-weight: 700; }
+
+.fan { position: absolute; left: 1176px; top: 446px; scale: 0.92; }
+.fan > div { position: absolute; translate: -50% -50%; filter: drop-shadow(0 28px 40px rgb(0 0 0 / 0.6)); }
+.fan .c-left { left: -252px; top: 34px; rotate: -10deg; }
+.fan .c-right { left: 252px; top: 34px; rotate: 10deg; }
+.fan .c-right .text { align-items: flex-end; text-align: right; }
+.fan .c-mid { left: 0; top: -14px; }
+.fan .c-banner { left: -40px; top: 262px; rotate: -3deg; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="stage" id="stage"></div>
+  <div class="shade"></div>
+
+  <div class="brand"><img src="../../../../../src-tauri/icons/icon.png" alt="" />RuForge</div>
+
+  <div class="copy">
+    <div class="eyebrow">The Christmas update</div>
+    <h1>Achievements</h1>
+    <p class="lede">Your downloads, listening hours and streaks finally earn something.</p>
+    <div class="ladder" id="ladder"></div>
+  </div>
+
+  <div class="date">Out <b>Saturday, December 5</b></div>
+
+  <div class="fan" id="fan"></div>
+</div>
+
+<script src="../src/art.js"></script>
+<script src="../src/tex.js"></script>
+<script>
+  const { TEX, paint, mark } = window.Tex;
+
+  const CHECK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
+  const card = (cls, u, family, rank, title, sub) => `<div class="${cls}"><div class="card" data-look="${cls === "c-mid" ? "prism" : rank}" style="--u:${u}">
+    <div class="scrim"></div><div class="mark">${mark(family)}</div>
+    <div class="text"><span class="title">${title}</span><span class="sub">${sub}</span></div></div></div>`;
+
+  document.getElementById("fan").innerHTML = `
+    ${card("c-left", 1.23, "listen", "epic", "100 listen hours", "Reached Nov 14")}
+    ${card("c-right", 1.23, "data", "legendary", "250 GB pulled", "Reached Dec 2")}
+    ${card("c-mid", 1.52, "downloads", "prism", "10,000 downloads", "Reached Dec 5")}
+    <div class="c-banner"><div class="banner" data-look="rare" style="--u:${452 / 360}">
+      <div class="scrim"></div><div class="mark">${mark("streak")}</div>
+      <div class="text"><p class="streak-line"><b><em>30</em>day streak</b><span>now</span></p>
+      <div class="week">${Array.from({ length: 7 }, () => `<i>${CHECK}</i>`).join("")}</div></div></div></div>`;
+
+  const LADDER = [["playlists", "uncommon"], ["watch", "rareSmall"], ["listen", "epic"], ["data", "legendaryFlutes"], ["streak", "mythic"], ["downloads", "prism"]];
+  document.getElementById("ladder").innerHTML = LADDER.map(([f, look]) =>
+    `<div class="emblem" data-look="${look}"><div class="mark">${mark(f)}</div></div>`).join("");
+
+  document.querySelectorAll("[data-look]").forEach((el) => paint(el, el.dataset.look));
+
+  TEX.silk(document.getElementById("stage"), {
+    bg: "#050407", dust: 200,
+    ribbons: [
+      { n: 300, bands: 1.6, phase: 0.6, alpha: 0.13, edge: 0.18,
+        pts: [[0.3, -0.12, 0.02, 0.22], [0.62, 0.28, 0.12, 0.06], [0.66, 0.62, -0.06, 0.42], [1.08, 0.86, 0, 0.18]] },
+      { n: 180, bands: 1.2, phase: 2.1, alpha: 0.1, edge: 0.22,
+        pts: [[0.2, 1.06, 0, 0.06], [0.5, 0.72, 0.02, 0.02], [0.78, 0.98, 0, 0.16], [1.08, 0.56, 0, 0.06]] },
+      { n: 160, bands: 1.4, phase: 4.0, alpha: 0.08, edge: 0.16,
+        pts: [[0.62, -0.06, 0, 0.08], [0.82, 0.22, 0.02, 0.04], [0.94, 0.02, 0, 0.12], [1.08, 0.3, 0, 0.06]] },
+    ],
+  });
+</script>
+</body>
+</html>

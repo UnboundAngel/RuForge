@@ -54,7 +54,7 @@ pub fn setup_tray(app: &tauri::App) -> Result<(), tauri::Error> {
 
     let menu = Menu::with_items(app, &[&show_i, &troubleshooting_m, &quit_i])?;
 
-    let mut tray_builder = TrayIconBuilder::new().menu(&menu).on_menu_event(
+    let mut tray_builder = TrayIconBuilder::with_id(crate::app_icon::TRAY_ID).menu(&menu).on_menu_event(
         move |app: &AppHandle, event: MenuEvent| {
             if event.id == show_menu_id {
                 tray_log(format!(
@@ -86,10 +86,27 @@ pub fn setup_tray(app: &tauri::App) -> Result<(), tauri::Error> {
         },
     );
 
-    if let Some(icon) = app.default_window_icon() {
-        tray_builder = tray_builder.icon(icon.clone());
+    if let Some(icon) = crate::app_icon::brand_icon(app.handle()) {
+        tray_builder = tray_builder.icon(icon);
     }
 
-    let _tray = tray_builder.build(app)?;
-    Ok(())
+    // Menu items only: libayatana-appindicator emits no click events, so the menu is the whole
+    // tray surface on Linux (Show, Troubleshooting, Quit), the same set Windows offers.
+    #[cfg(target_os = "linux")]
+    {
+        // tray-icon dlopens the appindicator library and panics when it is not installed. A
+        // missing tray must not stop the app from starting.
+        let built = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| tray_builder.build(app)));
+        match built {
+            Ok(Ok(_)) => {}
+            Ok(Err(e)) => log::warn!("[ruforge-tray] tray build failed: {e}"),
+            Err(_) => log::warn!("[ruforge-tray] tray build panicked (appindicator library missing?)"),
+        }
+        Ok(())
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _tray = tray_builder.build(app)?;
+        Ok(())
+    }
 }

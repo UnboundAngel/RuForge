@@ -16,6 +16,7 @@ jobs:
   publish:
     if: github.repository == 'UnboundAngel/RuForge'
     runs-on: windows-latest
+    timeout-minutes: 15
     steps:
       # Pinned to the v2 commit: this step holds a token that can push to the fork.
       - uses: vedantmgoyal9/winget-releaser@b7370d4d152efdce803a26cc6ca9eee58cb2ad54

@@ -1,6 +1,6 @@
 import { CoverCard } from "../Cards";
 import { Shelf } from "../SquishShelf";
-import { markPageOrigin } from "../pageOrigin";
+import { markPageOrigin } from "../../motion";
 import { addedAgo, countLabel, totalLabel, type Group } from "../../library";
 
 type Props = {

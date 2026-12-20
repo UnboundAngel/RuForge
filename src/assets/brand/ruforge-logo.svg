@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <!-- One aperture blade: straight edge on one band, arc of the opening, straight edge on the next band, ring arc. -->
+    <path id="blade" d="M 346.7 -147.5 L 74 -147.5 A 165.1 165.1 0 0 1 116.7 -116.7 L 356.2 122.8 A 376.8 376.8 0 0 0 346.7 -147.5 Z"/>
+  </defs>
+  <path fill="#D42E2E" stroke="#000" stroke-width="8.5" d="M 658.2 45.3 c 112.2 0 168.3 0 211.2 21.8 a 200.3 200.3 0 0 1 87.5 87.5 c 21.8 42.9 21.8 99 21.8 211.2 l 0 292.4 c 0 112.2 0 168.3 -21.8 211.2 a 200.3 200.3 0 0 1 -87.5 87.5 c -42.9 21.8 -99 21.8 -211.2 21.8 l -292.4 0 c -112.2 0 -168.3 0 -211.2 -21.8 a 200.3 200.3 0 0 1 -87.5 -87.5 c -21.8 -42.9 -21.8 -99 -21.8 -211.2 l 0 -292.4 c 0 -112.2 0 -168.3 21.8 -211.2 a 200.3 200.3 0 0 1 87.5 -87.5 c 42.9 -21.8 99 -21.8 211.2 -21.8 Z"/>
+  <g transform="translate(512 512)" stroke-linejoin="round" stroke-linecap="round">
+    <circle r="387.6" fill="#1E1F22" stroke="#000" stroke-width="28.9"/>
+    <circle r="387.6" fill="none" stroke="#1E1F22" stroke-width="14.7"/>
+    <g fill="#D42E2E" stroke="#000" stroke-width="7.1">
+      <use href="#blade"/>
+      <use href="#blade" transform="rotate(45)"/>
+      <use href="#blade" transform="rotate(90)"/>
+      <use href="#blade" transform="rotate(135)"/>
+      <use href="#blade" transform="rotate(180)"/>
+      <use href="#blade" transform="rotate(225)"/>
+      <use href="#blade" transform="rotate(270)"/>
+      <use href="#blade" transform="rotate(315)"/>
+    </g>
+    <path fill="#D42E2E" stroke="#000" stroke-width="7.1" d="M -20.4 -111.5 L 20.4 -111.5 A 7 7 0 0 1 27.4 -104.5 L 27.4 21.4 A 3 3 0 0 0 31.3 24.3 L 87.6 6.1 A 6 6 0 0 1 94.1 15.6 L 7.7 121 A 10 10 0 0 1 -7.7 121 L -94.1 15.6 A 6 6 0 0 1 -87.6 6.1 L -31.3 24.3 A 3 3 0 0 0 -27.4 21.4 L -27.4 -104.5 A 7 7 0 0 1 -20.4 -111.5 Z"/>
+  </g>
+</svg>

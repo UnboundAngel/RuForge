@@ -1,0 +1,45 @@
+.ph-tabskel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: calc(var(--ph-column) + 48px);
+  margin: 0 auto;
+  padding: calc(var(--ph-safe-top) + 16px) 16px 0;
+}
+
+.ph-tabskel-title {
+  width: 40%;
+  height: 28px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+}
+
+.ph-tabskel-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ph-tabskel-art {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+}
+
+.ph-tabskel-lines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ph-tabskel-line {
+  width: 70%;
+  height: 12px;
+  border-radius: 999px;
+}
+
+.ph-tabskel-line--short {
+  width: 45%;
+}

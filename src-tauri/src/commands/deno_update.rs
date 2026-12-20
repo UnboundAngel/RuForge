@@ -67,12 +67,15 @@ fn userdata_deno_bin_dir(app: &AppHandle) -> Result<PathBuf, String> {
 
 async fn read_deno_version(path: &Path) -> Option<String> {
     use crate::no_console::NoConsole;
-    let out = tokio::process::Command::new(path)
-        .no_console()
-        .args(["--version"])
-        .output()
-        .await
-        .ok()?;
+    let out = crate::exec_retry::retry_text_file_busy(|| async move {
+        tokio::process::Command::new(path)
+            .no_console()
+            .args(["--version"])
+            .output()
+            .await
+    })
+    .await
+    .ok()?;
     if !out.status.success() {
         return None;
     }

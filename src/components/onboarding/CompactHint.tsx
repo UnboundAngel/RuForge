@@ -3,7 +3,7 @@ import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import type { OnboardingGuidePhase } from "@/lib/onboardingSteps";
-import logo from "@/assets/ruforgeAppIcon.png";
+import { useAppLogo } from "@/lib/appLogo";
 import { AltKeyIcon } from "./AltKeyIcon";
 import { CompactGuidePill } from "./CompactGuidePill";
 import { SHRINK_EASE } from "./islandShared";
@@ -37,13 +37,14 @@ export function CompactPillContent({
 }
 
 function RuForgeIconChip() {
+  const logo = useAppLogo(16);
   return (
     <img
       src={logo}
       alt=""
       aria-hidden
       draggable={false}
-      className="h-4 w-4 shrink-0 rounded-[4px] object-cover"
+      className="h-4 w-4 shrink-0 object-cover"
     />
   );
 }

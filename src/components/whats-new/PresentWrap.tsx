@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { OVERLAY_EASE } from "@/lib/overlayMotion";
-import { BOW_HOVER, PresentBow } from "./PresentBow";
+import { BOW_HOVER } from "./bowRibbon";
+import { PresentBow } from "./PresentBow";
 import "./presentWrap.css";
 
 type Props = { onOpened: () => void };

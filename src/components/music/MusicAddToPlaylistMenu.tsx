@@ -4,7 +4,8 @@ import { useRuforgeStore } from "@/store/ruforgeStore";
 import type { VirtualPlaylistRecord } from "@/virtualPlaylists";
 import type { MediaFile } from "@/types";
 import { cn } from "@/lib/utils";
-import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES, MusicMenuRow, MusicMenuSection } from "./musicMenuUi";
+import { MusicMenuRow, MusicMenuSection } from "./musicMenuUi";
+import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "./musicMenuTokens";
 import { MusicPlaylistCover } from "./MusicPlaylistCover";
 import {
   pathsMissingFromRecord,

@@ -40,7 +40,7 @@ export function HomeHero(props: Props) {
             <span className="ph-spot-vinyl" />
           </span>
         )}
-        <Art item={item} className="ph-spot-art" iconSize={40} />
+        <Art item={item} className="ph-spot-art" iconSize={40} size={640} />
       </button>
       <SpotText {...props} />
     </section>

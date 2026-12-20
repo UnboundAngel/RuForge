@@ -83,8 +83,19 @@ pub fn write_playlist_text_file(app: AppHandle, path: String, contents: String) 
 /// mounted and the file is really gone (a renamed album folder still qualifies). An unplugged
 /// drive must keep the old path.
 fn path_relocatable(path: &Path) -> bool {
+    volume_mounted(path) && !path.exists()
+}
+
+#[cfg(windows)]
+fn volume_mounted(path: &Path) -> bool {
     let volume = path.ancestors().last().unwrap_or(path);
-    path.has_root() && volume.has_root() && volume.is_dir() && !path.exists()
+    path.has_root() && volume.has_root() && volume.is_dir()
+}
+
+/// Every Unix path ends at `/`, so the mount it belongs on is what has to be present.
+#[cfg(not(windows))]
+fn volume_mounted(path: &Path) -> bool {
+    path.is_absolute() && crate::commands::mount_points::volume_mounted(path)
 }
 
 #[tauri::command]
@@ -124,6 +135,15 @@ mod tests {
         assert!(!path_relocatable(Path::new("\\\\rf-no-such-host\\share\\A\\01 Intro.mp3")));
         assert!(!path_relocatable(Path::new("relative\\01 Intro.mp3")));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn unplugged_unix_drive_keeps_its_path() {
+        assert!(!path_relocatable(Path::new("/media/rf-no-such-user/RF NO SUCH USB/Album/01 Intro.mp3")));
+        assert!(!path_relocatable(Path::new("/run/media/rf-no-such-user/RF NO SUCH USB/01 Intro.mp3")));
+        assert!(!path_relocatable(Path::new("/mnt/rf-no-such-disk/Album/01 Intro.mp3")));
+        assert!(!path_relocatable(Path::new("relative/01 Intro.mp3")));
     }
 
     #[test]

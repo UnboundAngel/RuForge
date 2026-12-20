@@ -14,22 +14,17 @@
             var meta = window.__TAURI_INTERNALS__ && window.__TAURI_INTERNALS__.metadata;
             label = (meta && meta.currentWindow && meta.currentWindow.label) || "";
           } catch (e0) {}
+          var hasPage = false;
           try {
             var q = new URLSearchParams(window.location.search).get("rfWindow");
-            if (q) label = q;
+            if (q) {
+              label = q;
+              hasPage = true;
+            }
           } catch (e1) {}
 
-          var isOverlay =
-            label === "island" ||
-            label === "notify-overlay" ||
-            label === "notify" ||
-            label === "mini" ||
-            label === "music-mini" ||
-            label === "radial-nav-overlay" ||
-            label === "radial-nav" ||
-            label === "layout-editor" ||
-            label === "rf-overlay" ||
-            label === "glance-popout";
+          // Only the main window boots without ?rfWindow=; every overlay webview carries it, so new ones need no entry here.
+          var isOverlay = hasPage || (label !== "" && label !== "main");
 
           if (isOverlay) {
             document.documentElement.dataset.bootSkip = "1";
@@ -68,6 +63,64 @@
         } catch (e) {
           document.documentElement.dataset.bootMode = "default";
         }
+      })();
+    </script>
+    <script>
+      // RootErrorBoundary only exists once React does. A module that fails to load or throws while
+      // the bundle evaluates leaves an empty black window (the splash is skipped on reloads), so
+      // until main.tsx calls __rfBootOk this page draws its own recovery screen. It sits in head
+      // because production builds move the bundle script there, and it must listen first.
+      (function () {
+        var booted = false;
+        var pending = null;
+        window.__rfBootOk = function () {
+          booted = true;
+        };
+        function show(detail) {
+          var html = document.documentElement;
+          if (booted || html.dataset.overlayShell === "1" || document.getElementById("rf-boot-fail")) return;
+          html.dataset.bootSkip = "1";
+          var el = document.createElement("div");
+          el.id = "rf-boot-fail";
+          el.setAttribute("role", "alertdialog");
+          el.setAttribute("aria-labelledby", "rf-boot-fail-title");
+          el.innerHTML =
+            '<div class="rf-boot-fail__main">' +
+            '<p class="rf-boot-fail__brand">RuForge</p>' +
+            '<h1 id="rf-boot-fail-title" class="rf-boot-fail__headline">ruforge didn’t finish loading</h1>' +
+            '<p class="rf-boot-fail__body">part of the app failed to start. reload usually fixes it.</p>' +
+            '<button type="button" class="rf-boot-fail__reload">Reload app</button>' +
+            "</div>" +
+            '<pre class="rf-boot-fail__detail"></pre>';
+          el.querySelector(".rf-boot-fail__detail").textContent = detail;
+          el.querySelector(".rf-boot-fail__reload").addEventListener("click", function () {
+            window.location.reload();
+          });
+          document.body.appendChild(el);
+        }
+        // A pre-mount error that the app recovers from still mounts, so wait before judging it fatal.
+        function fail(detail) {
+          if (booted || pending) return;
+          pending = window.setTimeout(function () {
+            show(detail);
+          }, 1500);
+        }
+        window.addEventListener(
+          "error",
+          function (e) {
+            var t = e.target;
+            if (t && t.tagName === "SCRIPT") {
+              fail("A file the app needs did not load (" + (t.getAttribute("src") || "inline script") + ").");
+            } else if (e instanceof ErrorEvent) {
+              fail((e.error && e.error.stack) || e.message || "Unknown error");
+            }
+          },
+          true,
+        );
+        window.addEventListener("unhandledrejection", function (e) {
+          var r = e.reason;
+          fail((r && (r.stack || r.message)) || String(r));
+        });
       })();
     </script>
     <style>
@@ -329,6 +382,91 @@
           width: 40%;
           opacity: 1;
           animation: rf-boot-sweep 1500ms var(--boot-ease-inout) infinite;
+        }
+      }
+      /* Pre-React recovery screen; mirrors the crash screen (CrashRecoveryScreen) without index.css. */
+      #rf-boot-fail {
+        position: fixed;
+        inset: 0;
+        z-index: 100001;
+        display: flex;
+        flex-direction: column;
+        background: #0b0b0b;
+        color: #fafaf9;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        animation: rf-boot-fail-in 180ms ease-out both;
+      }
+      .rf-boot-fail__main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        text-align: center;
+      }
+      .rf-boot-fail__brand {
+        margin: 0;
+        font-family: "Cabinet Grotesk", system-ui, sans-serif;
+        font-size: 3rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+      }
+      .rf-boot-fail__headline {
+        margin: 0.5rem 0 0;
+        font-size: 1rem;
+        font-weight: 500;
+      }
+      .rf-boot-fail__body {
+        margin: 0.75rem 0 0;
+        max-width: 24rem;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        color: rgb(250 250 249 / 0.6);
+      }
+      .rf-boot-fail__reload {
+        margin-top: 2rem;
+        min-width: 11rem;
+        height: 2.875rem;
+        padding: 0 1.75rem;
+        border: 0;
+        border-radius: 12px;
+        background: var(--rf-boot-accent, #edcf9b);
+        color: #141414;
+        font: inherit;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .rf-boot-fail__reload:hover {
+        filter: brightness(1.07);
+      }
+      .rf-boot-fail__reload:active {
+        transform: scale(0.97);
+      }
+      .rf-boot-fail__detail {
+        margin: 0 auto;
+        width: 100%;
+        max-width: 42rem;
+        max-height: 30vh;
+        box-sizing: border-box;
+        overflow: auto;
+        padding: 0 2rem 1.25rem;
+        font: 0.75rem/1.5 ui-monospace, "Cascadia Mono", monospace;
+        color: rgb(250 250 249 / 0.45);
+        white-space: pre-wrap;
+        word-break: break-word;
+        user-select: text;
+      }
+      @keyframes rf-boot-fail-in {
+        from {
+          opacity: 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #rf-boot-fail {
+          animation: none;
         }
       }
     </style>

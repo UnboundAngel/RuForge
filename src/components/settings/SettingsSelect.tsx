@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
-import { MUSIC_MENU_TONES, MusicFloatingMenu, MusicMenuRow } from "@/components/music/musicMenuUi";
+import { MusicFloatingMenu, MusicMenuRow } from "@/components/music/musicMenuUi";
+import { MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
 import { SettingsMenuButton, type SettingsMenuAt } from "./SettingsMenuButton";
 
 export type SelectOption<T> = { value: T; label: string; icon?: ReactNode };
@@ -72,9 +73,4 @@ export function SettingsSelect<T extends string | number>({
       </MusicFloatingMenu>
     </>
   );
-}
-
-/** For selects whose options are their own labels. */
-export function labelOptions(labels: readonly string[]): SelectOption<string>[] {
-  return labels.map((l) => ({ value: l, label: l }));
 }

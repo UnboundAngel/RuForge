@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { lruSet } from "@/lib/lruMap";
 import { mediaPathKey } from "@/lib/mediaPathMatch";
+import { localPathFromMediaUrl } from "@/lib/mediaSrc";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import type { VolumeLevelingMode } from "@/store/types";
 import { buildLevelingCurve, curveGainAt, type LevelingCurve, type LoudnessProfile } from "./levelingCurve";
@@ -83,11 +84,10 @@ export function levelingGainNow(path: string, timeSec: number): number {
   return curve ? curveGainAt(curve, timeSec) : 1;
 }
 
-/** Local files play from `http://asset.localhost/<encoded path>`; anything else is a stream. */
+/** Local files play from `http://asset.localhost/<encoded path>` (the loopback server on Linux); anything else is a stream. */
 export function localPathFromSrc(src: string): string | null {
   try {
-    const u = new URL(src);
-    return u.hostname === "asset.localhost" ? decodeURIComponent(u.pathname.slice(1)) : null;
+    return localPathFromMediaUrl(new URL(src));
   } catch {
     return null;
   }

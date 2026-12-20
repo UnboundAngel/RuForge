@@ -2,9 +2,9 @@
 //! arrive on Windows' threads and only read the owner label.
 
 use std::sync::mpsc::{self, Receiver, Sender};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 
-use tauri::{AppHandle, Emitter, EventTarget, Manager};
+use tauri::{AppHandle, Manager};
 use windows::core::{factory, Ref, HSTRING};
 use windows::Foundation::{TimeSpan, TypedEventHandler, Uri};
 use windows::Media::{
@@ -19,9 +19,7 @@ use windows::Win32::Foundation::HWND;
 use windows::Win32::System::Com::{CoInitializeEx, COINIT_MULTITHREADED};
 use windows::Win32::System::WinRT::ISystemMediaTransportControlsInterop;
 
-use super::{MediaControlAction, NowPlaying, Update, MEDIA_CONTROL_EVENT};
-
-type Owner = Arc<Mutex<Option<String>>>;
+use super::{send_action as send, takes_over, MediaControlAction, NowPlaying, Owner, Update};
 
 struct Session {
     controls: SystemMediaTransportControls,
@@ -112,15 +110,6 @@ fn button_action(button: SystemMediaTransportControlsButton) -> Option<MediaCont
     }
 }
 
-fn send(app: &AppHandle, owner: &Owner, action: MediaControlAction) {
-    let label = owner.lock().ok().and_then(|o| o.clone());
-    if let Some(label) = label {
-        if !super::explorer::dispatch(app, &label, &action) {
-            let _ = app.emit_to(EventTarget::webview_window(label), MEDIA_CONTROL_EVENT, action);
-        }
-    }
-}
-
 fn apply(s: &mut Session, owner: &Owner, update: Update) -> windows::core::Result<()> {
     let mut current = owner.lock().unwrap_or_else(|e| e.into_inner());
     match update.state {
@@ -143,25 +132,6 @@ fn apply(s: &mut Session, owner: &Owner, update: Update) -> windows::core::Resul
             s.controls.SetIsEnabled(false)
         }
         None => Ok(()),
-    }
-}
-
-/// A paused report from a non-owner must not steal the session from a window that is playing.
-fn takes_over(owner: Option<&str>, label: &str, playing: bool, owner_playing: bool) -> bool {
-    playing || owner.is_none_or(|o| o == label) || !owner_playing
-}
-
-#[cfg(test)]
-mod tests {
-    use super::takes_over;
-
-    #[test]
-    fn paused_non_owner_cannot_steal_from_playing_owner() {
-        assert!(!takes_over(Some("explorer-view"), "main", false, true));
-        assert!(takes_over(Some("explorer-view"), "main", true, true));
-        assert!(takes_over(Some("explorer-view"), "main", false, false));
-        assert!(takes_over(Some("main"), "main", false, true));
-        assert!(takes_over(None, "main", false, false));
     }
 }
 

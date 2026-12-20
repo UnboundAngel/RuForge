@@ -1,5 +1,6 @@
 import type { GalleryEntry, MediaFile } from "./types";
-import { RUFORGE_INTERNAL_DIR } from "./store/types";
+import { mediaPathKey } from "./lib/mediaPathMatch";
+import { isPathInside } from "./lib/pathKey";
 import {
   getWatchProgress,
   isVideoWatched,
@@ -22,14 +23,15 @@ export type CleanupCandidate = {
   created: number;
 };
 
-function iterInternalMedia(entries: GalleryEntry[]): MediaFile[] {
-  const prefix = RUFORGE_INTERNAL_DIR.toLowerCase();
+function iterInternalMedia(entries: GalleryEntry[], internalVault: string): MediaFile[] {
+  // An unknown vault must list nothing: these rows are offered for deletion.
+  if (!internalVault.trim()) return [];
   const out: MediaFile[] = [];
   // A file can sit in the library and in one or more playlists; list it once.
   const seen = new Set<string>();
   const take = (file: MediaFile) => {
-    const key = file.path.toLowerCase();
-    if (!key.startsWith(prefix) || seen.has(key)) return;
+    const key = mediaPathKey(file.path);
+    if (seen.has(key) || !isPathInside(file.path, internalVault)) return;
     seen.add(key);
     out.push(file);
   };
@@ -68,8 +70,9 @@ function isCleanupWatched(file: MediaFile, watchProgressPct: number): boolean {
 export function buildCleanupCandidates(
   entries: GalleryEntry[],
   mode: CleanupFilterMode,
+  internalVault: string,
 ): CleanupCandidate[] {
-  const media = iterInternalMedia(entries);
+  const media = iterInternalMedia(entries, internalVault);
   const mapped = media.map((file) => ({
     file,
     watchProgressPct: cleanupWatchProgressPct(file),

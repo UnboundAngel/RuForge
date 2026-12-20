@@ -26,10 +26,7 @@ fn state() -> &'static Mutex<Vec<Item>> {
 }
 
 fn require_main(webview: &Webview) -> Result<(), String> {
-    match webview.label() {
-        "main" => Ok(()),
-        other => Err(format!("announcements refused webview label: {other}")),
-    }
+    crate::webview_trust::require_main(webview.label(), "announcements")
 }
 
 /// Verifies `body`, swaps it in as the current set and pings the main webview. Returns the item

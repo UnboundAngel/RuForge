@@ -64,13 +64,16 @@ fn resolve_ytdlp_path(app: &AppHandle) -> Result<String, EngineError> {
 /// Direct tokio spawn for inspect/simulate. Tauri shell event channels can stall after
 /// yt-dlp exits when multiple hydrations run (queued downloads), leaving prepare hung.
 async fn output_via_tokio(exe: &Path, args: &[String]) -> Result<ProcessOutput, EngineError> {
+    use crate::child_job::DieWithParent;
     use crate::no_console::NoConsole;
     let mut child = tokio::process::Command::new(exe)
         .no_console()
         .args(args)
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped())
-        .kill_on_drop(true)
+        // The Linux ChildJob kills the tree and must run before the root dies (see child_job).
+        .kill_on_drop(cfg!(not(target_os = "linux")))
+        .die_with_parent()
         .spawn()
         .map_err(|e| {
             EngineError::new(
@@ -78,7 +81,7 @@ async fn output_via_tokio(exe: &Path, args: &[String]) -> Result<ProcessOutput, 
                 format!("Failed to launch {}: {}", exe.display(), e),
             )
         })?;
-    let _child_job = child.id().and_then(crate::child_job::ChildJob::adopt);
+    let child_job = child.id().and_then(crate::child_job::ChildJob::adopt);
 
     let mut stdout_pipe = child.stdout.take().expect("stdout piped");
     let mut stderr_pipe = child.stderr.take().expect("stderr piped");
@@ -97,29 +100,33 @@ async fn output_via_tokio(exe: &Path, args: &[String]) -> Result<ProcessOutput, 
         (status_res, stdout, stderr)
     };
 
-    match tokio::time::timeout(
+    let outcome = tokio::time::timeout(
         std::time::Duration::from_secs(SUBPROCESS_OUTPUT_TIMEOUT_SECS),
         collect,
     )
-    .await
-    {
-        Ok((Ok(status), stdout, stderr)) => Ok(ProcessOutput {
+    .await;
+    let Ok((status, stdout, stderr)) = outcome else {
+        // start_kill reaches only yt-dlp; on Linux the guard also takes its python, deno and ffmpeg.
+        #[cfg(target_os = "linux")]
+        drop(child_job);
+        let _ = child.start_kill();
+        let _ = child.wait().await;
+        return Err(EngineError::new(
+            EngineErrorCode::RuntimeExecutionFailed,
+            format!("yt-dlp timed out after {SUBPROCESS_OUTPUT_TIMEOUT_SECS}s"),
+        ));
+    };
+    crate::child_job::ChildJob::exited(child_job);
+    match status {
+        Ok(status) => Ok(ProcessOutput {
             status_code: status.code(),
             stdout,
             stderr,
         }),
-        Ok((Err(e), _, _)) => Err(EngineError::new(
+        Err(e) => Err(EngineError::new(
             EngineErrorCode::ProcessLaunchFailure,
             format!("Failed to run {}: {}", exe.display(), e),
         )),
-        Err(_) => {
-            let _ = child.start_kill();
-            let _ = child.wait().await;
-            Err(EngineError::new(
-                EngineErrorCode::RuntimeExecutionFailed,
-                format!("yt-dlp timed out after {SUBPROCESS_OUTPUT_TIMEOUT_SECS}s"),
-            ))
-        }
     }
 }
 

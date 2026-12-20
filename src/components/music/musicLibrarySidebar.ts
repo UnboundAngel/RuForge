@@ -14,24 +14,40 @@ export const LIBRARY_SORT_LABELS: Record<LibrarySort, string> = {
   custom: "Custom order",
 };
 
+/** How Your Library lays out its entries; picked under View as in the sort menu. */
+export type LibraryView = "list" | "compact" | "wall" | "banners";
+
+export const LIBRARY_VIEW_LABELS: Record<LibraryView, string> = {
+  list: "List",
+  compact: "Compact",
+  wall: "Cover wall",
+  banners: "Banners",
+};
+
 const SORT_KEY = "ruforge-music-library-sort";
+const VIEW_KEY = "ruforge-music-library-view";
 
-export function readLibrarySort(): LibrarySort {
+function readChoice<T extends string>(key: string, labels: Record<T, string>, fallback: T): T {
   try {
-    const raw = localStorage.getItem(SORT_KEY);
-    return raw && raw in LIBRARY_SORT_LABELS ? (raw as LibrarySort) : "recents";
+    const raw = localStorage.getItem(key);
+    return raw && raw in labels ? (raw as T) : fallback;
   } catch {
-    return "recents";
+    return fallback;
   }
 }
 
-export function writeLibrarySort(sort: LibrarySort): void {
+function writeChoice(key: string, value: string): void {
   try {
-    localStorage.setItem(SORT_KEY, sort);
+    localStorage.setItem(key, value);
   } catch {
-    /* sort choice is a convenience */
+    /* sort and view choices are a convenience */
   }
 }
+
+export const readLibrarySort = () => readChoice<LibrarySort>(SORT_KEY, LIBRARY_SORT_LABELS, "recents");
+export const writeLibrarySort = (sort: LibrarySort) => writeChoice(SORT_KEY, sort);
+export const readLibraryView = () => readChoice<LibraryView>(VIEW_KEY, LIBRARY_VIEW_LABELS, "list");
+export const writeLibraryView = (view: LibraryView) => writeChoice(VIEW_KEY, view);
 
 const collator = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
 

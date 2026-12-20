@@ -61,6 +61,9 @@ export type MediaMode = "audio" | "video";
 
 export type Tab = "home" | "search" | "library";
 
+/** Left to right, as the tab bar shows them and the pager swipes through them. */
+export const TAB_ORDER: readonly Tab[] = ["home", "search", "library"];
+
 export type HomeChip = "all" | "music" | "videos";
 
 export type LibrarySection = "songs" | "albums" | "artists" | "videos" | "saved";

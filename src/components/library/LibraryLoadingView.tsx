@@ -24,18 +24,16 @@ function StillLoadingLine() {
  */
 export function LibraryLoadingView({
   searchQuery,
-  hideAudio,
   renderGrid,
 }: {
   searchQuery: string;
-  hideAudio: boolean;
   renderGrid: (items: MixedGridItem<MediaFile>[], columns?: number) => ReactNode;
 }) {
   useEffect(() => startLibraryPriority(), []);
   const priority = useLibraryPriority((s) => s.files);
   const files = useMemo(
-    () => (hideAudio ? priority.filter((f) => !isAudioOnlyPath(f.path)) : priority),
-    [priority, hideAudio],
+    () => priority.filter((f) => !isAudioOnlyPath(f.path)),
+    [priority],
   );
   const q = searchQuery.toLowerCase().trim();
   const matches = useMemo(

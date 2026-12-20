@@ -1,6 +1,9 @@
 import { useEffect, useRef } from "react";
 import { register, unregister, type ShortcutEvent } from "@tauri-apps/plugin-global-shortcut";
 import { chordToAccelerator, type HotkeyChord } from "../lib/hotkeys";
+import { isLinuxPlatform } from "../platformPaths";
+import { useRuforgeStore } from "../store/ruforgeStore";
+import { isWaylandSession } from "./useWaylandSession";
 
 export type SystemShortcut = { chord: HotkeyChord; run: () => void };
 
@@ -22,6 +25,21 @@ async function registerChord(accelerator: string, handler: (e: ShortcutEvent) =>
     await unregister(accelerator).catch(() => undefined);
     await register(accelerator, handler);
   }
+}
+
+let waylandHinted = false;
+
+/**
+ * RuForge runs under XWayland, so on a Wayland session its key grabs only see keys while one of
+ * its own windows has focus. Say so once instead of letting the shortcuts look broken.
+ */
+async function hintIfWayland(): Promise<void> {
+  if (waylandHinted || !isLinuxPlatform()) return;
+  waylandHinted = true;
+  if (!(await isWaylandSession())) return;
+  useRuforgeStore
+    .getState()
+    .notify("On Wayland, system-wide shortcuts only work while a RuForge window is focused. Log in with an X11 session to use them anywhere.", "warning");
 }
 
 /**
@@ -63,7 +81,9 @@ export function useSystemShortcuts(
     });
 
     void Promise.all(work).then(() => {
-      if (!disposed && taken.length > 0) onTakenRef.current(taken);
+      if (disposed) return;
+      void hintIfWayland();
+      if (taken.length > 0) onTakenRef.current(taken);
     });
 
     return () => {

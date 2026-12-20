@@ -1,21 +1,20 @@
-import { createContext, useContext, useMemo } from "react";
+import { useMemo } from "react";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { useLibraryTags } from "@/lib/libraryTagsStore";
-import { allTags, orderVideoTags, videoKey, type LibraryTag, type VideoTagRef } from "@/lib/libraryTags";
+import { allTags, hiddenVideoKeys, orderVideoTags, videoKey, type LibraryTag, type VideoTagRef } from "@/lib/libraryTags";
 import type { MediaFile } from "@/types";
-
-/** Game exe icons by game id, loaded once per library view instead of once per card. */
-export const GameIconsContext = createContext<Record<string, string>>({});
-
-export function useGameIcon(gameId: string | undefined): string | null {
-  const icons = useContext(GameIconsContext);
-  return gameId ? (icons[gameId] ?? null) : null;
-}
 
 export function useAllTags(): LibraryTag[] {
   const plain = useLibraryTags((s) => s.tags);
   const games = useRuforgeStore((s) => s.settings.games);
   return useMemo(() => allTags({ tags: plain }, games), [plain, games]);
+}
+
+/** Videos a hidden tag keeps off the main grid; recomputed only when tags or refs change. */
+export function useHiddenTagVideoKeys(): Set<string> {
+  const tags = useLibraryTags((s) => s.tags);
+  const videos = useLibraryTags((s) => s.videos);
+  return useMemo(() => hiddenVideoKeys({ tags, videos }), [tags, videos]);
 }
 
 const NO_REFS: VideoTagRef[] = [];

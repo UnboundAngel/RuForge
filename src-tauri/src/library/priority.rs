@@ -8,9 +8,10 @@ use std::path::{Path, PathBuf};
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::commands::gallery::{
-    gallery_skip_subdirectory, is_walkable_media_file, scan_media_file_direct, GalleryEntry,
+    gallery_skip_subdirectory, is_walkable_media_file, scan_media_file_direct, GalleryEntry, LIBRARY_MAX_VISITED,
 };
 use crate::commands::media::normalize_media_key;
+use crate::dir_walk::VisitBudget;
 
 use super::library_state::LibraryState;
 
@@ -21,25 +22,23 @@ pub(crate) const ADD_CAP: usize = 24;
 // The walk allows 5 nested folders under each bucket child; one more covers the bucket level.
 const MAX_DEPTH: u8 = 6;
 
-fn collect_media_paths(dir: &Path, depth: u8, out: &mut Vec<PathBuf>) {
+fn collect_media_paths(dir: &Path, depth: u8, budget: &mut VisitBudget, out: &mut Vec<PathBuf>) {
     if depth > MAX_DEPTH {
         return;
     }
-    let Ok(rd) = std::fs::read_dir(dir) else {
-        return;
-    };
-    for entry in rd.flatten() {
+    for entry in budget.sorted_entries(dir).unwrap_or_default() {
+        let Ok(kind) = entry.file_type() else {
+            continue;
+        };
         let path = entry.path();
-        let name = entry.file_name();
-        let name = name.to_string_lossy();
-        if path.is_dir() {
-            if !gallery_skip_subdirectory(&name) {
-                collect_media_paths(&path, depth + 1, out);
+        if kind.is_dir() {
+            if !gallery_skip_subdirectory(&entry.file_name().to_string_lossy()) {
+                collect_media_paths(&path, depth + 1, budget, out);
             }
             continue;
         }
         let ext = path.extension().and_then(|s| s.to_str()).unwrap_or("");
-        if is_walkable_media_file(&path, ext) {
+        if kind.is_file() && is_walkable_media_file(&path, ext) {
             out.push(path);
         }
     }
@@ -49,18 +48,13 @@ fn collect_media_paths(dir: &Path, depth: u8, out: &mut Vec<PathBuf>) {
 pub(crate) fn enumerate_media_paths(roots: &[String]) -> Vec<PathBuf> {
     let mut out = Vec::new();
     for root in roots {
-        collect_media_paths(Path::new(root), 0, &mut out);
+        collect_media_paths(Path::new(root), 0, &mut VisitBudget::new(LIBRARY_MAX_VISITED), &mut out);
     }
     out
 }
 
 fn created_secs(path: &Path) -> u64 {
-    std::fs::metadata(path)
-        .and_then(|m| m.created())
-        .ok()
-        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-        .map(|d| d.as_secs())
-        .unwrap_or(0)
+    std::fs::metadata(path).map(|m| crate::utils::added_secs(&m)).unwrap_or(0)
 }
 
 fn pick_paths(app: &AppHandle, paths: Vec<PathBuf>) -> Vec<PathBuf> {
@@ -176,4 +170,21 @@ pub(crate) async fn add_paths(
 
 pub(crate) fn emit_ready(app: &AppHandle) {
     let _ = app.emit(PRIORITY_READY_EVENT, ());
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn enumeration_skips_symlink_loops_and_linked_files() {
+        let root = tempfile::tempdir().unwrap();
+        let sub = root.path().join("Music").join("Song");
+        std::fs::create_dir_all(&sub).unwrap();
+        std::fs::write(sub.join("a.mp3"), b"x").unwrap();
+        std::os::unix::fs::symlink(root.path(), sub.join("loop")).unwrap();
+        std::os::unix::fs::symlink(sub.join("a.mp3"), root.path().join("linked.mp3")).unwrap();
+        let found = enumerate_media_paths(&[root.path().to_string_lossy().into_owned()]);
+        assert_eq!(found, [sub.join("a.mp3")]);
+    }
 }

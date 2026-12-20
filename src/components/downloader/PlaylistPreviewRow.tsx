@@ -20,6 +20,8 @@ type Props = {
   /** Cancel/restore control; omitted once the playlist is queued. */
   excluded?: boolean;
   onToggleExcluded?: (e: MouseEvent) => void;
+  /** Queued rows: drop this one from the queue. */
+  onRemove?: () => void;
   /** Quiet reason the size probe failed for this row. */
   sizeError?: string;
 };
@@ -34,6 +36,7 @@ export function PlaylistPreviewRow({
   onToggleAudio,
   excluded = false,
   onToggleExcluded,
+  onRemove,
   sizeError,
 }: Props) {
   const [hovered, setHovered] = useState(false);
@@ -135,24 +138,37 @@ export function PlaylistPreviewRow({
         </div>
         {batchJob?.storageBlock && <StorageBlockNote job={batchJob} className="mt-1" />}
       </div>
-      {onToggleExcluded && (
-        <button
-          type="button"
-          onClick={onToggleExcluded}
-          onPointerDown={(e) => e.stopPropagation()}
-          aria-label={excluded ? "Restore this video" : "Cancel this video"}
-          data-tooltip={
-            excluded
-              ? "Restore (Shift-click for a range)"
-              : "Don't download (Shift-click for a range)"
-          }
-          className={`grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[color-mix(in_srgb,var(--rf-well-raised),white_7%)] text-stone-300 transition-[opacity,transform,background-color] hover:bg-[color-mix(in_srgb,var(--rf-well-raised),white_14%)] hover:text-white active:scale-[0.92] ${
-            excluded ? "opacity-100" : "opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
-          }`}
-        >
-          {excluded ? <Undo2 size={13} strokeWidth={2.75} /> : <X size={13} strokeWidth={2.75} />}
-        </button>
-      )}
+      <RowEndButton excluded={excluded} onToggleExcluded={onToggleExcluded} onRemove={onRemove} />
     </div>
+  );
+}
+
+const ROW_END_LABELS = {
+  remove: ["Remove from queue", "Remove from queue"],
+  restore: ["Restore this video", "Restore (Shift-click for a range)"],
+  cancel: ["Cancel this video", "Don't download (Shift-click for a range)"],
+} as const;
+
+function RowEndButton({
+  excluded,
+  onToggleExcluded,
+  onRemove,
+}: Pick<Props, "onToggleExcluded" | "onRemove"> & { excluded: boolean }) {
+  const onClick = onToggleExcluded ?? onRemove;
+  if (!onClick) return null;
+  const [label, tooltip] = ROW_END_LABELS[onRemove ? "remove" : excluded ? "restore" : "cancel"];
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      onPointerDown={(e) => e.stopPropagation()}
+      aria-label={label}
+      data-tooltip={tooltip}
+      className={`grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[color-mix(in_srgb,var(--rf-well-raised),white_7%)] text-stone-300 transition-[opacity,transform,background-color] hover:bg-[color-mix(in_srgb,var(--rf-well-raised),white_14%)] hover:text-white active:scale-[0.92] ${
+        excluded ? "opacity-100" : "opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
+      }`}
+    >
+      {excluded ? <Undo2 size={13} strokeWidth={2.75} /> : <X size={13} strokeWidth={2.75} />}
+    </button>
   );
 }

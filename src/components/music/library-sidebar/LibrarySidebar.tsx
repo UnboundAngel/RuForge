@@ -8,12 +8,15 @@ import { useActiveQueueSource } from "../useActiveQueueSource";
 import { resolveLikedFiles } from "../musicLikedTracks";
 import {
   readLibrarySort,
+  readLibraryView,
   sidebarArtists,
   placeId,
   sidebarPlaylists,
   writeLibrarySort,
+  writeLibraryView,
   type LibraryFilter,
   type LibrarySort,
+  type LibraryView,
 } from "../musicLibrarySidebar";
 import { MusicAddSongsDialog } from "../add-songs/MusicAddSongsDialog";
 import { useLibraryRowDrops } from "./useLibraryRowDrops";
@@ -45,6 +48,7 @@ export function LibrarySidebar({ collapsed = false }: { collapsed?: boolean }) {
 
   const [filter, setFilter] = useState<LibraryFilter>(null);
   const [sort, setSortState] = useState<LibrarySort>(readLibrarySort);
+  const [view, setViewState] = useState<LibraryView>(readLibraryView);
   const [query, setQuery] = useState("");
   const [navMenu, setNavMenu] = useState<MusicPlaylistNavMenuState | null>(null);
 
@@ -58,12 +62,19 @@ export function LibrarySidebar({ collapsed = false }: { collapsed?: boolean }) {
     () => (showArtists ? sidebarArtists(libraryTracks, sort, listQuery) : []),
     [showArtists, libraryTracks, sort, listQuery],
   );
-  const showLiked = !showArtists && (!listQuery.trim() || "liked songs".includes(listQuery.trim().toLowerCase()));
+  const showLiked =
+    likedTracks.length > 0 &&
+    !showArtists &&
+    (!listQuery.trim() || "liked songs".includes(listQuery.trim().toLowerCase()));
   const playingPlaylist = queueSource?.kind === "playlist" ? queueSource.label : null;
 
   const setSort = (next: LibrarySort) => {
     setSortState(next);
     writeLibrarySort(next);
+  };
+  const setView = (next: LibraryView) => {
+    setViewState(next);
+    writeLibraryView(next);
   };
 
   const { adding, dropOn } = useLibraryRowDrops(libraryTracks);
@@ -108,15 +119,18 @@ export function LibrarySidebar({ collapsed = false }: { collapsed?: boolean }) {
     <div
       ref={listRef}
       {...newDrop.attrs}
+      data-view={collapsed ? undefined : view}
+      data-rail={collapsed ? view : undefined}
       className={cn(
-        "relative flex-1 min-h-0 overflow-y-auto rf-scrollbar pb-2 flex flex-col",
+        "rf-lib-list relative flex-1 min-h-0 overflow-y-auto rf-scrollbar pb-2",
         drag?.phase === "dragging" && "cursor-grabbing [&_*]:!cursor-grabbing",
-        collapsed ? "items-center px-1 gap-1" : "px-2",
+        collapsed ? "flex flex-col items-center px-1" : "px-2",
       )}
     >
       {showArtists ? (
         artists.map((artist) => (
           <ArtistItem
+            view={view}
             key={artist.key}
             artist={artist}
             active={musicDetail?.kind === "artist" && musicDetail.key === artist.key}
@@ -127,6 +141,7 @@ export function LibrarySidebar({ collapsed = false }: { collapsed?: boolean }) {
         <>
           {showLiked && (
             <LikedItem
+              view={view}
               collapsed={collapsed}
               tracks={likedTracks}
               active={musicDetail?.kind === "liked"}
@@ -147,6 +162,7 @@ export function LibrarySidebar({ collapsed = false }: { collapsed?: boolean }) {
                 transition={overlayPanelTransition}
               >
                 <PlaylistItem
+                  view={view}
                   collapsed={collapsed}
                   playlist={playlist}
                   active={musicDetail?.kind === "playlist" && musicDetail.id === playlist.record.id}
@@ -175,6 +191,7 @@ export function LibrarySidebar({ collapsed = false }: { collapsed?: boolean }) {
         playlist={drag ? byId.get(drag.id) : undefined}
         mergeTitle={drag?.mergeId ? (byId.get(drag.mergeId)?.title ?? null) : null}
         collapsed={collapsed}
+        view={view}
         x={x}
         y={y}
       />
@@ -182,9 +199,11 @@ export function LibrarySidebar({ collapsed = false }: { collapsed?: boolean }) {
         <p className="px-2 pt-3 text-sm text-white/60">Couldn't find "{listQuery.trim()}"</p>
       )}
       {!collapsed && !listQuery.trim() && !showArtists && records.length === 0 && (
-        <div className="mx-2 mt-2 rounded-lg bg-white/[0.05] p-4">
-          <p className="text-sm font-bold text-white">Create your first playlist</p>
-          <p className="mt-1 text-sm text-white/70">It's easy, press Create or right-click any song.</p>
+        <div className="mx-2 mt-2 rounded-[14px] bg-white/[0.05] p-1">
+          <div className="rounded-[10px] bg-[color:var(--music-surface)] p-4">
+            <p className="text-sm font-bold text-white">Create your first playlist</p>
+            <p className="mt-1 text-sm text-white/70">It's easy, press Create or right-click any song.</p>
+          </div>
         </div>
       )}
     </div>
@@ -194,7 +213,16 @@ export function LibrarySidebar({ collapsed = false }: { collapsed?: boolean }) {
 
   return (
     <div className="flex flex-col min-h-0 flex-1">
-      <LibraryHeader filter={filter} onFilter={setFilter} sort={sort} onSort={setSort} query={query} onQuery={setQuery} />
+      <LibraryHeader
+        filter={filter}
+        onFilter={setFilter}
+        sort={sort}
+        onSort={setSort}
+        view={view}
+        onView={setView}
+        query={query}
+        onQuery={setQuery}
+      />
       {list}
     </div>
   );

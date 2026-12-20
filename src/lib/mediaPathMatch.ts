@@ -1,5 +1,6 @@
+import { pathKey as filePathKey } from "@/lib/pathKey";
 /** Windows-safe key for path lookups: one form for gallery rows and Rust/ffmpeg paths. */
-export const mediaPathKey = (path: string) => path.replace(/\//g, "\\").toLowerCase();
+export const mediaPathKey = (path: string) => filePathKey(path);
 
 export function mediaPathsMatch(a: string, b: string): boolean {
   return mediaPathKey(a) === mediaPathKey(b);

@@ -4,13 +4,8 @@ import { openInFileManager } from "@/openInFileManager";
 import { usePlaylistSession, playlistResume, playlistShuffle, playlistStartOver } from "@/lib/playlistSession";
 import { isVirtualPlaylistPath } from "@/virtualPlaylists";
 import { useRuforgeStore } from "@/store/ruforgeStore";
-import {
-  MUSIC_MENU_ICON_SIZE,
-  MUSIC_MENU_TONES,
-  MusicFloatingMenu,
-  MusicMenuRow,
-  MusicMenuSection,
-} from "@/components/music/musicMenuUi";
+import { MusicFloatingMenu, MusicMenuRow, MusicMenuSection } from "@/components/music/musicMenuUi";
+import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
 import { canDeletePlaylist, deletePlaylistWithConfirm } from "./deletePlaylist";
 
 /** Right-click menu of a playlist card. Playback goes through the season API so progress is tracked. */

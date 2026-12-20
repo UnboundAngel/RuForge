@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { useEffect, useState } from "react";
 
+import { noteDiscordSectionVisible } from "@/lib/onboardingConditions";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { BrandIcon } from "../icons/BrandIcon";
 import { SettingSwitch } from "./SettingSwitch";
@@ -34,10 +35,26 @@ const DESCRIPTION: Record<DiscordConnection, string> = {
   disconnected: "Waiting for Discord. Open the Discord app and it connects on its own.",
 };
 
+function useReportDiscordSectionVisible(): void {
+  useEffect(() => {
+    const row = document.querySelector('[data-tip-anchor="discord"]');
+    if (!row) return;
+    const observer = new IntersectionObserver(([entry]) => noteDiscordSectionVisible(!!entry?.isIntersecting), {
+      threshold: 0.9,
+    });
+    observer.observe(row);
+    return () => {
+      observer.disconnect();
+      noteDiscordSectionVisible(false);
+    };
+  }, []);
+}
+
 export function DiscordPresenceSettings() {
   const on = useRuforgeStore((s) => s.settings.discordPresenceEnabled);
   const titles = useRuforgeStore((s) => s.settings.discordPresenceShowTitles);
   const connection = useDiscordConnection();
+  useReportDiscordSectionVisible();
 
   return (
     <SettingsSection title="Discord" icon={<BrandIcon name="discord" size={20} />}>

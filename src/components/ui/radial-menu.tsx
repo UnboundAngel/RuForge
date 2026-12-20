@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { navIconHoverAllowed } from "@/lib/navIconHoverGate";
+import { NAV_ICON_HOVER_ARM_MS, navIconHoverAllowed } from "@/lib/navIconHoverGate";
 import { useAutoClear } from "@/hooks/useAutoClear";
 import { motion, AnimatePresence, type Transition } from "motion/react";
 import { RadialNavIcon, type RadialNavIconId } from "@/components/navigation/RadialNavIcon";
 import { nextNavMode, type NavMode } from "@/store/types";
 import { NAV_MODE_ENTER_LABEL, RADIAL_PALETTE } from "@/lib/radialNavTheme";
-import { RADIAL_MENU_FRAME_PADDING, RADIAL_MENU_SIZE_DEFAULT } from "@/lib/radialMenuAnchor";
-import logo from "@/assets/ruforgeAppIcon.png";
+import {
+  RADIAL_MENU_FRAME_PADDING,
+  RADIAL_MENU_HUB_R as HUB_R,
+  RADIAL_MENU_SIZE_DEFAULT,
+  RADIAL_MENU_START_ANGLE as START_ANGLE,
+  sliceIndexAt,
+} from "@/lib/radialMenuAnchor";
+import { useAppLogo } from "@/lib/appLogo";
 
 export type RadialMenuItem = {
   id: string;
@@ -26,6 +32,8 @@ type RadialMenuProps = {
   onCenterClick?: () => void;
   /** Called whenever the hovered wedge id changes (null = none). */
   onHoveredItemChange?: (id: string | null) => void;
+  /** Cursor offset from the menu center as it shows; a new value while open lights the slice under it. */
+  openPointer?: { x: number; y: number };
 };
 
 const menuTransition: Transition = {
@@ -42,10 +50,8 @@ const indicatorTransition: Transition = {
   mass: 0.7,
 };
 
-const START_ANGLE = -90;
 const RIM_W = 10;
 const WELL_PAD = 5;
-const HUB_R = 36;
 const HUB_GAP = 6;
 const TILE_GAP = 6;
 const TILE_CORNER = 8;
@@ -108,7 +114,9 @@ export function RadialMenu({
   onSelect,
   onCenterClick,
   onHoveredItemChange,
+  openPointer,
 }: RadialMenuProps) {
+  const logo = useAppLogo();
   const basePalette = RADIAL_PALETTE[navMode];
   const palette =
     navMode === "default" && accent
@@ -155,6 +163,18 @@ export function RadialMenu({
 
   const resetActive = () => setHovered(null);
 
+  // Pointer events only fire on movement and the arm delay drops the ones that land while the menu
+  // scales in, so a cursor that comes to rest on a slice by then is lit from geometry or the dropped enter.
+  const pointerX = openPointer?.x;
+  const pointerY = openPointer?.y;
+  const pendingHoverRef = useRef<number | null>(null);
+  const hoverRestingRef = useRef((_index: number | null) => {});
+  hoverRestingRef.current = (index) => {
+    if (index !== null && index !== hoveredIndexRef.current) setHovered(index);
+  };
+  const sliceIndexAtRef = useRef((_dx: number, _dy: number): number | null => null);
+  sliceIndexAtRef.current = (dx, dy) => sliceIndexAt(dx, dy, menuItems.length, radius);
+
   // Fire selection for the hovered wedge when the menu closes (Alt release).
   useEffect(() => {
     if (open) return;
@@ -167,12 +187,27 @@ export function RadialMenu({
   }, [open]);
 
   useEffect(() => {
-    if (open) openedAtRef.current = performance.now();
-  }, [open]);
-
-  useEffect(() => {
     setHovered(null);
   }, [navMode]);
+
+  useEffect(() => {
+    if (!open) return;
+    openedAtRef.current = performance.now();
+    pendingHoverRef.current = null;
+    const armed = window.setTimeout(
+      () => hoverRestingRef.current(pendingHoverRef.current),
+      NAV_ICON_HOVER_ARM_MS,
+    );
+    return () => window.clearTimeout(armed);
+  }, [open]);
+
+  // After the navMode reset, which runs in the same commit when the overlay opens on a new mode. The
+  // overlay gets its pointer again just before its webview shows, after `open` already turned true.
+  // Keyed on the raw offset, not the slice index, so a mode cycle from the hub does not relight a slice.
+  useEffect(() => {
+    if (!open || pointerX === undefined || pointerY === undefined) return;
+    hoverRestingRef.current(sliceIndexAtRef.current(pointerX, pointerY));
+  }, [open, pointerX, pointerY]);
 
   useAutoClear(modeFlashLabel, setModeFlashLabel, null, MODE_FLASH_MS);
 
@@ -238,51 +273,65 @@ export function RadialMenu({
             <svg className="absolute inset-0 size-full" viewBox={viewBox}>
               {menuItems.map((item, index) => {
                 const midDeg = START_ANGLE + slice * index;
-                const { x, y } = polar(contentRing, midDeg);
-                const isActive = hoveredIndex === index;
                 return (
-                  <g
+                  <path
                     key={item.id}
+                    d={slicePath(midDeg, slice, radius, HUB_R)}
+                    fill="transparent"
                     className="cursor-pointer"
                     onPointerEnter={(e) => {
                       if (e.pointerType !== "mouse") return;
-                      if (!navIconHoverAllowed(openedAtRef.current)) return;
+                      if (!navIconHoverAllowed(openedAtRef.current)) {
+                        pendingHoverRef.current = index;
+                        return;
+                      }
                       setHovered(index);
                     }}
                     onPointerLeave={() => {
+                      if (pendingHoverRef.current === index) pendingHoverRef.current = null;
                       if (hoveredIndexRef.current === index) setHovered(null);
                     }}
-                  >
-                    <path d={slicePath(midDeg, slice, radius, HUB_R)} fill="transparent" />
-                    <foreignObject
-                      x={x - contentW / 2}
-                      y={y - contentH / 2}
-                      width={contentW}
-                      height={contentH}
-                      className="pointer-events-none"
-                    >
-                      <div className="flex size-full flex-col items-center justify-center gap-1.5">
-                        <span
-                          className="flex transition-[color,transform] duration-150 ease-out"
-                          style={{
-                            color: isActive ? palette.accent : palette.iconIdle,
-                            transform: isActive ? "translateY(-1px)" : undefined,
-                          }}
-                        >
-                          <RadialNavIcon id={item.iconId} size={iconSize} />
-                        </span>
-                        <span
-                          className="text-[9px] font-black uppercase leading-none tracking-[0.12em] transition-colors duration-150 ease-out"
-                          style={{ color: isActive ? palette.accent : palette.labelIdle }}
-                        >
-                          {item.label}
-                        </span>
-                      </div>
-                    </foreignObject>
-                  </g>
+                  />
                 );
               })}
             </svg>
+
+            {/* Plain HTML over the svg, not a foreignObject: WebKitGTK lays a transformed element inside a
+                foreignObject out from the wrong origin, so the hover lift threw the icon off the dial. */}
+            <div className="pointer-events-none absolute inset-0">
+              {menuItems.map((item, index) => {
+                const { x, y } = polar(contentRing, START_ANGLE + slice * index);
+                const isActive = hoveredIndex === index;
+                return (
+                  <div
+                    key={item.id}
+                    className="absolute flex flex-col items-center justify-center gap-1.5"
+                    style={{
+                      left: radius + x - contentW / 2,
+                      top: radius + y - contentH / 2,
+                      width: contentW,
+                      height: contentH,
+                    }}
+                  >
+                    <span
+                      className="flex transition-[color,transform] duration-150 ease-out"
+                      style={{
+                        color: isActive ? palette.accent : palette.iconIdle,
+                        transform: isActive ? "translateY(-1px)" : undefined,
+                      }}
+                    >
+                      <RadialNavIcon id={item.iconId} size={iconSize} />
+                    </span>
+                    <span
+                      className="text-[9px] font-black uppercase leading-none tracking-[0.12em] transition-colors duration-150 ease-out"
+                      style={{ color: isActive ? palette.accent : palette.labelIdle }}
+                    >
+                      {item.label}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
 
             <button
               type="button"

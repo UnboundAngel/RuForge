@@ -22,12 +22,13 @@ function channelProfile(channelId: string): Promise<ChannelProfile | null> {
   return request;
 }
 
-/** `undefined` while loading, `null` when the channel page gave nothing usable. */
-export function useChannelProfile(channelId: string): ChannelProfile | null | undefined {
+/** `undefined` while loading, `null` when the channel page gave nothing usable or there is no YouTube channel to ask. */
+export function useChannelProfile(channelId: string | null): ChannelProfile | null | undefined {
   const [profile, setProfile] = useState<ChannelProfile | null | undefined>(undefined);
   useEffect(() => {
     let live = true;
-    setProfile(undefined);
+    setProfile(channelId ? undefined : null);
+    if (!channelId) return;
     void channelProfile(channelId).then((p) => {
       if (live) setProfile(p);
     });

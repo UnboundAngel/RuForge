@@ -10,7 +10,12 @@ use serde_json::Value;
 use tauri::State;
 
 /// Latest-value slots: the receiver only ever needs the newest state.
-const CORE_SLOT_KEYS: &[&str] = &["notify-overlay-state", "desktop-island-state", "activity-handoff"];
+const CORE_SLOT_KEYS: &[&str] = &[
+    "notify-overlay-state",
+    "tooltip-overlay-state",
+    "desktop-island-state",
+    "activity-handoff",
+];
 /// Queues: every record matters until the receiver drains it.
 const CORE_QUEUE_KEYS: &[&str] = &[
     "notification-center-record",

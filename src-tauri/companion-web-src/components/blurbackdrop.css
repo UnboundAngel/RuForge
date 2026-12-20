@@ -1,0 +1,13 @@
+.ph-blurback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.35s ease-out;
+}
+
+.ph-blurback.is-ready {
+  opacity: 1;
+}

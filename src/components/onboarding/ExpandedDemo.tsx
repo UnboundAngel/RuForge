@@ -5,13 +5,11 @@ import { useEffect, type CSSProperties, type MouseEvent } from "react";
 import { mainWindowPortalRoot } from "@/lib/mainWindowFrame";
 import type { GuideClip } from "./GuidePhaseClip";
 import { SHRINK_EASE } from "./islandShared";
+import { LIGHTBOX_ATTR } from "./lightboxAttr";
 
 function mediaLooksLikeVideo(src: string): boolean {
   return /\.mp4(?:$|\?)/i.test(src);
 }
-
-/** Outside-click collapse ignores anything inside this marker. */
-export const LIGHTBOX_ATTR = "data-onboarding-lightbox";
 
 export function OnboardingMediaLightbox({
   src,

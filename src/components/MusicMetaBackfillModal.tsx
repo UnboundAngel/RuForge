@@ -120,7 +120,7 @@ export const MusicMetaBackfillModal = ({ open, onClose, roots }: Props) => {
       onClose={handleClose}
       disableDismiss={phase === "running"}
       titleId="music-meta-backfill-title"
-      title="Enrich music metadata"
+      title="Fill in missing song info"
       icon={Music}
       description="Scans library audio for missing sidecars and patches legacy sidecars missing artist genres. Writes canonical identity plus artist MB genres on each track sidecar."
       footer={footer}

@@ -1,4 +1,5 @@
 import { mediaPathKey, mediaPathsMatch } from "@/lib/mediaPathMatch";
+import { pathBaseName } from "@/lib/pathKey";
 import { splitAlbumTitle } from "@/lib/playlistDisplayTitle";
 import type { MediaFile } from "@/types";
 import {
@@ -67,7 +68,7 @@ export const isImagePath = (path: string) => IMAGE_EXT.test(path);
 
 /** Stands in for a track so an image file picked as cover renders through the usual cover code. */
 function imageCoverFile(path: string): MediaFile {
-  const name = path.split(/[\\/]/).pop() ?? path;
+  const name = pathBaseName(path);
   return {
     name, path, size: 0, created: 0, duration: 0, thumbnailPath: path, embeddedCoverPath: path, ruforgePosterPath: null,
     subtitlePath: null, chapters: null, downloadMetadataHint: null, sourceUrl: null, sourceId: null,

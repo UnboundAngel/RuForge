@@ -5,14 +5,13 @@
   "windows": [
     "mini",
     "music-mini",
-    "explorer",
-    "explorer-surface",
     "island"
   ],
   "webviews": [
     "main",
     "radial-nav-overlay",
-    "notify-overlay"
+    "notify-overlay",
+    "tooltip-overlay"
   ],
   "permissions": [
     "core:default",
@@ -36,7 +35,6 @@
     "core:window:allow-is-maximized",
     "core:window:allow-is-minimized",
     "core:window:allow-is-visible",
-    "snap-layout:default",
     "core:event:default",
     "core:path:default",
     {

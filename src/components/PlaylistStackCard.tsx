@@ -8,7 +8,7 @@ import { playlistCardKey } from "@/lib/playlistCardKey";
 import { playlistHasNew, usePlaylistSeen } from "@/lib/playlistSeen";
 import { formatHoursMinutes } from "./playlist-detail/playlistRows";
 import { CreatorsMark, PlaylistCard } from "./library/PlaylistCard";
-import { distinctChannels } from "./playlist-detail/PlaylistAvatarStack";
+import { distinctChannels } from "./playlist-detail/distinctChannels";
 import { MetaParts } from "./library/VideoByline";
 import { isVideoWatched } from "@/playbackStorage";
 

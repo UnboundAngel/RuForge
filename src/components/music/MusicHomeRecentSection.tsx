@@ -1,9 +1,11 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { useContainerVars, type ContainerSize } from "@/hooks/useContainerQuery";
 import { Clock, Play } from "lucide-react";
 import type { MediaFile } from "@/types";
 import { coverPathChain } from "@/albumCoverPath";
 import { buildRecentAddedFeed, buildRecentAddedGroups } from "@/lib/musicRecentGroups";
-import { MUSIC_SHELF_GAP_RECENT_PX, MusicShelf } from "./MusicShelf";
+import { MusicShelf } from "./MusicShelf";
+import { MUSIC_SHELF_GAP_RECENT_PX } from "./musicShelfGaps";
 import { formatRelativePlayed } from "@/lib/musicRelativeTime";
 import { musicTrackIdentityKey } from "./musicShelfDedup";
 import { primaryArtist } from "./musicArtist";
@@ -42,6 +44,33 @@ function resolveHistoryFile(
 function formatAddedAt(createdSec: number): string {
   return formatRelativePlayed(createdSec * 1000);
 }
+
+const space = (n: number) => `calc(var(--spacing) * ${n})`;
+const cols = (n: number) => `repeat(${n}, minmax(0, 1fr))`;
+
+/**
+ * The section's former `@container` variants, keyed off its own width. Written as variables so a
+ * breakpoint crossed mid-animation restyles the section without re-rendering every card in it.
+ */
+const recentVars = (cq: (size: ContainerSize) => boolean) => ({
+  "--recent-px": space(cq("2xl") ? 7 : cq("lg") ? 5 : 3),
+  "--recent-pt": space(cq("2xl") ? 10 : 8),
+  "--recent-pb": space(cq("2xl") ? 10 : 7),
+  "--recent-tab-gap": space(cq("2xl") ? 8 : 6),
+  "--recent-title": cq("md") ? "var(--text-2xl)" : "var(--text-xl)",
+  "--recent-title-lh": cq("md") ? "var(--text-2xl--line-height)" : "var(--text-xl--line-height)",
+  "--recent-added-cols": cols(cq("3xl") ? 2 : 1),
+  "--recent-listened-cols": cols(cq("5xl") ? 3 : cq("2xl") ? 2 : 1),
+});
+
+const layout = {
+  shade:
+    "rf-music-shelf-shade relative overflow-hidden rounded-[1.75rem] px-(--recent-px) pt-(--recent-pt) pb-(--recent-pb)",
+  tabs: "flex flex-wrap items-baseline gap-x-(--recent-tab-gap) gap-y-2 mb-8 px-2",
+  addedGrid: "grid gap-4 grid-cols-(--recent-added-cols)",
+  listenedGrid: "grid gap-x-8 gap-y-2 grid-cols-(--recent-listened-cols)",
+};
+const titleSize = "text-(length:--recent-title) leading-(--recent-title-lh)";
 
 export function MusicHomeRecentSection({
   tracks,
@@ -92,6 +121,8 @@ export function MusicHomeRecentSection({
   }, [historyEntries, lookup]);
 
   const hasAddedContent = addedFeed.length > 0 || added.albums.length > 0;
+  const sectionRef = useRef<HTMLElement>(null);
+  useContainerVars(sectionRef, true, recentVars);
 
   const switchTab = (tab: RecentTab) => {
     if (tab === activeTab) return;
@@ -103,15 +134,15 @@ export function MusicHomeRecentSection({
   };
 
   return (
-    <section className="@container mt-2">
+    <section ref={sectionRef} className="mt-2">
       <div
-        className="rf-music-shelf-shade relative overflow-hidden rounded-[1.75rem] px-3 py-7 @lg:px-5 @2xl:px-7 @2xl:py-10 pt-8"
+        className={layout.shade}
       >
-        <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 @2xl:gap-x-8 mb-8 px-2">
+        <div className={layout.tabs}>
           <button
             type="button"
             onClick={() => switchTab("added")}
-            className={`text-xl @md:text-2xl tracking-tight transition-all duration-300 ease-out ${
+            className={`${titleSize} tracking-tight transition-all duration-300 ease-out ${
               activeTab === "added"
                 ? "font-bold scale-100"
                 : "font-medium scale-95 hover:opacity-90"
@@ -125,7 +156,7 @@ export function MusicHomeRecentSection({
           <button
             type="button"
             onClick={() => switchTab("listened")}
-            className={`text-xl @md:text-2xl tracking-tight transition-all duration-300 ease-out ${
+            className={`${titleSize} tracking-tight transition-all duration-300 ease-out ${
               activeTab === "listened"
                 ? "font-bold scale-100"
                 : "font-medium scale-95 hover:opacity-90"
@@ -152,7 +183,7 @@ export function MusicHomeRecentSection({
               )}
 
               {addedFeed.length > 0 && (
-                <div className="grid grid-cols-1 @3xl:grid-cols-2 gap-4">
+                <div className={layout.addedGrid}>
                   {addedFeed.map((item) => {
                     if (item.kind === "playlist") {
                       const pl = item.group;
@@ -277,7 +308,7 @@ export function MusicHomeRecentSection({
           {activeTab === "listened" && (
             <div>
               {listened.length > 0 ? (
-                <div className="grid grid-cols-1 @2xl:grid-cols-2 @5xl:grid-cols-3 gap-x-8 gap-y-2">
+                <div className={layout.listenedGrid}>
                   {listened.map(({ file, playedAt }) => (
                     <MusicQuickPickRow
                       key={file.path}

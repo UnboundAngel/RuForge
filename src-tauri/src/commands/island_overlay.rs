@@ -4,10 +4,9 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 
-use tauri::{AppHandle, Manager, Monitor, PhysicalPosition, PhysicalSize, WebviewUrl};
-use tauri::WebviewWindowBuilder;
+use tauri::{AppHandle, Manager, Monitor, PhysicalPosition, PhysicalSize};
 
-use crate::hardware_acceleration::HardwareAccelerationDisk;
+use crate::app_window::{build_app_window, overlay_window_builder};
 use crate::window_classname::OBS_COMPAT_WINDOW_CLASSNAME;
 
 pub const ISLAND_LABEL: &str = "island";
@@ -229,33 +228,13 @@ fn ensure_island_window(app: &AppHandle) -> Result<tauri::WebviewWindow, String>
         return Ok(w);
     }
 
-    let prefs = HardwareAccelerationDisk::load(&app.config().identifier);
-
-    let mut builder = WebviewWindowBuilder::new(
-        app,
-        ISLAND_LABEL,
-        WebviewUrl::App("index.html?rfWindow=island".into()),
-    )
-        .title("RuForge")
-        .inner_size(DEFAULT_LOGICAL_W, DEFAULT_LOGICAL_H)
+    let builder = overlay_window_builder(app, ISLAND_LABEL, "island", "RuForge", (DEFAULT_LOGICAL_W, DEFAULT_LOGICAL_H))
         .min_inner_size(220.0, MIN_LOGICAL_H)
         .max_inner_size(420.0, 280.0)
-        .resizable(false)
-        .decorations(false)
-        .transparent(true)
-        .shadow(false)
-        .skip_taskbar(true)
-        .always_on_top(true)
         .focused(false)
         .focusable(false)
-        .visible(false)
         .window_classname(OBS_COMPAT_WINDOW_CLASSNAME);
-
-    if let Some(browser_args) = prefs.webview_additional_browser_args() {
-        builder = builder.additional_browser_args(&browser_args);
-    }
-
-    let window = builder.build().map_err(|e| e.to_string())?;
+    let window = build_app_window(app, builder)?;
     let (w, h) = last_logical_bounds();
     reposition_island_window(app, &window, w, h)?;
     Ok(window)
@@ -269,6 +248,9 @@ pub async fn island_overlay_ready(_app: AppHandle) -> Result<(), String> {
 
 #[tauri::command]
 pub async fn show_island_overlay(app: AppHandle) -> Result<(), String> {
+    if !crate::island_support::supported(&app) {
+        return Ok(());
+    }
     note_main_window_monitor(&app);
     let window = ensure_island_window(&app)?;
     let (w, h) = last_logical_bounds();
@@ -300,11 +282,16 @@ pub fn app_is_foreground(app: AppHandle) -> bool {
             .map(|h| h.0 as usize);
         island != Some(fg.0 as usize)
     }
+    // Linux YouTube surfaces and the mini players are separate toplevels, so focus there still
+    // means the user is in the app.
     #[cfg(not(windows))]
     {
-        app.get_webview_window("main")
-            .and_then(|w| w.is_focused().ok())
-            .unwrap_or(true)
+        if app.get_webview_window("main").is_none() {
+            return true;
+        }
+        app.webview_windows()
+            .iter()
+            .any(|(label, w)| label != ISLAND_LABEL && w.is_focused().unwrap_or(false))
     }
 }
 
@@ -391,7 +378,7 @@ pub fn set_island_expanded(app: AppHandle, expanded: bool) -> Result<(), String>
     // Losing focus to a click elsewhere already put the right window in front.
     if had_focus {
         if let Some(hwnd) = prev {
-            restore_foreground(hwnd, island.hwnd().ok().map(|h| h.0 as usize));
+            restore_foreground(hwnd, &island);
         }
     }
     Ok(())
@@ -410,10 +397,10 @@ fn foreground_hwnd() -> Option<usize> {
 }
 
 #[cfg(windows)]
-fn restore_foreground(hwnd: usize, island: Option<usize>) {
+fn restore_foreground(hwnd: usize, island: &tauri::WebviewWindow) {
     use windows::Win32::Foundation::HWND;
     use windows::Win32::UI::WindowsAndMessaging::{IsIconic, IsWindow, IsWindowVisible, SetForegroundWindow};
-    if island == Some(hwnd) {
+    if island.hwnd().ok().map(|h| h.0 as usize) == Some(hwnd) {
         return;
     }
     let hwnd = HWND(hwnd as *mut core::ffi::c_void);
@@ -425,12 +412,15 @@ fn restore_foreground(hwnd: usize, island: Option<usize>) {
 }
 
 #[cfg(not(windows))]
-fn restore_foreground(_hwnd: usize, _island: Option<usize>) {}
+fn restore_foreground(_hwnd: usize, _island: &tauri::WebviewWindow) {}
 
 #[tauri::command]
 pub fn set_island_click_through(app: AppHandle, ignore: bool) -> Result<(), String> {
     let Some(window) = app.get_webview_window(ISLAND_LABEL) else {
         return Ok(());
     };
-    window.set_ignore_cursor_events(ignore).map_err(|e| e.to_string())
+    // XWayland cannot read the cursor over native Wayland windows, so the island would never
+    // learn the pointer came back and stay unclickable for good.
+    let ignore = ignore && !crate::island_support::desktop_session_is_wayland();
+    crate::app_window::set_click_through(&window, ignore)
 }

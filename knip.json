@@ -19,5 +19,6 @@
     "scripts/**/*.{mjs,js,cjs}"
   ],
   "ignore": ["src/**/*.d.ts"],
-  "ignoreDependencies": ["tailwindcss"]
+  "ignoreDependencies": ["tailwindcss"],
+  "ignoreBinaries": ["wsl", "flock", "Xvfb", "dbus-run-session", "ffmpeg"]
 }

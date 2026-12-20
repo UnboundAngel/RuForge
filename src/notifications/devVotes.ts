@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { create } from "zustand";
+import { keepAcrossHmr } from "@/store/keepAcrossHmr";
 import { useNotificationCenterStore } from "./notificationCenterStore";
 
 const STORAGE_KEY = "ruforge-dev-votes-v1";
@@ -32,7 +33,7 @@ function load(): Record<string, PollVote> {
   }
 }
 
-export const useDevVotesStore = create<VoteState>(() => ({ votes: load() }));
+export const useDevVotesStore = keepAcrossHmr(import.meta.hot, () => create<VoteState>(() => ({ votes: load() })));
 
 function save(votes: Record<string, PollVote>): void {
   const out: Stored = {};

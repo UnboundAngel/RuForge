@@ -6,6 +6,8 @@ const listeners = new Set<() => void>();
 
 export function setClock(t: number) {
   if (t === time) return;
+  // Nothing is drawn while the screen is off, so ticks collapse to about one a second.
+  if (document.hidden && Math.abs(t - time) < 1) return;
   time = t;
   listeners.forEach((l) => l());
 }

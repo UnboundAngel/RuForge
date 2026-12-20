@@ -79,6 +79,7 @@ export default function RadialNavOverlayApp() {
         navMode={state.navMode}
         accent={state.accent}
         menuItems={menuItems}
+        openPointer={state.pointer}
         onCenterClick={() => void emit(RADIAL_NAV_CENTER_EVENT)}
         onSelect={(item) =>
           void emit(RADIAL_NAV_SELECT_EVENT, { itemId: item.id } satisfies RadialNavSelectPayload)

@@ -1,4 +1,5 @@
 import { FileQuestion } from "lucide-react";
+import { pathSegments, pathSeparator } from "@/lib/pathKey";
 
 type Props = {
   paths: string[];
@@ -8,9 +9,9 @@ type Props = {
 const SHOWN = 50;
 
 function splitPath(path: string) {
-  const parts = path.split(/[\\/]/);
+  const parts = pathSegments(path);
   const name = parts.pop() ?? path;
-  return { name: name.replace(/\.[^.]+$/, ""), folder: parts.join("\\") };
+  return { name: name.replace(/\.[^.]+$/, ""), folder: parts.join(pathSeparator(path)) };
 }
 
 /** Songs whose files are gone, greyed out, with the way to bring them back. */
@@ -21,7 +22,7 @@ export function MusicPlaylistMissing({ paths, onRemove }: Props) {
       <div className="flex items-center gap-3 px-4 pb-2 text-xs text-[color:var(--music-text-secondary)]">
         <span className="flex-1">
           {paths.length === 1 ? "1 song can't be found." : `${paths.length} songs can't be found.`} Moved them? Drop
-          the folder from File Explorer here.
+          the folder from your file manager here.
         </span>
         <button
           type="button"

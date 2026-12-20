@@ -1,34 +1,34 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useRef,
   useState,
   type ReactNode,
 } from "react";
-import { invoke } from "@tauri-apps/api/core";
 import { AnimatePresence } from "motion/react";
 import { copyDevCapturePngBytesToClipboard } from "@/lib/copyDevCapturePng";
+import { captureMainWindowDev, listDevCaptures, readDevCapturePng } from "@/lib/devCaptureIpc";
 import { notifyDevCapturesChanged } from "@/lib/devCapturesEvents";
 import { isDevCaptureEnabled } from "@/lib/devCaptureGate";
-import type { DevCaptureEntry } from "@/lib/devCapturesTypes";
+import {
+  closeDevCaptureViewer,
+  finishCloseDevCaptureViewer,
+  openDevCaptureByName,
+  setDevCaptureViewerMode,
+  useDevCaptureViewer,
+  useOpenDevCapture,
+} from "@/lib/devCaptureViewerStore";
+import { isDevCaptureClip, type DevCaptureEntry } from "@/lib/devCapturesTypes";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { DevCaptureAnnotateModal } from "./DevCaptureAnnotateModal";
+import { DevCaptureViewerHost } from "./viewer/DevCaptureViewerHost";
+import { DevCaptureChromeContext } from "./devCaptureChromeContext";
 import {
   DevCaptureSavedToast,
   type DevCaptureToastItem,
 } from "./DevCaptureSavedToast";
 import { DevCaptureToastMorph } from "./DevCaptureToastMorph";
-
-type DevCaptureScreenshotResult = {
-  path: string;
-  name: string;
-  width: number;
-  height: number;
-  modifiedMs: number;
-};
 
 export type DevCaptureDelivery = "toast" | "island";
 
@@ -38,33 +38,8 @@ export type DevCaptureIslandResult = {
   contextLabel: string;
 };
 
-type DevCaptureChromeContextValue = {
-  captureFromTrigger: (
-    fromRect: DOMRect,
-    screenLabel: string,
-    delivery?: DevCaptureDelivery,
-  ) => Promise<DevCaptureEntry | DevCaptureIslandResult | null>;
-  capturing: boolean;
-  hasLastCapture: boolean;
-  openLastCapture: () => Promise<void>;
-  openCapture: (entry: DevCaptureEntry) => void;
-  goToDevCaptures: () => void;
-};
-
-const DevCaptureChromeContext = createContext<DevCaptureChromeContextValue | null>(
-  null,
-);
-
 function nextToastId(): string {
   return `dc-toast-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-}
-
-export function useDevCaptureChrome(): DevCaptureChromeContextValue {
-  const ctx = useContext(DevCaptureChromeContext);
-  if (!ctx) {
-    throw new Error("useDevCaptureChrome must be used within DevCaptureChromeProvider");
-  }
-  return ctx;
 }
 
 type MorphState = {
@@ -81,32 +56,49 @@ export function DevCaptureChromeProvider({ children }: { children: ReactNode }) 
   const [toasts, setToasts] = useState<DevCaptureToastItem[]>([]);
   const [morph, setMorph] = useState<MorphState | null>(null);
   const [morphHandoffId, setMorphHandoffId] = useState<string | null>(null);
-  const [annotateEntry, setAnnotateEntry] = useState<DevCaptureEntry | null>(null);
   const [lastCapture, setLastCapture] = useState<DevCaptureEntry | null>(null);
   const [capturing, setCapturing] = useState(false);
+  const viewerEntry = useOpenDevCapture();
+  const editing = useDevCaptureViewer((s) => s.mode === "edit");
+  const editEntry = editing && viewerEntry && !isDevCaptureClip(viewerEntry.name) ? viewerEntry : null;
 
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const openAnnotate = useCallback((entry: DevCaptureEntry) => {
-    setLastCapture(entry);
-    setAnnotateEntry(entry);
+  // The island lives in its own overlay window, so no element of it can be measured from here.
+  const openFromIsland = useCallback((entry: DevCaptureEntry) => {
+    void openDevCaptureByName(entry.name, { kind: "island" });
   }, []);
 
+  const openFromToast = useCallback(
+    (entry: DevCaptureEntry, el?: Element | null, toastId?: string) => {
+      void openDevCaptureByName(entry.name, { kind: "toast", el });
+      if (toastId) dismissToast(toastId);
+    },
+    [dismissToast],
+  );
+
+  // The newest name comes from disk, not `lastCapture`, which can point at a shot deleted since.
   const openLastCapture = useCallback(async () => {
-    if (lastCapture) {
-      openAnnotate(lastCapture);
-      return;
-    }
     try {
-      const list = await invoke<DevCaptureEntry[]>("list_dev_captures");
-      if (list.length === 0) return;
-      openAnnotate(list[0]);
+      const list = await listDevCaptures();
+      if (list[0]) await openDevCaptureByName(list[0].name, { kind: "trigger" }, { mode: "edit" });
     } catch (e) {
       console.error("[dev-capture] list for edit-last failed", e);
     }
-  }, [lastCapture, openAnnotate]);
+  }, []);
+
+  // Edit-last opens straight into markup, so leaving markup leaves the viewer too.
+  const leaveEdit = useCallback(() => {
+    if (useDevCaptureViewer.getState().origin?.kind === "trigger") closeDevCaptureViewer();
+    else setDevCaptureViewerMode("view");
+  }, []);
+
+  const handleAnnotateSaved = useCallback(() => {
+    leaveEdit();
+    notifyDevCapturesChanged();
+  }, [leaveEdit]);
 
   const goToDevCaptures = useCallback(() => {
     const st = useRuforgeStore.getState();
@@ -117,10 +109,12 @@ export function DevCaptureChromeProvider({ children }: { children: ReactNode }) 
   useEffect(() => {
     if (!chromeEnabled) {
       setLastCapture(null);
+      // The host unmounts with the chrome, so nothing would finish a close morph.
+      finishCloseDevCaptureViewer();
       return;
     }
     let cancelled = false;
-    void invoke<DevCaptureEntry[]>("list_dev_captures")
+    void listDevCaptures()
       .then((list) => {
         if (!cancelled && list.length > 0) setLastCapture(list[0]);
       })
@@ -146,18 +140,13 @@ export function DevCaptureChromeProvider({ children }: { children: ReactNode }) 
       if (!chromeEnabled || capturing) return null;
       setCapturing(true);
       try {
-        const result = await invoke<DevCaptureScreenshotResult>(
-          "capture_main_window_dev",
-          { contextLabel: screenLabel },
-        );
+        const result = await captureMainWindowDev(screenLabel);
         const entry: DevCaptureEntry = {
           path: result.path,
           name: result.name,
           modifiedMs: result.modifiedMs,
         };
-        const pngBytes = Uint8Array.from(
-          await invoke<number[]>("read_dev_capture_png", { path: result.path }),
-        );
+        const pngBytes = await readDevCapturePng(result.name);
         void copyDevCapturePngBytesToClipboard(pngBytes).catch((e) => {
           console.error("[dev-capture] clipboard copy failed", e);
         });
@@ -207,10 +196,10 @@ export function DevCaptureChromeProvider({ children }: { children: ReactNode }) 
       capturing,
       hasLastCapture: lastCapture != null,
       openLastCapture,
-      openCapture: openAnnotate,
+      openCapture: openFromIsland,
       goToDevCaptures,
     }),
-    [captureFromTrigger, capturing, lastCapture, openLastCapture, openAnnotate, goToDevCaptures],
+    [captureFromTrigger, capturing, lastCapture, openLastCapture, openFromIsland, goToDevCaptures],
   );
 
   return (
@@ -232,7 +221,7 @@ export function DevCaptureChromeProvider({ children }: { children: ReactNode }) 
             <DevCaptureSavedToast
               key={item.id}
               item={item}
-              onOpen={openAnnotate}
+              onOpen={openFromToast}
               onDismiss={dismissToast}
               skipEntrance={item.id === morphHandoffId}
             />
@@ -254,11 +243,10 @@ export function DevCaptureChromeProvider({ children }: { children: ReactNode }) 
       ) : null}
 
       {chromeEnabled ? (
-        <DevCaptureAnnotateModal
-          entry={annotateEntry}
-          onClose={() => setAnnotateEntry(null)}
-          onSaved={() => setAnnotateEntry(null)}
-        />
+        <>
+          <DevCaptureViewerHost />
+          <DevCaptureAnnotateModal entry={editEntry} onClose={leaveEdit} onSaved={handleAnnotateSaved} />
+        </>
       ) : null}
     </DevCaptureChromeContext.Provider>
   );

@@ -5,7 +5,7 @@ import { bestCoverPath } from "@/mediaKind";
 import type { MediaFile } from "@/types";
 import { trackArtistLabel } from "./musicPlaylists";
 import { beginMusicPointerDrag } from "./add-songs/musicPointerDrag";
-import { MUSIC_MISSING_COVER_SRC } from "./MusicMissingCover";
+import MUSIC_MISSING_COVER_SRC from "@/assets/missing-cover.svg";
 
 export type MusicDragGhost = {
   title: string;

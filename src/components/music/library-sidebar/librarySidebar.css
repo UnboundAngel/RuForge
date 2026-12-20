@@ -1,0 +1,187 @@
+/* Your Library sidebar: header slide-in, filter row, view layouts. */
+
+.rf-music-nav {
+  --rf-lib-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --rf-lib-travel: 440ms;
+}
+
+/*
+ * Collapse icon waits hidden in its fixed toggle; hovering the panel fades it in as the title,
+ * resting over the toggle (40px button + 8px gap), slides back to its own spot beside it.
+ */
+.rf-music-nav-head-icon {
+  opacity: 0;
+  transform: translateX(-10px) scale(0.86);
+  transition:
+    opacity var(--rf-lib-travel) var(--rf-lib-ease),
+    transform var(--rf-lib-travel) var(--rf-lib-ease);
+}
+
+.rf-music-nav-head-label {
+  transform: translateX(-48px);
+  transition: transform var(--rf-lib-travel) var(--rf-lib-ease);
+}
+
+.rf-music-nav:hover .rf-music-nav-head-icon,
+.rf-music-nav:focus-within .rf-music-nav-head-icon,
+.rf-music-nav:hover .rf-music-nav-head-label,
+.rf-music-nav:focus-within .rf-music-nav-head-label {
+  opacity: 1;
+  transform: none;
+}
+
+/* Search and filter rows when open, the Create button when collapsed: one height, so covers stay put. */
+.rf-lib-tools {
+  height: 76px;
+  flex-shrink: 0;
+}
+
+/* Collapsed rail: the library icon drifts out to the left as the open icon arrives from the right. */
+.rf-music-rail-icon {
+  transition:
+    opacity 220ms var(--rf-lib-ease, cubic-bezier(0.16, 1, 0.3, 1)),
+    transform 440ms var(--rf-lib-ease, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.rf-music-rail-icon[data-swap="in"],
+.group\/toggle:hover .rf-music-rail-icon:not([data-swap]) {
+  opacity: 0;
+  transform: translateX(-6px) scale(0.9);
+}
+
+.rf-music-rail-icon[data-swap="in"] {
+  transform: translateX(6px) scale(0.9);
+}
+
+.group\/toggle:hover .rf-music-rail-icon[data-swap="in"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* View layouts (View as in the sort menu). */
+.rf-lib-list[data-view="list"],
+.rf-lib-list[data-view="compact"],
+.rf-lib-list[data-view="banners"] {
+  display: flex;
+  flex-direction: column;
+}
+
+.rf-lib-list[data-view="compact"] {
+  gap: 1px;
+}
+
+.rf-lib-list[data-view="banners"] {
+  gap: 6px;
+}
+
+.rf-lib-list[data-view="wall"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  align-content: start;
+  gap: 2px;
+}
+
+/* The collapsed rail keeps each layout's density. */
+.rf-lib-list[data-rail] {
+  gap: 4px;
+}
+
+.rf-lib-list[data-rail="compact"],
+.rf-lib-list[data-rail="wall"] {
+  gap: 2px;
+}
+
+.rf-lib-list[data-rail="banners"] {
+  gap: 6px;
+}
+
+/* Empty states and the search miss span the whole wall instead of taking one tile. */
+.rf-lib-list[data-view="wall"] > :not([data-lib-id]):not(button) {
+  grid-column: 1 / -1;
+}
+
+/* Cover wall: the art breathes in on hover and the name rises out of a scrim. */
+.rf-lib-tile-art > :first-child {
+  transition: transform var(--rf-lib-travel) var(--rf-lib-ease);
+}
+
+.rf-lib-tile:hover .rf-lib-tile-art > :first-child {
+  transform: scale(1.05);
+}
+
+.rf-lib-tile-caption {
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.5) 55%, transparent);
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity var(--rf-lib-travel) var(--rf-lib-ease),
+    transform var(--rf-lib-travel) var(--rf-lib-ease);
+}
+
+.rf-lib-tile:hover .rf-lib-tile-caption,
+.rf-lib-tile:focus-visible .rf-lib-tile-caption,
+.rf-lib-tile[data-lit] .rf-lib-tile-caption {
+  opacity: 1;
+  transform: none;
+}
+
+/*
+ * Banners: the art, blurred wide, is the row's own backdrop under a left-weighted scrim.
+ * A row fill under a child clipped to the same radius leaks a light fringe at the corners,
+ * so the banner carries no fill of its own (the scrim shows hover and state) and clips with
+ * clip-path, which also holds the composited blur layer inside the curve.
+ */
+.rf-lib-banner.rf-lib-banner {
+  background-color: transparent;
+  clip-path: inset(0 round 12px);
+}
+
+.rf-lib-tile-art {
+  clip-path: inset(0 round 8px);
+}
+
+.rf-lib-tile-art.rounded-full {
+  clip-path: circle(50%);
+}
+
+.rf-lib-banner-bg > * {
+  width: 100%;
+  height: 100%;
+  filter: blur(22px) saturate(1.35);
+  transform: scale(1.5);
+  transition: transform 900ms var(--rf-lib-ease);
+}
+
+.rf-lib-banner:hover .rf-lib-banner-bg > * {
+  transform: scale(1.62) translateX(4%);
+}
+
+.rf-lib-banner-scrim {
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.72) 70%, rgba(0, 0, 0, 0.8));
+  transition: opacity var(--rf-lib-travel) var(--rf-lib-ease);
+}
+
+.rf-lib-banner:hover .rf-lib-banner-scrim {
+  opacity: 0.82;
+}
+
+.rf-lib-banner[data-lit] .rf-lib-banner-scrim {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--music-accent) 32%, rgba(0, 0, 0, 0.6)),
+    rgba(0, 0, 0, 0.72) 75%,
+    rgba(0, 0, 0, 0.8)
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-music-nav-head-icon,
+  .rf-music-nav-head-label,
+  .rf-music-rail-icon,
+  .rf-lib-tile-art > :first-child,
+  .rf-lib-tile-caption,
+  .rf-lib-banner-bg > *,
+  .rf-lib-banner-scrim {
+    transition: none;
+  }
+}

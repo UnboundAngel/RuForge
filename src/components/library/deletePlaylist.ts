@@ -1,6 +1,7 @@
-import { askConfirm } from "@/components/ConfirmDialog";
+import { askConfirm } from "@/components/confirmApi";
 import { clearPlaybackStateForDeletedPaths } from "@/cleanupCandidates";
 import { deleteMediaAtPath } from "@/deleteMedia";
+import { deleteMediaErrorNotice, isNoTrashError } from "@/lib/deleteMediaErrorNotice";
 import { playlistDisplayTitle } from "@/lib/playlistDisplayTitle";
 import { systemTrashName } from "@/platformPaths";
 import { releasePlaybackBeforeDelete } from "@/releasePlaybackBeforeDelete";
@@ -45,24 +46,44 @@ export async function deletePlaylistWithConfirm(playlist: PlaylistCollection): P
 
   const paths = playlist.items.map((i) => i.path);
   await releasePlaybackBeforeDelete(paths);
-  const deleted: string[] = [];
-  let failed = false;
+  const result = await trashFiles(paths, removeGalleryEntryByPath);
+  clearPlaybackStateForDeletedPaths(result.deleted);
+  if (result.deleted.length > 0) void useRuforgeStore.getState().refreshStorageStats();
+  notifyTrashResult(result, notify);
+  return !result.failed;
+}
+
+interface TrashResult {
+  deleted: string[];
+  failed: boolean;
+  noTrashNotice: string | null;
+}
+
+async function trashFiles(paths: string[], onDeleted: (path: string) => void): Promise<TrashResult> {
+  const result: TrashResult = { deleted: [], failed: false, noTrashNotice: null };
   for (const path of paths) {
     try {
       await deleteMediaAtPath(path);
-      deleted.push(path);
-      removeGalleryEntryByPath(path);
+      result.deleted.push(path);
+      onDeleted(path);
     } catch (e) {
       console.error(e);
-      failed = true;
+      result.failed = true;
+      if (isNoTrashError(e)) result.noTrashNotice = deleteMediaErrorNotice(e, "remaining videos").message;
     }
   }
-  clearPlaybackStateForDeletedPaths(deleted);
-  if (deleted.length > 0) void useRuforgeStore.getState().refreshStorageStats();
-  if (failed) {
+  return result;
+}
+
+function notifyTrashResult(
+  result: TrashResult,
+  notify: ReturnType<typeof useRuforgeStore.getState>["notify"],
+): void {
+  if (result.noTrashNotice) {
+    notify(result.noTrashNotice, "warning");
+  } else if (result.failed) {
     notify("Some files could not be deleted. They may still be in use.", "warning");
   } else {
     notify(`Playlist deleted. Files moved to ${systemTrashName()}.`);
   }
-  return !failed;
 }

@@ -9,50 +9,45 @@
   display: grid;
   grid-template-columns: 56px minmax(0, 1fr) 56px;
   align-items: center;
-  height: calc(env(safe-area-inset-top) + var(--nav-h));
-  padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+  height: calc(var(--ph-safe-top) + var(--nav-h));
+  padding: var(--ph-safe-top) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
 }
 
-/* The fill fades by opacity so scrolling past the switch never repaints a background color. */
+/*
+ * Plain charcoal whatever the cover's color, so the title and back button always read. The fill
+ * rides the scroll position (--nav-fill from useLargeTitle) instead of a class flip, so it eases in
+ * as the title leaves; a bar with no large title to watch falls back to its solid class.
+ */
 .ph-nav::before,
 .ph-nav::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  opacity: 0;
+  opacity: var(--nav-fill, 0);
   pointer-events: none;
-  transition: opacity 200ms var(--ph-ease);
 }
 
 .ph-nav::before {
   top: 0;
   bottom: 0;
-  background: var(--ph-bg);
+  background: var(--ph-surface);
 }
 
 /* Content scrolling under the bar eases out of view instead of meeting a hard edge. */
 .ph-nav::after {
   top: 100%;
   height: 16px;
-  background: linear-gradient(var(--ph-bg), transparent);
+  background: linear-gradient(var(--ph-surface), transparent);
 }
 
 .ph-nav--solid::before,
 .ph-nav--solid::after {
-  opacity: 1;
+  opacity: var(--nav-fill, 1);
 }
 
 .ph-nav--art {
-  margin-bottom: calc(-1 * (env(safe-area-inset-top) + var(--nav-h)));
-}
-
-.ph-nav--art::before {
-  background: var(--page-tint, var(--ph-surface));
-}
-
-.ph-nav--art::after {
-  background: linear-gradient(var(--page-tint, var(--ph-surface)), transparent);
+  margin-bottom: calc(-1 * (var(--ph-safe-top) + var(--nav-h)));
 }
 
 .ph-back {

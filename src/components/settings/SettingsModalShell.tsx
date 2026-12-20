@@ -1,3 +1,4 @@
+import { FoldFace } from "./FoldFace";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -5,11 +6,13 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { LucideIcon } from "lucide-react";
 import { OVERLAY_Z_CLASS } from "../../lib/overlayZIndex";
 import {
+  exitTransition,
+  motionDuration,
   overlayFadeTransition,
   overlayPanelTransition,
-  motionDuration,
 } from "../../lib/overlayMotion";
 import { cn } from "../../lib/utils";
+import { useModalFold, type FoldTarget } from "./modalFold";
 import { SettingsCloseButton } from "./SettingsButton";
 
 type SettingsModalShellProps = {
@@ -42,6 +45,12 @@ type SettingsModalShellProps = {
   titleClassName?: string;
   /** Painted behind the header and body inside the panel, e.g. a seasonal backdrop. */
   decor?: ReactNode;
+  /** Viewport rect the dialog shrinks into while staying mounted (scroll and state kept); null expands it back. */
+  collapseTo?: FoldTarget | null;
+  /** Painted under the content at the `collapseTo` rect; fades in as the dialog folds so the shrinking body is never empty. */
+  foldFace?: ReactNode;
+  /** Click outside the panel; the X and `onClose` stay the full close. */
+  onBackdrop?: () => void;
 };
 
 const SHELL_THEME = {
@@ -50,12 +59,16 @@ const SHELL_THEME = {
     title: "text-stone-100",
     muted: "text-stone-500",
     close: "",
+    dim: "bg-black/65",
+    pad: "sm:p-6",
   },
   music: {
     panel: "bg-[#181818] rounded-2xl",
     title: "text-white text-lg font-bold",
     muted: "text-white/60",
     close: "text-white/50 hover:text-white hover:bg-white/[0.08] rounded-full",
+    dim: "bg-black/80",
+    pad: "",
   },
 } as const;
 
@@ -81,13 +94,17 @@ export function SettingsModalShell({
   entrance = "rise",
   titleClassName,
   decor,
+  collapseTo = null,
+  foldFace,
+  onBackdrop,
 }: SettingsModalShellProps) {
   const t = SHELL_THEME[theme];
   /** App dialogs all wear the Settings bezel: rim around a well. Music stays flat like Spotify. */
   const rim = theme === "app";
   const reduceMotion = useReducedMotion();
   const fade = motionDuration(reduceMotion, overlayFadeTransition);
-  const panel = motionDuration(reduceMotion, overlayPanelTransition);
+  const fadeOut = exitTransition(reduceMotion, overlayFadeTransition);
+  const panelOut = exitTransition(reduceMotion, overlayPanelTransition);
   const [dismissReady, setDismissReady] = useState(false);
 
   useEffect(() => {
@@ -98,21 +115,34 @@ export function SettingsModalShell({
     if (!disableDismiss) onClose();
   };
 
+  const fold = useModalFold(open, collapseTo, rim ? 24 : 16, entrance);
+
   const overlay = (
     <AnimatePresence onExitComplete={onExitComplete}>
       {open ? (
         <motion.div
           key={titleId}
-          className={`fixed inset-0 ${zIndexClass} flex items-center justify-center p-4 ${
-            rim ? "bg-black/65 sm:p-6" : "bg-black/80"
-          }`}
+          className={cn(
+            "fixed inset-0 flex items-center justify-center p-4",
+            zIndexClass,
+            t.pad,
+            fold.folded && "pointer-events-none",
+          )}
           role="presentation"
+          inert={fold.folded || undefined}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          exit={{ opacity: 0, transition: fadeOut }}
           transition={fade}
           onAnimationComplete={() => setDismissReady(true)}
         >
+          {/* Only the dim fades on fold; the container keeps opacity 1 so the shrinking panel stays solid. */}
+          <motion.div
+            className={`pointer-events-none absolute inset-0 ${t.dim}`}
+            initial={false}
+            animate={fold.backdropAnimate}
+            transition={fold.backdropTransition}
+          />
           <button
             type="button"
             className={cn(
@@ -120,10 +150,11 @@ export function SettingsModalShell({
               !dismissReady && "pointer-events-none",
             )}
             aria-label="Close dialog"
-            onClick={tryClose}
+            onClick={onBackdrop ?? tryClose}
             disabled={disableDismiss}
           />
           <motion.div
+            ref={fold.panelRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
@@ -135,16 +166,23 @@ export function SettingsModalShell({
               t.panel,
             )}
             onClick={(e) => e.stopPropagation()}
-            initial={entrance === "rise" ? { opacity: 0, y: 12, scale: 0.98 } : { opacity: 0 }}
-            animate={entrance === "rise" ? { opacity: 1, y: 0, scale: 1 } : { opacity: 1 }}
-            exit={entrance === "rise" ? { opacity: 0, y: 8, scale: 0.98 } : { opacity: 0 }}
-            transition={panel}
+            initial={fold.panelInitial}
+            animate={fold.panelAnimate}
+            exit={
+              entrance === "rise"
+                ? { opacity: 0, y: 8, scaleX: 0.98, scaleY: 0.98, transition: panelOut }
+                : { opacity: 0, transition: panelOut }
+            }
+            transition={fold.panelTransition}
           >
-            <div
+            <FoldFace fold={fold}>{foldFace}</FoldFace>
+            <motion.div
+              animate={fold.contentAnimate}
+              transition={fold.contentTransition}
               className={cn(
                 "flex min-h-0 flex-1 flex-col",
                 rim && "rf-dialog-well overflow-hidden",
-                decor != null && "relative isolate",
+                (decor ?? foldFace) != null && "relative isolate",
               )}
             >
               {decor != null ? (
@@ -199,7 +237,7 @@ export function SettingsModalShell({
                   {footer}
                 </footer>
               ) : null}
-            </div>
+            </motion.div>
           </motion.div>
         </motion.div>
       ) : null}

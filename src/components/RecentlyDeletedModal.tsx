@@ -1,11 +1,8 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, Loader2, Undo2, Video } from "lucide-react";
-import { FallbackImg } from "@/components/ui/FallbackImg";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Loader2, Undo2 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "../lib/utils";
-import { HoverMarqueeText } from "./music/HoverMarqueeText";
 import { useStuckHeader } from "../hooks/useStuckHeader";
-import { formatStorageSize } from "../formatStorageSize";
 import {
   listRecentlyDeleted,
   restoreRecentlyDeleted,
@@ -19,13 +16,14 @@ import {
   SettingsModalBtnSecondary,
   SettingsModalShell,
 } from "./settings/SettingsModalShell";
+import { GoneSection } from "./recentlyDeleted/GoneSection";
+import { VaultCard, type BusyKind } from "./recentlyDeleted/VaultCard";
 
 type Props = {
   open: boolean;
   onClose: () => void;
 };
 
-type BusyKind = "restore" | "forget";
 type VaultSort = "newest" | "oldest" | "name" | "size";
 
 const SORTS: { key: VaultSort; label: string }[] = [
@@ -36,18 +34,7 @@ const SORTS: { key: VaultSort; label: string }[] = [
 ];
 
 const TOOLBAR_H = 44;
-const EASE = [0.16, 1, 0.3, 1] as const;
 const VAULT_GRID = "grid grid-cols-[repeat(auto-fill,minmax(188px,1fr))] gap-x-2 gap-y-3";
-
-function formatDeletedTime(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  const ageMs = Date.now() - d.getTime();
-  if (ageMs < 2 * 86_400_000) {
-    return d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-  }
-  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
-}
 
 const deletedMs = (e: RecentlyDeletedEntry) => {
   const t = new Date(e.deletedAt).getTime();
@@ -394,210 +381,6 @@ function VaultToolbar({
     </>
   );
 }
-
-function GoneSection({
-  entries,
-  open,
-  onToggle,
-  onForgetAll,
-  forgettingAll,
-  locked,
-  selectedId,
-  onSelect,
-  onRestore,
-}: {
-  entries: RecentlyDeletedEntry[];
-  open: boolean;
-  onToggle: () => void;
-  onForgetAll: () => void;
-  forgettingAll: boolean;
-  locked: boolean;
-  selectedId: string | null;
-  onSelect: (id: string) => void;
-  onRestore: (entry: RecentlyDeletedEntry) => void;
-}) {
-  return (
-    <section className="flex flex-col">
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={onToggle}
-          className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl bg-[color:var(--rf-field)] px-3 py-2.5 text-left transition-colors duration-150 hover:bg-[color:var(--rf-field-raised)]"
-        >
-          <motion.span
-            aria-hidden
-            animate={{ rotate: open ? 180 : 0 }}
-            transition={{ duration: 0.25, ease: EASE }}
-            className="flex shrink-0 text-stone-500"
-          >
-            <ChevronDown size={15} strokeWidth={2.5} />
-          </motion.span>
-          <span className="truncate text-[13px] font-medium text-stone-300">
-            No longer in the {systemTrashName()}
-          </span>
-          <span className="shrink-0 text-[12px] tabular-nums text-stone-500">{entries.length}</span>
-          <span className="ml-auto hidden shrink-0 text-[11px] text-stone-600 sm:inline">Can't be restored</span>
-        </button>
-        <SettingsModalBtnSecondary disabled={locked} onClick={onForgetAll}>
-          {forgettingAll ? (
-            <span className="inline-flex items-center gap-2">
-              <Loader2 size={13} className="animate-spin" />
-              Forgetting…
-            </span>
-          ) : (
-            "Forget all"
-          )}
-        </SettingsModalBtnSecondary>
-      </div>
-      <AnimatePresence initial={false}>
-        {open ? (
-          <motion.div
-            key="gone-grid"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3, ease: EASE }}
-            className="overflow-hidden"
-          >
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-x-2 gap-y-3 pt-3">
-              <AnimatePresence mode="popLayout">
-                {entries.map((entry, index) => (
-                  <VaultCard
-                    key={entry.id}
-                    index={index}
-                    entry={entry}
-                    selected={entry.id === selectedId}
-                    busyKind={null}
-                    locked={locked}
-                    onSelect={onSelect}
-                    onRestore={onRestore}
-                  />
-                ))}
-              </AnimatePresence>
-            </div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
-    </section>
-  );
-}
-
-const VaultCard = memo(function VaultCard({
-  index,
-  entry,
-  selected,
-  busyKind,
-  locked,
-  onSelect,
-  onRestore,
-}: {
-  index: number;
-  entry: RecentlyDeletedEntry;
-  selected: boolean;
-  busyKind: BusyKind | null;
-  locked: boolean;
-  onSelect: (id: string) => void;
-  onRestore: (entry: RecentlyDeletedEntry) => void;
-}) {
-  const [hovered, setHovered] = useState(false);
-  const restoring = busyKind === "restore";
-  const gone = !entry.recoverable;
-
-  return (
-    <motion.div
-      layout
-      role="option"
-      tabIndex={locked ? -1 : 0}
-      aria-selected={selected}
-      aria-disabled={locked}
-      onClick={() => !locked && onSelect(entry.id)}
-      onDoubleClick={() => !locked && !gone && onRestore(entry)}
-      onKeyDown={(e) => {
-        if (locked) return;
-        if (e.key === "Enter" && !gone) onRestore(entry);
-        else if (e.key === " ") {
-          e.preventDefault();
-          onSelect(entry.id);
-        }
-      }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.2, ease: EASE } }}
-      transition={{
-        duration: 0.3,
-        ease: EASE,
-        delay: Math.min(index, 8) * 0.04,
-        layout: { duration: 0.28, ease: EASE },
-      }}
-      className={cn(
-        "group flex min-w-0 cursor-pointer flex-col gap-2 rounded-xl p-1.5 outline-none transition-colors duration-150 focus-visible:bg-white/[0.06]",
-        selected ? "bg-[color:var(--rf-field-raised)]" : "hover:bg-white/[0.04]",
-        locked && "pointer-events-none",
-      )}
-    >
-      <div
-        className={cn(
-          "relative aspect-video w-full overflow-hidden rounded-lg bg-[color:var(--rf-field)] transition-opacity duration-150",
-          restoring && "opacity-60",
-        )}
-      >
-        <FallbackImg
-          src={entry.previewPath}
-          local
-          loading="lazy"
-          decoding="async"
-          className={cn("h-full w-full object-cover", gone && "opacity-40 grayscale")}
-          fallback={<Video size={20} className="absolute inset-0 m-auto text-stone-600" aria-hidden />}
-        />
-        {entry.sizeBytes ? (
-          <span className="absolute bottom-1.5 right-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-stone-100">
-            {formatStorageSize(entry.sizeBytes)}
-          </span>
-        ) : null}
-        {!gone ? (
-          <div
-            className={cn(
-              "absolute inset-0 flex items-center justify-center bg-black/45 transition-opacity duration-150",
-              hovered || restoring ? "opacity-100" : "opacity-0",
-            )}
-          >
-            <button
-              type="button"
-              tabIndex={-1}
-              data-tooltip="Restore"
-              aria-label={`Restore ${entry.title}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                onRestore(entry);
-              }}
-              onDoubleClick={(e) => e.stopPropagation()}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-[color:var(--accent)] text-[color:var(--rf-on-accent)] transition-transform duration-150 hover:scale-105 active:scale-95"
-            >
-              {restoring ? (
-                <Loader2 size={15} className="animate-spin" aria-hidden />
-              ) : (
-                <Undo2 size={15} strokeWidth={2.75} aria-hidden />
-              )}
-            </button>
-          </div>
-        ) : null}
-      </div>
-      <div className="min-w-0 px-0.5 pb-0.5">
-        <HoverMarqueeText
-          text={entry.title}
-          active={hovered}
-          className={cn("text-[13px] font-medium", gone ? "text-stone-500" : "text-stone-100")}
-        />
-        <p className="mt-0.5 truncate text-[11px] tabular-nums text-stone-500">
-          {formatDeletedTime(entry.deletedAt)}
-        </p>
-      </div>
-    </motion.div>
-  );
-});
 
 function dayLabel(iso: string, now: Date): string {
   const d = new Date(iso);

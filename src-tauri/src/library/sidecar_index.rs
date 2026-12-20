@@ -9,7 +9,7 @@ use std::sync::{Mutex, OnceLock};
 
 use serde::{Deserialize, Serialize};
 
-use crate::commands::gallery::{resolve_info_json_path, youtube_source_meta, YoutubeSourceMeta};
+use crate::commands::gallery::resolve_info_json_path;
 use crate::commands::media::normalize_media_key;
 use crate::utils::THUMB_DIR_NAME;
 
@@ -18,9 +18,11 @@ use super::sidecar_parse::{
     InfoFields, MusicMeta,
 };
 use super::snapshot_cache::write_atomic;
+use super::source_tag::detect_source;
+use super::youtube_meta::{youtube_source_meta, YoutubeSourceMeta};
 
 const INDEX_FILE: &str = "library-sidecar-index.json";
-const INDEX_VERSION: u32 = 1;
+const INDEX_VERSION: u32 = 3;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 struct Stamp {
@@ -138,8 +140,15 @@ pub(crate) fn fields_for(
     } else {
         (MusicMeta::default(), CanonicalMeta::default())
     };
+    let info_fields = match json.as_ref() {
+        Some(j) => info_fields_from_json(j),
+        None => InfoFields {
+            source: Some(detect_source(None, None, None, false)),
+            ..InfoFields::default()
+        },
+    };
     let fields = SidecarFields {
-        info: json.as_ref().map(info_fields_from_json).unwrap_or_default(),
+        info: info_fields,
         youtube: json.as_ref().and_then(youtube_source_meta),
         music,
         canonical,

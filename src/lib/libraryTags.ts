@@ -1,5 +1,8 @@
 import { extractYouTubeVideoId } from "../youtubeUrl";
 import type { GameRecord } from "./gamesSettings";
+import { isTagColorId, isTagIconId, type TagColorId, type TagIconId } from "./tagStyle";
+import { ruleMatches } from "./tagRuleMatch";
+import { pathKey as filePathKey } from "@/lib/pathKey";
 
 export type TagKind = "plain" | "game";
 
@@ -9,24 +12,37 @@ export type LibraryTag = {
   kind: TagKind;
   /** Set on game tags: the `GameRecord.id` in Settings > Games. */
   gameId?: string;
+} & TagLook;
+
+/** Plain tags only; game tags show their game's own art. */
+export type TagLook = {
+  icon?: TagIconId;
+  color?: TagColorId;
+  /** The tag's videos leave the main library and live only on the tag's page. */
+  hidden?: boolean;
 };
 
 /** Plain tags are stored; game tags are derived from the game library so they follow renames and deletes. */
-export type PlainTag = { id: string; name: string };
+export type PlainTag = { id: string; name: string } & TagLook;
 
 export type TagSource = "manual" | `rule:${string}`;
 
 export type VideoTagRef = { tagId: string; source: TagSource };
 
-export type TagRuleField = "title" | "channel" | "description";
+export type TagRuleField = "title" | "channel" | "description" | "site";
 export type TagRuleOp = "includes" | "is";
 
-export type TagRule = {
-  id: string;
+export type TagRuleCondition = {
   field: TagRuleField;
   op: TagRuleOp;
-  /** Plain text, compared case-insensitively. Never a pattern. */
+  /** Plain text, compared case-insensitively. Never a pattern. A site rule holds a site id. */
   text: string;
+};
+
+export type TagRule = TagRuleCondition & {
+  id: string;
+  /** Optional second condition that must also hold. */
+  and?: TagRuleCondition | null;
   /** Empty until the user picks a tag. */
   tagId: string;
   enabled: boolean;
@@ -47,7 +63,11 @@ export type LibraryTagsState = {
 export type RuleInput = {
   title: string;
   channel?: string | null;
+  /** Handles and other names the channel goes by; a channel rule matches any of them. */
+  channelAliases?: readonly string[];
   description?: string | null;
+  /** The scanner's source tag (`youtube`, `x`, `tiktok`, `local`). */
+  source?: string | null;
 };
 
 export const EMPTY_LIBRARY_TAGS: LibraryTagsState = {
@@ -62,6 +82,7 @@ export const TAG_RULE_FIELDS: ReadonlyArray<{ id: TagRuleField; label: string }>
   { id: "title", label: "title" },
   { id: "channel", label: "channel" },
   { id: "description", label: "description" },
+  { id: "site", label: "site" },
 ];
 
 export const TAG_RULE_OPS: ReadonlyArray<{ id: TagRuleOp; label: string }> = [
@@ -98,8 +119,42 @@ export function allTags(state: Pick<LibraryTagsState, "tags">, games: readonly G
   }));
   const plain: LibraryTag[] = [...state.tags]
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }))
-    .map((t) => ({ id: t.id, name: t.name, kind: "plain" }));
+    .map((t) => ({ ...t, kind: "plain" }));
   return [...gameTags, ...plain];
+}
+
+/** Keys of every video that carries a hidden tag; the main library leaves these out. */
+export function hiddenVideoKeys(state: Pick<LibraryTagsState, "tags" | "videos">): Set<string> {
+  const hidden = new Set(state.tags.filter((t) => t.hidden).map((t) => t.id));
+  const keys = new Set<string>();
+  if (!hidden.size) return keys;
+  for (const [key, refs] of Object.entries(state.videos)) {
+    if (refs.some((r) => hidden.has(r.tagId))) keys.add(key);
+  }
+  return keys;
+}
+
+/** Restyles or renames a plain tag; a rename onto another tag's name is refused. */
+export function editPlainTag(
+  state: LibraryTagsState,
+  tagId: string,
+  patch: Partial<Omit<PlainTag, "id">>,
+): LibraryTagsState {
+  const current = state.tags.find((t) => t.id === tagId);
+  if (!current) return state;
+  const name = patch.name?.trim() || current.name;
+  const clash = findPlainTagByName(state, name);
+  if (clash && clash.id !== tagId) return state;
+  const next = cleanLook({ ...current, ...patch, name });
+  return { ...state, tags: state.tags.map((t) => (t.id === tagId ? next : t)) };
+}
+
+export function cleanLook(t: PlainTag): PlainTag {
+  const out: PlainTag = { id: t.id, name: t.name };
+  if (isTagIconId(t.icon)) out.icon = t.icon;
+  if (isTagColorId(t.color)) out.color = t.color;
+  if (t.hidden === true) out.hidden = true;
+  return out;
 }
 
 const YT_ID = /^[a-zA-Z0-9_-]{11}$/;
@@ -110,16 +165,7 @@ export function videoKey(file: { path: string; sourceId?: string | null; sourceU
   if (id && YT_ID.test(id)) return `yt:${id}`;
   const fromUrl = file.sourceUrl ? extractYouTubeVideoId(file.sourceUrl) : null;
   if (fromUrl) return `yt:${fromUrl}`;
-  return `path:${file.path.replace(/\//g, "\\").toLowerCase()}`;
-}
-
-export function ruleMatches(rule: Pick<TagRule, "field" | "op" | "text">, input: RuleInput): boolean {
-  const needle = rule.text.trim().toLowerCase();
-  if (!needle) return false;
-  const raw = input[rule.field];
-  if (typeof raw !== "string") return false;
-  const hay = raw.trim().toLowerCase();
-  return rule.op === "is" ? hay === needle : hay.includes(needle);
+  return `path:${filePathKey(file.path)}`;
 }
 
 /**
@@ -228,12 +274,13 @@ export function createPlainTag(
   state: LibraryTagsState,
   name: string,
   makeId: () => string = () => newTagEntityId("tag"),
+  look: TagLook = {},
 ): { state: LibraryTagsState; tag: PlainTag | null } {
   const clean = name.trim().replace(/\s+/g, " ");
   if (!clean) return { state, tag: null };
   const existing = findPlainTagByName(state, clean);
   if (existing) return { state, tag: existing };
-  const tag = { id: makeId(), name: clean };
+  const tag = cleanLook({ ...look, id: makeId(), name: clean });
   return { state: { ...state, tags: [...state.tags, tag] }, tag };
 }
 
@@ -322,99 +369,14 @@ export function tagCountLabel(count: number, tagName: string): string {
   return `Tagged ${count} video${count === 1 ? "" : "s"} ${tagName}`;
 }
 
-const FIELDS = new Set<TagRuleField>(["title", "channel", "description"]);
-const OPS = new Set<TagRuleOp>(["includes", "is"]);
-
-function str(v: unknown): string | null {
-  return typeof v === "string" ? v : null;
-}
-
-function normalizeRefs(raw: unknown): VideoTagRef[] {
-  if (!Array.isArray(raw)) return [];
-  const out: VideoTagRef[] = [];
-  let game = false;
-  for (const r of raw) {
-    const tagId = str((r as VideoTagRef)?.tagId);
-    const source = str((r as VideoTagRef)?.source);
-    if (!tagId || !source || (source !== "manual" && !source.startsWith("rule:"))) continue;
-    if (out.some((x) => x.tagId === tagId)) continue;
-    if (isGameTagId(tagId)) {
-      if (game) continue;
-      game = true;
-    }
-    out.push({ tagId, source: source as TagSource });
-  }
-  return out;
-}
-
-export function normalizeLibraryTags(raw: unknown): LibraryTagsState {
-  if (typeof raw !== "object" || raw === null) return EMPTY_LIBRARY_TAGS;
-  const r = raw as Partial<Record<keyof LibraryTagsState, unknown>>;
-  const tags: PlainTag[] = [];
-  for (const t of Array.isArray(r.tags) ? r.tags : []) {
-    const id = str((t as PlainTag)?.id);
-    const name = str((t as PlainTag)?.name)?.trim();
-    if (id && name && !isGameTagId(id) && !tags.some((x) => x.id === id)) tags.push({ id, name });
-  }
-  const rules: TagRule[] = [];
-  for (const x of Array.isArray(r.rules) ? r.rules : []) {
-    const rule = x as Partial<TagRule>;
-    const id = str(rule?.id);
-    if (!id || rules.some((y) => y.id === id)) continue;
-    rules.push({
-      id,
-      field: FIELDS.has(rule.field as TagRuleField) ? (rule.field as TagRuleField) : "title",
-      op: OPS.has(rule.op as TagRuleOp) ? (rule.op as TagRuleOp) : "includes",
-      text: str(rule.text) ?? "",
-      tagId: str(rule.tagId) ?? "",
-      enabled: rule.enabled !== false,
-    });
-  }
-  const videos: Record<string, VideoTagRef[]> = {};
-  if (typeof r.videos === "object" && r.videos !== null) {
-    for (const [key, refs] of Object.entries(r.videos as Record<string, unknown>)) {
-      const clean = normalizeRefs(refs);
-      if (clean.length) videos[key] = clean;
-    }
-  }
-  const suppressed: Record<string, string[]> = {};
-  if (typeof r.suppressed === "object" && r.suppressed !== null) {
-    for (const [key, list] of Object.entries(r.suppressed as Record<string, unknown>)) {
-      if (!Array.isArray(list)) continue;
-      const clean = [...new Set(list.filter((t): t is string => typeof t === "string" && t.length > 0))];
-      if (clean.length) suppressed[key] = clean;
-    }
-  }
-  const seededGames = Array.isArray(r.seededGames)
-    ? [...new Set(r.seededGames.filter((g): g is string => typeof g === "string" && g.length > 0))]
-    : [];
-  return { tags, rules, videos, suppressed, seededGames };
-}
-
-export const LIBRARY_TAGS_FILE_VERSION = 1;
+/** 2 added site rules and "and" conditions. */
+export const LIBRARY_TAGS_FILE_VERSION = 2;
 
 export type LibraryTagsSnapshot = { version: number; savedAt: number; state: LibraryTagsState };
 
 export function serializeLibraryTags(state: LibraryTagsState, savedAt: number): string {
   const snap: LibraryTagsSnapshot = { version: LIBRARY_TAGS_FILE_VERSION, savedAt, state };
   return JSON.stringify(snap);
-}
-
-/** `null` when the text is not a snapshot (bad JSON or wrong shape). */
-export function parseLibraryTagsSnapshot(raw: string | null | undefined): LibraryTagsSnapshot | null {
-  if (!raw) return null;
-  try {
-    const parsed = JSON.parse(raw) as Partial<LibraryTagsSnapshot> | null;
-    if (!parsed || typeof parsed !== "object" || typeof parsed.state !== "object") return null;
-    const savedAt = typeof parsed.savedAt === "number" && Number.isFinite(parsed.savedAt) ? parsed.savedAt : 0;
-    return {
-      version: typeof parsed.version === "number" ? parsed.version : LIBRARY_TAGS_FILE_VERSION,
-      savedAt,
-      state: normalizeLibraryTags(parsed.state),
-    };
-  } catch {
-    return null;
-  }
 }
 
 /** Whichever copy was saved last wins whole, so a removal that reached only one copy is not undone. */

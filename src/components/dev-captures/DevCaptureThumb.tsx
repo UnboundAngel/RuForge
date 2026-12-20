@@ -1,41 +1,41 @@
-import { useMemo, useRef, type MouseEvent } from "react";
-import { Trash2 } from "lucide-react";
-import { convertFileSrc, invoke } from "@tauri-apps/api/core";
-import type { DevCaptureEntry } from "../../lib/devCapturesTypes";
+import { useMemo, useRef, useState, type MouseEvent } from "react";
+import { Play, Trash2 } from "lucide-react";
+import { convertFileSrc } from "@tauri-apps/api/core";
+import { startDevCaptureFileDrag } from "../../lib/devCaptureIpc";
+import { isDevCaptureClip, type DevCaptureEntry } from "../../lib/devCapturesTypes";
+import { HoverMarqueeText } from "../music/HoverMarqueeText";
+import { useDevCaptureThumbSrc } from "./useDevCaptureThumbSrc";
 
 const DRAG_SLOP_PX = 6;
 
 type DevCaptureThumbProps = {
   entry: DevCaptureEntry;
-  previewRev: number;
   selected: boolean;
-  deleteMarked: boolean;
-  deleteAnchor: boolean;
-  onSelect: (path: string, mods: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }) => void;
-  onDelete: (path: string) => void;
-  onAnnotate: (path: string) => void;
-  onContextMenu: (path: string, e: MouseEvent) => void;
-  selectedPaths: string[];
+  onSelect: (name: string, mods: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }) => void;
+  onDelete: (name: string) => void;
+  onOpen: (name: string, kind: "grid", el: Element) => void;
+  onContextMenu: (name: string, e: MouseEvent) => void;
+  selectedNames: string[];
 };
 
 export function DevCaptureThumb({
   entry,
-  previewRev,
   selected,
-  deleteMarked,
-  deleteAnchor,
   onSelect,
   onDelete,
-  onAnnotate,
+  onOpen,
   onContextMenu,
-  selectedPaths,
+  selectedNames,
 }: DevCaptureThumbProps) {
+  const clip = isDevCaptureClip(entry.name);
+  const [hovered, setHovered] = useState(false);
   const dragStartedRef = useRef(false);
   const pointerOriginRef = useRef<{ x: number; y: number } | null>(null);
 
-  const thumbSrc = useMemo(
-    () => `${convertFileSrc(entry.path)}?v=${entry.modifiedMs}-${previewRev}`,
-    [entry.path, entry.modifiedMs, previewRev],
+  const imageSrc = useDevCaptureThumbSrc(entry, !clip);
+  const clipSrc = useMemo(
+    () => `${convertFileSrc(entry.path)}?v=${entry.modifiedMs}`,
+    [entry.path, entry.modifiedMs],
   );
 
   const resetPointer = () => {
@@ -43,24 +43,19 @@ export function DevCaptureThumb({
     dragStartedRef.current = false;
   };
 
-  const pathsForDrag = () => {
-    if (selectedPaths.length > 0 && selectedPaths.includes(entry.path)) {
-      return selectedPaths;
+  const namesForDrag = () => {
+    if (selectedNames.length > 0 && selectedNames.includes(entry.name)) {
+      return selectedNames;
     }
-    return [entry.path];
+    return [entry.name];
   };
 
-  const ringClass = deleteMarked
-    ? deleteAnchor
-      ? "ring-2 ring-red-400"
-      : "ring-2 ring-red-500/45"
-    : selected
-      ? "ring-2 ring-[color:var(--accent)]"
-      : "ring-1 ring-white/10";
+  const ringClass = selected ? "ring-2 ring-[color:var(--accent)]" : "ring-1 ring-white/10";
 
   return (
     <div
-      className={`group relative aspect-video cursor-default overflow-hidden rounded-[var(--radius-input)] ${ringClass}`}
+      data-rf-capture-name={entry.name}
+      className={`group relative aspect-video cursor-pointer overflow-hidden rounded-[var(--radius-input)] bg-stone-900 ${ringClass}`}
       onPointerDown={(e) => {
         if (e.button !== 0) return;
         const target = e.target as HTMLElement;
@@ -74,51 +69,50 @@ export function DevCaptureThumb({
         const dy = e.clientY - pointerOriginRef.current.y;
         if (Math.hypot(dx, dy) < DRAG_SLOP_PX) return;
         dragStartedRef.current = true;
-        void invoke("start_dev_capture_file_drag", { paths: pathsForDrag() }).catch((err) => {
+        void startDevCaptureFileDrag(namesForDrag()).catch((err) => {
           console.error("[dev-captures] drag failed", err);
         });
       }}
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
       onPointerUp={resetPointer}
       onPointerCancel={resetPointer}
       onClick={(e) => {
         if (dragStartedRef.current) return;
-        onSelect(entry.path, {
-          shiftKey: e.shiftKey,
-          ctrlKey: e.ctrlKey,
-          metaKey: e.metaKey,
-        });
-      }}
-      onDoubleClick={(e) => {
-        e.preventDefault();
-        onAnnotate(entry.path);
+        const { shiftKey, ctrlKey, metaKey } = e;
+        if (shiftKey || ctrlKey || metaKey) onSelect(entry.name, { shiftKey, ctrlKey, metaKey });
+        else onOpen(entry.name, "grid", e.currentTarget);
       }}
       onContextMenu={(e) => {
         e.preventDefault();
-        onContextMenu(entry.path, e);
+        onContextMenu(entry.name, e);
       }}
     >
-      <img
-        src={thumbSrc}
-        alt={entry.name}
-        className="h-full w-full object-cover"
-        draggable={false}
-      />
+      {clip ? (
+        // #t seeks past the first frame, which is often still the page loading.
+        <video src={`${clipSrc}#t=0.1`} muted preload="metadata" className="h-full w-full object-cover" />
+      ) : imageSrc ? (
+        <img src={imageSrc} alt={entry.name} className="h-full w-full object-cover" draggable={false} />
+      ) : null}
       <button
         type="button"
         data-rf-capture-trash
-        data-tooltip="Delete"
-        aria-label="Delete"
+        data-tooltip="Move to trash"
+        aria-label="Move to trash"
         className="absolute right-1 top-1 z-10 rounded-md bg-black/60 p-1 text-stone-200 opacity-0 transition-opacity hover:bg-red-500/30 hover:text-red-300 group-hover:opacity-100"
         onPointerDown={(e) => e.stopPropagation()}
         onClick={(e) => {
           e.stopPropagation();
-          onDelete(entry.path);
+          onDelete(entry.name);
         }}
       >
         <Trash2 size={14} strokeWidth={2} />
       </button>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-2 py-1">
-        <p className="truncate text-[10px] font-medium text-stone-200">{entry.name}</p>
+        <div className="flex items-center gap-1 text-[10px] font-medium text-stone-200">
+          {clip ? <Play size={10} strokeWidth={2.5} fill="currentColor" className="shrink-0" aria-label="Clip" /> : null}
+          <HoverMarqueeText text={entry.name} active={hovered} slow className="min-w-0 flex-1" />
+        </div>
       </div>
     </div>
   );

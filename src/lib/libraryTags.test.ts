@@ -6,20 +6,21 @@ import {
   allTags,
   applyRules,
   createPlainTag,
+  editPlainTag,
   gameTagId,
+  hiddenVideoKeys,
   moveRule,
-  normalizeLibraryTags,
-  parseLibraryTagsSnapshot,
   pickNewerSnapshot,
   reconcileGames,
   removeVideoTag,
-  ruleMatches,
   serializeLibraryTags,
   tagsAfterRules,
   videoKey,
   type LibraryTagsState,
   type TagRule,
 } from "./libraryTags";
+import { normalizeLibraryTags, parseLibraryTagsSnapshot } from "./libraryTagsNormalize";
+import { ruleMatches } from "./tagRuleMatch";
 
 const game = (id: string, name: string): GameRecord => ({ id, name, exe: `${id}.exe`, enabled: true, autoGhost: true });
 const MC = game("mc", "Minecraft");
@@ -250,10 +251,48 @@ describe("plain tags and storage", () => {
     expect(second.state.tags.map((t) => t.id)).toEqual(["speed", "lore"]);
   });
 
+  it("a new tag keeps its picked look", () => {
+    const made = createPlainTag(state(), "Clips", () => "clips", { icon: "film", color: "red" });
+    expect(made.tag).toEqual({ id: "clips", name: "Clips", icon: "film", color: "red" });
+  });
+
+  it("editing renames and restyles, but never onto another tag's name", () => {
+    const s = state({ tags: [{ id: "speed", name: "Speedrun" }, { id: "lore", name: "Lore" }] });
+    const renamed = editPlainTag(s, "lore", { name: " Story ", icon: "star", hidden: true });
+    expect(renamed.tags[1]).toEqual({ id: "lore", name: "Story", icon: "star", hidden: true });
+    expect(editPlainTag(s, "lore", { name: "speedrun" })).toBe(s);
+    expect(editPlainTag(s, "lore", { hidden: false }).tags[1]).toEqual({ id: "lore", name: "Lore" });
+  });
+
+  it("hidden tags hide every video they are on", () => {
+    const s = state({
+      tags: [{ id: "speed", name: "Speedrun", hidden: true }, { id: "lore", name: "Lore" }],
+      videos: { a: [{ tagId: "speed", source: "manual" }], b: [{ tagId: "lore", source: "manual" }] },
+    });
+    expect([...hiddenVideoKeys(s)]).toEqual(["a"]);
+    expect(hiddenVideoKeys(state()).size).toBe(0);
+  });
+
+  it("normalize keeps a valid look and drops a broken one", () => {
+    const s = normalizeLibraryTags({
+      tags: [
+        { id: "a", name: "A", icon: "film", color: "teal", hidden: true },
+        { id: "b", name: "B", icon: "not-an-icon", color: "#fff", hidden: "yes" },
+      ],
+    });
+    expect(s.tags).toEqual([
+      { id: "a", name: "A", icon: "film", color: "teal", hidden: true },
+      { id: "b", name: "B" },
+    ]);
+  });
+
   it("normalize keeps one game tag per video and drops junk", () => {
     const s = normalizeLibraryTags({
       tags: [{ id: "a", name: "A" }, { id: "game:x", name: "bad" }, { name: "no id" }],
-      rules: [{ id: "r", field: "nope", op: "regex", text: "x", tagId: "a" }],
+      rules: [
+        { id: "r", field: "nope", op: "regex", text: "x", tagId: "a" },
+        { id: "r2", op: "regex", text: "x", tagId: "a" },
+      ],
       videos: {
         k: [
           { tagId: MC_TAG, source: "manual" },
@@ -263,6 +302,7 @@ describe("plain tags and storage", () => {
       },
     });
     expect(s.tags).toEqual([{ id: "a", name: "A" }]);
+    expect(s.rules.map((r) => r.id)).toEqual(["r2"]);
     expect(s.rules[0]).toMatchObject({ field: "title", op: "includes", enabled: true });
     expect(s.videos.k).toEqual([{ tagId: MC_TAG, source: "manual" }]);
   });

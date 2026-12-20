@@ -46,6 +46,11 @@ type Props = {
 type SpriteUrl = { url: string | null; at: number };
 
 /** Desktop scrubber: thin track, white fill; hovering or dragging shows the frame and the time there. */
+/** Current playback time as text, subscribed on its own so only this node re-renders. */
+export function ClockText() {
+  return <>{fmtDuration(useClock())}</>;
+}
+
 export function ScrubBar({
   duration,
   activeId,

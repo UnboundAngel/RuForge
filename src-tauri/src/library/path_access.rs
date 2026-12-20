@@ -55,6 +55,11 @@ pub fn check_folder_segment(folder_name: &str) -> Result<&str, String> {
     Ok(folder)
 }
 
+/// The library roots resolved once, for commands that check a batch of paths.
+pub fn library_root_set<R: Runtime>(app: &AppHandle<R>) -> path_guard::RootSet {
+    path_guard::RootSet::new(library_roots(app))
+}
+
 /// Destructive commands: the canonical path must be inside a configured library root.
 pub fn allow_library_path<R: Runtime>(app: &AppHandle<R>, raw: &str) -> Result<PathBuf, String> {
     path_guard::check_path_within_roots(raw, &library_roots(app))

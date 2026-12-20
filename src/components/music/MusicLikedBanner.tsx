@@ -1,6 +1,6 @@
 import { BackButton } from "../ui/BackButton";
 import { LikedSongsCover } from "./LikedSongsCover";
-import { formatPlaylistLength } from "./MusicPlaylistHeader";
+import { formatPlaylistLength } from "./musicPlaylistLength";
 import "./likedBanner.css";
 
 const HEART_PATH =

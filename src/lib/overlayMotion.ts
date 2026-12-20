@@ -57,6 +57,22 @@ export const REDUCED_PANEL_MOTION = {
 
 export const NOTIFY_PANEL_EXIT_MS = 160;
 
-export function motionDuration(reduce: boolean | null, ms: { duration: number; ease: typeof OVERLAY_EASE }) {
+type PaletteTransition = { duration: number; ease: readonly [number, number, number, number] };
+
+export function motionDuration(reduce: boolean | null, ms: PaletteTransition) {
   return reduce ? { duration: 0 } : ms;
+}
+
+/**
+ * Closing or leaving with an ease-out curve drops opacity to ~15% in the first 50ms, which reads as
+ * a cold cut. Exits keep the enter duration on the nav shell's ease-in-out so the fade is seen.
+ * Put it on the exit target: `exit={{ opacity: 0, transition: exitTransition(reduce, pageTransition) }}`.
+ */
+export function exitTransition(reduce: boolean | null, enter: PaletteTransition) {
+  return motionDuration(reduce, { duration: enter.duration, ease: NAV_SHELL_EASE });
+}
+
+/** For an element that stays mounted and animates `animate` between open and closed. */
+export function openCloseTransition(open: boolean, reduce: boolean | null, enter: PaletteTransition) {
+  return open ? motionDuration(reduce, enter) : exitTransition(reduce, enter);
 }

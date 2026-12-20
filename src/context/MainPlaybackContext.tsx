@@ -1,6 +1,5 @@
 import {
   createContext,
-  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -99,6 +98,3 @@ export function MainPlaybackProvider({
   );
 }
 
-export function useMainPlaybackContext(): MainPlaybackSnapshot | null {
-  return useContext(MainPlaybackContext);
-}

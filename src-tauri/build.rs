@@ -1,5 +1,7 @@
 fn main() {
     println!("cargo:rerun-if-changed=icons/icon.ico");
+    // tauri.dev.conf.json points the exe resource at the dev ico, which Task Manager and Explorer show.
+    println!("cargo:rerun-if-changed=icons/dev/icon.ico");
     println!("cargo:rerun-if-changed=icons/icon.png");
     // Games is separable source: the public tree may omit `src/games/`, and the core builds without it.
     println!("cargo:rustc-check-cfg=cfg(ruforge_games)");

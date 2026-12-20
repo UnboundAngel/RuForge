@@ -1,7 +1,7 @@
 import { useId, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { useCardNotesPreview } from "@/lib/cardNotesPreview";
 import "../../../styles/achievements-back.css";
-import { lookFor, type AchievementRank, type AchievementTier } from "../achievementCatalog";
+import { lookFor, markFor, type AchievementRank, type AchievementTier } from "../achievementCatalog";
 import { paintAchievementTexture } from "../achievementTextures";
 import { AchievementMark } from "../AchievementMark";
 import { localImageSrc } from "@/lib/localImageSrc";
@@ -105,7 +105,7 @@ export function CardBack({ tier, collected }: { tier: AchievementTier; collected
   } else {
     center = (
       <div className="ach-back-mark">
-        <AchievementMark family={tier.family} />
+        <AchievementMark family={markFor(tier)} />
       </div>
     );
   }

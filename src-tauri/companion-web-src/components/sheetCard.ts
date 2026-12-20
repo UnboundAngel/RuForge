@@ -2,7 +2,7 @@
 export type CardBox = { top: number; right: number; bottom: number; left: number };
 
 // Moving, the sheet wears the display's own corners so dragging it down reads as the screen lifting away; at rest it is the screen.
-export const SCREEN_RADIUS = 48;
+const SCREEN_RADIUS = 48;
 const REST_CLIP = "inset(0px 0px 0px 0px round 0px)";
 const TRAVEL_CLIP = `inset(0px 0px 0px 0px round ${SCREEN_RADIUS}px)`;
 const CARD_RADIUS = 12;

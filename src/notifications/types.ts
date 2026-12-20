@@ -43,6 +43,7 @@ export type NotificationActionId =
   | "play"
   | "show-in-folder"
   | "retry"
+  | "sign-in"
   | "open-storage-settings"
   | "resume-queue"
   | "open-link"

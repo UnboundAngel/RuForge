@@ -4,15 +4,13 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Pipette, RotateCcw } from "lucide-react";
 import "../../styles/accent-picker.css";
 import { usePopoverDismiss } from "../../hooks/usePopoverDismiss";
-import { DEFAULT_ACCENT, hexToHsv, hsvToHex, hueHex, parseHex, type Hsv } from "../../lib/accentColorMath";
+import { ACCENT_PRESETS as PRESETS, DEFAULT_ACCENT, hexToHsv, hsvToHex, hueHex, parseHex, type Hsv } from "../../lib/accentColorMath";
 import { startAreaDrag } from "../../lib/areaPointerDrag";
 import { clamp } from "../../lib/clamp";
 import { OVERLAY_Z_CLASS } from "../../lib/overlayZIndex";
 import { motionDuration, overlayPanelTransition } from "../../lib/overlayMotion";
 import { cn } from "../../lib/utils";
 import { SettingsButton } from "./SettingsButton";
-
-const PRESETS = ["#EDCF9B", "#F0A070", "#E07A5F", "#A8C686", "#7EB8C9", "#8FA8D8", "#C4A1E0", "#E8D5C4"] as const;
 
 type EyeDropperCtor = new () => { open: () => Promise<{ sRGBHex: string }> };
 const EyeDropper =

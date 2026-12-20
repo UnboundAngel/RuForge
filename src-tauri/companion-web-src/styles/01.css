@@ -1,0 +1,734 @@
+@font-face {
+  font-family: "Cabinet Grotesk";
+  src: url("../../../public/fonts/cabinet-grotesk-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  /* Pairing gate. */
+  --pair-0: #0e0a0a;
+  --pair-1: #181111;
+  --pair-2: #221717;
+  --pair-3: #2e2020;
+  --pair-text-strong: #ffffff;
+  --pair-text: rgba(255, 255, 255, 0.78);
+  --pair-text-muted: rgba(255, 255, 255, 0.46);
+  --pair-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --music-accent: #ff0033;
+  --music-accent-hover: #ff6688;
+  /* Vinyl grooves shared by the Home records and the tab bar puck. */
+  --ph-grooves: repeating-radial-gradient(circle, #3a2c2c 0 1px, #1c1414 1px 3px);
+  --ph-sheen: conic-gradient(from 20deg, transparent 0 8%, rgba(255, 255, 255, 0.14) 14%, transparent 22% 58%, rgba(255, 255, 255, 0.1) 64%, transparent 72%);
+
+  --ph-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Close to the iPhone display corner, so a sliding page or sheet reads as the screen itself moving. */
+  --ph-screen-r: 48px;
+  --ph-column: 400px;
+  --ph-card-radius: 10px;
+  /* Backdrop blur re-runs every frame behind scrolling lists and playing video; iOS drops frames on it. Surfaces stay near-opaque instead. */
+  --ph-glass-filter: none;
+  --ph-glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  color-scheme: dark;
+}
+
+/* Desktop Music palette: red on black. */
+.ph-root,
+.ph-shell,
+.ph-player[data-mode="music"] {
+  --ph-bg: #0a0a0a;
+  --ph-surface: #121212;
+  --ph-surface-2: #1a1a1a;
+  --ph-pill: #1a1a1a;
+  --ph-popover: #282828;
+  --ph-cover-bg: #0c0a09;
+  --ph-text: #ffffff;
+  --ph-text-2: rgba(255, 255, 255, 0.6);
+  --ph-text-3: rgba(255, 255, 255, 0.35);
+  --ph-accent: #ff0033;
+  --ph-accent-soft: #ff6688;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  /* iOS caches this as the launch color it paints system strips in; black matches the dock plate. */
+  background: #000;
+  color: rgba(255, 255, 255, 0.78);
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Only the paired app locks the document. Safari 26 lets page content run under
+   its glass toolbar only when the document itself scrolls; fixed full-height
+   layers get a flat tinted band instead. */
+html.ph-locked,
+html.ph-locked body,
+html.ph-locked #root {
+  height: 100%;
+  overflow: hidden;
+}
+
+/* An app, not a page: a long press on a title shouldn't select it or pop the link callout. WebKit
+   stops typing in fields that inherit user-select: none, so fields opt back in. */
+html.ph-locked body {
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+html.ph-locked input,
+html.ph-locked textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* A home screen app can size 100% short of the screen and paint the html color under the dock. With
+   no browser toolbar there, the large viewport is the whole screen. */
+@media (display-mode: standalone) {
+  html.ph-locked,
+  html.ph-locked body,
+  html.ph-locked #root {
+    height: 100lvh;
+  }
+}
+
+/* Top inset for anything drawn inside the app. Paired, the whole shell starts below the status bar,
+   so pages, their rounded corners and their slides never pass under it, and nothing inside pads again. */
+:root {
+  --ph-safe-top: env(safe-area-inset-top);
+}
+
+html.ph-locked {
+  --ph-safe-top: 0px;
+}
+
+html.ph-locked #root {
+  padding-top: env(safe-area-inset-top);
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+button:focus-visible,
+[role="slider"]:focus-visible {
+  outline: 2px solid var(--ph-accent, var(--music-accent));
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.thumb-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-user-drag: none;
+}
+
+.thumb-img--wait {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+}
+
+.thumb-img--in {
+  animation: ph-thumb-in var(--m-content-fade, 130ms) var(--ph-ease) both;
+}
+
+@keyframes ph-thumb-in {
+  from { opacity: 0; }
+}
+
+/* Placeholder while a cover is queued or downloading. Shimmer moves with transform only. */
+.ph-skel {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ph-surface-2);
+}
+
+.ph-skel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.07), transparent);
+  transform: translateX(-100%);
+  animation: ph-skel-sweep 1.3s ease-in-out infinite;
+}
+
+@keyframes ph-skel-sweep {
+  to { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-skel::after,
+  .ph-marquee--run .ph-marquee-in,
+  :is(button, a) .ph-marquee--hover.ph-marquee--run .ph-marquee-in {
+    animation: none !important;
+  }
+}
+
+.ph-morph {
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+/* Shell */
+
+/* In flow, not fixed: an iOS 26 home screen app lays fixed layers out short of the screen's bottom edge and leaves a black
+   strip under them. Full-screen layers inside it are absolute against the shell for the same reason. */
+.ph-shell {
+  position: relative;
+  height: 100%;
+  overflow: clip;
+  background: var(--ph-bg);
+  color: var(--ph-text-2);
+  transition: background-color 200ms var(--ph-ease);
+}
+
+/* Clip, not hidden: hidden boxes still scroll when a tapped control is brought into view, which slid every tab sideways. */
+.ph-main {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+}
+
+.ph-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.ph-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.ph-home,
+.ph-libtab,
+.ph-searchtab,
+.ph-detail {
+  max-width: calc(var(--ph-column) + 48px);
+  margin: 0 auto;
+  padding-bottom: calc(var(--dock-h, 140px) + 24px);
+}
+
+.ph-pad-x {
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+}
+
+/* Content scrolls under the status bar; this keeps the clock and battery readable. */
+.ph-statusfade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  height: var(--ph-safe-top);
+  background: linear-gradient(to bottom, var(--ph-bg) 45%, transparent);
+  pointer-events: none;
+}
+
+.ph-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--ph-text);
+}
+
+.ph-sub {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ph-text-3);
+}
+
+.ph-empty {
+  margin: 28px 0 0;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ph-text-3);
+}
+
+.ph-fill-art {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ph-text-3);
+}
+
+/* Trims the line box to cap height so pill text centers on the glyphs, not the font's ascender. */
+.ph-cap,
+.ph-util,
+.ph-see-all,
+.ph-skip {
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}
+
+/* Home */
+
+.ph-home-body {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding-top: 4px;
+}
+
+.ph-nowmark {
+  flex-shrink: 0;
+  color: var(--ph-accent);
+}
+
+/* Shelves: port of desktop `EdgeSquishScroll`. */
+
+.ph-shelf-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+  padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+}
+
+.ph-shelf-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ph-text);
+}
+
+.ph-see-all {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ph-text-2);
+}
+
+.ph-squish-clip {
+  min-width: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, #000, #000);
+  mask-image: linear-gradient(to right, #000, #000);
+}
+
+/* Shared with any sideways scroller that marks its hidden sides (useEdgeFade). */
+.ph-squish-clip[data-fade-right="true"]:not([data-fade-left="true"]),
+.ph-edge-fade[data-fade-right="true"]:not([data-fade-left="true"]) {
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 32px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 32px), transparent 100%);
+}
+
+.ph-squish-clip[data-fade-left="true"]:not([data-fade-right="true"]),
+.ph-edge-fade[data-fade-left="true"]:not([data-fade-right="true"]) {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 32px, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 32px, #000 100%);
+}
+
+.ph-squish-clip[data-fade-left="true"][data-fade-right="true"],
+.ph-edge-fade[data-fade-left="true"][data-fade-right="true"] {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 32px, #000 calc(100% - 32px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 32px, #000 calc(100% - 32px), transparent 100%);
+}
+
+.ph-squish-row {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 max(16px, env(safe-area-inset-right)) 4px max(16px, env(safe-area-inset-left));
+  scroll-snap-type: x proximity;
+  scroll-padding: 0 16px;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.ph-squish-row::-webkit-scrollbar {
+  display: none;
+}
+
+.ph-squish-row > * {
+  scroll-snap-align: start;
+}
+
+[data-squish-cover] {
+  transition: transform 150ms var(--ph-ease);
+}
+
+/* Cards */
+
+.ph-cover-card {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  width: 136px;
+  min-width: 0;
+}
+
+.ph-cover-card-art {
+  position: relative;
+  display: block;
+  width: 136px;
+  height: 136px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--ph-cover-bg);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.ph-cover-card:active:not(.ph-cover-card--off) .ph-cover-card-art {
+  transform: scale(0.97);
+}
+
+.ph-cover-card--off {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.ph-cover-card-title,
+.ph-cover-card-sub {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ph-cover-card-title {
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ph-text);
+}
+
+.ph-cover-card--active .ph-cover-card-title {
+  color: var(--ph-accent);
+}
+
+.ph-cover-card-sub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--ph-text-2);
+}
+
+.ph-artist-row-art {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ph-artist-initial {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ph-text-2);
+}
+
+.ph-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ph-text);
+  transition: transform 150ms var(--ph-ease);
+}
+
+.ph-sort:active {
+  transform: scale(0.96);
+}
+
+.ph-album-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 12px;
+}
+
+.ph-album-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ph-album-cell-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  margin-bottom: 8px;
+  border-radius: var(--ph-card-radius);
+  overflow: hidden;
+  background: var(--ph-cover-bg);
+  transition: transform 150ms var(--ph-ease);
+}
+
+.ph-album-cell:active .ph-album-cell-art {
+  transform: scale(0.97);
+}
+
+.ph-album-cell-title,
+.ph-album-cell-sub {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ph-album-cell-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ph-text);
+}
+
+.ph-album-cell-sub {
+  font-size: 12px;
+  color: var(--ph-text-2);
+}
+
+.ph-artist-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 8px;
+  border-radius: 10px;
+  transition: transform 150ms var(--ph-ease), background-color 150ms;
+}
+
+.ph-artist-row:active {
+  transform: scale(0.98);
+  background: var(--ph-surface-2);
+}
+
+.ph-artist-row-art {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+}
+
+/* Track rows: desktop `SongRow`. */
+
+.ph-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0 -8px;
+}
+
+.ph-list.ph-pad-x {
+  margin: 0;
+  padding-left: max(8px, calc(env(safe-area-inset-left) - 8px));
+  padding-right: max(8px, calc(env(safe-area-inset-right) - 8px));
+}
+
+.ph-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  transition: transform 150ms var(--ph-ease), background-color 150ms;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 60px;
+}
+
+.ph-row:active:not(.ph-row--off) {
+  transform: scale(0.98);
+  background: var(--ph-surface-2);
+}
+
+.ph-row--off {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.ph-row-art {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--ph-card-radius);
+  overflow: hidden;
+  background: var(--ph-cover-bg);
+  color: var(--ph-text-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ph-row-art--wide {
+  width: 85px;
+}
+
+.ph-row-art--lg {
+  width: 56px;
+  height: 56px;
+}
+
+.ph-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ph-row-title,
+.ph-row-meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ph-row-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ph-text);
+}
+
+.ph-row--active .ph-row-title {
+  color: var(--ph-accent);
+}
+
+.ph-row-meta {
+  font-size: 13px;
+  color: var(--ph-text-2);
+}
+
+.ph-row-dur {
+  flex-shrink: 0;
+  min-width: 36px;
+  text-align: right;
+  font-size: 12px;
+  color: var(--ph-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Album, artist and collection pages */
+
+.ph-hero {
+  position: relative;
+  height: calc(var(--ph-safe-top) + min(52vh, 360px));
+  overflow: hidden;
+  background: var(--page-tint, var(--ph-surface));
+}
+
+.ph-hero-img {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ph-text-3);
+}
+
+.ph-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.35) 0%,
+    rgba(0, 0, 0, 0) 30%,
+    rgba(0, 0, 0, 0.2) 60%,
+    var(--ph-bg) 100%
+  );
+}
+
+.ph-hero-text {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 12px;
+}
+
+.ph-hero-title {
+  margin: 0;
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: #fff;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+  overflow-wrap: anywhere;
+}
+
+.ph-hero-meta {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--ph-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.ph-collection-head {
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--ph-safe-top) + 60px) 16px 8px;
+  background: linear-gradient(to bottom, var(--page-tint, #2a2a2a) 0%, var(--ph-bg) 100%);
+}
+
+.ph-detail-body {
+  padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+}
+
+.ph-detail-section {
+  margin-top: 24px;
+}
+
+.ph-section-label {
+  margin: 0 0 12px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ph-text-3);
+}
+
+.ph-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.ph-section-head .ph-section-label {
+  margin: 0;
+}
+

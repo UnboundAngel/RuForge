@@ -24,6 +24,11 @@ describe("commentsSidecarPaths", () => {
     const paths = commentsSidecarPaths(String.raw`C:\Library\Videos\Clip\Clip.webm`);
     expect(paths[0]).toBe(String.raw`C:\Library\Videos\Clip\Clip.comments.json`);
   });
+
+  it("keeps a backslash in a Linux file name", () => {
+    const paths = commentsSidecarPaths(String.raw`/home/u/Videos/AC\DC Live.mp4`);
+    expect(paths[0]).toBe(String.raw`/home/u/Videos/AC\DC Live.comments.json`);
+  });
 });
 
 describe("loadVideoComments", () => {

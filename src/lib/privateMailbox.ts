@@ -8,6 +8,7 @@ import { emitTo, listen, type EventTarget, type UnlistenFn } from "@tauri-apps/a
  */
 export type MailboxSlotKey =
   | "notify-overlay-state"
+  | "tooltip-overlay-state"
   | "desktop-island-state"
   | "game-state"
   | "game-overlay-fg"

@@ -1,0 +1,9 @@
+{
+  "ruforge_import": 1,
+  "playlist": { "name": "Late Night Drive", "source": "spotify" },
+  "tracks": [
+    { "title": "Blinding Lights", "artists": ["The Weeknd"], "album": "After Hours", "duration": "3:20", "unclear": false },
+    { "title": "Midnight City", "artists": ["M83"], "album": "Hurry Up, We're Dreaming", "duration": "4:03", "unclear": false },
+    { "title": "Nightcall", "artists": ["Kavinsky"], "album": null, "duration": null, "unclear": true }
+  ]
+}

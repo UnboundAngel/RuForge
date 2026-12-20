@@ -4,7 +4,6 @@ import { achievementTier, RANK_NAME, type AchievementTier } from "../achievement
 import { useAchievements, type FamilyProgress } from "../achievements/useAchievements";
 import { AchievementCard, AchievementEmblem } from "../achievements/AchievementFace";
 import { Tilt, TiltChrome } from "../achievements/page/Tilt";
-import { BaubleIcon } from "./bannerIcons";
 import { PeekReactions } from "./PeekReactions";
 import { PresentWrap } from "./PresentWrap";
 import "./achievementsBanner.css";
@@ -28,7 +27,7 @@ const Strong = ({ children }: { children: ReactNode }) => <span className="font-
 
 /** The family closest to its first tier, worded as what is left: "40 downloads". */
 function closestFirst(families: FamilyProgress[]): string | null {
-  const fam = families.filter((f) => f.next).sort((a, b) => b.progress - a.progress)[0];
+  const fam = families.filter((f) => f.next && f.def.family !== "starter").sort((a, b) => b.progress - a.progress)[0];
   return fam?.next ? fam.def.unit(Math.max(1, fam.next.threshold - fam.value)) : null;
 }
 
@@ -73,11 +72,7 @@ export function AchievementsBanner({ onOpen, onUnwrap }: Props) {
     <section className="rf-wn-banner relative isolate flex flex-col overflow-hidden rounded-[16px] sm:h-[236px] sm:flex-row">
       <span className="rf-wn-banner-rays pointer-events-none absolute inset-0" aria-hidden />
       <div className="relative z-[4] flex min-w-0 flex-1 flex-col px-6 pb-4 pt-5">
-        <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#ffb3c6]">
-          <BaubleIcon size={12} strokeWidth={2.2} />
-          New for Christmas
-        </p>
-        <h3 className="mt-1 font-[Georgia,'Times_New_Roman',serif] text-[2.15rem] leading-none tracking-[-0.02em] text-white">
+        <h3 className="font-[Georgia,'Times_New_Roman',serif] text-[2.15rem] leading-none tracking-[-0.02em] text-white">
           Achievements
         </h3>
         <p className="mt-3 max-w-[310px] text-[13px] leading-relaxed text-[#f6d5dd]/80">

@@ -8,18 +8,8 @@ import { eqSettingsLabel } from "@/playback/equalizer/eqPresets";
 import { EqQuickPopover } from "@/components/settings/equalizer/EqQuickPopover";
 import { CrossfadeQuickPopover } from "./crossfade/CrossfadeQuickPopover";
 import { SpeedQuickPopover } from "./speed/SpeedQuickPopover";
-import {
-  dismissMusicMenuPointer,
-  MUSIC_MENU_ICON_SIZE,
-  MUSIC_MENU_TONES,
-  MUSIC_MENU_WIDTH,
-  MusicMenuPanel,
-  MusicMenuRow,
-  MusicMenuSection,
-  MusicMenuSubmenuRow,
-  useMusicMenuEscape,
-  useMusicMenuOutsideDismiss,
-} from "./musicMenuUi";
+import { dismissMusicMenuPointer, MUSIC_MENU_WIDTH, MusicMenuPanel, MusicMenuRow, MusicMenuSection, MusicMenuSubmenuRow, useMusicMenuEscape, useMusicMenuOutsideDismiss } from "./musicMenuUi";
+import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "./musicMenuTokens";
 
 type QuickId = "speed" | "crossfade" | "eq";
 
@@ -53,7 +43,7 @@ export function MusicBarMoreMenu({
   onSetPlaybackSpeed,
   onSetCrossfadeSec,
 }: Props) {
-  const eq = useRuforgeStore((s) => s.settings.equalizer);
+  const eq = useRuforgeStore((s) => s.settings.equalizerProfiles.music);
   const [open, setOpen] = useState(false);
   const [quick, setQuick] = useState<QuickId | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);

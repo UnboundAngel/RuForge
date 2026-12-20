@@ -16,9 +16,15 @@ Write-Host 'Incremental compilation stays enabled for every other build.' -Foreg
 
 $code = 1
 $env:CARGO_INCREMENTAL = '0'
+$failure = $null
 try {
     & cargo build --manifest-path $manifest
     $code = $LASTEXITCODE
+}
+catch {
+    # Caught so the closing hint can still be the last line.
+    $failure = $_
+    Write-Host ($_ | Out-String) -ForegroundColor Red
 }
 finally {
     Remove-Item Env:CARGO_INCREMENTAL -ErrorAction SilentlyContinue
@@ -26,6 +32,13 @@ finally {
 
 if ($code -eq 0) {
     Write-Host 'Done. The next normal build creates a fresh incremental session.' -ForegroundColor Green
+    Write-Host 'Hint: The one non-incremental build passed; build as usual now, and rerun npm run dev:rust-recover only if leaf rebuilds slow to about 28 seconds again.'
+}
+elseif ($failure) {
+    Write-Host "Hint: cargo could not run ($($failure.Exception.Message)); make sure the Rust toolchain is on PATH, then rerun npm run dev:rust-recover."
+}
+else {
+    Write-Host "Hint: The non-incremental cargo build failed with code $code (errors above); fix the build error, then rerun npm run dev:rust-recover."
 }
 
 exit $code

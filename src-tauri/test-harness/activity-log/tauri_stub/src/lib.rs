@@ -1,6 +1,13 @@
 pub use tauri_macros_stub::command;
 pub use url::Url;
+#[derive(Clone)]
 pub struct AppHandle;
+pub struct Webview;
+impl Webview {
+    pub fn label(&self) -> &str {
+        "main"
+    }
+}
 pub struct PathResolver;
 impl PathResolver {
     pub fn app_data_dir(&self) -> Result<std::path::PathBuf, String> {
@@ -36,6 +43,12 @@ impl WebviewWindow {
 }
 
 pub mod async_runtime {
+    pub fn spawn<F>(_f: F)
+    where
+        F: std::future::Future + Send + 'static,
+    {
+    }
+
     pub async fn spawn_blocking<F, R>(f: F) -> Result<R, String>
     where
         F: FnOnce() -> R,

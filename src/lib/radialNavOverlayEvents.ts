@@ -14,8 +14,16 @@ export const RADIAL_NAV_READY_EVENT = "radial-nav:ready";
 export const RADIAL_NAV_FOCUSED_EVENT = "radial-nav:focused";
 
 export type RadialNavAltPayload = { down: boolean };
-/** `accent` is the Library accent; the overlay webview cannot read main's CSS. */
-export type RadialNavStatePayload = { open: boolean; navMode: NavMode; accent?: string };
+/**
+ * `accent` is the Library accent; the overlay webview cannot read main's CSS. `pointer` is the
+ * cursor offset from the menu center as the webview shows, since it sees no pointer until it moves.
+ */
+export type RadialNavStatePayload = {
+  open: boolean;
+  navMode: NavMode;
+  accent?: string;
+  pointer?: { x: number; y: number };
+};
 export type RadialNavSelectPayload = { itemId: string };
 
 export function isRadialNavOverlayDocument(): boolean {

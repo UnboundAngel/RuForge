@@ -5,7 +5,8 @@ import type { NotificationActionId, NotificationItem } from "@/notifications/typ
 import { achievementTier } from "@/components/achievements/achievementCatalog";
 import { AchievementBanner, AchievementStreakBanner } from "@/components/achievements/AchievementFace";
 import { CARD_NOTES } from "@/components/achievements/page/cardNotes";
-import { NotificationRecordRow, recordKind } from "./NotificationRecordRow";
+import { NotificationRecordRow } from "./NotificationRecordRow";
+import { recordKind } from "./recordKind";
 
 type Props = {
   item: NotificationItem;

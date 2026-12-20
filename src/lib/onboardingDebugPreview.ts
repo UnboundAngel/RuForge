@@ -1,6 +1,6 @@
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { forceNextOnboardingMock } from "./onboardingMock";
-import { DISCORD_PRESENCE_ONBOARDING_ID, DISCORD_PRESENCE_PREVIEW_LAST_SEEN } from "./onboardingSteps";
+import { DISCORD_PRESENCE_ONBOARDING_ID, DISCORD_PRESENCE_PREVIEW_LAST_SEEN, setOnboardingReplay } from "./onboardingSteps";
 import { clearOnboardingDoneSteps, writeOnboardingLastSeenVersion } from "./onboardingStorage";
 
 /**
@@ -34,6 +34,7 @@ export const PLAYLISTS_PREVIEW_LAST_SEEN = "0.9.9";
 export function prepareFeaturePreview(kind: "discord" | "playlists"): boolean {
   const store = useRuforgeStore.getState();
   if (store.settings.showDebuggingSettings !== true) return false;
+  setOnboardingReplay(kind === "discord" ? DISCORD_PRESENCE_ONBOARDING_ID : PLAYLISTS_ONBOARDING_ID);
   if (kind === "discord") {
     writeOnboardingLastSeenVersion(DISCORD_PRESENCE_PREVIEW_LAST_SEEN);
     clearOnboardingDoneSteps([DISCORD_PRESENCE_ONBOARDING_ID]);

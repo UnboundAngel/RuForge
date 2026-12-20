@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { create } from "zustand";
+import { keepAcrossHmr } from "@/store/keepAcrossHmr";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { type FeedVideo, type VideoStats, applyVideoStats, feedCookieSource } from "./youtubeFeed";
 
@@ -12,7 +13,9 @@ type ChannelVideosState = {
   history: FeedVideo[];
 };
 
-export const useChannelVideosStore = create<ChannelVideosState>(() => ({ byChannel: {}, status: {}, history: [] }));
+export const useChannelVideosStore = keepAcrossHmr(import.meta.hot, () =>
+  create<ChannelVideosState>(() => ({ byChannel: {}, status: {}, history: [] })),
+);
 
 const CHANNEL_KEY = "ruforge-channel-videos-v2:";
 /** Uploads move slowly; a day-old shelf is still right, a fetch per launch is not free. */

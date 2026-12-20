@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 import { formatAge } from "@/components/library/youtubeFeed";
 import type { NotificationItem } from "@/notifications/types";
+import { recordKind } from "./recordKind";
 
 export type RecordKind = "fastest" | "binge";
 
@@ -17,11 +18,6 @@ const ROW_ENTER = {
   show: { opacity: 1, y: 0, transition: { duration: 0.22, ease: [0.16, 1, 0.3, 1] as const } },
 };
 
-export function recordKind(item: NotificationItem): RecordKind | null {
-  if (item.id.includes("best:fastest")) return "fastest";
-  if (item.id.includes("best:binge")) return "binge";
-  return null;
-}
 
 function usable(n: number | undefined): n is number {
   return typeof n === "number" && Number.isFinite(n) && n > 0;

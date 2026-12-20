@@ -1,42 +1,14 @@
-import { useRuforgeStore } from "../../../store/ruforgeStore";
-import { Switch } from "../../ui/Switch";
-import { SettingItem, SettingsSection } from "../settingsChrome";
+import { SettingsSection } from "../settingsChrome";
+import { SettingSwitch } from "../SettingSwitch";
 
 export function ExperimentalSection() {
-  const settings = useRuforgeStore((s) => s.settings);
-  const updateSetting = useRuforgeStore((s) => s.updateSetting);
-
   return (
     <SettingsSection title="Experimental" keywords="experimental toggles flags behavior">
-      <SettingItem
-        title="Hide songs from main library"
-        description="Keep audio downloads and music playlists in Music mode only. The main Video Library shows movies and videos."
-        keywords="audio music video library"
-        control={
-          <Switch
-            checked={settings.hideAudioFromMainLibrary !== false}
-            onChange={() =>
-              void updateSetting("hideAudioFromMainLibrary", settings.hideAudioFromMainLibrary === false)
-            }
-          />
-        }
-      />
-      <SettingItem
-        title="Stamp artist tags on download"
-        description="After audio downloads, copy MusicBrainz artist genres and MBID onto each track sidecar. Turn off to skip artist lookups during the session; run Enrich music metadata to backfill later."
-        keywords="musicbrainz mbid genres sidecar"
-        active={settings.stampTrackSidecarArtistTags !== false}
-        control={
-          <Switch
-            checked={settings.stampTrackSidecarArtistTags !== false}
-            onChange={() =>
-              void updateSetting(
-                "stampTrackSidecarArtistTags",
-                settings.stampTrackSidecarArtistTags === false,
-              )
-            }
-          />
-        }
+      <SettingSwitch
+        setting="candidateAppIcon"
+        title="Try the new app icon"
+        description="Swaps the dev logo for the icon on trial everywhere it shows: taskbar, tray, title bar, My RuForge and the rest. It reads src-tauri/icons/dev/candidate.png; after replacing that file, turn this off and on. Dev builds only."
+        keywords="candidate app icon logo brand trial"
       />
     </SettingsSection>
   );

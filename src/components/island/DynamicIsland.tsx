@@ -9,38 +9,35 @@ import {
   type ReactNode,
 } from "react";
 
-import { ActivityIslandWaveform } from "./ActivityIslandWaveform";
-import {
-  IslandCaptureSavedContent,
-  captureIslandWidthForCaption,
-} from "./IslandCaptureSavedContent";
+import { CompactContent, IdleContent, IslandStage } from "./DynamicIslandParts";
+import { IslandCaptureSavedContent } from "./IslandCaptureSavedContent";
 import { IslandIdleDevCaptureContent } from "./IslandIdleDevCaptureContent";
-import { IslandNoticeContent, noticeIslandWidth, type IslandNotice } from "./IslandNoticeContent";
+import { IslandNoticeContent, type IslandNotice } from "./IslandNoticeContent";
 import {
-  DOWNLOAD_ISLAND_WIDTH,
-  downloadIslandWidth,
-  ISLAND_SWAP_CONTENT,
-  ISLAND_SWAP_SQUEEZE_MS,
   IslandDownloadContent,
   IslandProgressRing,
   type IslandDownload,
 } from "./IslandDownloadContent";
-import { IslandDownloadExpandedContent, islandDownloadExpandedDims } from "./IslandDownloadExpandedContent";
+import {
+  captureIslandWidthForCaption,
+  DOWNLOAD_ISLAND_WIDTH,
+  downloadIslandWidth,
+  ISLAND_SWAP_SQUEEZE_MS,
+  islandDownloadExpandedDims,
+  noticeIslandWidth,
+} from "./islandLayout";
+import { islandNotificationsDims, islandShellTransition } from "./islandNotificationsLayout";
+import { IslandDownloadExpandedContent } from "./IslandDownloadExpandedContent";
 import { IslandExpandedContent } from "./IslandExpandedContent";
-import { IslandNotificationsContent, islandNotificationsDims } from "./IslandNotificationsContent";
+import { IslandNotificationsContent, type IslandNotificationsSize } from "./IslandNotificationsContent";
 import type { NotificationCenterPanelProps } from "@/components/notifications/NotificationCenterPanel";
 import {
   IslandWatchlistCompactContent,
   IslandWatchlistExpandedContent,
-  islandWatchlistCollapsedWidth,
-  islandWatchlistExpandedDims,
   type IslandWatchlist,
 } from "./IslandWatchlistContent";
-import {
-  ISLAND_SKIP_TRANSITION,
-  islandSkipCompactVariants,
-  type IslandSkipDir,
-} from "./islandSkipMotion";
+import { islandWatchlistCollapsedWidth, islandWatchlistExpandedDims } from "./islandWatchlistLayout";
+import type { IslandSkipDir } from "./islandSkipMotion";
 import { consumeIslandSkipDir, noteIslandSkipDir } from "@/lib/islandSkipDirection";
 
 export type IslandState =
@@ -167,117 +164,6 @@ type DynamicIslandProps = {
   compactPills?: boolean;
 };
 
-function ContentShell({
-  children,
-  enterScale = 0.8,
-  swap = false,
-}: {
-  children: ReactNode;
-  enterScale?: number;
-  /** Rides the shell squeeze when music and download trade places. */
-  swap?: boolean;
-}) {
-  if (swap) {
-    return (
-      <motion.div {...ISLAND_SWAP_CONTENT} className="absolute inset-0">
-        {children}
-      </motion.div>
-    );
-  }
-  return (
-    <motion.div
-      initial={{ opacity: 0, scale: enterScale }}
-      animate={{ opacity: 1, scale: 1, transition: { duration: 0.2, delay: 0.1 } }}
-      exit={{ opacity: 0, scale: enterScale, transition: { duration: 0.15 } }}
-      className="absolute inset-0"
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-/**
- * Pins a content layer to its own state's size, anchored top-center, so it never reflows while the
- * shell springs between sizes; the shell clips it instead. An exiting layer keeps the size it had,
- * since AnimatePresence renders it with its last props.
- */
-function IslandStage({ width, height, children }: { width: number; height: number; children: ReactNode }) {
-  return (
-    <div className="absolute left-1/2 top-0 -translate-x-1/2" style={{ width, height }}>
-      {children}
-    </div>
-  );
-}
-
-function IdleContent() {
-  return (
-    <ContentShell>
-      <div className="pointer-events-none flex h-full items-center justify-center" />
-    </ContentShell>
-  );
-}
-
-function CompactCoverArt({
-  src,
-  trackKey,
-  skipDir,
-}: {
-  src: string | null;
-  trackKey: string;
-  skipDir: IslandSkipDir;
-}) {
-  return (
-    <div className="relative h-[22px] w-[22px] shrink-0 overflow-hidden rounded-[6px]">
-      <AnimatePresence initial={false} custom={skipDir} mode="popLayout">
-        <motion.div
-          key={trackKey || "empty"}
-          custom={skipDir}
-          variants={islandSkipCompactVariants}
-          initial="enter"
-          animate="center"
-          exit="exit"
-          transition={ISLAND_SKIP_TRANSITION}
-          className="absolute inset-0 overflow-hidden rounded-[6px]"
-        >
-          {src ? (
-            <img src={src} alt="" className="h-full w-full object-cover" />
-          ) : (
-            <div className="h-full w-full bg-white/10" />
-          )}
-        </motion.div>
-      </AnimatePresence>
-    </div>
-  );
-}
-
-function CompactContent({
-  content,
-  waveformLevels,
-  skipDir,
-}: {
-  content: DynamicIslandContent;
-  waveformLevels?: readonly number[];
-  skipDir: IslandSkipDir;
-}) {
-  return (
-    <ContentShell swap>
-      <div className="pointer-events-none flex h-full items-center justify-between px-2.5">
-        <CompactCoverArt
-          src={content.coverSrc}
-          trackKey={content.trackKey}
-          skipDir={skipDir}
-        />
-        <ActivityIslandWaveform
-          levels={waveformLevels}
-          coverSrc={content.coverSrc}
-          accentColor={content.accentColor}
-          muted={content.isStub}
-        />
-      </div>
-    </ContentShell>
-  );
-}
-
 export function DynamicIsland({
   state,
   content,
@@ -314,7 +200,7 @@ export function DynamicIsland({
   idleTappable = false,
   compactPills = false,
 }: DynamicIslandProps) {
-  const [notificationsHeight, setNotificationsHeight] = useState<number | null>(null);
+  const [notificationsSize, setNotificationsSize] = useState<IslandNotificationsSize | null>(null);
   const [sizeSettled, setSizeSettled] = useState(true);
   const reduceMotion = useReducedMotion();
   const pendingSkipDirRef = useRef<IslandSkipDir>(1);
@@ -382,7 +268,7 @@ export function DynamicIsland({
             : effectiveState === "download-expanded" && download
               ? islandDownloadExpandedDims(download.jobs.length)
               : effectiveState === "notifications"
-                ? islandNotificationsDims(notificationsHeight)
+                ? islandNotificationsDims(notificationsSize)
                 : baseDims;
   const fitPills = (d: { width: number; height: number; borderRadius: number }) =>
     compactPills && d.height === COLLAPSED_PILL_H
@@ -407,7 +293,7 @@ export function DynamicIsland({
     <motion.div
       initial={false}
       animate={dims}
-      transition={ISLAND_SPRING}
+      transition={islandShellTransition(ISLAND_SPRING, effectiveState, notificationsSize)}
       style={{ originY: 0, WebkitAppRegion: "no-drag" } as CSSProperties}
       className="pointer-events-auto relative"
       onClick={onClick}
@@ -474,7 +360,7 @@ export function DynamicIsland({
           {notificationsFloating
             ? stage(
                 "notifications",
-                <IslandNotificationsContent panel={notifications!} onHeight={setNotificationsHeight} />,
+                <IslandNotificationsContent panel={notifications!} onSize={setNotificationsSize} />,
               )
             : null}
           {state === "watchlist" && watchlist
@@ -520,7 +406,7 @@ export function DynamicIsland({
         {download && (effectiveState === "download" || effectiveState === "compact") ? (
           <IslandProgressRing
             pct={download.waiting ? (download.pct ?? 0) : download.pct}
-            pulse={!download.waiting && download.pct != null}
+            pulse={!download.waiting && !download.doneCount && download.pct != null}
             radius={dims.borderRadius}
             color={content.accentColor}
           />

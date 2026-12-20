@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Microsoft Store package. scripts/build-msix.mjs fills {{VERSION}} and copies this into the stage.
+  Identity values come from Partner Center (Product identity) and must match it exactly.
+  runFullTrust: RuForge is a regular Win32 app (Tauri + WebView2) that spawns yt-dlp and FFmpeg,
+  runs global shortcuts, a tray icon and the LAN companion server, none of which work in an AppContainer.
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap3 desktop rescap">
+
+  <Identity
+    Name="RuForge.RuForge"
+    Publisher="CN=5F051FC1-2FB0-4525-B5DB-8F66E971506B"
+    Version="{{VERSION}}"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>RuForge</DisplayName>
+    <PublisherDisplayName>RuForge</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Download videos and music, then watch and listen from one library on your PC.</Description>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <Applications>
+    <Application Id="RuForge" Executable="ruforge.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="RuForge"
+        Description="Download videos and music, then watch and listen from one library on your PC."
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile
+          ShortName="RuForge"
+          Wide310x150Logo="Assets\Wide310x150Logo.png"
+          Square71x71Logo="Assets\SmallTile.png"
+          Square310x310Logo="Assets\LargeTile.png">
+          <uap:ShowNameOnTiles>
+            <uap:ShowOn Tile="square150x150Logo" />
+            <uap:ShowOn Tile="wide310x150Logo" />
+            <uap:ShowOn Tile="square310x310Logo" />
+          </uap:ShowNameOnTiles>
+        </uap:DefaultTile>
+        <uap:SplashScreen Image="Assets\SplashScreen.png" BackgroundColor="#1a1a1a" />
+      </uap:VisualElements>
+
+      <Extensions>
+        <!-- ruforge:// focus links (tray, island, second launch). Replaces the installer's registry entry. -->
+        <uap:Extension Category="windows.protocol">
+          <uap:Protocol Name="ruforge">
+            <uap:DisplayName>RuForge</uap:DisplayName>
+          </uap:Protocol>
+        </uap:Extension>
+        <!-- The `ruforge` terminal command (playlist import, see docs/ruforge/playlist-import-cli.md); replaces the installer's PATH shim. -->
+        <uap3:Extension Category="windows.appExecutionAlias" Executable="ruforge.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap3:AppExecutionAlias>
+            <desktop:ExecutionAlias Alias="ruforge.exe" />
+          </uap3:AppExecutionAlias>
+        </uap3:Extension>
+        <!-- Settings > Launch at startup. TaskId matches src-tauri/src/commands/store_install.rs. -->
+        <desktop:Extension Category="windows.startupTask" Executable="ruforge.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="RuForgeStartup" Enabled="false" DisplayName="RuForge" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <Capability Name="internetClient" />
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

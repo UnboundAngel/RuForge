@@ -57,7 +57,22 @@
   line-height: 1.5;
 }
 
-/* Lines are written to follow "Area:", so under a headline they need their own capital. */
+/* The line loops into a row's first line of text, so a wrapped line's marker sits there too. */
+.release-group .rf-parts-row {
+  align-items: start;
+}
+
+.release-group .rf-parts-marker {
+  align-items: center;
+  height: 1.5em;
+  font-size: 0.9375rem;
+}
+
+.release-group__area {
+  font-weight: 700;
+}
+
+/* Lines are written to follow "Area:", so under a headline or their area they need their own capital. */
 .release-group__text {
   display: block;
 }
@@ -66,8 +81,7 @@
   text-transform: uppercase;
 }
 
-.release-group__text .release-path,
-.release-group__text .release-lane__line-area {
+.release-group__text .release-path {
   font-weight: 700;
 }
 
@@ -143,6 +157,11 @@
 .release-groups--dense .rf-parts-title {
   font-size: 0.875rem;
   line-height: 1.4;
+}
+
+.release-groups--dense .rf-parts-marker {
+  height: 1.4em;
+  font-size: 0.875rem;
 }
 
 .release-groups--dense .release-group__kind {

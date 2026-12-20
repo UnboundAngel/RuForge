@@ -1,6 +1,7 @@
 import { chordKeyLabels, hotkeyAction, HOTKEY_ACTIONS, type HotkeyActionId, type HotkeyGroup } from "@/lib/hotkeys";
-import { altKeyLabel, modKeyLabel } from "@/lib/shortcutLabels";
-import { FixedHotkeyKeys, MOUSE_DOUBLE_CLICK, MOUSE_DRAG, MOUSE_HOLD, MOUSE_SCROLL } from "./HotkeyBindingControl";
+import { altKeyLabel, dragMoveKeyLabel, modKeyLabel } from "@/lib/shortcutLabels";
+import { FixedHotkeyKeys } from "./HotkeyBindingControl";
+import { MOUSE_DOUBLE_CLICK, MOUSE_DRAG, MOUSE_HOLD, MOUSE_SCROLL } from "./hotkeyMouseTokens";
 import { SettingItem } from "./settingsChrome";
 
 function keys(id: HotkeyActionId, slot = 0): string[] {
@@ -54,10 +55,28 @@ function rowsFor(group: HotkeyGroup): Row[] {
         },
         { title: "Toggle sidebar", description: "Expands or collapses the left rail.", combos: [keys("library.toggleSidebar")] },
         {
+          title: "Paste a link in Downloads",
+          description: "With Downloads open, pastes a YouTube link into the link box without clicking it first.",
+          keywords: "paste link from clipboard downloader",
+          combos: [[modKeyLabel(), "V"]],
+        },
+        {
           title: "Cancel a range or set the start video",
           description: "Shift-click cancels or brings back a range. Drag a number onto the cover to start there.",
           keywords: "cancel a range of playlist videos set a playlist's start video",
           combos: [["Shift", "Click"], DRAG],
+        },
+        {
+          title: "Tag by dragging",
+          description: "Drop a video on a tag under Tags on the library home.",
+          keywords: "add a tag to a video drag onto tag shelf",
+          combos: [DRAG],
+        },
+        {
+          title: "Drag a video into another app",
+          description: "Drag a video out of the window to drop the file in a folder, Discord, a chat or an upload box.",
+          keywords: "drag out export share send file to file explorer discord browser upload copy",
+          combos: [DRAG],
         },
       ];
     case "music":
@@ -87,10 +106,10 @@ function rowsFor(group: HotkeyGroup): Row[] {
         },
         {
           title: "Add to a playlist by dragging",
-          description: "Drop songs, albums or files on a playlist or Liked Songs. Hold Alt to move them.",
+          description: `Drop songs, albums or files on a playlist or Liked Songs. Hold ${dragMoveKeyLabel()} to move them.`,
           keywords:
             "add an album, artist or playlist to a playlist like songs by dragging open a playlist while dragging hover move songs between playlists import from file explorer",
-          combos: [DRAG, [altKeyLabel(), MOUSE_DRAG]],
+          combos: [DRAG, [dragMoveKeyLabel(), MOUSE_DRAG]],
         },
         {
           title: "Make a playlist by dragging",
@@ -107,6 +126,12 @@ function rowsFor(group: HotkeyGroup): Row[] {
           title: "Reorder or merge playlists",
           description: "Drag a playlist between two others to move it, or onto another to merge them.",
           keywords: "reorder music playlists merge music playlists combine sort custom",
+          combos: [DRAG],
+        },
+        {
+          title: "Drag songs into another app",
+          description: "Drag songs out of the window to drop the files in a folder, Discord, a chat or an upload box.",
+          keywords: "drag out export share send file to file explorer discord browser upload copy",
           combos: [DRAG],
         },
         {

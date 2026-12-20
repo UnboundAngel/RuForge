@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { create } from "zustand";
+import { keepAcrossHmr } from "@/store/keepAcrossHmr";
 import "./findEngine.js";
 
 export type FindResult = { index: number; count: number };
@@ -24,7 +25,9 @@ type FindBarState = {
   seq: number;
 };
 
-export const useFindBar = create<FindBarState>(() => ({ open: false, target: "app", anchor: null, seq: 0 }));
+export const useFindBar = keepAcrossHmr(import.meta.hot, () =>
+  create<FindBarState>(() => ({ open: false, target: "app", anchor: null, seq: 0 })),
+);
 
 export function openFindBar(target: FindTarget, anchor: FindAnchor | null = null): void {
   const prev = useFindBar.getState();

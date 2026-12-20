@@ -25,7 +25,7 @@ export function TopResult({ top, activeId, onPlay, onOpen }: Props) {
   const { title, meta, cover, round } = describe(top);
   const playing = !!top.item && top.item.id === activeId;
   return (
-    <button type="button" className="ph-top" onClick={() => (top.group ? onOpen(top.group) : onPlay(top.item))}>
+    <button type="button" className="ph-top" data-swipe-open={top.group ? true : undefined} onClick={() => (top.group ? onOpen(top.group) : onPlay(top.item))}>
       <Art item={cover} className={`ph-top-art${round ? " ph-top-art--round" : ""}`} iconSize={28} />
       <span className="ph-top-text">
         <MarqueeText text={title} className="ph-top-title" hover />

@@ -6,22 +6,26 @@ export function isWindowsPlatform(): boolean {
   return /Windows/i.test(navigator.userAgent);
 }
 
+/** True on Linux. scripts/platform-contract.json lists what that hides or changes. */
+export function isLinuxPlatform(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return /Linux/i.test(navigator.userAgent) && !/Android/i.test(navigator.userAgent);
+}
+
 export function isWindowsTauri(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window && isWindowsPlatform();
+}
+
+/** Windows (SMTC) and Linux (MPRIS) have a Rust-owned media session; macOS keeps the web one. */
+export function hasNativeMediaSession(): boolean {
+  if (typeof window === "undefined" || !("__TAURI_INTERNALS__" in window)) return false;
+  const ua = navigator.userAgent;
+  return isWindowsPlatform() || (/Linux/i.test(ua) && !/Android/i.test(ua));
 }
 
 export let DEFAULT_OUTPUT_DIR = isWindowsPlatform() ? "C:\\Downloads" : "";
 
 export let RUFORGE_INTERNAL_DIR = isWindowsPlatform() ? "C:\\RuForge\\Media" : "";
-
-const WINDOWS_DEFAULT_OUTPUT = "C:\\Downloads";
-
-/** True when persisted output path is still the Windows factory default on a non-Windows host. */
-export function shouldReplaceStaleWindowsOutputDir(saved: string | null): boolean {
-  if (isWindowsPlatform()) return false;
-  if (!saved || !saved.trim()) return true;
-  return /^[A-Za-z]:\\/.test(saved.replace(/\//g, "\\"));
-}
 
 /**
  * Resolve OS download + internal media dirs via Tauri path APIs and update module defaults.
@@ -34,15 +38,13 @@ export async function hydratePlatformDefaultPaths(): Promise<{
   if (isWindowsPlatform()) {
     return { outputDir: DEFAULT_OUTPUT_DIR, internalDir: RUFORGE_INTERNAL_DIR };
   }
-  const dl = await downloadDir();
-  const internal = await join(await homeDir(), "RuForge", "Media");
+  const home = await homeDir();
+  // downloadDir rejects when user-dirs.dirs names no download folder, which left both defaults empty.
+  const dl = await downloadDir().catch(() => join(home, "Downloads"));
+  const internal = await join(home, "RuForge", "Media");
   DEFAULT_OUTPUT_DIR = dl;
   RUFORGE_INTERNAL_DIR = internal;
   return { outputDir: dl, internalDir: internal };
-}
-
-export function windowsFactoryOutputDir(): string {
-  return WINDOWS_DEFAULT_OUTPUT;
 }
 
 /** What the OS calls the place deleted files go, for user-facing copy. */
