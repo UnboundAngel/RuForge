@@ -100,6 +100,7 @@
     "Music: Liked Songs only shows in Your Library once you've liked a song, instead of sitting there empty",
     "Music: the search icon in Your Library opens and closes search in one click",
     "Tooltips: pressing a button no longer makes its tooltip flash",
+    "My RuForge: the logo flying between the title bar and the panel no longer snaps to a darker picture at the end",
     "Title bar: the logo is bigger and centered in its corner",
     "Icons: dimmed icons no longer show a brighter seam where their lines cross",
     "Lists: hover highlights no longer run under the scrollbar",
@@ -480,6 +481,14 @@
       "additions": [],
       "fixes": [
         "Notifications: opening or closing a creator's uploads in the island no longer overshoots and bounces"
+      ]
+    },
+    {
+      "headline": "The logo keeps its look while it flies",
+      "tag": "look",
+      "additions": [],
+      "fixes": [
+        "My RuForge: the logo flying between the title bar and the panel no longer snaps to a darker picture at the end"
       ]
     },
     {
