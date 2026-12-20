@@ -1,8 +1,10 @@
 {
   "version": "0.13.1",
-  "additions": [],
+  "additions": [
+    "Library: delete a tag by right-clicking it under Tags or with the trash button on its page. Its videos stay in your library"
+  ],
   "fixes": [
-    "Library: tags can be deleted now, right-click a tag under Tags or use the trash button on its page. Its videos stay in your library",
+    "Library: tags with no videos yet now show under Tags, so you can open, fill or delete them",
     "Games: Watch Time counts every video you've watched, so it matches your Watch time achievements instead of showing a few minutes",
     "Games: videos you watched and then deleted still count toward their game's Videos Watched rank",
     "Games: Game Variety and Game Time say they only count play while RuForge was open, and how many games on your shelf that covers",
@@ -23,9 +25,11 @@
     {
       "headline": "Delete tags you no longer need",
       "tag": "look",
-      "additions": [],
+      "additions": [
+        "Library: delete a tag by right-clicking it under Tags or with the trash button on its page. Its videos stay in your library"
+      ],
       "fixes": [
-        "Library: tags can be deleted now, right-click a tag under Tags or use the trash button on its page. Its videos stay in your library"
+        "Library: tags with no videos yet now show under Tags, so you can open, fill or delete them"
       ]
     },
     {
