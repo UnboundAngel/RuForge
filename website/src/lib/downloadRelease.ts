@@ -1,4 +1,4 @@
-import { LINUX_RELEASE } from './appVersion';
+import { LINUX_RELEASE, WINDOWS_SHA256 } from './appVersion';
 import { SITE } from './site';
 
 export function releaseTag(version: string): string {
@@ -47,6 +47,11 @@ export function linuxDownloads(version: string = SITE.latestVersion): LinuxDownl
     appImage: linuxAsset(version, 'AppImage', LINUX_RELEASE.appImage),
     deb: linuxAsset(version, 'deb', LINUX_RELEASE.deb),
   };
+}
+
+/** VirusTotal report for the current Windows installer, keyed by the sha256 the release records in updater.json. */
+export function virusTotalReportUrl(): string | null {
+  return /^[0-9a-f]{64}$/.test(WINDOWS_SHA256) ? `https://www.virustotal.com/gui/file/${WINDOWS_SHA256}` : null;
 }
 
 export function releaseNotesUrl(version: string = SITE.latestVersion): string {

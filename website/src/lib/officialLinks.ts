@@ -24,7 +24,7 @@ export const OFFICIAL_LINKS: OfficialLink[] = [
   },
   {
     name: 'Microsoft Store',
-    href: 'https://apps.microsoft.com/detail/9MZDVLLHZ6H0',
+    href: SITE.microsoftStore,
     shown: 'apps.microsoft.com/detail/9MZDVLLHZ6H0',
     note: 'The only Store listing. Same app, and the Store keeps it updated for you',
   },

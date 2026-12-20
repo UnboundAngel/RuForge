@@ -65,6 +65,7 @@ export default defineConfig({
     define: {
       __APP_VERSION__: JSON.stringify(shippedVersion),
       __LINUX_RELEASE__: JSON.stringify(linuxRelease),
+      __WINDOWS_SHA256__: JSON.stringify(updaterJson.windows?.sha256 ?? ''),
     },
     plugins: [tailwindcss(), qrcode(), restartOnRelease()],
     server: {

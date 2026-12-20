@@ -4,8 +4,7 @@
   </defs>
   <path fill="#D42E2E" stroke="#000" stroke-width="8.5" d="M 658.2 45.3 c 112.2 0 168.3 0 211.2 21.8 a 200.3 200.3 0 0 1 87.5 87.5 c 21.8 42.9 21.8 99 21.8 211.2 l 0 292.4 c 0 112.2 0 168.3 -21.8 211.2 a 200.3 200.3 0 0 1 -87.5 87.5 c -42.9 21.8 -99 21.8 -211.2 21.8 l -292.4 0 c -112.2 0 -168.3 0 -211.2 -21.8 a 200.3 200.3 0 0 1 -87.5 -87.5 c -21.8 -42.9 -21.8 -99 -21.8 -211.2 l 0 -292.4 c 0 -112.2 0 -168.3 21.8 -211.2 a 200.3 200.3 0 0 1 87.5 -87.5 c 42.9 -21.8 99 -21.8 211.2 -21.8 Z"/>
   <g transform="translate(512 512)" stroke-linejoin="round" stroke-linecap="round">
-    <circle r="387.6" fill="#1E1F22" stroke="#000" stroke-width="28.9"/>
-    <circle r="387.6" fill="none" stroke="#1E1F22" stroke-width="14.7"/>
+    <circle r="387.6" fill="#000" stroke="#000" stroke-width="28.9"/>
     <g fill="#D42E2E" stroke="#000" stroke-width="7.1">
       <use href="#rf-dl-hero-blade"/>
       <use href="#rf-dl-hero-blade" transform="rotate(45)"/>

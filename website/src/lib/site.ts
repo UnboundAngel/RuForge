@@ -10,9 +10,13 @@ export const SITE = {
   releases: 'https://github.com/UnboundAngel/RuForge/releases',
   discussions: 'https://github.com/UnboundAngel/RuForge/discussions',
   license: 'https://github.com/UnboundAngel/RuForge/blob/main/LICENSE',
+  microsoftStore: 'https://apps.microsoft.com/detail/9MZDVLLHZ6H0',
   latestVersion: APP_VERSION,
   ogImage: 'https://ruforge.app/ruforge-og.png',
 } as const;
+
+/** mode=direct opens the Store app on Windows and falls back to the web listing elsewhere. */
+export const MICROSOFT_STORE_DIRECT = `${SITE.microsoftStore}?mode=direct`;
 
 /** In-site download flow (progress UI). Demo: `/download/?download=demo` */
 export const DOWNLOAD_PAGE = '/download/';
