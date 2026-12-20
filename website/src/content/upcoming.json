@@ -125,6 +125,7 @@
     "Tips: clicking the Discord tip opens Settings > General right at the Discord section, and it only checks off once you get there",
     "Tips: the island tip fits its text and shows the step's icon instead of three empty circles",
     "Library: uploader pages for X and other sites show your downloads from them instead of a YouTube error",
+    "My RuForge > Version: after updating, the notes show one card per change instead of a single long What's new list",
     "Window: close, minimize and maximize stay clickable while Settings or any other dialog is open",
     "Window: the rounded window corners no longer turn square when a dialog opens"
   ],
@@ -615,6 +616,14 @@
       "additions": [],
       "fixes": [
         "Library: uploader pages for X and other sites show your downloads from them instead of a YouTube error"
+      ]
+    },
+    {
+      "headline": "Version notes keep their cards after updating",
+      "tag": "look",
+      "additions": [],
+      "fixes": [
+        "My RuForge > Version: after updating, the notes show one card per change instead of a single long What's new list"
       ]
     },
     {
