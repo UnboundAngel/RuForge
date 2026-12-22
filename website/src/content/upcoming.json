@@ -1,6 +1,7 @@
 {
-  "version": "0.13.1",
+  "version": "0.14.0",
   "additions": [
+    "YouTube: auto-save videos after 15 seconds of watching, turn it on from the cloud button in the title bar or Settings > Downloads",
     "Library: delete a tag by right-clicking it under Tags or with the trash button on its page. Its videos stay in your library"
   ],
   "fixes": [
@@ -11,6 +12,8 @@
     "Games: Game Variety says how many games on your shelf you've played",
     "My RuForge: the logo flying between the title bar and the panel no longer snaps to a darker picture at the end",
     "App icon: the middle of the logo was a lighter charcoal than its ring, so the icon showed two shades of black on the taskbar, desktop and Start. It's one black now",
+    "Music: songs you play save automatically again, with Auto-save on in the bottom bar",
+    "Music: Explore reads the open page again, so Download playlist and track picking are back in the bottom bar",
     "Settings: opening it no longer stutters on the first frame, even with a big library on screen behind it",
     "My RuForge > Version: after updating, the notes show one card per change instead of a single long What's new list"
   ],
@@ -35,6 +38,23 @@
       "fixes": [
         "Library: tags with no videos yet now show under Tags, so you can open, fill or delete them"
       ]
+    },
+    {
+      "headline": "Music auto-save and page buttons work again",
+      "tag": "under-the-hood",
+      "additions": [],
+      "fixes": [
+        "Music: songs you play save automatically again, with Auto-save on in the bottom bar",
+        "Music: Explore reads the open page again, so Download playlist and track picking are back in the bottom bar"
+      ]
+    },
+    {
+      "headline": "Videos you watch can save themselves",
+      "tag": "look",
+      "additions": [
+        "YouTube: auto-save videos after 15 seconds of watching, turn it on from the cloud button in the title bar or Settings > Downloads"
+      ],
+      "fixes": []
     },
     {
       "headline": "The logo keeps its look while it flies",
@@ -69,5 +89,5 @@
       ]
     }
   ],
-  "updated": "2026-12-19"
+  "updated": "2026-12-22"
 }
