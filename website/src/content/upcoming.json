@@ -2,7 +2,9 @@
   "version": "0.14.0",
   "additions": [
     "YouTube: auto-save videos after 15 seconds of watching, turn it on from the cloud button in the title bar or Settings > Downloads",
-    "Library: delete a tag by right-clicking it under Tags or with the trash button on its page. Its videos stay in your library"
+    "Library: delete a tag by right-clicking it under Tags or with the trash button on its page. Its videos stay in your library",
+    "Memory: YouTube and YouTube Music close themselves after a few quiet minutes out of sight and reopen on the same page",
+    "Memory: minimized or in the tray, RuForge hands most of its memory back to Windows"
   ],
   "fixes": [
     "Library: tags with no videos yet now show under Tags, so you can open, fill or delete them",
@@ -38,6 +40,15 @@
       "fixes": [
         "Library: tags with no videos yet now show under Tags, so you can open, fill or delete them"
       ]
+    },
+    {
+      "headline": "RuForge uses a lot less memory",
+      "tag": "under-the-hood",
+      "additions": [
+        "Memory: YouTube and YouTube Music close themselves after a few quiet minutes out of sight and reopen on the same page",
+        "Memory: minimized or in the tray, RuForge hands most of its memory back to Windows"
+      ],
+      "fixes": []
     },
     {
       "headline": "Music auto-save and page buttons work again",
