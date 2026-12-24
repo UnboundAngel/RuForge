@@ -14,10 +14,13 @@
     "Games: Game Variety says how many games on your shelf you've played",
     "My RuForge: the logo flying between the title bar and the panel no longer snaps to a darker picture at the end",
     "App icon: the middle of the logo was a lighter charcoal than its ring, so the icon showed two shades of black on the taskbar, desktop and Start. It's one black now",
+    "Playback: keyboard media keys, knobs and the Windows media flyout control RuForge's player again after you've opened the Explorer",
     "Music: songs you play save automatically again, with Auto-save on in the bottom bar",
     "Music: Explore reads the open page again, so Download playlist and track picking are back in the bottom bar",
     "Settings: opening it no longer stutters on the first frame, even with a big library on screen behind it",
-    "My RuForge > Version: after updating, the notes show one card per change instead of a single long What's new list"
+    "My RuForge > Version: after updating, the notes show one card per change instead of a single long What's new list",
+    "Window: the tray icon, taskbar preview buttons and reopening RuForge keep working after you've opened the Explorer",
+    "Games: the Glance pop-out can be hidden, closed and faded again once its page has loaded"
   ],
   "groups": [
     {
@@ -60,6 +63,15 @@
       ]
     },
     {
+      "headline": "Tray and taskbar buttons keep responding",
+      "tag": "under-the-hood",
+      "additions": [],
+      "fixes": [
+        "Window: the tray icon, taskbar preview buttons and reopening RuForge keep working after you've opened the Explorer",
+        "Games: the Glance pop-out can be hidden, closed and faded again once its page has loaded"
+      ]
+    },
+    {
       "headline": "Videos you watch can save themselves",
       "tag": "look",
       "additions": [
@@ -84,6 +96,14 @@
       ]
     },
     {
+      "headline": "Media keys work again after opening the Explorer",
+      "tag": "under-the-hood",
+      "additions": [],
+      "fixes": [
+        "Playback: keyboard media keys, knobs and the Windows media flyout control RuForge's player again after you've opened the Explorer"
+      ]
+    },
+    {
       "headline": "Settings opens without a hitch",
       "tag": "under-the-hood",
       "additions": [],
@@ -100,5 +120,5 @@
       ]
     }
   ],
-  "updated": "2026-12-22"
+  "updated": "2026-12-24"
 }
