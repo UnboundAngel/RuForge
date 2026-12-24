@@ -17,6 +17,7 @@
     "Playback: keyboard media keys, knobs and the Windows media flyout control RuForge's player again after you've opened the Explorer",
     "Music: songs you play save automatically again, with Auto-save on in the bottom bar",
     "Music: Explore reads the open page again, so Download playlist and track picking are back in the bottom bar",
+    "Playback: starting something from your library pauses YouTube in the Explorer, and starting a YouTube video pauses your library",
     "Settings: opening it no longer stutters on the first frame, even with a big library on screen behind it",
     "My RuForge > Version: after updating, the notes show one card per change instead of a single long What's new list",
     "Window: the tray icon, taskbar preview buttons and reopening RuForge keep working after you've opened the Explorer",
@@ -101,6 +102,14 @@
       "additions": [],
       "fixes": [
         "Playback: keyboard media keys, knobs and the Windows media flyout control RuForge's player again after you've opened the Explorer"
+      ]
+    },
+    {
+      "headline": "YouTube and your library take turns",
+      "tag": "under-the-hood",
+      "additions": [],
+      "fixes": [
+        "Playback: starting something from your library pauses YouTube in the Explorer, and starting a YouTube video pauses your library"
       ]
     },
     {
