@@ -5,7 +5,8 @@
     "Library: delete a tag by right-clicking it under Tags or with the trash button on its page. Its videos stay in your library",
     "Memory: YouTube and YouTube Music close themselves after a few quiet minutes out of sight and reopen on the same page",
     "Memory: minimized or in the tray, RuForge hands most of its memory back to Windows",
-    "Recap: see your 2026 in RuForge as a set of gig posters, open it from the bell or the card on My RuForge"
+    "Recap: see your 2026 in RuForge as a set of gig posters, open it from the bell or the card on My RuForge",
+    "Recap: save, copy or share the last poster as a picture, the buttons are next to it"
   ],
   "fixes": [
     "Library: tags with no videos yet now show under Tags, so you can open, fill or delete them",
@@ -74,6 +75,15 @@
       ]
     },
     {
+      "headline": "Your 2026 recap",
+      "tag": "look",
+      "additions": [
+        "Recap: see your 2026 in RuForge as a set of gig posters, open it from the bell or the card on My RuForge",
+        "Recap: save, copy or share the last poster as a picture, the buttons are next to it"
+      ],
+      "fixes": []
+    },
+    {
       "headline": "Videos you watch can save themselves",
       "tag": "look",
       "additions": [
@@ -128,14 +138,6 @@
       "fixes": [
         "My RuForge > Version: after updating, the notes show one card per change instead of a single long What's new list"
       ]
-    },
-    {
-      "headline": "Your 2026 recap",
-      "tag": "look",
-      "additions": [
-        "Recap: see your 2026 in RuForge as a set of gig posters, open it from the bell or the card on My RuForge"
-      ],
-      "fixes": []
     }
   ],
   "updated": "2026-12-25"
