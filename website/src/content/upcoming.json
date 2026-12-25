@@ -6,7 +6,8 @@
     "Memory: YouTube and YouTube Music close themselves after a few quiet minutes out of sight and reopen on the same page",
     "Memory: minimized or in the tray, RuForge hands most of its memory back to Windows",
     "Recap: see your 2026 in RuForge as a set of gig posters, open it from the bell or the card on My RuForge",
-    "Recap: save, copy or share the last poster as a picture, the buttons are next to it"
+    "Recap: save, copy or share the last poster as a picture, the buttons are next to it",
+    "Recap: your own top songs play along and your number one lands on its poster, mute it beside the close button"
   ],
   "fixes": [
     "Library: tags with no videos yet now show under Tags, so you can open, fill or delete them",
@@ -36,6 +37,16 @@
         "Games: Game Variety and Game Time count your Steam playtime too, so they show your whole history, not just what RuForge saw",
         "Games: Game Variety says how many games on your shelf you've played"
       ]
+    },
+    {
+      "headline": "Your 2026 recap",
+      "tag": "look",
+      "additions": [
+        "Recap: see your 2026 in RuForge as a set of gig posters, open it from the bell or the card on My RuForge",
+        "Recap: save, copy or share the last poster as a picture, the buttons are next to it",
+        "Recap: your own top songs play along and your number one lands on its poster, mute it beside the close button"
+      ],
+      "fixes": []
     },
     {
       "headline": "Delete tags you no longer need",
@@ -73,15 +84,6 @@
         "Window: the tray icon, taskbar preview buttons and reopening RuForge keep working after you've opened the Explorer",
         "Games: the Glance pop-out can be hidden, closed and faded again once its page has loaded"
       ]
-    },
-    {
-      "headline": "Your 2026 recap",
-      "tag": "look",
-      "additions": [
-        "Recap: see your 2026 in RuForge as a set of gig posters, open it from the bell or the card on My RuForge",
-        "Recap: save, copy or share the last poster as a picture, the buttons are next to it"
-      ],
-      "fixes": []
     },
     {
       "headline": "Videos you watch can save themselves",
