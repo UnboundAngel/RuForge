@@ -10,6 +10,7 @@
     "Recap: your own top songs play along and your number one lands on its poster, mute it beside the close button"
   ],
   "fixes": [
+    "Notifications: the tip pointing at the bell no longer hangs over the screen after you've already opened it",
     "Library: tags with no videos yet now show under Tags, so you can open, fill or delete them",
     "Games: Watch Time counts every video you've watched, so it matches your Watch time achievements instead of showing a few minutes",
     "Games: videos you watched and then deleted still count toward their game's Videos Watched rank",
@@ -92,6 +93,14 @@
         "YouTube: auto-save videos after 15 seconds of watching, turn it on from the cloud button in the title bar or Settings > Downloads"
       ],
       "fixes": []
+    },
+    {
+      "headline": "The bell tip leaves when you open the bell",
+      "tag": "look",
+      "additions": [],
+      "fixes": [
+        "Notifications: the tip pointing at the bell no longer hangs over the screen after you've already opened it"
+      ]
     },
     {
       "headline": "The logo keeps its look while it flies",
