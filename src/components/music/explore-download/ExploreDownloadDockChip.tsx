@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
-import { Ban, Check, TriangleAlert } from "lucide-react";
+import { Ban, Check, AlertTriangle } from "@/components/icons/blade/icons";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { jobHasDownloadTransferStarted } from "@/downloadQueue";
 import {
@@ -278,15 +278,13 @@ export function ExploreDownloadDockChip({
               }}
             >
               {warningVisual ? (
-                <TriangleAlert
+                <AlertTriangle
                   size={navCollapsed ? 14 : 12}
-                  strokeWidth={2.5}
                   style={{ color: "#eab308" }}
                 />
               ) : (
                 <Check
                   size={navCollapsed ? 14 : 12}
-                  strokeWidth={2.5}
                   style={{ color: "#22c55e" }}
                 />
               )}

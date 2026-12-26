@@ -111,6 +111,7 @@ export const DOCS_CONTENT_ABOUT: Record<string, DocsPageContent> = {
     License: {
       paragraphs: [
         'RuForge is licensed under <strong>Apache-2.0</strong>. You can use it, change it, and share it, including in your own projects, as long as you keep the license and copyright notices.',
+        'The RuForge icon artwork is not covered by that license and stays all rights reserved.',
         'Read the full text in the <a href="https://github.com/UnboundAngel/RuForge/blob/main/LICENSE">LICENSE file</a>.',
       ],
     },

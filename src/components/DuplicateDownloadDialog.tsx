@@ -1,6 +1,6 @@
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle } from "@/components/icons/blade/icons";
 import type { DuplicateMatch } from "../duplicateDownload";
 
 export type DuplicateDownloadChoice = "cancel" | "replace" | "create_new";
@@ -55,7 +55,7 @@ export function DuplicateDownloadDialog({
                 animate={{ scale: 1, opacity: 1 }}
                 className="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[color:var(--accent)]"
               >
-                <AlertCircle size={22} strokeWidth={2.5} aria-hidden />
+                <AlertCircle size={22} aria-hidden />
               </motion.div>
 
               <div className="min-w-0 flex-1">

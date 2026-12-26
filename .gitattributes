@@ -1,1 +1,3 @@
 *.sh text eol=lf
+# vite cannot load a CRLF shebang module that has imports
+*.mjs text eol=lf

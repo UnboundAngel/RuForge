@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
-import { Gamepad2, Plus } from "lucide-react";
+import { Gamepad2, Plus } from "@/components/icons/blade/icons";
 import type { MediaFile } from "@/types";
 import { draftMatchesGame, type GameRecord } from "../lib/games";
 import { useLibraryTags } from "@/lib/libraryTagsStore";
@@ -42,7 +42,7 @@ export function GamesHome({ games, icons, files, columns, renderGrid, headerRef 
     () => gamesByRecentVideo(games, files, tagIndex).filter((g) => (counts.get(g.id) ?? 0) > 0).slice(0, 3),
     [games, files, tagIndex, counts],
   );
-  const ranks = useGlobalRanks(useGamesRankStats(games, files));
+  const ranks = useGlobalRanks(useGamesRankStats(games, files), games.length);
   const allGamesRef = useRef<HTMLElement>(null);
   const reveal = useGamePage((s) => s.revealAllGames);
   const reduce = useReducedMotion();
@@ -68,7 +68,7 @@ export function GamesHome({ games, icons, files, columns, renderGrid, headerRef 
       onClick={() => setSearchOpen(true)}
       className="flex h-10 shrink-0 items-center gap-2 rounded-full bg-[color:var(--accent)] pl-3.5 pr-4.5 text-[13px] font-bold text-[color:var(--rf-on-accent)] transition-transform duration-150 hover:brightness-110 active:scale-[0.97]"
     >
-      <Plus size={16} strokeWidth={2.75} />
+      <Plus size={16} />
       Add game
     </button>
   );
@@ -142,7 +142,7 @@ export function GamesHome({ games, icons, files, columns, renderGrid, headerRef 
                 onClick={() => setSearchOpen(true)}
                 poster={
                   <span className="flex aspect-[2/3] items-center justify-center rounded-[16px] bg-[color:var(--rf-field)] text-stone-500 transition-colors group-hover:text-[color:var(--accent)] group-focus-visible:text-[color:var(--accent)]">
-                    <Plus size={30} strokeWidth={2.25} />
+                    <Plus size={30} />
                   </span>
                 }
                 title="Add game"
@@ -223,7 +223,7 @@ function EmptyGames({ addButton }: { addButton: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center py-28 text-center">
       <span className="flex h-20 w-20 items-center justify-center rounded-[24px] bg-[color:color-mix(in_srgb,var(--accent),transparent_86%)] text-[color:var(--accent)]">
-        <Gamepad2 size={36} strokeWidth={1.75} />
+        <Gamepad2 size={36} />
       </span>
       <p className="mt-6 text-[17px] font-bold text-stone-100">no games here yet</p>
       <p className="mt-1.5 max-w-sm text-[13px] font-medium text-stone-500">

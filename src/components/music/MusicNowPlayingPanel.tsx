@@ -4,8 +4,8 @@ import {
   useState,
 } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { MoreHorizontal, PanelRightClose } from "lucide-react";
-import { Icon } from "@iconify/react";
+import { Ellipsis, Minimize2, Expand } from "@/components/icons/blade/icons";
+import { RightPanelIcon } from "@/components/icons/blade/BladeNextIcons";
 
 import type { MediaFile } from "@/types";
 import { FallbackImg } from "@/components/ui/FallbackImg";
@@ -160,7 +160,7 @@ export function MusicNowPlayingPanel({
               });
             }}
           >
-            <MoreHorizontal size={16} />
+            <Ellipsis size={16} />
           </button>
           {onToggleExpand ? (
             <button
@@ -171,12 +171,7 @@ export function MusicNowPlayingPanel({
               aria-label={shellFrame ? "Collapse player" : "Expand player"}
               data-tooltip={shellFrame ? "Collapse player" : "Expand player"}
             >
-              <Icon
-                icon={shellFrame ? "tabler:arrows-minimize" : "tabler:arrows-maximize"}
-                width={16}
-                height={16}
-                aria-hidden
-              />
+              {shellFrame ? <Minimize2 size={16} aria-hidden /> : <Expand size={16} aria-hidden />}
             </button>
           ) : null}
         </motion.div>
@@ -189,7 +184,7 @@ export function MusicNowPlayingPanel({
           transition={{ duration: reduceMotion ? 0 : 0.2, ease: HEADER_EASE }}
         >
           <StateToggleButton label="Minimize panel" onClick={onClose} size="sm" className={PANEL_TOGGLE}>
-            <PanelRightClose size={16} />
+            <RightPanelIcon open size={16} />
           </StateToggleButton>
         </motion.span>
       </div>

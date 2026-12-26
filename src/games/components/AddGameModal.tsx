@@ -2,8 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from "react-dom";
 import { invoke } from "@tauri-apps/api/core";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Icon, type IconifyIcon } from "@iconify/react";
-import { Loader2, Plus, Search } from "lucide-react";
+import { Loader2, Plus, Search } from "@/components/icons/blade/icons";
 import { useSteamArt } from "../lib/steamAssets";
 import { OVERLAY_EASE, motionDuration, overlayFadeTransition, overlayPanelTransition } from "@/lib/overlayMotion";
 import { OVERLAY_Z_CLASS } from "@/lib/overlayZIndex";
@@ -12,6 +11,7 @@ import { showGamesRankHint } from "@/components/tips/laterHints";
 import { HoverMarqueeText } from "@/components/music/HoverMarqueeText";
 import { PosterButton, PosterImg } from "./GameArt";
 import type { GameDraft } from "./gamePageStore";
+import { BrandIcon, type BrandName } from "@/components/icons/BrandIcon";
 
 type SearchHit = {
   steamAppId: number | null;
@@ -30,18 +30,6 @@ function monogram(name: string): string {
   const words = name.replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean);
   return words.slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
 }
-
-const STEAM_MARK: IconifyIcon = {
-  width: 24,
-  height: 24,
-  body: '<path fill="currentColor" d="M16.5 4a5.5 5.5 0 1 1-.309 10.992l-.078-.007l-3.646 2.524l-.011.094c-.267 1.775-1.707 3.18-3.571 3.38L8.676 21H8.5a4 4 0 0 1-3.756-2.623l-.016-.048l-2.122-.91a1 1 0 0 1-.599-.8L2 16.5V13a1 1 0 0 1 1.447-.894l2.964 1.481l.174-.1a4 4 0 0 1 2.15-.482l.166.014l2.126-2.977l-.01-.098a5.5 5.5 0 0 1 1.092-3.758l.169-.212A5.5 5.5 0 0 1 16.5 4m0 3.5a2 2 0 1 0 0 4a2 2 0 0 0 0-4"/>',
-};
-
-const MICROSOFT_MARK: IconifyIcon = {
-  width: 24,
-  height: 24,
-  body: '<path fill="currentColor" d="M21 13v5c0 1.57-1.248 2.832-2.715 2.923l-.113.003l-.042.018a1 1 0 0 1-.336.056l-.118-.008L13 20.407V13zm-10 0v7.157l-5.3-.662C4.186 19.344 3 18.112 3 16.6V13zm0-9.158V11H3V7.4c0-1.454 1.096-2.648 2.505-2.87zM21 5.9V11h-8V3.591l4.717-.589C19.476 2.857 21 4.191 21 5.9"/>',
-};
 
 type Props = {
   open: boolean;
@@ -224,7 +212,6 @@ function Palette({ onClose, onChoose, reduce }: Omit<Props, "open"> & { reduce: 
         <div className="group flex h-16 items-center gap-3.5 pl-5 pr-3.5">
           <Search
             size={20}
-            strokeWidth={2.25}
             className="shrink-0 text-stone-500 transition-colors duration-150 group-focus-within:text-[color:var(--accent)]"
           />
           <input
@@ -398,8 +385,8 @@ function HitTile({ hit, ...rest }: TileProps & { hit: SearchHit }) {
           <PosterImg key={cover.join("|")} src={cover} fallback={fallback} />
           {/* Top corner: store covers keep their logo low, so marks there would sit on it. */}
           <span className="absolute right-2 top-2 flex gap-1">
-            {hit.steamAppId != null ? <StoreMark icon={STEAM_MARK} label="Steam" /> : null}
-            {hit.xboxProductId != null ? <StoreMark icon={MICROSOFT_MARK} label="Microsoft Store" /> : null}
+            {hit.steamAppId != null ? <StoreMark icon="steam" label="Steam" /> : null}
+            {hit.xboxProductId != null ? <StoreMark icon="microsoft" label="Microsoft Store" /> : null}
           </span>
         </>
       }
@@ -408,13 +395,13 @@ function HitTile({ hit, ...rest }: TileProps & { hit: SearchHit }) {
   );
 }
 
-function StoreMark({ icon, label }: { icon: IconifyIcon; label: string }) {
+function StoreMark({ icon, label }: { icon: BrandName; label: string }) {
   return (
     <span
       data-tooltip={label}
       className="flex h-[22px] w-[22px] items-center justify-center rounded-full bg-black/70 text-stone-200"
     >
-      <Icon icon={icon} width={13} height={13} />
+      <BrandIcon name={icon} size={13} />
     </span>
   );
 }
@@ -431,7 +418,7 @@ function AddTile({ query, caption, ...rest }: TileProps & { query: string; capti
             rest.active ? "text-[color:var(--accent)]" : "text-stone-500",
           )}
         >
-          <Plus size={30} strokeWidth={2.25} />
+          <Plus size={30} />
           {caption ? <span className="text-[12px] font-medium text-stone-500">Not in the stores?</span> : null}
         </span>
       }

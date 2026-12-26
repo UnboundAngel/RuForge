@@ -10,13 +10,16 @@ import ruforgeLogo from '../../assets/ruforge-logo.png';
 import highlightCoffee from '../../assets/highlight-coffee-beans.webp';
 import InkStamp from '../../components/InkStamp.astro';
 import GamesPeek from '../../components/GamesPeek.astro';
+import UpdateClip from '../../components/UpdateClip.astro';
 import OsDownloadIcon from '../../components/mobile/OsDownloadIcon.astro';
 import { landingFeatureRows, landingFeatureIntro, landingLoginTrust } from '../../lib/landingFeatures';
 import { SITE } from '../../lib/site';
 import { PAGE_SEO } from '../../lib/seoMeta';
 import { HERO_TAGLINE, PITCH, LOGIN_TOGGLE } from '../../lib/siteCopy';
+import { VIDEOS } from '../../lib/videos';
 
 const logoImage = await getImage({ src: ruforgeLogo, width: 64 });
+const [latestVideo] = VIDEOS;
 const loginTrust = landingLoginTrust('/m');
 const featureImages = await Promise.all(
   landingFeatureRows.map((row) => getImage({ src: row.image, width: 640 }))
@@ -74,6 +77,12 @@ const features = landingFeatureRows.map((row, i) => ({
 
     {/* Tech card */}
     <MobileTechCard />
+
+    {latestVideo && (
+      <section class="px-5 pt-8">
+        <UpdateClip video={latestVideo} chip="latest update" mobile preview />
+      </section>
+    )}
 
     {/* Features accordion */}
     <section class="px-5 py-8" aria-labelledby="m-features-heading">

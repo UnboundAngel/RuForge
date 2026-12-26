@@ -25,7 +25,7 @@ export function QueueSheet({ open, playlist, activeId, onPlay, onClose }: Props)
       <div className="ph-queue-head">
         <h2 className="ph-queue-title">Up next</h2>
         <button type="button" className="ph-icon-btn ph-icon-btn--tonal" onClick={onClose} aria-label="Close">
-          <X size={18} strokeWidth={2.25} />
+          <X size={18} />
         </button>
       </div>
       <div className="ph-queue-scroll ph-sheet-scroll">

@@ -12,6 +12,7 @@ import {
 import { exitTransition, motionDuration, overlayPanelTransition } from "../../lib/overlayMotion";
 import { SettingsButton } from "../settings/SettingsButton";
 import { DevCaptureThumb } from "./DevCaptureThumb";
+import "../../styles/capture-grid.css";
 import { useGridPage } from "./useGridPage";
 import {
   DevCaptureGridContextMenu,
@@ -80,8 +81,8 @@ export function DevCapturesGrid({ entries }: { entries: DevCaptureEntry[] }) {
     }
   }, [selectedNames]);
 
+  // Opening is not selecting; only the range anchor moves, so shift-click after closing extends from here.
   const openCapture = useCallback((name: string, kind: OpenOrigin["kind"], el?: Element | null) => {
-    setSelected(new Set([name]));
     setAnchorName(name);
     void openDevCaptureByName(name, { kind, el });
   }, []);
@@ -120,7 +121,7 @@ export function DevCapturesGrid({ entries }: { entries: DevCaptureEntry[] }) {
         {selected.size > 0 ? `${selected.size} selected` : `${entries.length} captures`}
       </div>
 
-      <div ref={page.gridRef} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      <div ref={page.gridRef} className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-4">
         <AnimatePresence initial={false} onExitComplete={handleExitComplete}>
           {entries.slice(0, page.visible).map((entry, i) => (
             <motion.div

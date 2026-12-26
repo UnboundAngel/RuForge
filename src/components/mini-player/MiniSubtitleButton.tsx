@@ -1,8 +1,8 @@
 import { motion, AnimatePresence } from "motion/react";
-import { Icon } from "@iconify/react";
 import { writeSubtitlePreferredLang } from "@/localVideoSubtitles";
 import { Tooltip } from "./MiniPrimitives";
 import type { useMiniSubtitles } from "./useMiniSubtitles";
+import { Captions, Check } from "@/components/icons/blade/icons";
 
 export function MiniSubtitleButton({
   subs,
@@ -25,7 +25,7 @@ export function MiniSubtitleButton({
 
   return (
     <div className="relative flex items-center">
-      <Tooltip text="Subtitles" disabled={isSmallMode}>
+      <Tooltip text={showSubtitleMenu ? "" : "Subtitles"} disabled={isSmallMode}>
         <button
           onClick={() => {
             if (subtitleTracks.length > 1) {
@@ -43,10 +43,7 @@ export function MiniSubtitleButton({
           }}
           className={`transition-all p-1 rounded-lg active:scale-90 ${isSubtitlesEnabled ? 'text-[color:var(--accent)] bg-[color:var(--accent)]/10' : 'text-stone-400 hover:text-white'}`}
         >
-          <Icon
-            icon={isSubtitlesEnabled ? "streamline-ultimate:subtitles-bold" : "streamline-ultimate:subtitles"}
-            width={isMini ? 16 : 20}
-          />
+          <Captions size={isMini ? 16 : 20} />
         </button>
       </Tooltip>
 
@@ -67,7 +64,7 @@ export function MiniSubtitleButton({
               className={`w-full px-3 py-1.5 text-left text-[9px] font-black tracking-widest transition-colors rounded-xl flex items-center justify-between ${!isSubtitlesEnabled ? "bg-[color:var(--accent)] text-[color:var(--rf-on-accent)]" : "text-stone-400 hover:bg-white/5 hover:text-white"}`}
             >
               <span>OFF</span>
-              {!isSubtitlesEnabled && <Icon icon="tabler:check" width={10} />}
+              {!isSubtitlesEnabled && <Check size={10} />}
             </button>
             <div className="h-px bg-white/5 my-1 mx-2" />
             {subtitleTracks.map((track) => (
@@ -82,7 +79,7 @@ export function MiniSubtitleButton({
                 className={`w-full px-3 py-1.5 text-left text-[9px] font-black tracking-widest transition-colors rounded-xl flex items-center justify-between ${isSubtitlesEnabled && selectedSubtitleLang === track.lang ? "bg-[color:var(--accent)] text-[color:var(--rf-on-accent)]" : "text-stone-400 hover:bg-white/5 hover:text-white"}`}
               >
                 <span className="truncate mr-2">{track.label.toUpperCase()}</span>
-                {isSubtitlesEnabled && selectedSubtitleLang === track.lang && <Icon icon="tabler:check" width={10} />}
+                {isSubtitlesEnabled && selectedSubtitleLang === track.lang && <Check size={10} />}
               </button>
             ))}
           </motion.div>

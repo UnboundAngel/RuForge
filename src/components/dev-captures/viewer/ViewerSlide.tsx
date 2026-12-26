@@ -95,10 +95,14 @@ function FullMedia({ entry, current, onDims }: { entry: DevCaptureEntry; current
 
 export function ViewerSlide({ entry, fit, slot, d, full, openedOn, closing, thumbSrc, refs, onDims, onNav, pointer }: Props) {
   const reduce = useReducedMotion();
-  const clip = isDevCaptureClip(entry.name);
-  const cached = useDevCaptureThumbSrc(entry, !clip && !thumbSrc);
+  const cached = useDevCaptureThumbSrc(entry, !thumbSrc).src;
   const thumb = thumbSrc ?? cached;
   const fadeOut = closing && d !== 0;
+  // Reduced motion: slides jump to their slots and only cross-fade.
+  const settle = reduce ? { duration: 0, opacity: overlayFadeTransition } : pageSlideTransition;
+  const exit = reduce
+    ? { opacity: 0, transition: exitTransition(null, overlayFadeTransition) }
+    : { opacity: 0, scale: 0.96, transition: exitTransition(reduce, overlayPanelTransition) };
 
   return (
     <motion.div
@@ -107,8 +111,8 @@ export function ViewerSlide({ entry, fit, slot, d, full, openedOn, closing, thum
       style={{ left: fit.x, top: fit.y, width: fit.w, height: fit.h, zIndex: d === 0 ? 2 : 1, pointerEvents: d === 0 || onNav ? "auto" : "none" }}
       initial={{ x: slot.x, scale: slot.scale, opacity: openedOn ? 1 : 0 }}
       animate={{ x: slot.x, scale: slot.scale, opacity: fadeOut ? 0 : slot.opacity }}
-      exit={{ opacity: 0, scale: 0.96, transition: exitTransition(reduce, overlayPanelTransition) }}
-      transition={fadeOut ? exitTransition(reduce, overlayFadeTransition) : motionDuration(reduce, pageSlideTransition)}
+      exit={exit}
+      transition={fadeOut ? exitTransition(null, overlayFadeTransition) : settle}
       onClick={onNav ?? undefined}
     >
       <div ref={refs?.layer} className="h-full w-full" {...pointer}>

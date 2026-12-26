@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Check, Minus, Plus, Search } from "lucide-react";
+import { Check, Minus, Plus, Search } from "@/components/icons/blade/icons";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import type { VirtualPlaylistRecord } from "@/virtualPlaylists";
 import type { MediaFile } from "@/types";
@@ -69,7 +69,7 @@ export function MusicAddToPlaylistPicker({
   return (
     <>
       <label className="flex shrink-0 items-center gap-2 h-9 px-2.5 mb-1 rounded-lg bg-white/[0.08] text-[13px] text-white/55 transition-colors duration-100 focus-within:bg-white/[0.11] focus-within:text-white/80">
-        <Search size={15} strokeWidth={2.25} className="shrink-0" aria-hidden />
+        <Search size={15} className="shrink-0" aria-hidden />
         <input
           autoFocus={autoFocus}
           value={query}
@@ -84,7 +84,7 @@ export function MusicAddToPlaylistPicker({
         <MusicMenuRow
           tone={tone}
           label="New playlist"
-          icon={<Plus size={MUSIC_MENU_ICON_SIZE} strokeWidth={2.25} />}
+          icon={<Plus size={MUSIC_MENU_ICON_SIZE} />}
           onClick={handleNew}
         />
         {/* Only the playlists scroll, so search and New playlist stay in reach on a long library. */}
@@ -142,8 +142,8 @@ function PlaylistPickRow({
         style={checked ? { background: "var(--music-accent)" } : undefined}
         aria-hidden
       >
-        {membership === "all" && <Check size={10} strokeWidth={3} color="#fff" />}
-        {membership === "some" && <Minus size={10} strokeWidth={3} color="#fff" />}
+        {membership === "all" && <Check size={10} color="#fff" />}
+        {membership === "some" && <Minus size={10} color="#fff" />}
       </span>
     </button>
   );

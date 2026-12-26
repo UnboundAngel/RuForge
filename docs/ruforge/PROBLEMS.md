@@ -328,7 +328,7 @@ Precedence (fix pass): when playback session is active **and** update is availab
 | Updater state / handlers | `App.tsx` (`updaterPhase`, `updaterVersion`, `availableUpdatePayload`, `handleInstallRestart`, `updaterTeaserDismissed`) |
 | Teaser copy | `src/updatePostInstall.ts` > `teaserNotesFromUpdaterBody`, `buildPostInstallPayload` |
 | Island integration point | `src/components/island/ActivityIsland.tsx`, `DynamicIsland.tsx`; mount `App.tsx` `{!shellBlocked && <ActivityIsland />}` |
-| Architecture constraints | `src/components/island/DYNAMIC-ISLAND-ARCHITECTURE-AND-USABILITY.md` |
+| Architecture constraints | `docs/ruforge/design/island/DYNAMIC-ISLAND-ARCHITECTURE-AND-USABILITY.md` |
 
 ### Fix-pass constraints
 

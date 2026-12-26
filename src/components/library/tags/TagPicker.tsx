@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Check, Plus, Search } from "lucide-react";
+import { Check, Plus, Search } from "@/components/icons/blade/icons";
 import { HoverMarqueeText } from "@/components/music/HoverMarqueeText";
 import { MusicMenuRow, MusicMenuSection } from "@/components/music/musicMenuUi";
 import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
@@ -72,7 +72,7 @@ export function TagPicker({
         <MusicMenuRow
           tone={tone}
           label={q && !exact ? `New tag “${query.trim()}”` : "New tag…"}
-          icon={<Plus size={MUSIC_MENU_ICON_SIZE} strokeWidth={2.25} />}
+          icon={<Plus size={MUSIC_MENU_ICON_SIZE} />}
           onClick={() =>
             q && !exact
               ? create(query, { icon: guessTagIcon(query) })
@@ -135,7 +135,7 @@ function TagPickRow({
         aria-hidden
       >
         {checked ? (
-          <Check size={10} strokeWidth={3} className="text-stone-900" />
+          <Check size={10} className="text-stone-900" />
         ) : null}
       </span>
     </button>

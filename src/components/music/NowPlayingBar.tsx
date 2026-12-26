@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Icon } from "@iconify/react";
-import { Ban } from "lucide-react";
+import { BladeIcon } from "@/components/icons/blade/BladeIcon";
+import { FullscreenIcon, ShuffleIcon, SkipIcon } from "@/components/icons/blade/BladeControlIcons";
+import { QueueIcon } from "@/components/icons/blade/BladeNextIcons";
 import { MarqueeText } from "@/components/downloader/DownloadJobQueuePanel";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import type { DownloadJob } from "@/downloadQueue";
@@ -18,6 +19,7 @@ import { PlayPauseMorphIcon } from "@/components/ui/PlayPauseMorphIcon";
 import { MusicLyricsBarButton } from "./MusicLyricsBarButton";
 import { MusicBarMoreMenu } from "./MusicBarMoreMenu";
 import { NowPlayingScrubber } from "./NowPlayingScrubber";
+import { Music } from "@/components/icons/blade/icons";
 
 /** Dim icons only — root opacity creates a stacking context that loses hits to neighbor overflow. */
 const barBtnClass =
@@ -47,6 +49,7 @@ type Props = {
   onToggleLyrics: () => void;
   /** Right panel toggle: omit to hide the button. */
   rightPanelOpen?: boolean;
+  queueShowing?: boolean;
   onToggleRightPanel?: () => void;
 };
 
@@ -77,9 +80,11 @@ export function NowPlayingBar({
   onToggleExpand,
   onToggleLyrics,
   rightPanelOpen,
+  queueShowing,
   onToggleRightPanel,
 }: Props) {
   const currentTime = useMainAudioCurrentTime();
+  const queueAdds = useRuforgeStore((s) => s.queueAdds);
   const playingFile = useRuforgeStore((s) => s.playingFile);
   const volume = useRuforgeStore((s) => s.volume);
   const isMuted = useRuforgeStore((s) => s.isMuted);
@@ -163,9 +168,7 @@ export function NowPlayingBar({
               thumb
               className="block h-full w-full object-cover"
               fallback={
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
-                </svg>
+                <Music size={20} />
               }
             />
           </div>
@@ -199,7 +202,7 @@ export function NowPlayingBar({
               aria-label={musicShuffleOn ? "Disable shuffle" : "Enable shuffle"}
               aria-pressed={musicShuffleOn}
             >
-              <Icon icon="tabler:arrows-shuffle" width={17} />
+              <ShuffleIcon on={musicShuffleOn} size={17} />
             </button>
             <button
               type="button"
@@ -209,7 +212,7 @@ export function NowPlayingBar({
               style={{ color: "var(--music-text-primary)" }}
               aria-label="Previous track"
             >
-              <Icon icon="tabler:player-track-prev-filled" width={17} />
+              <SkipIcon back size={17} />
             </button>
             <button
               type="button"
@@ -228,7 +231,7 @@ export function NowPlayingBar({
               style={{ color: "var(--music-text-primary)" }}
               aria-label="Next track"
             >
-              <Icon icon="tabler:player-track-next-filled" width={17} />
+              <SkipIcon size={17} />
             </button>
             <button
               type="button"
@@ -252,7 +255,7 @@ export function NowPlayingBar({
               style={{ color: "var(--music-text-primary)" }}
               aria-label="Stop all downloads"
             >
-              <Ban size={15} />
+              <BladeIcon name="stop" size={15} />
             </button>
           )}
 
@@ -272,7 +275,7 @@ export function NowPlayingBar({
               aria-label={rightPanelOpen ? "Close queue panel" : "Open queue panel"}
               data-tooltip={rightPanelOpen ? "Close queue panel" : "Open queue panel"}
             >
-              <Icon icon="material-symbols:queue-music-rounded" width={16} />
+              <QueueIcon open={queueShowing} added={queueAdds} size={16} />
             </button>
           )}
 
@@ -303,7 +306,7 @@ export function NowPlayingBar({
             style={{ color: "var(--music-text-primary)" }}
             aria-label="Mini player"
           >
-            <Icon icon="material-symbols:ad-group-outline" width={16} />
+            <BladeIcon name="mini" />
           </button>
 
           <button
@@ -313,7 +316,7 @@ export function NowPlayingBar({
             style={{ color: "var(--music-text-primary)" }}
             aria-label={expanded ? "Collapse player" : "Expand player"}
           >
-            <Icon icon={expanded ? "tabler:arrows-minimize" : "tabler:arrows-maximize"} width={16} />
+            <FullscreenIcon full={expanded} />
           </button>
         </div>
       </div>

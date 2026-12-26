@@ -1,6 +1,6 @@
-import { Icon } from "@iconify/react";
 import { TitlebarHoverButton } from "./TitlebarHoverButton";
 import { ExplorerGameScopePill } from "@games";
+import { ChevronLeft, ChevronRight, RefreshCw } from "@/components/icons/blade/icons";
 
 type ExplorerTitlebarNavProps = {
   /** Offset from window left; matches the rail width. */
@@ -26,13 +26,13 @@ export function ExplorerTitlebarNav({
       style={{ left: `calc(${typeof left === "number" ? `${left}px` : left} + var(--rf-build-plate-w, 0px))` }}
     >
       <TitlebarHoverButton tooltip="Back" onClick={onBack}>
-        <Icon icon="material-symbols:arrow-back-ios-rounded" fontSize={14} />
+        <ChevronLeft size={14} />
       </TitlebarHoverButton>
       <TitlebarHoverButton tooltip="Forward" onClick={onForward}>
-        <Icon icon="material-symbols:arrow-forward-ios-rounded" fontSize={14} />
+        <ChevronRight size={14} />
       </TitlebarHoverButton>
       <TitlebarHoverButton tooltip="Reload" onClick={onReload}>
-        <Icon icon="material-symbols:refresh" fontSize={16} />
+        <RefreshCw size={16} />
       </TitlebarHoverButton>
       <ExplorerGameScopePill />
     </div>

@@ -16,6 +16,7 @@ STATE.md
 docs/agents/
 docs/ruforge/plans/
 scripts/triggers/
+tests/scripts/triggers/
 website/AGENTS.md
 src/explorer/AGENTS.md
 src/components/island/AGENTS.md

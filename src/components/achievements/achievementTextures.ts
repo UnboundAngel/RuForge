@@ -1,4 +1,5 @@
 import { lruSet } from "@/lib/lruMap";
+import { mulberry32 } from "@/lib/mulberry32";
 import type { AchievementLook } from "./achievementCatalog";
 
 /** Canvas textures behind every achievement face. Same engine and numbers as the Christmas promo art. */
@@ -9,16 +10,6 @@ type Blob = [cx: number, cy: number, rx: number, ry: number, rot: number, color:
 type Stop = [number, string];
 
 const TAU = Math.PI * 2;
-
-function seeded(start: number) {
-  let seed = start;
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 const smooth = (a: number, b: number, v: number) => {
   const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
@@ -68,7 +59,7 @@ function grain(x: Ctx, alpha: number) {
     noiseTile.width = noiseTile.height = 256;
     const n = noiseTile.getContext("2d")!;
     const d = n.createImageData(256, 256);
-    const rand = seeded(7);
+    const rand = mulberry32(7);
     for (let i = 0; i < d.data.length; i += 4) {
       const v = rand() * 255;
       d.data[i] = d.data[i + 1] = d.data[i + 2] = v;

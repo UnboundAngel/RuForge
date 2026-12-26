@@ -15,6 +15,8 @@ export type NativeNowPlaying = {
   artist: string;
   coverPath: string | null;
   playing: boolean;
+  /** Muted or at zero volume: the session still shows it, but it takes no turn as audible. */
+  muted: boolean;
   position: number;
   duration: number;
   canPrev: boolean;

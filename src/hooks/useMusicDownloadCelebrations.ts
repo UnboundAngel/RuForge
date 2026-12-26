@@ -3,7 +3,7 @@ import type { DownloadJob } from "@/downloadQueue";
 import { jobHasDownloadTransferStarted } from "@/downloadQueue";
 import { jobWasActive } from "@/lib/musicExploreDownloadStatus";
 import { takeMusicDownloadManualCancel } from "@/lib/musicDownloadManualCancel";
-import { extractYouTubeVideoId, youtubeUrlsMatch } from "@/youtubeUrl";
+import { extractYouTubeVideoId, youtubeThumbnailUrl, youtubeUrlsMatch } from "@/youtubeUrl";
 import type { CollapsedCelebrate } from "@/components/music/MusicExploreDownloadCollapsed";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 
@@ -18,7 +18,7 @@ function thumbForJob(job: DownloadJob): string | null {
   const fromMeta = job.metadata?.thumbnail?.trim();
   if (fromMeta) return fromMeta;
   const videoId = extractYouTubeVideoId(job.url);
-  return videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : null;
+  return videoId ? youtubeThumbnailUrl(videoId) : null;
 }
 
 function jobShowedIndeterminateProgress(job: DownloadJob): boolean {

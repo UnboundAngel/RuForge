@@ -34,12 +34,11 @@ function LogoButton({ className, imgClassName = "h-8 w-8 object-cover", buttonRe
       type="button"
       data-rf-capture-trigger
       data-tooltip="My RuForge"
-      className={cn("relative shrink-0 cursor-pointer overflow-hidden", imgClassName, className)}
+      className={cn("relative shrink-0 cursor-pointer overflow-hidden transition-[filter] hover:brightness-110", imgClassName, className)}
       style={NO_DRAG}
       aria-label="Open My RuForge"
       onClick={() => show()}
       onContextMenu={onContextMenu}
-      whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.94 }}
     >
       {/* Lifted out while the System Center is open: the logo itself sits in the panel. */}

@@ -1,9 +1,9 @@
-import { Icon } from "@iconify/react";
 import { ChannelAvatar } from "@/components/library/VideoByline";
 import { formatAge } from "@/components/library/youtubeFeed";
 import type { WatchedChannel } from "@/watchlist/types";
 import { panelRowDetailClass, panelRowTitleClass } from "../panelStyles";
 import { Switch } from "@/components/ui/Switch";
+import { UserX } from "@/components/icons/blade/icons";
 
 type Props = {
   channel: WatchedChannel;
@@ -44,7 +44,7 @@ export function ChannelRow({ channel, onAutoDownload, onUnfollow }: Props) {
         data-tooltip="Unfollow"
         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-stone-500 opacity-0 transition-[color,opacity] duration-150 hover:text-stone-100 focus-visible:opacity-100 group-hover:opacity-100"
       >
-        <Icon icon="tabler:user-minus" width={18} height={18} aria-hidden />
+        <UserX size={18} aria-hidden />
       </button>
       <Switch
         size="sm"

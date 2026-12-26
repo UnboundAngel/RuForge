@@ -1,4 +1,5 @@
 import { formatChord, type HotkeyChord } from "@/lib/hotkeys";
+import { TOOLS } from "../editor/keymap";
 
 export type ViewerAction =
   | "prev"
@@ -28,8 +29,8 @@ export const VIEWER_KEYMAP: Record<ViewerAction, readonly HotkeyChord[]> = {
   actual: ["Mod+Digit1"],
 };
 
-/** Markup tool keys; in view mode any of them opens the editor. */
-export const VIEWER_TOOL_KEYS: readonly HotkeyChord[] = "PHELAROTNBCV".split("").map((k) => `Key${k}`);
+/** Markup tool keys; in view mode any of them opens the editor with that tool. */
+export const VIEWER_TOOL_KEYS: readonly HotkeyChord[] = TOOLS.map((t) => t.key);
 
 const REPEATABLE = new Set<ViewerAction>(["prev", "next"]);
 

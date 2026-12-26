@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ListEnd, ListStart, Play } from "lucide-react";
+import { ListEnd, ListStart, Play } from "@/components/icons/blade/icons";
 import { overlayFadeTransition, overlayPanelTransition } from "@/lib/overlayMotion";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { cn } from "@/lib/utils";

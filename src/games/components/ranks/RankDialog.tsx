@@ -1,4 +1,4 @@
-import { Lock } from "lucide-react";
+import { Lock } from "@/components/icons/blade/icons";
 import { SettingsModalShell } from "@/components/settings/SettingsModalShell";
 import { cn } from "@/lib/utils";
 import { amountLabel, nextLabel, valueLabel, type ResolvedRank } from "../../lib/ranks/resolve";
@@ -78,7 +78,10 @@ export function RankDialog({
             </div>
           </div>
           <RankProgress rank={rank} className="mt-5" />
-          <p className="mt-2 text-right text-[12px] font-semibold text-stone-300">{nextLabel(rank)}</p>
+          <div className="mt-2 flex items-baseline justify-between gap-4 text-[12px]">
+            <p className="min-w-0 font-medium text-stone-400">{rank.note}</p>
+            <p className="shrink-0 font-semibold text-stone-300">{nextLabel(rank)}</p>
+          </div>
 
           <ol className="mt-5 grid grid-cols-4 gap-2">
             {category.tiers.map((t, i) => {
@@ -96,7 +99,7 @@ export function RankDialog({
                     {t.name}
                   </p>
                   <p className="flex items-center gap-1 text-[11px] font-medium text-stone-400 tabular-nums">
-                    {reached ? null : <Lock size={10} strokeWidth={2.5} aria-hidden />}
+                    {reached ? null : <Lock size={10} aria-hidden />}
                     {amountLabel(category.unit, t.at)}
                   </p>
                 </li>

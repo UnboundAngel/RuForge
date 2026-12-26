@@ -2,6 +2,7 @@ import type { FeedVideo } from "@/components/library/youtubeFeed";
 import { normGameText } from "../lib/scopeStillApplies";
 import type { WatchlistUpload } from "@/watchlist/types";
 import { toFeedVideo } from "@/watchlist/watchlistSelectors";
+import { reviveThumbnails } from "@/youtubeUrl";
 
 export type NetworkShelfId = "guides" | "new";
 export type ShelfId = NetworkShelfId | "followed";
@@ -128,7 +129,7 @@ export function readCachedShelf(gameId: string, shelf: NetworkShelfId): CachedSh
   try {
     const raw = localStorage.getItem(`${CACHE_PREFIX}${gameId}:${shelf}`);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as CachedShelf;
+    const parsed = JSON.parse(raw, reviveThumbnails) as CachedShelf;
     if (!Array.isArray(parsed.items) || typeof parsed.at !== "number") return null;
     return parsed;
   } catch {

@@ -143,3 +143,5 @@ Games mode's source is now in this repo with the rest of the app. While it was b
 ## License
 
 Apache License 2.0. See [LICENSE](./LICENSE).
+
+The RuForge icons in [`src/components/icons/blade/`](./src/components/icons/blade/LICENSE) are the exception: all rights reserved, not free to reuse.

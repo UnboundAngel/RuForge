@@ -61,7 +61,7 @@ fn validate_session(s: &GlancePopoutSession) -> Result<(), String> {
     Ok(())
 }
 
-fn apply_opacity(window: &tauri::WebviewWindow, opacity: f64) -> Result<(), String> {
+fn apply_opacity(window: &tauri::Window,opacity: f64) -> Result<(), String> {
     let clamped = opacity.clamp(0.4, 1.0);
     #[cfg(windows)]
     {
@@ -86,7 +86,7 @@ fn apply_opacity(window: &tauri::WebviewWindow, opacity: f64) -> Result<(), Stri
     }
 }
 
-fn place_window(window: &tauri::WebviewWindow, x: i32, y: i32, width: u32, height: u32) -> Result<(), String> {
+fn place_window(window: &tauri::Window,x: i32, y: i32, width: u32, height: u32) -> Result<(), String> {
     let width = width.max(200);
     let height = height.max(200);
     window
@@ -135,7 +135,7 @@ fn restore_previous_focus(app: &AppHandle) {
         if raw == 0 {
             return;
         }
-        let Some(window) = app.get_webview_window(GLANCE_POPOUT_WINDOW_LABEL) else {
+        let Some(window) = app.get_window(GLANCE_POPOUT_WINDOW_LABEL) else {
             return;
         };
         let Ok(our) = window.hwnd() else {
@@ -163,14 +163,14 @@ pub fn destroy_glance_popout(app: &AppHandle) {
     if let Ok(mut slot) = SESSION.lock() {
         *slot = None;
     }
-    if let Some(window) = app.get_webview_window(GLANCE_POPOUT_WINDOW_LABEL) {
+    if let Some(window) = app.get_window(GLANCE_POPOUT_WINDOW_LABEL) {
         // Restore while we still own FG; hide/close would hand focus to someone else first.
         restore_previous_focus(app);
         let _ = window.hide();
         let app2 = app.clone();
         tauri::async_runtime::spawn(async move {
             teardown_page(&app2).await;
-            if let Some(w) = app2.get_webview_window(GLANCE_POPOUT_WINDOW_LABEL) {
+            if let Some(w) = app2.get_window(GLANCE_POPOUT_WINDOW_LABEL) {
                 let _ = w.close();
             }
         });
@@ -179,15 +179,15 @@ pub fn destroy_glance_popout(app: &AppHandle) {
     }
 }
 
-fn ensure_window(app: &AppHandle) -> Result<tauri::WebviewWindow, String> {
-    if let Some(w) = app.get_webview_window(GLANCE_POPOUT_WINDOW_LABEL) {
+fn ensure_window(app: &AppHandle) -> Result<tauri::Window, String> {
+    if let Some(w) = app.get_window(GLANCE_POPOUT_WINDOW_LABEL) {
         return Ok(w);
     }
 
     let _guard = CREATE_LOCK
         .lock()
         .map_err(|_| "glance popout lock poisoned".to_string())?;
-    if let Some(w) = app.get_webview_window(GLANCE_POPOUT_WINDOW_LABEL) {
+    if let Some(w) = app.get_window(GLANCE_POPOUT_WINDOW_LABEL) {
         return Ok(w);
     }
 
@@ -197,7 +197,7 @@ fn ensure_window(app: &AppHandle) -> Result<tauri::WebviewWindow, String> {
         .transparent(false)
         .focused(true)
         .window_classname(OBS_COMPAT_WINDOW_CLASSNAME);
-    let window = build_app_window(app, builder)?;
+    let window = build_app_window(app, builder)?.as_ref().window();
     let app_handle = app.clone();
     window.on_window_event(move |event| {
         if matches!(event, WindowEvent::Destroyed) {
@@ -289,7 +289,7 @@ pub async fn glance_popout_close(app: AppHandle) -> Result<(), String> {
 
 #[tauri::command]
 pub fn glance_popout_is_open(app: AppHandle) -> bool {
-    app.get_webview_window(GLANCE_POPOUT_WINDOW_LABEL)
+    app.get_window(GLANCE_POPOUT_WINDOW_LABEL)
         .and_then(|w| w.is_visible().ok())
         .unwrap_or(false)
         && ACTIVE.load(Ordering::SeqCst)
@@ -298,7 +298,7 @@ pub fn glance_popout_is_open(app: AppHandle) -> bool {
 #[tauri::command]
 pub fn glance_popout_set_opacity(app: AppHandle, opacity: f64) -> Result<(), String> {
     let window = app
-        .get_webview_window(GLANCE_POPOUT_WINDOW_LABEL)
+        .get_window(GLANCE_POPOUT_WINDOW_LABEL)
         .ok_or_else(|| "missing".to_string())?;
     apply_opacity(&window, opacity)?;
     if let Ok(mut slot) = SESSION.lock() {
@@ -325,7 +325,7 @@ pub fn glance_popout_is_ghosted(app: AppHandle) -> bool {
 #[tauri::command]
 pub async fn glance_popout_unghost(app: AppHandle) -> Result<(), String> {
     let window = app
-        .get_webview_window(GLANCE_POPOUT_WINDOW_LABEL)
+        .get_window(GLANCE_POPOUT_WINDOW_LABEL)
         .ok_or_else(|| "missing".to_string())?;
     GHOSTED.store(false, Ordering::SeqCst);
     let _ = window.set_ignore_cursor_events(false);

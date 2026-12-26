@@ -21,6 +21,7 @@ const CLOSING_ACTIONS: ReadonlySet<NotificationActionId> = new Set([
   "play",
   "open-storage-settings",
   "open-achievements",
+  "open-note",
 ]);
 
 export function actionClosesPopover(action: NotificationActionId): boolean {
@@ -72,6 +73,7 @@ const DOWNLOAD_KICKER: Partial<Record<NotificationKind, NotificationKicker>> = {
   "download-paused": { text: "Paused", tone: "warn" },
   "security-blocked": { text: "Security", tone: "muted" },
   "playlist-new": { text: "New in playlist", tone: "accent" },
+  "app-note": { text: "New", tone: "accent" },
 };
 
 /** The short line above the title: what happened and who did it, so the title only names the video. */

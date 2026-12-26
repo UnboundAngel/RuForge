@@ -378,6 +378,17 @@ export async function extractCoverBackdropColor(src: string): Promise<string | n
   return data ? pickBackdropHex(data) : null;
 }
 
+/** Spread of light and dark, for ranking pictures shown in one ink. 0 when it would read as blank paper, solid ink, or fails to load. */
+export async function inkContrast(src: string): Promise<number> {
+  const data = await loadImageDataFromSrc(src);
+  if (!data) return 0;
+  const lums: number[] = [];
+  for (let i = 0; i < data.length; i += 4) lums.push(pixelLuminance(data[i], data[i + 1], data[i + 2]));
+  const mean = lums.reduce((sum, l) => sum + l, 0) / lums.length;
+  const spread = Math.sqrt(lums.reduce((sum, l) => sum + (l - mean) ** 2, 0) / lums.length);
+  return mean < 0.1 || mean > 0.8 || spread < 0.12 ? 0 : spread;
+}
+
 export async function extractProminentColor(src: string): Promise<string | null> {
   const data = await loadImageDataFromSrc(src);
   return data ? pickProminentHex(data) : null;

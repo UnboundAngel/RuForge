@@ -1,0 +1,4 @@
+#!/bin/sh
+# RuForge: refuse rebasing onto public; see scripts/githooks-no-public-merge.mjs
+ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+exec node "$ROOT/scripts/githooks-no-public-merge.mjs" "$1"

@@ -13,6 +13,7 @@
 | `download-job-manager/` | `download_job_manager.rs`: pause flags, pending claims, stop-all (stubs `CommandChild` and the process-tree kill) |
 | `download-artifacts/` | `download_artifacts.rs`; `src/lib.rs` carries a copy of `strip_ytdlp_stream_suffix` from `commands/gallery.rs`, so keep the two in step |
 | `playlist-import-cli/` | `playlist_import_cli/` args, validate, report, staging, user_path: `ruforge --import` options, the format check against `docs/ruforge/playlist-import-sample.json`, every outcome ending in a `Hint:` line (and one JSON doc with `hint` under `--json`), exit codes, user PATH text edits, staged-file refusals. The Win32 and Tauri parts need a live Windows run |
-| `dev-captures/` | `commands/dev_captures/names.rs` and `store.rs`: name and batch id checks (red-team cases), PNG body and caller gate, trash, restore, originals |
+| `dev-captures/` | `commands/dev_captures/names.rs`, `store.rs` and `edit.rs`: name and batch id checks (red-team cases), PNG body and caller gate, trash, restore, originals, marks, copy save, revert |
+| `cover-bars/` | `cover_bars.rs`: baked black bar detection and cropping for cover thumbnails |
 
 Run with `cd src-tauri/test-harness/<crate> && cargo test`.

@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { create } from "zustand";
+import { keepAcrossHmr } from "@/store/keepAcrossHmr";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { listDevCaptures } from "./devCaptureIpc";
 import { notifyDevCapturesChanged } from "./devCapturesEvents";
@@ -30,17 +32,19 @@ type DevCaptureViewerState = {
   keyYield: number;
 };
 
-export const useDevCaptureViewer = create<DevCaptureViewerState>(() => ({
-  open: false,
-  phase: "opening",
-  mode: "view",
-  list: [],
-  index: 0,
-  origin: null,
-  originName: null,
-  originSnap: null,
-  keyYield: 0,
-}));
+export const useDevCaptureViewer = keepAcrossHmr(import.meta.hot, () =>
+  create<DevCaptureViewerState>(() => ({
+    open: false,
+    phase: "opening",
+    mode: "view",
+    list: [],
+    index: 0,
+    origin: null,
+    originName: null,
+    originSnap: null,
+    keyYield: 0,
+  })),
+);
 
 function snapOrigin(el: Element | null | undefined): OriginSnapshot | null {
   if (!el?.isConnected) return null;
@@ -83,7 +87,7 @@ export async function openDevCaptureByName(
   const mode = opts.mode ?? "view";
   const s = useDevCaptureViewer.getState();
   if (s.open && s.phase !== "closing") {
-    useDevCaptureViewer.setState({ list, index, mode });
+    guardDevCaptureEdit(() => useDevCaptureViewer.setState({ list, index, mode }));
     return;
   }
   useDevCaptureViewer.setState({
@@ -126,9 +130,35 @@ export function setDevCaptureViewerMode(mode: "view" | "edit"): void {
   useDevCaptureViewer.setState({ mode });
 }
 
-/** A menu inside the viewer takes the keys while open (+1), then hands them back (-1). */
-export function yieldDevCaptureViewerKeys(delta: 1 | -1): void {
+/** Edit-last opens straight into markup, so leaving markup leaves the viewer too. */
+export function leaveDevCaptureEditor(): void {
+  if (useDevCaptureViewer.getState().origin?.kind === "trigger") closeDevCaptureViewer();
+  else setDevCaptureViewerMode("view");
+}
+
+let editGuard: ((then: () => void) => void) | null = null;
+
+/** The open markup editor registers its discard check; anything that would drop its marks runs through here. */
+export function setDevCaptureEditGuard(guard: typeof editGuard): void {
+  editGuard = guard;
+}
+
+export function guardDevCaptureEdit(then: () => void): void {
+  if (editGuard) editGuard(then);
+  else then();
+}
+
+function yieldKeys(delta: 1 | -1): void {
   useDevCaptureViewer.setState((s) => ({ keyYield: Math.max(0, s.keyYield + delta) }));
+}
+
+/** A menu or dialog inside the viewer owns Esc and arrows while open; the viewer's key owner steps aside. */
+export function useYieldDevCaptureViewerKeys(open: boolean): void {
+  useEffect(() => {
+    if (!open) return;
+    yieldKeys(1);
+    return () => yieldKeys(-1);
+  }, [open]);
 }
 
 /** Keeps the current shot by name; if it vanished, the same index clamped shows the next one. */

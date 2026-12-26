@@ -1,8 +1,9 @@
-import type { RefObject } from "react";
+import { useEffect, type RefObject } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Search } from "lucide-react";
+import { Search } from "@/components/icons/blade/icons";
 import { useRuforgeStore } from "@/store/ruforgeStore";
-import { RecycleBinIcon } from "@/components/icons/RecycleBinIcon";
+import { RecentlyDeletedIcon } from "@/components/icons/blade/BladeNextIcons";
+import { listRecentlyDeleted, setRecentlyDeletedCount, useRecentlyDeletedCount } from "@/lib/recentlyDeleted";
 
 interface GallerySearchBulgeProps {
   searchInputRef: RefObject<HTMLInputElement | null>;
@@ -14,6 +15,14 @@ export function GallerySearchBulge({ searchInputRef, onOpenRecentlyDeleted }: Ga
   const setIsSearchExpanded = useRuforgeStore((s) => s.setIsSearchExpanded);
   const searchValue = useRuforgeStore((s) => s.searchValue);
   const setSearchValue = useRuforgeStore((s) => s.setSearchValue);
+  const deletedCount = useRecentlyDeletedCount((s) => s.count);
+
+  useEffect(() => {
+    if (useRecentlyDeletedCount.getState().count !== null) return;
+    listRecentlyDeleted()
+      .then((list) => setRecentlyDeletedCount(list.length))
+      .catch(console.error);
+  }, []);
 
   return (
     <div className="absolute right-6 top-0 z-20 flex h-[var(--rf-tab-strip-h)] pointer-events-none">
@@ -77,7 +86,8 @@ export function GallerySearchBulge({ searchInputRef, onOpenRecentlyDeleted }: Ga
             aria-label="Recently deleted"
             data-tooltip="Recently deleted"
           >
-            <RecycleBinIcon size={16} />
+            {/* Remounts on the first load, so a bin that was already full does not play a drop. */}
+            <RecentlyDeletedIcon key={String(deletedCount === null)} count={deletedCount ?? 0} size={16} />
           </button>
         </div>
       </div>

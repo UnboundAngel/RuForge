@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
-import { Icon } from "@iconify/react";
 import { HoverMarqueeText } from "@/components/music/HoverMarqueeText";
 import { MusicMenuPanel } from "@/components/music/musicMenuUi";
 import { MUSIC_MENU_ICON_SIZE } from "@/components/music/musicMenuTokens";
@@ -7,6 +6,7 @@ import type { NormalizedChapter } from "@/chapters";
 import { cn } from "@/lib/utils";
 import { ScrubberHoverThumb } from "@/scrubSpritePreview";
 import { SECONDS_PER_THUMB } from "@/scrubSpriteGrid";
+import { SkipBack, SkipForward, type IconType } from "@/components/icons/blade/icons";
 
 export type ChapterMapProps = {
   chapters: NormalizedChapter[];
@@ -27,7 +27,7 @@ function thumbTime(c: NormalizedChapter): number {
   return c.start_time + Math.min(SECONDS_PER_THUMB, (c.end_time - c.start_time) / 2);
 }
 
-function StepButton({ label, icon, disabled, onClick }: { label: string; icon: string; disabled?: boolean; onClick: () => void }) {
+function StepButton({ label, icon: Glyph, disabled, onClick }: { label: string; icon: IconType; disabled?: boolean; onClick: () => void }) {
   return (
     <button
       type="button"
@@ -37,7 +37,7 @@ function StepButton({ label, icon, disabled, onClick }: { label: string; icon: s
       onClick={onClick}
       className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#cfcfcf] transition-colors duration-100 hover:bg-white/[0.07] hover:text-white disabled:pointer-events-none disabled:opacity-30"
     >
-      <Icon icon={icon} width={MUSIC_MENU_ICON_SIZE + 2} />
+      <Glyph size={MUSIC_MENU_ICON_SIZE + 2} />
     </button>
   );
 }
@@ -102,8 +102,8 @@ export function ChapterMapPanel({ chapters, activeIndex, onSeek, onPrev, onNext,
         <span className="min-w-0 flex-1 truncate text-[11px] tabular-nums text-white/45">
           Chapter {activeIndex + 1} of {chapters.length}
         </span>
-        <StepButton label="Previous chapter" icon="tabler:chevron-left-pipe" onClick={onPrev} />
-        <StepButton label="Next chapter" icon="tabler:chevron-right-pipe" disabled={activeIndex >= chapters.length - 1} onClick={onNext} />
+        <StepButton label="Previous chapter" icon={SkipBack} onClick={onPrev} />
+        <StepButton label="Next chapter" icon={SkipForward} disabled={activeIndex >= chapters.length - 1} onClick={onNext} />
       </div>
       <div ref={listRef} className="rf-scrollbar relative flex min-h-0 flex-1 flex-col overflow-y-auto">
         {chapters.map((c, i) => (

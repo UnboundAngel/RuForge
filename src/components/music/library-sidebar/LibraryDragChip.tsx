@@ -1,6 +1,6 @@
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, type MotionValue } from "framer-motion";
-import { Plus } from "lucide-react";
+import { Plus } from "@/components/icons/blade/icons";
 import { overlayPanelTransition } from "@/lib/overlayMotion";
 import { cn } from "@/lib/utils";
 import { MusicPlaylistCover } from "../MusicPlaylistCover";
@@ -121,7 +121,7 @@ function ChipCover({
         animate={{ scale: merging ? 1 : 0, opacity: merging ? 1 : 0 }}
         transition={overlayPanelTransition}
       >
-        <Plus size={13} strokeWidth={3} />
+        <Plus size={13} />
       </motion.span>
     </span>
   );

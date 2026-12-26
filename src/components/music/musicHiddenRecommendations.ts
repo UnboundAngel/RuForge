@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { keepAcrossHmr } from "@/store/keepAcrossHmr";
 import { bestCoverPath } from "@/mediaKind";
+import { youtubeThumbnailUrl, reviveThumbnails } from "@/youtubeUrl";
 import { artistKeyFromFile, rawArtistFromFile, primaryArtist } from "./musicArtist";
 import { fileSongKey, fileVideoId, outsideSongKey } from "./musicOutsideRecommend";
 import type { ShelfItem } from "./musicShelfFollowUps";
@@ -32,7 +33,7 @@ function load(): HiddenState {
   try {
     const raw = localStorage.getItem(LS_KEY);
     if (!raw) return { songs: [], artists: [] };
-    const parsed = JSON.parse(raw) as Partial<HiddenState>;
+    const parsed = JSON.parse(raw, reviveThumbnails) as Partial<HiddenState>;
     return {
       songs: Array.isArray(parsed.songs) ? parsed.songs : [],
       artists: Array.isArray(parsed.artists) ? parsed.artists : [],
@@ -83,7 +84,7 @@ function songRecord(item: ShelfItem, now: number): HiddenSong {
       songKey: usableSongKey(fileSongKey(file)),
       path: file.path,
       coverPath: bestCoverPath(file) ?? null,
-      thumbnail: videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : null,
+      thumbnail: videoId ? youtubeThumbnailUrl(videoId) : null,
       hiddenAt: now,
     };
   }
@@ -96,7 +97,7 @@ function songRecord(item: ShelfItem, now: number): HiddenSong {
     songKey: usableSongKey(outsideSongKey(track)),
     path: null,
     coverPath: null,
-    thumbnail: track.thumbnail || `https://i.ytimg.com/vi/${track.videoId}/hqdefault.jpg`,
+    thumbnail: track.thumbnail || youtubeThumbnailUrl(track.videoId),
     hiddenAt: now,
   };
 }

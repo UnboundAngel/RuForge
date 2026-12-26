@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { localImageSrc, localThumbSrc } from "@/lib/localImageSrc";
-import { Music } from "lucide-react";
+import { Music } from "@/components/icons/blade/icons";
 import { Switch } from "./ui/Switch";
 import { OVERLAY_Z_CLASS } from "../lib/overlayZIndex";
 import { claimConfirmHost, type PendingConfirm } from "./confirmApi";

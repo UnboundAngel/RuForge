@@ -1,4 +1,4 @@
-import { Waves, Brain } from "lucide-react";
+import { Waves, Brain } from "@/components/icons/blade/icons";
 
 export type HomeFilter = "all" | "relax" | "focus";
 

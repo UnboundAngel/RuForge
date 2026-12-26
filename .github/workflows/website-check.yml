@@ -8,12 +8,14 @@ on:
       - 'website/**'
       - 'docs/ruforge/legal/**'
       - 'updater.json'
+      - 'src/components/icons/blade/**'
       - '.github/workflows/website-check.yml'
   pull_request:
     paths:
       - 'website/**'
       - 'docs/ruforge/legal/**'
       - 'updater.json'
+      - 'src/components/icons/blade/**'
       - '.github/workflows/website-check.yml'
   workflow_dispatch:
 

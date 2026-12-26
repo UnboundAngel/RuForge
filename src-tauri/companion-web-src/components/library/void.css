@@ -61,8 +61,6 @@
   z-index: 3;
   left: calc(50% + 36px);
   top: 92px;
-  box-sizing: content-box;
-  padding: 4px;
   border-radius: 999px;
   background: var(--ph-bg);
   color: var(--ph-accent);

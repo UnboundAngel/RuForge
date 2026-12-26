@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, Link2, Loader2, X } from "lucide-react";
+import { ArrowRight, Link2, Loader2, X } from "@/components/icons/blade/icons";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { EXPLORE_BAR_BTN } from "./exploreBarBtn";

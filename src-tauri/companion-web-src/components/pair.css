@@ -152,16 +152,14 @@
   left: 18px;
   width: 28px;
   height: 28px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 2px solid var(--pair-0);
+  border-radius: 999px;
+  background: var(--music-accent);
+  color: #fff;
   animation: pair-pop 300ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
-
-.pair-mark-badge circle { fill: var(--music-accent); stroke: var(--pair-0); stroke-width: 3; }
-.pair-mark-badge path {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .pair-title {

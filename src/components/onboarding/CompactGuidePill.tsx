@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import type { LucideIcon } from "lucide-react";
+import type { IconType } from "@/components/icons/blade/icons";
 
 import type { OnboardingGuidePhase } from "@/lib/onboardingSteps";
 import { GuidePhaseIcon } from "./GuidePhaseIcon";
@@ -12,7 +12,7 @@ export function CompactGuidePill({
   phases,
   index,
 }: {
-  Icon?: LucideIcon;
+  Icon?: IconType;
   label: string;
   phases: readonly OnboardingGuidePhase[];
   index: number;

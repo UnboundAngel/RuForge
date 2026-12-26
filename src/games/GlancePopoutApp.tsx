@@ -5,7 +5,7 @@ import {
   currentMonitor,
   getCurrentWindow,
 } from "@tauri-apps/api/window";
-import { Circle, Ghost, X } from "lucide-react";
+import { Circle, Ghost, X } from "@/components/icons/blade/icons";
 import { WindowResizeEdges } from "@/components/window/WindowResizeEdges";
 import { titlebarIconButtonClass } from "@/components/titlebarButtonClasses";
 import { AppTooltipLayer } from "@/components/ui/TooltipLayer";
@@ -319,7 +319,7 @@ export default function GlancePopoutApp() {
                 className={`${titlebarIconButtonClass} !h-7 !w-7`}
                 onClick={() => void setGhost(true)}
               >
-                <Ghost size={14} strokeWidth={2.25} />
+                <Ghost size={14} />
               </button>
               <button
                 type="button"
@@ -328,7 +328,7 @@ export default function GlancePopoutApp() {
                 className={`${titlebarIconButtonClass} !h-7 !w-7`}
                 onClick={() => void stepOpacity()}
               >
-                <Circle size={14} strokeWidth={2.25} style={{ opacity }} />
+                <Circle size={14} style={{ opacity }} />
               </button>
             </>
           ) : null}
@@ -339,7 +339,7 @@ export default function GlancePopoutApp() {
             className={`${titlebarIconButtonClass} !h-7 !w-7`}
             onClick={close}
           >
-            <X size={14} strokeWidth={2.25} />
+            <X size={14} />
           </button>
         </div>
       ) : null}

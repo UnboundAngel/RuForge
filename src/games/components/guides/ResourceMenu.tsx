@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import { ArrowUpRight, Check, Link2, PictureInPicture2 } from "lucide-react";
+import { ArrowUpRight, Check, Link2, PictureInPicture2 } from "@/components/icons/blade/icons";
 import { guideHost, type GuideOpenMode, type GuideResource } from "../../lib/guides";
 import { MusicFloatingMenu, MusicMenuRow, MusicMenuSection, type MenuAt } from "@/components/music/musicMenuUi";
 import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
@@ -31,8 +31,8 @@ export function ResourceMenu({
         tone={MUSIC_MENU_TONES.navigate}
         label={mode === "glance" ? "In glance" : "In browser"}
         active={picked}
-        icon={mode === "glance" ? <PictureInPicture2 size={icon} strokeWidth={2.25} /> : <ArrowUpRight size={icon} strokeWidth={2.25} />}
-        trailing={picked ? <Check size={13} strokeWidth={2.5} className="shrink-0 text-[color:var(--rf-menu-accent,var(--accent))]" /> : null}
+        icon={mode === "glance" ? <PictureInPicture2 size={icon} /> : <ArrowUpRight size={icon} />}
+        trailing={picked ? <Check size={13} className="shrink-0 text-[color:var(--rf-menu-accent,var(--accent))]" /> : null}
         onClick={act(() => setSiteOpenPref(resource.url, mode === resource.open ? null : mode))}
       />
     );
@@ -53,14 +53,14 @@ export function ResourceMenu({
           <MusicMenuRow
             tone={MUSIC_MENU_TONES.playback}
             label="Open in glance"
-            icon={<PictureInPicture2 size={icon} strokeWidth={2.25} />}
+            icon={<PictureInPicture2 size={icon} />}
             onClick={act(() => onOpen("glance"))}
           />
         ) : null}
         <MusicMenuRow
           tone={MUSIC_MENU_TONES.playback}
           label="Open in browser"
-          icon={<ArrowUpRight size={icon} strokeWidth={2.25} />}
+          icon={<ArrowUpRight size={icon} />}
           onClick={act(() => onOpen("browser"))}
         />
       </MusicMenuSection>
@@ -74,7 +74,7 @@ export function ResourceMenu({
         <MusicMenuRow
           tone={MUSIC_MENU_TONES.file}
           label="Copy link"
-          icon={<Link2 size={icon} strokeWidth={2.25} />}
+          icon={<Link2 size={icon} />}
           onClick={act(() => void navigator.clipboard.writeText(resource.url).catch(() => {}))}
         />
       </MusicMenuSection>

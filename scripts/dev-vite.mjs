@@ -52,6 +52,8 @@ while (!stopping) {
     cwd: root,
     env: { ...process.env, CI: "true" },
     stdio: ["ignore", "pipe", "pipe"],
+    // Started without a console (the agent app), each restart would open a Windows Terminal window.
+    windowsHide: true,
   });
   child.stdout.on("data", (d) => (log.write(d), process.stdout.write(d)));
   child.stderr.on("data", (d) => (log.write(d), process.stderr.write(d)));

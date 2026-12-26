@@ -3,7 +3,7 @@ import type { MusicPlaylistPage, MusicTrackInfo } from "@/lib/musicExploreTracks
 import { throttleMusicExplorePageFetch } from "@/lib/ytdlpPageFetchThrottle";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import type { MediaFile } from "@/types";
-import { extractYouTubeVideoId } from "@/youtubeUrl";
+import { extractYouTubeVideoId, youtubeThumbnailUrl } from "@/youtubeUrl";
 import type { FeedVideo } from "@/components/library/youtubeFeed";
 
 export type VideoSuggestion =
@@ -24,7 +24,7 @@ function toFeedVideo(info: MusicTrackInfo): FeedVideo | null {
     channel: info.artist,
     channelId: null,
     channelVerified: false,
-    thumbnail: info.thumbnail || `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+    thumbnail: info.thumbnail || youtubeThumbnailUrl(videoId),
     duration: info.duration,
     viewCount: null,
     timestamp: null,

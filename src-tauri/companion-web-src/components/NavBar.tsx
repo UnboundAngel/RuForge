@@ -15,7 +15,7 @@ export function NavBar({ title, solid, onBack, overArt = false }: Props) {
   return (
     <div className={`ph-nav${overArt ? " ph-nav--art" : ""}${solid ? " ph-nav--solid" : ""}`}>
       <button type="button" className="ph-back" onClick={onBack} aria-label="Back">
-        <ChevronLeft size={24} strokeWidth={2.5} />
+        <ChevronLeft size={24} />
       </button>
       <span className="ph-nav-title" aria-hidden={!solid}>{title}</span>
     </div>

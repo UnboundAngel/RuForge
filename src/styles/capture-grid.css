@@ -1,0 +1,96 @@
+/* Bug screenshots grid tiles. Selection reads as a tinted block with the shot pulled in, not a ring. */
+.rf-capture-tile {
+  border-radius: 16px;
+  padding: 6px;
+  transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rf-capture-tile:hover,
+.rf-capture-tile:focus-visible {
+  background: var(--rf-field-raised);
+}
+
+.rf-capture-tile:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+.rf-capture-tile[data-selected] {
+  background: color-mix(in srgb, var(--accent) 16%, var(--rf-surface));
+}
+
+.rf-capture-tile-media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-input);
+  background: var(--rf-surface-deep);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rf-capture-tile[data-selected] .rf-capture-tile-media {
+  transform: scale(0.94);
+}
+
+.rf-capture-tile-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition:
+    opacity 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rf-capture-tile-img[data-loaded] {
+  opacity: 1;
+}
+
+.rf-capture-tile:hover .rf-capture-tile-img {
+  transform: scale(1.03);
+}
+
+.rf-capture-tile-check {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  z-index: 1;
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1.5px solid rgb(255 255 255 / 0.75);
+  background: rgb(0 0 0 / 0.35);
+  color: transparent;
+  opacity: 0;
+  transition:
+    opacity 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rf-capture-tile:hover .rf-capture-tile-check,
+.rf-capture-tile:focus-within .rf-capture-tile-check,
+.rf-capture-tile[data-selected] .rf-capture-tile-check {
+  opacity: 1;
+}
+
+.rf-capture-tile[data-selected] .rf-capture-tile-check {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--rf-on-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-capture-tile-media,
+  .rf-capture-tile-img,
+  .rf-capture-tile-check {
+    transition-property: opacity, background-color;
+  }
+
+  .rf-capture-tile[data-selected] .rf-capture-tile-media,
+  .rf-capture-tile:hover .rf-capture-tile-img {
+    transform: none;
+  }
+}

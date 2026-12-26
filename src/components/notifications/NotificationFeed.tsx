@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/components/icons/blade/icons";
 import { groupByCreator, type FeedEntry } from "@/notifications/creatorGroups";
 import { bucketByDay } from "@/notifications/dayBuckets";
 import { splitByRead } from "@/notifications/panelModel";

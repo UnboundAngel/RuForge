@@ -1,5 +1,5 @@
 import { useReducedMotion } from "framer-motion";
-import { Check, Music2, TriangleAlert } from "lucide-react";
+import { Check, Music2, AlertTriangle } from "@/components/icons/blade/icons";
 import { cn } from "@/lib/utils";
 import { CancelPopParticles } from "../CancelPopParticles";
 import {
@@ -264,9 +264,9 @@ export function TrackOrb({
             }}
           >
             {warning ? (
-              <TriangleAlert size={iconSize} strokeWidth={2.5} style={{ color: "#eab308" }} />
+              <AlertTriangle size={iconSize} style={{ color: "#eab308" }} />
             ) : (
-              <Check size={iconSize} strokeWidth={2.5} style={{ color: "#22c55e" }} />
+              <Check size={iconSize} style={{ color: "#22c55e" }} />
             )}
           </div>
         )}

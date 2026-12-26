@@ -20,6 +20,8 @@ import { useRuforgeStore } from "@/store/ruforgeStore";
 const PROBE_INTERNAL_TICKS = 20;
 const IDENTITY_PROBE_TICKS = 12;
 const BOOT_INITIAL_WAIT_MS = 1200;
+/** Longer than the probe script's own retries. */
+const BOOT_PROBE_LIFETIME_MS = 30_000;
 
 let bootProbeStarted = false;
 let identityProbeInFlight = false;
@@ -157,6 +159,9 @@ export async function runExplorerProfileProbe(
       await new Promise((r) => setTimeout(r, BOOT_INITIAL_WAIT_MS));
       await evalProbeOnce(bootLabel, script);
       await hideWebview(bootLabel);
+      window.setTimeout(() => {
+        void getEmbeddedExplorerWebview(bootLabel).then((wv) => wv?.close().catch(() => {}));
+      }, BOOT_PROBE_LIFETIME_MS);
       return;
     }
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Film, Image as ImageIcon } from "lucide-react";
+import { Film, Image as ImageIcon } from "@/components/icons/blade/icons";
 import { useRuforgeStore } from "../../../store/ruforgeStore";
 import { useIntervalTick } from "../../../hooks/useIntervalTick";
 import { copyPlainText } from "../../../lib/copyPlainText";
@@ -46,7 +46,7 @@ function LastCaptureThumb({ name, thumbRef, onOpen }: { name: string; thumbRef: 
       className="flex h-[30px] w-12 shrink-0 items-center justify-center overflow-hidden rounded-[6px] bg-stone-800 text-stone-400"
       onClick={onOpen}
     >
-      <FallbackImg src={path} local thumb className="h-full w-full object-cover" fallback={<Icon size={14} strokeWidth={2} />} />
+      <FallbackImg src={path} local thumb className="h-full w-full object-cover" fallback={<Icon size={14} />} />
     </button>
   );
 }

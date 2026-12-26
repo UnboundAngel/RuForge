@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useRef, useState } from "react";
-import { Eye, EyeOff, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { Eye, EyeOff, Ellipsis, Pencil, Trash2 } from "@/components/icons/blade/icons";
 import { BackButton } from "../ui/BackButton";
 import type { PlaylistCollection } from "@/types";
 import { playlistDisplayTitle } from "@/lib/playlistDisplayTitle";
@@ -100,7 +100,7 @@ export const DetailHeader = forwardRef<HTMLDivElement, Props>(function DetailHea
         menuAt ? "bg-white/[0.1] text-stone-100" : "bg-white/[0.06] text-stone-200 hover:bg-white/[0.1]"
       }`}
     >
-      <MoreHorizontal size={18} />
+      <Ellipsis size={18} />
     </button>
   );
 
@@ -175,7 +175,7 @@ export const DetailHeader = forwardRef<HTMLDivElement, Props>(function DetailHea
           <MusicMenuRow
             tone={MUSIC_MENU_TONES.playlist}
             label="Rename"
-            icon={<Pencil size={icon} strokeWidth={2.25} />}
+            icon={<Pencil size={icon} />}
             onClick={act(() => setRenaming(true))}
           />
         </MusicMenuSection>
@@ -183,13 +183,13 @@ export const DetailHeader = forwardRef<HTMLDivElement, Props>(function DetailHea
           <MusicMenuRow
             tone={MUSIC_MENU_TONES.playback}
             label="Mark all watched"
-            icon={<Eye size={icon} strokeWidth={2.25} />}
+            icon={<Eye size={icon} />}
             onClick={act(() => onMarkAll(true))}
           />
           <MusicMenuRow
             tone={MUSIC_MENU_TONES.playback}
             label="Mark all unwatched"
-            icon={<EyeOff size={icon} strokeWidth={2.25} />}
+            icon={<EyeOff size={icon} />}
             onClick={act(() => onMarkAll(false))}
           />
           {isVideoPlaylist ? (
@@ -197,7 +197,7 @@ export const DetailHeader = forwardRef<HTMLDivElement, Props>(function DetailHea
               tone={MUSIC_MENU_TONES.playback}
               label="Remove watched"
               variant="danger"
-              icon={<Trash2 size={icon} strokeWidth={2.25} />}
+              icon={<Trash2 size={icon} />}
               onClick={act(onRemoveWatched)}
             />
           ) : null}

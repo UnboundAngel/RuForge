@@ -14,7 +14,7 @@ export default function ReleaseTileArt({ headline, area, back }: { headline: str
     const Icon = releaseAreaIcon(area);
     return (
       <span className="rf-tile-glyph" aria-hidden="true">
-        <Icon strokeWidth={2} />
+        <Icon />
       </span>
     );
   }

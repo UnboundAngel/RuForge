@@ -1,4 +1,4 @@
-import { Download } from "lucide-react";
+import { Download } from "@/components/icons/blade/icons";
 import type { MouseEvent } from "react";
 
 import { HoverMarqueeText } from "@/components/music/HoverMarqueeText";
@@ -79,7 +79,7 @@ export function IslandWatchlistRow({
       </button>
       {row.upcoming ? null : (
         <button type="button" data-tooltip="Queue download" onClick={stop(onQueue)} className={actionClass}>
-          <Download size={14} strokeWidth={2.25} />
+          <Download size={14} />
         </button>
       )}
     </li>

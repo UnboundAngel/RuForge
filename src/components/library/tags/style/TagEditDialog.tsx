@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { EyeOff } from "lucide-react";
+import { EyeOff } from "@/components/icons/blade/icons";
 import {
   SettingsModalBtnPrimary,
   SettingsModalBtnSecondary,
@@ -64,7 +64,7 @@ export function TagEditDialog({ tag, open, onClose }: { tag: PlainTag; open: boo
                 hidden ? "text-stone-100" : "text-stone-400 hover:text-stone-200",
               )}
             >
-              <EyeOff size={13} strokeWidth={2.25} aria-hidden />
+              <EyeOff size={13} aria-hidden />
               Hide from library
             </button>
           </div>

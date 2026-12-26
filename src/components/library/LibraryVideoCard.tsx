@@ -1,6 +1,21 @@
 import { useState, useEffect, useId, useRef, memo } from "react";
 import { motion } from "motion/react";
-import { MoreVertical, Loader2, Trash2, Video, Volume2, VolumeX, Play, Music, Clock, UserCheck, UserPlus, CircleUserRound, ListStart, ListEnd } from "lucide-react";
+import {
+  MoreVertical,
+  Loader2,
+  Trash2,
+  Video,
+  Volume2,
+  VolumeX,
+  Play,
+  Music,
+  Clock,
+  UserCheck,
+  UserPlus,
+  CircleUserRound,
+  ListStart,
+  ListEnd,
+} from "@/components/icons/blade/icons";
 import { addToQueue, playNext } from "@/lib/videoQueue";
 import { mediaSrc } from "@/lib/mediaSrc";
 import { localImageSrc } from "@/lib/localImageSrc";
@@ -225,9 +240,9 @@ export const VideoCard = memo(function VideoCard({
           ) : (
             <div className="absolute inset-0 flex items-center justify-center bg-[color:var(--rf-well-raised)]">
               {isAudioItem ? (
-                <Music className="w-12 h-12 text-stone-700" strokeWidth={1.25} aria-hidden />
+                <Music className="w-12 h-12 text-stone-700" aria-hidden />
               ) : (
-                <Video className="w-12 h-12 text-stone-700" strokeWidth={1.25} aria-hidden />
+                <Video className="w-12 h-12 text-stone-700" aria-hidden />
               )}
             </div>
           )}
@@ -264,7 +279,7 @@ export const VideoCard = memo(function VideoCard({
               className="absolute top-2.5 left-2.5 z-30 flex items-center justify-center p-1.5 rounded-full bg-black/55 backdrop-blur-sm pointer-events-none"
               aria-hidden
             >
-              <Music size={12} className="text-white/85" strokeWidth={2.25} />
+              <Music size={12} className="text-white/85" />
             </div>
           )}
 
@@ -341,7 +356,7 @@ export const VideoCard = memo(function VideoCard({
                   setMenuOpen(true, { ...menuAnchorPoint(e.currentTarget), placement: "anchor" });
                 }}
               >
-                <MoreVertical size={16} strokeWidth={2.25} />
+                <MoreVertical size={16} />
               </button>
             </div>
           }
@@ -363,7 +378,7 @@ export const VideoCard = memo(function VideoCard({
           <MusicMenuRow
             tone={MUSIC_MENU_TONES.playback}
             label="Play"
-            icon={<Play size={icon} strokeWidth={2.25} />}
+            icon={<Play size={icon} />}
             onClick={act(() => void handlePlayFile(file, undefined, null))}
           />
           {isAudioOnlyPath(file.path) ? null : (
@@ -371,13 +386,13 @@ export const VideoCard = memo(function VideoCard({
               <MusicMenuRow
                 tone={MUSIC_MENU_TONES.playback}
                 label="Play next"
-                icon={<ListStart size={icon} strokeWidth={2.25} />}
+                icon={<ListStart size={icon} />}
                 onClick={act(() => playNext(file))}
               />
               <MusicMenuRow
                 tone={MUSIC_MENU_TONES.playback}
                 label="Add to queue"
-                icon={<ListEnd size={icon} strokeWidth={2.25} />}
+                icon={<ListEnd size={icon} />}
                 onClick={act(() => addToQueue(file))}
               />
             </>
@@ -388,7 +403,7 @@ export const VideoCard = memo(function VideoCard({
             tone={MUSIC_MENU_TONES.playlist}
             label={inWatchLater ? "Remove from Watch later" : "Save to Watch later"}
             active={inWatchLater}
-            icon={<Clock size={icon} strokeWidth={2.25} />}
+            icon={<Clock size={icon} />}
             onClick={act(() => onToggleWatchLater(file))}
           />
           <SaveToPlaylistFlyoutRow paths={[file.path]} onClose={() => setMenuOpen(false)} />
@@ -402,8 +417,8 @@ export const VideoCard = memo(function VideoCard({
                 label={channelFollow.following ? "Unfollow channel" : "Follow channel"}
                 active={channelFollow.following}
                 icon={channelFollow.following
-                  ? <UserCheck size={icon} strokeWidth={2.25} />
-                  : <UserPlus size={icon} strokeWidth={2.25} />}
+                  ? <UserCheck size={icon} />
+                  : <UserPlus size={icon} />}
                 onClick={act(() => void channelFollow.toggle())}
               />
             )}
@@ -411,7 +426,7 @@ export const VideoCard = memo(function VideoCard({
               <MusicMenuRow
                 tone={MUSIC_MENU_TONES.navigate}
                 label="Go to channel"
-                icon={<CircleUserRound size={icon} strokeWidth={2.25} />}
+                icon={<CircleUserRound size={icon} />}
                 onClick={act(() => openCreatorPage(channelId, channelName))}
               />
             )}
@@ -424,7 +439,7 @@ export const VideoCard = memo(function VideoCard({
                 tone={MUSIC_MENU_TONES.file}
                 label="Delete"
                 variant="danger"
-                icon={<Trash2 size={icon} strokeWidth={2.25} />}
+                icon={<Trash2 size={icon} />}
                 onClick={act(() => onDelete(file))}
               />
             </div>

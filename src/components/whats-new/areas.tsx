@@ -1,8 +1,9 @@
 import {
-  ArrowDownToLine,
+  Download,
   AudioLines,
   Bell,
   BellRing,
+  CloudDownload,
   Compass,
   Gamepad2,
   Gauge,
@@ -14,16 +15,16 @@ import {
   PackageCheck,
   Palette,
   PanelTop,
-  PenLine,
+  Pencil,
   PictureInPicture2,
+  Play,
   Repeat,
-  Settings2,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   AppWindow,
-  type LucideIcon,
-} from "lucide-react";
+  type IconType,
+} from "@/components/icons/blade/icons";
 import type { ComponentType } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { revealAllGames } from "@games";
@@ -36,13 +37,15 @@ import { closeLibraryPage } from "../library/creatorPageStore";
 import { useSystemCenterStore } from "../system-center/systemCenterStore";
 import { replayWelcome } from "../welcome/welcomeStore";
 import type { WhatsNewTile } from "@/lib/whatsNew";
+import { AutoSaveArt, IconsArt } from "./appArt";
 import { EqualizerStage } from "./EqualizerStage";
+import { openRecapShow, RecapStage } from "./RecapStage";
 import { revealAnchor } from "./revealAnchor";
 import { SystemCenterStage } from "./SystemCenterStage";
 import { GamesArt, LibraryArt, MusicArt, StoreArt } from "./tileArt";
 
 export type AreaClip = { src: string; poster: string };
-type AreaIcon = LucideIcon | ComponentType<{ size?: number; className?: string }>;
+type AreaIcon = IconType | ComponentType<{ size?: number; className?: string }>;
 export type StageProps = { tile: WhatsNewTile; onGo: (go: () => void) => void };
 /** `stage` is the big panel the release's headline area gets beside its tiles; the first tile with one takes it. */
 /** `wide` puts the stage across the top with the rest as art-led cards under it; `art` is that card's picture. */
@@ -101,6 +104,14 @@ function toPlaylists(): void {
  */
 export const AREAS: Record<string, Area> = {
   library: { Icon: LayoutGrid, go: toLibrary, cta: "Open library", art: LibraryArt },
+  recap: { Icon: Play, go: openRecapShow, cta: "Play your recap", stage: RecapStage, wide: true },
+  icons: { Icon: Palette, art: IconsArt },
+  youtube: {
+    Icon: CloudDownload,
+    go: () => toSettings("downloads", "auto-save-videos"),
+    cta: "Open Downloads settings",
+    art: AutoSaveArt,
+  },
   playlists: {
     Icon: ListVideo,
     go: toPlaylists,
@@ -129,7 +140,7 @@ export const AREAS: Record<string, Area> = {
   },
   music: { Icon: Music, go: () => useRuforgeStore.getState().setNavMode("music"), cta: "Open Music", art: MusicArt },
   downloads: {
-    Icon: ArrowDownToLine,
+    Icon: Download,
     go: () => {
       useRuforgeStore.getState().setNavMode("default");
       useRuforgeStore.getState().openDownloader();
@@ -176,7 +187,7 @@ export const AREAS: Record<string, Area> = {
     stage: SystemCenterStage,
     wide: true,
   },
-  welcome: { Icon: PenLine, go: replayWelcome, cta: "Replay the welcome" },
+  welcome: { Icon: Pencil, go: replayWelcome, cta: "Replay the welcome" },
   "microsoft store": {
     Icon: ShieldCheck,
     go: () => void openStorePage().catch(() => undefined),
@@ -185,7 +196,7 @@ export const AREAS: Record<string, Area> = {
   },
   playback: { Icon: Repeat, go: toPlaylists, cta: "Open playlists" },
   player: { Icon: Repeat, go: toPlaylists, cta: "Open playlists" },
-  settings: { Icon: Settings2, go: () => useRuforgeStore.getState().openSettings(), cta: "Open Settings" },
+  settings: { Icon: SlidersHorizontal, go: () => useRuforgeStore.getState().openSettings(), cta: "Open Settings" },
 };
 
 export const FALLBACK_AREA: Area = { Icon: Sparkles };

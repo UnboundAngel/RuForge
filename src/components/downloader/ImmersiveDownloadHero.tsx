@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { Ban } from "lucide-react";
+import { Ban } from "@/components/icons/blade/icons";
 import { cn } from "@/lib/utils";
 import type { ImmersiveDownloadPhase } from "./immersiveDownloadPhase";
 import { ProgressBarStreak } from "./ProgressBarStreak";
@@ -141,7 +141,7 @@ export function ImmersiveDownloadHero({
               onClick={onStop}
               className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[10px] font-black uppercase tracking-[0.28em] text-stone-500 transition-colors hover:text-stone-200"
             >
-              <Ban size={12} strokeWidth={2.5} aria-hidden />
+              <Ban size={12} aria-hidden />
               Stop download
             </button>
           </div>

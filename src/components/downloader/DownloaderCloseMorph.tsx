@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "motion/react";
-import { Download } from "lucide-react";
+import { Download } from "@/components/icons/blade/icons";
 import { OVERLAY_Z_CLASS } from "../../lib/overlayZIndex";
 
 const FLY_MS = 0.52;

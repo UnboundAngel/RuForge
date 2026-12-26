@@ -1,4 +1,4 @@
-import { FileX, FolderSearch, Trash2 } from "lucide-react";
+import { FileX, FolderSearch, Trash2 } from "@/components/icons/blade/icons";
 import type { MissingRow } from "./playlistRows";
 
 type Props = {

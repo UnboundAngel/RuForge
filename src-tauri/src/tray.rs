@@ -68,7 +68,7 @@ pub fn setup_tray(app: &tauri::App) -> Result<(), tauri::Error> {
                     app.exit(0);
                 }
                 "reload" => {
-                    if let Some(window) = app.get_webview_window("main") {
+                    if let Some(window) = app.get_webview("main") {
                         let _ = window.eval("location.reload()");
                     }
                 }
@@ -76,7 +76,7 @@ pub fn setup_tray(app: &tauri::App) -> Result<(), tauri::Error> {
                     app.exit(0);
                 }
                 "reset_data" => {
-                    if let Some(window) = app.get_webview_window("main") {
+                    if let Some(window) = app.get_webview("main") {
                         let _ = window.eval("localStorage.clear(); location.reload();");
                     }
                     app.exit(0);

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FileDown, ListEnd, Pencil, ScanText, Trash2 } from "lucide-react";
+import { FileDown, ListEnd, Pencil, ScanText, Trash2 } from "@/components/icons/blade/icons";
 import { openPlaylistImportInto } from "@/playlistImport/importSession";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import type { MediaFile } from "@/types";

@@ -5,8 +5,10 @@ import type { ComponentType } from "react";
  * while the feature behind them does not. Add a slot here, then render `<ScheduledSlot>` at it.
  */
 export interface ScheduledSlots {
-  /** Extra content at the end of the stats recap. */
-  "recap.extra": { year: number };
+  /** Mounted once in the main window: background work and full-screen surfaces. */
+  "app.host": Record<never, never>;
+  /** A card under the My RuForge hero. */
+  "myruforge.card": Record<never, never>;
 }
 
 export type ScheduledSlotName = keyof ScheduledSlots;

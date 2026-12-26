@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { X } from 'lucide-react';
+import { X } from '../../../src/components/icons/blade/icons';
 import PartsGroup from './PartsTray';
 import { releaseAreaParts, type ReleaseLine } from './releaseAreaParts';
 import ReleaseTileArt from './releaseTileArt/ReleaseTileArt';
@@ -57,7 +57,7 @@ function groupArt({ group, back, compact, open, onToggle }: ArtProps) {
       >
         {art}
         <span className="rf-tile-peek__shut" aria-hidden="true">
-          <X size={14} strokeWidth={2.4} />
+          <X size={14} />
         </span>
       </button>
     ),

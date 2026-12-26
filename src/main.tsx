@@ -41,7 +41,6 @@ import { startEqualizerSync } from "./playback/equalizer/eqSync";
 import "./index.css";
 import "./styles/window-frame.css";
 import "./styles/find-highlight.css";
-import "./styles/lucide-flat.css";
 
 installDevConsoleMirror();
 installMotionFrameGuard();

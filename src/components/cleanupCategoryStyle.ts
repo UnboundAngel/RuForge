@@ -1,10 +1,10 @@
-import { AudioLines, Film, Radio, type LucideIcon } from "lucide-react";
+import { AudioLines, Film, Radio, type IconType } from "@/components/icons/blade/icons";
 import { CLEANUP_CATEGORY_LABEL, formatBytes, type CleanupGroup, type CleanupCategory } from "../cleanupCandidates";
 
 /** Only the icon and label carry the category color: Music is RuForge Music red, Videos the library sand gold. */
 export const CLEANUP_CATEGORY_STYLE: Record<
   CleanupCategory,
-  { icon: LucideIcon; noun: [string, string]; fg: string; bar: string }
+  { icon: IconType; noun: [string, string]; fg: string; bar: string }
 > = {
   music: { icon: AudioLines, noun: ["track", "tracks"], fg: "text-[#ff0033]", bar: "bg-[#ff0033]" },
   videos: {

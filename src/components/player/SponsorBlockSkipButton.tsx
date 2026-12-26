@@ -1,6 +1,6 @@
 import React from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { SkipForward, Undo2 } from "lucide-react";
+import { SkipForward, Undo2 } from "@/components/icons/blade/icons";
 import type { SponsorBlockSkipPrompt } from "../../hooks/useSponsorBlockPlayback";
 import { SponsorBlockMiniScrubber } from "./SponsorBlockMiniScrubber";
 import "../../styles/sponsorblock-skip.css";
@@ -27,7 +27,7 @@ export const SponsorBlockSkipButton: React.FC<SkipButtonProps> = ({ prompt, onCl
     >
       <SponsorBlockMiniScrubber category={prompt.category} />
       {prompt.label}
-      <Icon size={14} strokeWidth={2.5} aria-hidden className="text-stone-400" />
+      <Icon size={14} aria-hidden className="text-stone-400" />
     </motion.button>
   );
 };

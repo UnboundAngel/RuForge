@@ -3,7 +3,7 @@ import { titlebarIconButtonClass } from "@/components/titlebarButtonClasses";
 import { cn } from "@/lib/utils";
 import type { OverlayWidgetId, OverlayWidgetLayout } from "../lib/gameOverlayLayout";
 import { PanelIcon } from "./panelChrome";
-import { PANEL_ICONS } from "./panelTokens";
+import { PANEL_ICONS, pinIcon } from "./panelTokens";
 
 export type DragKind = "move" | "resize";
 export type ResizeEdge = "e" | "s" | "se" | "w" | "n" | "ne" | "sw" | "nw";
@@ -77,7 +77,7 @@ export function OverlayWidget({
             }}
           >
             <PanelIcon
-              name={PANEL_ICONS.pin}
+              name={pinIcon(layout.pinned)}
               size={16}
               className={layout.pinned ? "text-[color:var(--accent)]" : undefined}
             />

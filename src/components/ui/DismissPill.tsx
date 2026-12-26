@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { X } from "@/components/icons/blade/icons";
 import { HoverMarqueeText } from "@/components/music/HoverMarqueeText";
 import { cn } from "@/lib/utils";
 
@@ -26,7 +26,7 @@ export function DismissPill({ label, dismissTooltip, onDismiss, className }: Dis
         aria-label={dismissTooltip}
         className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors duration-150 hover:bg-[color:var(--accent)] hover:text-[color:var(--rf-on-accent)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--accent)]"
       >
-        <X size={12} strokeWidth={2.75} />
+        <X size={12} />
       </button>
     </div>
   );

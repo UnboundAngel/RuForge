@@ -1,4 +1,5 @@
 import { PlayPauseMorphIcon } from "@/components/ui/PlayPauseMorphIcon";
+import { AudioLines } from "@/components/icons/blade/icons";
 
 type Props = {
   indexLabel: string | number;
@@ -24,7 +25,7 @@ export function MusicTrackIndexPlay({
       style={{ color: isPlaying ? "var(--music-accent)" : "var(--music-text-muted)" }}
     >
       <span className={`tabular-nums transition-opacity duration-150 group-hover/row:opacity-0 ${labelClassName}`}>
-        {isPlaying ? "♪" : indexLabel}
+        {isPlaying ? <AudioLines size={iconSize} aria-hidden /> : indexLabel}
       </span>
       <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-150 group-hover/row:opacity-100">
         <PlayPauseMorphIcon playing={showPause} size={iconSize} />

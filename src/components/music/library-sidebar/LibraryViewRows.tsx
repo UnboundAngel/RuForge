@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Pin, Volume2 } from "lucide-react";
+import { Pin, Volume2 } from "@/components/icons/blade/icons";
 import { cn } from "@/lib/utils";
 import { HoverMarqueeText } from "../HoverMarqueeText";
 import type { LibraryView } from "../musicLibrarySidebar";
@@ -54,7 +54,7 @@ export function ListEntry(p: ViewProps) {
       <span className="min-w-0 flex-1">
         <HoverMarqueeText text={p.title} active={hovered} className={cn("text-base", titleTone(p.playing))} />
         <span className="flex items-center gap-1.5 min-w-0 text-sm text-white/60">
-          {p.pinned && <Pin size={13} className="shrink-0 rotate-45 fill-current text-[color:var(--music-accent)]" />}
+          {p.pinned && <Pin size={13} className="shrink-0 text-[color:var(--music-accent)]" />}
           <span className="truncate">{`${p.kind} · ${songs(p.count)}`}</span>
         </span>
       </span>
@@ -79,7 +79,7 @@ export function CompactEntry(p: ViewProps) {
       <span className="min-w-0 flex-1">
         <HoverMarqueeText text={p.title} active={hovered} className={cn("text-[14px]", titleTone(p.playing, "text-white/90"))} />
       </span>
-      {p.pinned && <Pin size={12} className="shrink-0 rotate-45 fill-current text-[color:var(--music-accent)]" />}
+      {p.pinned && <Pin size={12} className="shrink-0 text-[color:var(--music-accent)]" />}
       {p.playing ? (
         PLAYING_ICON(14)
       ) : (
@@ -175,7 +175,7 @@ export function BannerEntry(p: ViewProps) {
       <span className="min-w-0 flex-1">
         <HoverMarqueeText text={p.title} active={hovered} className={cn("text-[15px] font-bold", titleTone(p.playing))} />
         <span className="flex items-center gap-1.5 min-w-0 text-[12px] text-white/70">
-          {p.pinned && <Pin size={12} className="shrink-0 rotate-45 fill-current text-[color:var(--music-accent)]" />}
+          {p.pinned && <Pin size={12} className="shrink-0 text-[color:var(--music-accent)]" />}
           <span className="truncate">{songs(p.count)}</span>
         </span>
       </span>

@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { useContainerVars, type ContainerSize } from "@/hooks/useContainerQuery";
-import { Clock, Play } from "lucide-react";
+import { Play } from "@/components/icons/blade/icons";
+import { RecentIcon } from "@/components/icons/blade/BladeNextIcons";
 import type { MediaFile } from "@/types";
 import { coverPathChain } from "@/albumCoverPath";
 import { buildRecentAddedFeed, buildRecentAddedGroups } from "@/lib/musicRecentGroups";
@@ -342,7 +343,9 @@ export function MusicHomeRecentSection({
                     className="w-20 h-20 mb-5 rounded-full flex items-center justify-center"
                     style={{ background: "rgba(255,255,255,0.03)" }}
                   >
-                    <Clock className="w-9 h-9" style={{ color: "var(--music-text-muted)", opacity: 0.5 }} />
+                    <span className="flex" style={{ color: "var(--music-text-muted)", opacity: 0.5 }}>
+                      <RecentIcon size={36} />
+                    </span>
                   </div>
                   <p className="text-lg font-medium tracking-tight" style={{ color: "var(--music-text-secondary)" }}>
                     Quiet around here.
@@ -354,13 +357,13 @@ export function MusicHomeRecentSection({
                     <button
                       type="button"
                       onClick={onPlayQuickPicks}
-                      className="inline-flex items-center gap-2 text-sm font-semibold px-6 py-3 rounded-full transition-transform duration-200 hover:scale-105 active:scale-[0.98]"
+                      className="inline-flex items-center gap-2 text-sm font-semibold px-6 py-3 rounded-full transition-[scale,opacity] duration-200 hover:opacity-90 active:scale-[0.98]"
                       style={{
                         background: "var(--music-text-primary)",
                         color: "var(--music-bg)",
                       }}
                     >
-                      <Play className="w-4 h-4 fill-current" />
+                      <Play className="w-4 h-4" />
                       Play Quick picks
                     </button>
                   )}

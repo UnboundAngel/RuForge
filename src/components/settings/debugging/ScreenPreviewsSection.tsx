@@ -5,7 +5,6 @@ import {
   requestReplayOnboardingPreview,
 } from "../../../lib/onboardingDebugPreview";
 import { requestStatsExtraSlotPreview } from "../../../lib/statsExtraSlotPreview";
-import { ScheduledSlot } from "@/components/scheduled/ScheduledSlot";
 import { setCardNotesPreview, useCardNotesPreview } from "@/lib/cardNotesPreview";
 import { Switch } from "../../ui/Switch";
 import { SettingItem, SettingsSection } from "../settingsChrome";
@@ -124,11 +123,6 @@ export function ScreenPreviewsSection() {
   const notesPreview = useCardNotesPreview();
   return (
     <SettingsSection title="Screens" keywords="preview splash boot crash fatal screen achievements">
-      {import.meta.env.DEV ? (
-        <div className="hidden" aria-hidden>
-          <ScheduledSlot name="recap.extra" year={new Date().getFullYear()} />
-        </div>
-      ) : null}
       {SCREENS.map((row) => (
         <SettingsActionRow key={row.title} {...row} />
       ))}

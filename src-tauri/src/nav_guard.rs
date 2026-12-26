@@ -3,6 +3,7 @@ use std::sync::{Mutex, OnceLock};
 
 use serde_json::json;
 use tauri::plugin::{Builder, TauriPlugin};
+use tauri::webview::PageLoadEvent;
 use tauri::{AppHandle, Emitter, Manager, Runtime, Url, Webview};
 
 use crate::asset_protocol::app_origin;
@@ -13,6 +14,8 @@ use crate::webview_trust::{
 };
 
 pub const SECURITY_TRIP_EVENT: &str = "security-trip";
+/// Scripts eval'd into a webview die with its document; main re-injects them on this.
+pub const REMOTE_PAGE_LOADED_EVENT: &str = "remote-page-loaded";
 
 static REPORTED_TARGETS: Mutex<Option<HashSet<String>>> = Mutex::new(None);
 
@@ -76,6 +79,16 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             }
             report_blocked(webview, url);
             false
+        })
+        .on_page_load(|webview, payload| {
+            if matches!(payload.event(), PageLoadEvent::Finished) && is_remote_webview(webview.label()) {
+                let app = webview.app_handle().clone();
+                let label = webview.label().to_string();
+                // Same UI-thread re-entrancy hazard as the navigation report above.
+                tauri::async_runtime::spawn(async move {
+                    let _ = app.emit_to("main", REMOTE_PAGE_LOADED_EVENT, label);
+                });
+            }
         })
         .on_webview_ready(|webview| {
             // Glance installs its guard itself, before its first page loads.

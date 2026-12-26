@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { listen } from "@tauri-apps/api/event";
-import { Music } from "lucide-react";
+import { Music, Check } from "@/components/icons/blade/icons";
 import { backfillMusicMeta } from "../lib/musicMeta";
 import { ProgressBar } from "./ui/ProgressBar";
 import { cn } from "@/lib/utils";
@@ -144,9 +144,7 @@ export const MusicMetaBackfillModal = ({ open, onClose, roots }: Props) => {
               )}
             >
               {forceReenrich && (
-                <svg viewBox="0 0 10 8" className="h-2.5 w-2.5 fill-none stroke-white stroke-2">
-                  <polyline points="1,4 4,7 9,1" />
-                </svg>
+                <Check size={12} className="text-white" />
               )}
             </span>
             <span className="text-[12px] leading-relaxed text-stone-400 group-hover:text-stone-300">

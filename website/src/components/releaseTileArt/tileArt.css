@@ -38,9 +38,7 @@
 .rf-tile-glyph svg {
   width: 46%;
   height: 46%;
-  transition:
-    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-    color 0.2s ease;
+  transition: color 0.2s ease;
 }
 
 /* The art is its own button: it sits left of the row toggle, so the rest of the row still opens the change list. */
@@ -58,7 +56,7 @@
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.rf-tile-peek:hover {
+.rf-tile-peek:hover:not(:has(> .rf-tile-glyph)) {
   transform: scale(1.06);
 }
 
@@ -366,7 +364,6 @@
 }
 
 :is(.rf-parts-lead-row, .rf-tile-big):hover .rf-tile-glyph svg {
-  transform: translateY(-1.5px);
   color: var(--color-rf-text);
 }
 
@@ -391,11 +388,10 @@
     transition: none;
   }
 
-  .rf-tile-peek:hover,
+  .rf-tile-peek:hover:not(:has(> .rf-tile-glyph)),
   .rf-tile-peek:active,
   .rf-tile-big,
-  :is(.rf-parts-lead-row, .rf-tile-big):hover .rf-tile-art .mv,
-  :is(.rf-parts-lead-row, .rf-tile-big):hover .rf-tile-glyph svg {
+  :is(.rf-parts-lead-row, .rf-tile-big):hover .rf-tile-art .mv {
     transform: none;
   }
 

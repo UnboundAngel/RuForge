@@ -1,7 +1,7 @@
-import { Icon } from "@iconify/react";
 import { motion } from "motion/react";
 import { useState, type MouseEvent } from "react";
 
+import { BladeIcon } from "@/components/icons/blade/BladeIcon";
 import { ActivityIslandWaveform } from "./ActivityIslandWaveform";
 
 type Props = {
@@ -56,7 +56,7 @@ export function IslandWaveformHoverSlot({
           onPopOut?.(e);
         }}
       >
-        <Icon icon="material-symbols:ad-group-outline" width={18} className="pointer-events-none" />
+        <BladeIcon name="mini" size={18} className="pointer-events-none" />
       </motion.button>
     </div>
   );

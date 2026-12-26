@@ -1,6 +1,6 @@
 import { m } from "motion/react";
 import { PageSave } from "./PageSave";
-import { PlayPauseMorphIcon, RfIcon } from "../icons";
+import { PlayPauseMorphIcon, Shuffle } from "../icons";
 import { PRESS_SPRING } from "../../motion";
 import type { CompanionItem } from "../../types";
 
@@ -33,7 +33,7 @@ export function DetailActions({ title, playable, playing, loaded, onPlay, onShuf
         <PlayPauseMorphIcon playing={playing} size={28} />
       </m.button>
       <button type="button" className="ph-dicon" onClick={() => onShuffle(playable, title)} disabled={empty} aria-label={`Shuffle ${title}`}>
-        <RfIcon name="shuffle" size={28} />
+        <Shuffle size={28} />
       </button>
     </div>
   );

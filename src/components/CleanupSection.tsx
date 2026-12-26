@@ -38,7 +38,7 @@ export function CleanupSection({ group, selected, busy, onToggle, onStuckChange 
           data-tooltip={cleanupGroupMeta(group, selected)}
           className={cn("flex items-center gap-1.5", style.fg)}
         >
-          <Icon size={14} strokeWidth={2.5} className="shrink-0" aria-hidden />
+          <Icon size={14} className="shrink-0" aria-hidden />
           <h3 className="text-[12px] font-semibold xl:text-[13px]">{CLEANUP_CATEGORY_LABEL[category]}</h3>
         </div>
       </div>

@@ -1,9 +1,8 @@
 import { emit } from "@tauri-apps/api/event";
 import { DISCORD_PAGE, openDiscordInvite } from "@/lib/discordInvite";
 import { openExternalUrl } from "@/lib/openExternal";
-import { ArrowUpRight, CheckCircle2, Copy } from "lucide-react";
-import { ReleaseNotesIcon } from "@/components/icons/ReleaseNotesIcon";
-import { UpdateReadyIcon } from "@/components/icons/UpdateReadyIcon";
+import { ArrowUpRight, CircleCheck, Copy, FileText, UpdateReady } from "@/components/icons/blade/icons";
+import { ScheduledSlot } from "@/components/scheduled/ScheduledSlot";
 import { useAppLogo } from "@/lib/appLogo";
 import { cn } from "@/lib/utils";
 import { copyPlainText } from "@/lib/copyPlainText";
@@ -41,14 +40,14 @@ export function UpdateStatus() {
         onClick={openUpdate}
         className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[color:var(--accent)] hover:brightness-110"
       >
-        <UpdateReadyIcon size={14} />
+        <UpdateReady size={14} />
         v{version} is ready to install
       </button>
     );
   }
   return (
     <span className="inline-flex items-center gap-1.5 text-[12.5px] text-stone-400">
-      <CheckCircle2 size={14} aria-hidden />
+      <CircleCheck size={14} aria-hidden />
       Up to date
     </span>
   );
@@ -105,7 +104,7 @@ function Hero({ version, info }: { version: string | null; info: SystemCenterInf
                 void emit("ruforge-open-whats-new");
               }}
             >
-              <ReleaseNotesIcon size={15} />
+              <FileText size={15} />
               What's new
             </PrimaryButton>
             <UpdateStatus />
@@ -152,7 +151,7 @@ function Links() {
             <ArrowUpRight
               size={13}
               aria-hidden
-              className="text-stone-600 transition-[transform,color] duration-150 group-hover:-translate-y-px group-hover:translate-x-px group-hover:text-stone-300"
+              className="text-stone-600 transition-colors duration-150 group-hover:text-stone-300"
             />
           </button>
         ))}
@@ -177,6 +176,7 @@ export function MyRuForgeTab() {
   return (
     <div className="space-y-7">
       <Hero version={version} info={info} />
+      <ScheduledSlot name="myruforge.card" />
 
       <section>
         <SectionLabel

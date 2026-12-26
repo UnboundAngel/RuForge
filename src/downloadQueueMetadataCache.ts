@@ -1,5 +1,5 @@
 import type { DownloadJobMediaSnapshot } from "./downloadQueue";
-import { normalizeYouTubeUrlForCompare, youtubeUrlsMatch } from "./youtubeUrl";
+import { normalizeYouTubeUrlForCompare, youtubeUrlsMatch, reviveThumbnails } from "./youtubeUrl";
 
 const LS_KEY = "ruforge-dl-jobmeta-v1";
 const MAX_ENTRIES = 36;
@@ -11,7 +11,7 @@ function readRaw(): Record<string, CacheRow> {
   try {
     const raw = localStorage.getItem(LS_KEY);
     if (!raw) return {};
-    const o = JSON.parse(raw) as Record<string, CacheRow>;
+    const o = JSON.parse(raw, reviveThumbnails) as Record<string, CacheRow>;
     return o && typeof o === "object" ? o : {};
   } catch {
     return {};

@@ -19,7 +19,9 @@ export type NotificationKind =
   | "playlist-new"
   /** Signed "From the dev" announcements (`src/lib/devAnnouncementsHost.ts`). */
   | "dev-notice"
-  | "dev-poll";
+  | "dev-poll"
+  /** A one-time note from the app; opening it raises `OPEN_NOTE_EVENT` with the item id. */
+  | "app-note";
 
 /** One per poll option (ids a to f). They live in `actions` because the overlay host only runs listed actions; a voted or closed poll lists none. */
 export const POLL_PICK_ACTIONS = [
@@ -47,7 +49,8 @@ export type NotificationActionId =
   | "open-storage-settings"
   | "resume-queue"
   | "open-link"
-  | "open-achievements";
+  | "open-achievements"
+  | "open-note";
 
 export type NotificationItem = {
   /** Stable `${source}:${key}` so re-recording updates in place. */
@@ -63,6 +66,8 @@ export type NotificationItem = {
   /** Milliseconds. */
   createdAt: number;
   read: boolean;
+  /** Actions do not mark it read; whoever posted it does, once the user has really seen it. */
+  keepUnread?: boolean;
   actions: NotificationActionId[];
   /** Personal-best stats rows: the record (bytes/s or seconds) and the one it beat. */
   record?: { value: number; previous?: number; titles?: string[] };
@@ -120,3 +125,4 @@ export const NOTIFICATION_CENTER_TABS = [
 ] as const satisfies readonly { id: NotificationCenterTab; label: string; enabled: boolean }[];
 
 export const NOTIFICATION_CENTER_RECORD_EVENT = "notification-center-record";
+export const OPEN_NOTE_EVENT = "ruforge-open-note";

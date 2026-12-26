@@ -1,0 +1,26 @@
+[
+  {
+    "version": "0.13.0",
+    "date": "2026-12-19",
+    "title": "RuForge 0.13 is out",
+    "caption": "Tags autofill based on where you added the video from, with their own icons. There is FINALLY a way to see your app and everything you need at a glance - My RuForge",
+    "description": "Tags now fill in based on where a video came from, each with its own icon, and My RuForge shows the whole app at a glance.",
+    "seconds": 31,
+    "tall": {
+      "src": "/clips/ruforge-0.13-tall.mp4",
+      "poster": "/clips/ruforge-0.13-tall-poster.webp",
+      "width": 720,
+      "height": 900
+    },
+    "story": {
+      "src": "/clips/ruforge-0.13-story.mp4",
+      "poster": "/clips/ruforge-0.13-story-poster.webp",
+      "width": 720,
+      "height": 1280
+    },
+    "links": [
+      { "label": "View on X", "href": "https://x.com/RuForgeApp/status/2134640001032028565" },
+      { "label": "View on Bluesky", "href": "https://bsky.app/profile/ruforgeapp.bsky.social/post/3n5455j3h2k26" }
+    ]
+  }
+]

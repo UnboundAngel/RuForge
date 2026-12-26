@@ -1,16 +1,8 @@
 import { useCallback, cloneElement, isValidElement, type Dispatch, type SetStateAction } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Icon } from "@iconify/react";
-import {
-  Volume2,
-  Volume1,
-  VolumeX,
-  Maximize2,
-  Minimize2,
-  Ellipsis,
-  MessageSquare,
-  Brackets,
-} from "lucide-react";
+import { BladeIcon } from "@/components/icons/blade/BladeIcon";
+import { VolumeIcon } from "@/components/icons/blade/BladeControlIcons";
+import { FullscreenIcon } from "@/components/icons/blade/BladeControlIcons";
 import type { LoopMode } from "@/playbackLoopStorage";
 import type { MediaFile } from "../../types";
 import { useRuforgeStore } from "../../store/ruforgeStore";
@@ -108,8 +100,6 @@ export function ControlsBar({
   const setPlayingFile = useRuforgeStore((s) => s.setPlayingFile);
   const settings = useRuforgeStore((s) => s.settings);
   const closePlayerMoreMenu = useCallback(() => setShowPlayerMoreMenu(false), [setShowPlayerMoreMenu]);
-  const VolumeIconCmp = isMuted || volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
-  const volumeIconClass = isMuted ? "w-5 h-5 text-red-500" : "w-5 h-5";
 
   return (
     <div className="relative z-30 mt-2 pointer-events-auto min-w-0">
@@ -133,7 +123,14 @@ export function ControlsBar({
               onToggleMute={() => setMuted(!isMuted)}
               onVolume={changeVolume}
               onDragChange={onVolumeDragChange}
-              icon={<VolumeIconCmp className={volumeIconClass} />}
+              icon={
+                <VolumeIcon
+                  level={volume}
+                  muted={isMuted}
+                  size={20}
+                  className={isMuted ? "text-red-500" : undefined}
+                />
+              }
             />
           </Tooltip>
 
@@ -160,12 +157,12 @@ export function ControlsBar({
         <PlayerBarGroupBubble>
           <Tooltip text="Rewind 15s">
             <PlayerBarInnerButton onClick={() => skip(-15)}>
-              <Icon icon="tabler:rewind-backward-15" width={20} />
+              <BladeIcon name="rewind" size={20} />
             </PlayerBarInnerButton>
           </Tooltip>
           <Tooltip text="Forward 15s">
             <PlayerBarInnerButton onClick={() => skip(15)}>
-              <Icon icon="tabler:rewind-forward-15" width={20} />
+              <BladeIcon name="forward" size={20} />
             </PlayerBarInnerButton>
           </Tooltip>
           <Tooltip text="Loop">
@@ -190,7 +187,7 @@ export function ControlsBar({
                 onClick={cycleSectionLoop}
                 className={sectionLoop ? "text-[color:var(--accent)]" : ""}
               >
-                <Brackets className={`w-[18px] h-[18px] ${sectionLoop && sectionLoop.end == null ? "opacity-60" : ""}`} />
+                <BladeIcon name="section" size={18} className={sectionLoop && sectionLoop.end == null ? "opacity-60" : undefined} />
               </PlayerBarInnerButton>
             </Tooltip>
           )}
@@ -237,7 +234,7 @@ export function ControlsBar({
                   onClick={() => { setShowPlayerMoreMenu((s) => !s); setShowSpeedMenu(false); }}
                   className={showPlayerMoreMenu || showPlaylist ? "bg-white/[0.11]" : ""}
                 >
-                  <Ellipsis className="w-4 h-4" />
+                  <BladeIcon name="more" />
                 </PlayerBarInnerButton>
               </Tooltip>
             }
@@ -258,7 +255,7 @@ export function ControlsBar({
           />
           <Tooltip text="Mini player">
             <PlayerBarInnerButton onClick={handlePopOut}>
-              <Icon icon="material-symbols:ad-group-outline" className="w-4 h-4" />
+              <BladeIcon name="mini" />
             </PlayerBarInnerButton>
           </Tooltip>
           {!audioOnly && (
@@ -267,13 +264,13 @@ export function ControlsBar({
                 onClick={toggleCommentsPanel}
                 className={commentsActive ? "text-[color:var(--accent)]" : ""}
               >
-                <MessageSquare className="w-4 h-4" />
+                <BladeIcon name="comments" />
               </PlayerBarInnerButton>
             </Tooltip>
           )}
           <Tooltip text={isFullscreen ? "Exit fullscreen" : "Fullscreen"}>
             <PlayerBarInnerButton onClick={toggleFullscreen}>
-              {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+              <FullscreenIcon full={isFullscreen} />
             </PlayerBarInnerButton>
           </Tooltip>
         </PlayerBarGroupBubble>

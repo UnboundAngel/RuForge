@@ -8,7 +8,7 @@ export const OVERLAY_Z_CLASS = {
   welcome: "z-[280]",
   settings: "z-[300]",
   downloader: "z-[300]",
-  /** Bug screenshots viewer: over Settings, under the toast host (z-350, same shell) so its Undo toast stays clickable. */
+  /** Bug screenshots viewer and other in-shell fullscreens: over Settings, under the toast host (z-350, same shell) so their toasts stay visible and clickable. */
   captureViewer: "z-[340]",
   fullscreen: "z-[400]",
   confirm: "z-[450]",

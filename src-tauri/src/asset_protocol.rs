@@ -16,6 +16,7 @@ use tauri::path::SafePathBuf;
 use tauri::utils::mime_type::MimeType;
 use tauri::{AppHandle, Manager, Runtime, UriSchemeContext, UriSchemeResponder};
 
+use crate::cover_bars::{self, Wanted};
 use crate::cover_thumbs;
 use crate::webview_trust::is_app_webview;
 
@@ -212,12 +213,11 @@ pub fn handle<R: Runtime>(ctx: UriSchemeContext<'_, R>, request: Request<Vec<u8>
         responder.respond(status(&origin, StatusCode::FORBIDDEN));
         return;
     }
-    let thumb = cover_thumbs::wants_thumb(request.uri().query())
-        && request.headers().get(RANGE).is_none()
-        && matches!(*request.method(), Method::GET | Method::HEAD);
-    if thumb {
+    let wanted = cover_bars::wanted_copy(request.uri().query())
+        .filter(|_| request.headers().get(RANGE).is_none() && matches!(*request.method(), Method::GET | Method::HEAD));
+    if let Some(wanted) = wanted {
         tauri::async_runtime::spawn(async move {
-            let response = serve_thumb(app, request, origin).await;
+            let response = serve_copy(app, request, origin, wanted).await;
             responder.respond(response);
         });
         return;
@@ -234,7 +234,7 @@ pub fn handle<R: Runtime>(ctx: UriSchemeContext<'_, R>, request: Request<Vec<u8>
 
 /// Waits for a missing thumb instead of answering with the original first: swapping a loaded
 /// full-size image for its thumb later would pop, and the wait only happens once per cover.
-async fn serve_thumb<R: Runtime>(app: AppHandle<R>, request: Request<Vec<u8>>, origin: String) -> AssetResponse {
+async fn serve_copy<R: Runtime>(app: AppHandle<R>, request: Request<Vec<u8>>, origin: String, wanted: Wanted) -> AssetResponse {
     let request = std::sync::Arc::new(request);
     let dir = cover_thumbs::thumb_dir(&app);
     let probe = {
@@ -243,7 +243,7 @@ async fn serve_thumb<R: Runtime>(app: AppHandle<R>, request: Request<Vec<u8>>, o
             let file = allowed_file(&request, &app.asset_protocol_scope())?;
             let found = match &dir {
                 Some(dir) if cover_thumbs::is_thumbable_ext(&file.requested) => {
-                    cover_thumbs::lookup(dir, &file.canonical.to_string_lossy())
+                    cover_thumbs::lookup(dir, &file.canonical.to_string_lossy(), wanted)
                 }
                 _ => cover_thumbs::Lookup::Skip,
             };

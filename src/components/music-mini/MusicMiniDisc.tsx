@@ -1,4 +1,4 @@
-import { Music } from "lucide-react";
+import { Music } from "@/components/icons/blade/icons";
 import { cn } from "@/lib/utils";
 import type { CoverLayer, TrackDirection } from "./playback/miniPlaybackHelpers";
 
@@ -36,7 +36,11 @@ export function MusicMiniDisc({ layers, direction: _direction, isExpanded }: Pro
               className={cn("absolute inset-0 flex items-center justify-center", shellRadius, cls)}
               style={{ background: "var(--music-surface-raised)" }}
             >
-              <Music className="text-white/20" size={48} />
+              {/* Collapsed, the window only shows the disc's lower half. */}
+              <Music
+                className={cn("text-white/20 transition-transform duration-[700ms]", !isExpanded && "translate-y-[95px]")}
+                size={48}
+              />
             </div>
           );
         })}

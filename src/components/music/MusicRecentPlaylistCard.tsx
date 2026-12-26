@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ListMusic, MoreHorizontal } from "lucide-react";
+import { ListMusic, Ellipsis } from "@/components/icons/blade/icons";
 import type { MediaFile } from "@/types";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { useOptionalMainAudioPlayback } from "@/playback/mainAudioPlaybackContext";
@@ -61,8 +61,8 @@ export function MusicRecentPlaylistCard({
         }}
       />
 
-      <div className="relative w-[4.5rem] h-[4.5rem] shrink-0 overflow-hidden rounded-[1.25rem] transition-transform duration-300 group-hover/pl:scale-105">
-        <TrackMosaicCover files={tracks} className="w-full h-full" />
+      <div className="relative w-[4.5rem] h-[4.5rem] shrink-0 overflow-hidden rounded-[1.25rem]">
+        <TrackMosaicCover files={tracks} className="w-full h-full transition-transform duration-300 group-hover/pl:scale-105" />
         <div className="absolute inset-0 bg-black/30 opacity-0 group-hover/pl:opacity-100 flex items-center justify-center transition-opacity duration-300 rounded-[1.25rem]">
           <PlayPauseMorphIcon
             playing={showPauseOnHover}
@@ -99,7 +99,7 @@ export function MusicRecentPlaylistCard({
         </div>
       </div>
 
-      <div className="flex items-center gap-2 z-10 shrink-0 overflow-hidden max-w-0 opacity-0 translate-x-2 group-hover/pl:max-w-28 group-hover/pl:opacity-100 group-hover/pl:translate-x-0 group-hover/pl:pr-1 transition-all duration-300">
+      <div className="flex items-center gap-2 z-10 shrink-0 overflow-hidden max-w-0 opacity-0 group-hover/pl:max-w-28 group-hover/pl:opacity-100 group-hover/pl:pr-1 transition-[opacity,max-width,padding] duration-[300ms,0ms,0ms] delay-[0ms,300ms,300ms] group-hover/pl:delay-0">
         <span
           className="p-2.5 rounded-full"
           style={{ background: "rgba(255,255,255,0.1)", color: "var(--music-text-primary)" }}
@@ -119,7 +119,7 @@ export function MusicRecentPlaylistCard({
               onContextMenu(e);
             }}
           >
-            <MoreHorizontal className="w-5 h-5" />
+            <Ellipsis className="w-5 h-5" />
           </span>
         )}
       </div>

@@ -1,4 +1,4 @@
-import { convertFileSrc } from "@tauri-apps/api/core";
+import { localImageSrc } from "@/lib/localImageSrc";
 import type { MediaFile } from "@/types";
 
 export function MiniCoverBackdrop({
@@ -27,7 +27,7 @@ export function MiniCoverBackdrop({
       {(isSmallMode || isCompactMode) && (
         <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
           <img
-            src={convertFileSrc(coverArtSrc)}
+            src={localImageSrc(coverArtSrc)}
             alt=""
             className="h-full w-full object-cover object-left"
           />
@@ -47,7 +47,7 @@ export function MiniCoverBackdrop({
       {isLargeMode && playingAudioOnly && (
         <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
           <img
-            src={convertFileSrc(coverArtSrc)}
+            src={localImageSrc(coverArtSrc)}
             alt=""
             className="h-full w-full object-cover object-center"
           />

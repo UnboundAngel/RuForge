@@ -1,6 +1,6 @@
 # RuForge
 
-> RuForge is a free open-source yt-dlp frontend and offline music player for Windows. Built with Tauri v2 and Rust, it downloads YouTube videos, music, and playlists into a local library. Videos play in a full media player with chapter navigation, SponsorBlock integration, and a mini player. Songs play in Music mode, a Spotify-style offline music player with synced lyrics, playlists, crossfade, an equalizer, and YouTube Music browsing, so it also works as a YouTube Music desktop player that keeps your songs on your PC. It also has a Games mode with guides, videos and an in-game overlay for the games you play. Apache-2.0 licensed. No ads. No telemetry. No premium tier.
+> RuForge is a free open-source yt-dlp frontend and offline music player for Windows. Built with Tauri v2 and Rust, it downloads YouTube videos, music, and playlists into a local library. Videos play in a full media player with chapter navigation, SponsorBlock integration, and a mini player. Songs play in Music mode, a Spotify-style offline music player with synced lyrics, playlists, crossfade, an equalizer, and YouTube Music browsing, so it also works as a YouTube Music desktop player that keeps your songs on your PC. It also has a Games mode with guides, videos and an in-game overlay for the games you play. It can also save the YouTube videos you watch, if you turn that on, and Recap shows what you watched and listened to the most in 2026. Apache-2.0 licensed. No ads. No telemetry. No premium tier.
 
 RuForge uses yt-dlp as the download engine and FFmpeg for media processing; both download on first launch, checked against SHA-256 sums. It ships as a signed Windows installer with an auto-updater. Linux is supported for local development; macOS is not yet supported as a release target.
 
@@ -12,6 +12,7 @@ RuForge uses yt-dlp as the download engine and FFmpeg for media processing; both
 - [All features](https://ruforge.app/features/all): Every existing feature as a table per area
 - [All features as plain text](https://ruforge.app/features.txt): The same list as plain text for agents
 - [Changelog](https://ruforge.app/changelog): Release notes and version history
+- [Videos](https://ruforge.app/videos): A short video of every update, newest first
 - [Roadmap](https://ruforge.app/roadmap): Public feature roadmap
 - [Docs](https://ruforge.app/docs): Getting started and reference
 

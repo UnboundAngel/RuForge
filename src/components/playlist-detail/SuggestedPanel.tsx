@@ -1,6 +1,6 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw } from "@/components/icons/blade/icons";
 import { cn } from "@/lib/utils";
 import type { MediaFile } from "@/types";
 import { mediaPathsMatch } from "@/lib/mediaPathMatch";
@@ -157,10 +157,7 @@ export function SuggestedPanel({ items, targetId, onAdd, onDemoAction, ref }: Pr
                 )}
                 aria-label="Refresh suggestions"
               >
-                {/* RefreshCw is symmetric at 180 degrees, so a half turn reads as a full refresh. */}
-                <motion.span className="flex" initial={false} animate={{ rotate: round * 180 }} transition={{ duration: 0.3, ease: "easeOut" }}>
-                  <RefreshCw size={13} aria-hidden />
-                </motion.span>
+                <RefreshCw size={13} aria-hidden />
                 Refresh
               </button>
             ) : null

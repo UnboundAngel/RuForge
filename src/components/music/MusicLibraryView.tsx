@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { Play, MoreHorizontal, Shuffle } from "lucide-react";
+import { RowMoreButton } from "@/components/music/RowMoreButton";
+import { Play, Shuffle } from "@/components/icons/blade/icons";
 import { localThumbSrc } from "@/lib/localImageSrc";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { useOptionalMainAudioPlayback } from "@/playback/mainAudioPlaybackContext";
@@ -86,15 +87,7 @@ function SongRow({ file, index, isPlaying, onClick, onContextMenu, menuOpen }: S
         {formatDuration(file.duration)}
       </div>
       {onContextMenu && (
-        <button
-          type="button"
-          className={`shrink-0 w-7 h-7 flex items-center justify-center rounded-full border-0 bg-transparent transition-opacity duration-100 ${menuOpen ? "opacity-100" : "opacity-0 group-hover/row:opacity-100"}`}
-          style={{ color: "var(--music-text-muted)" }}
-          onClick={(e) => { e.stopPropagation(); onContextMenu(e); }}
-          aria-label="More options"
-        >
-          <MoreHorizontal size={15} />
-        </button>
+        <RowMoreButton menuOpen={menuOpen} onOpen={onContextMenu} />
       )}
     </div>
   );
@@ -240,7 +233,7 @@ export function MusicLibraryView({ onPlayFile, onOpenArtist, onOpenAlbum }: Prop
                         className="flex items-center gap-2 px-4 py-1.5 text-sm font-semibold transition-opacity hover:opacity-80"
                         style={{ background: "var(--music-accent)", color: "#fff", borderRadius: 12 }}
                       >
-                        <Play size={14} fill="currentColor" /> Play
+                        <Play size={14} /> Play
                       </button>
                       <button
                         type="button"

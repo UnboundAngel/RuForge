@@ -1,4 +1,4 @@
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft } from "@/components/icons/blade/icons";
 
 type Props = {
   onClick: () => void;
@@ -23,12 +23,11 @@ export function BackButton({ onClick, label = "Back", tone = "overlay", pill, cl
     <button
       type="button"
       onClick={onClick}
-      className={`group/back flex items-center gap-1 text-sm font-semibold transition-[color,opacity] duration-200 focus-visible:outline-none ${TONES[tone]} ${pill ? PILL : ""} ${className}`}
+      className={`flex items-center gap-1 text-sm font-semibold transition-[color,opacity] duration-200 focus-visible:outline-none ${TONES[tone]} ${pill ? PILL : ""} ${className}`}
     >
       <ChevronLeft
         size={18}
-        strokeWidth={2.25}
-        className="-ml-0.5 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/back:-translate-x-0.5"
+        className="-ml-0.5 shrink-0"
         aria-hidden
       />
       {label}

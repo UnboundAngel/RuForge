@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { X } from "@/components/icons/blade/icons";
 import releaseLogo from "@/assets/brand/ruforge-logo.svg";
 
 type Props = {
@@ -27,7 +27,7 @@ export function WhatsNewPillRow({ version, onRestore, onDismiss }: Props) {
         aria-label="Dismiss What's new"
         className="grid size-6 place-items-center rounded-full text-stone-500 transition-colors hover:bg-white/[0.08] hover:text-stone-100"
       >
-        <X size={13} strokeWidth={2.5} aria-hidden />
+        <X size={13} aria-hidden />
       </button>
     </div>
   );

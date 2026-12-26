@@ -46,7 +46,7 @@ pub fn try_focus_from_url_str(app: &AppHandle, raw: &str) {
 }
 
 pub fn request_show_main(app: &AppHandle) {
-    if let Some(window) = app.get_webview_window("main") {
+    if let Some(window) = app.get_window("main") {
         let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();

@@ -1,5 +1,5 @@
 import { Suspense, useLayoutEffect, useRef, useState } from "react";
-import { Music } from "lucide-react";
+import { Music } from "@/components/icons/blade/icons";
 import { cn } from "@/lib/utils";
 import { ClassicVinylDisc } from "../classic/ClassicVinylDisc";
 import { SkinOrnaments, SkinScene } from "../skinParts";
@@ -75,7 +75,7 @@ function Stage({ skin, coverSrc, live, spin }: { skin: HeroSkin; coverSrc: strin
               <img src={coverSrc} alt="" className="block size-full object-cover" />
             ) : (
               <div className="flex size-full items-center justify-center bg-white/5">
-                <Music className="size-24 text-[color:var(--accent)] opacity-35" strokeWidth={1} />
+                <Music className="size-24 text-[color:var(--accent)] opacity-35" />
               </div>
             )}
           </div>

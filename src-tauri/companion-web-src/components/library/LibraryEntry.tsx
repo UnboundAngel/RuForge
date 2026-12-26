@@ -2,6 +2,7 @@ import type { MouseEvent, ReactNode } from "react";
 import { m } from "motion/react";
 import { Art, NowPlayingMark } from "../Cards";
 import { GLIDE, markPageOrigin } from "../../motion";
+import { CircleArrowDown } from "../icons";
 import { SaveButton } from "../SaveButton";
 import { useOfflineState } from "../../offlineStore";
 import { addedAgo, isVideo, type Group } from "../../library";
@@ -25,13 +26,8 @@ type EntryProps = {
 };
 
 /** Spotify's downloaded arrow, in the Music red: the only save state a resting row shows. */
-export function SavedMark({ size = 14, className = "ph-le-saved" }: { size?: number; className?: string }) {
-  return (
-    <svg className={className} width={size} height={size} viewBox="0 0 24 24" role="img" aria-label="Saved on this phone">
-      <circle cx="12" cy="12" r="12" fill="currentColor" />
-      <path d="M12 6.5v9.5M7.8 12.2 12 16.4l4.2-4.2" fill="none" stroke="#0a0a0a" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
+export function SavedMark({ size = 16, className = "ph-le-saved" }: { size?: number; className?: string }) {
+  return <CircleArrowDown size={size} className={className} role="img" aria-label="Saved on this phone" />;
 }
 
 function entryClass(shape: Shape, active?: boolean, off?: boolean): string {

@@ -3,4 +3,7 @@ name = "rf_dev_captures_harness"
 version = "0.0.0"
 edition = "2021"
 
+[dependencies]
+serde_json = "1"
+
 [workspace]

@@ -1,4 +1,4 @@
-import { GripVertical, ShieldCheck } from "lucide-react";
+import { GripVertical, ShieldCheck } from "@/components/icons/blade/icons";
 import releaseLogo from "@/assets/brand/ruforge-logo.svg";
 import { GamesTileArt } from "@games";
 import type { LibraryTag } from "@/lib/libraryTags";
@@ -107,7 +107,7 @@ function VerifiedIcon() {
     <span className="relative">
       <img src={releaseLogo} alt="" draggable={false} className="size-14" />
       <span className="absolute -bottom-1.5 -right-1.5 grid size-6 place-items-center rounded-full bg-[color:var(--accent)] text-[color:var(--rf-on-accent)] ring-[3px] ring-[color:var(--rf-field-raised)] transition-colors duration-300 group-hover:ring-[color:var(--rf-field-hover)]">
-        <ShieldCheck size={14} strokeWidth={2.5} aria-hidden />
+        <ShieldCheck size={14} aria-hidden />
       </span>
     </span>
   );

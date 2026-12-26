@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { VolumeX } from "lucide-react";
+import { VolumeIcon } from "@/components/icons/blade/BladeControlIcons";
 import { cn } from "@/lib/utils";
 import { Slider } from "@/components/ui/Slider";
-
-const ICON_SIZE = 16;
 
 type Props = {
   volume: number;
@@ -15,81 +13,14 @@ type Props = {
   interactTick?: number;
 };
 
-function volumeWaveLevel(volume: number, isMuted: boolean): 0 | 1 | 2 | 3 {
-  if (isMuted || volume <= 0) return 0;
-  if (volume <= 0.33) return 1;
-  if (volume <= 0.66) return 2;
-  return 3;
-}
-
 function volumeHintClass(pct: number) {
   if (pct < 10) return "text-[15px] font-semibold tracking-tight";
   if (pct < 100) return "text-[13px] font-semibold tracking-tight";
   return "text-[12px] font-semibold tracking-tight";
 }
 
-function waveStrokeOpacity(line: number, level: 0 | 1 | 2 | 3) {
-  if (level <= 0) return 0.22;
-  return level >= line ? 1 : 0.24;
-}
-
 function clampPct(n: number) {
   return Math.max(0, Math.min(100, Math.round(n)));
-}
-
-function MusicVolumeIcon({
-  level,
-  muted,
-  className,
-}: {
-  level: 0 | 1 | 2 | 3;
-  muted: boolean;
-  className?: string;
-}) {
-  if (muted) {
-    return <VolumeX size={ICON_SIZE} className={className} strokeWidth={2} />;
-  }
-
-  const waves = [
-    "M14 9.5a4 4 0 0 1 0 5",
-    "M15.54 8.46a5 5 0 0 1 0 7.07",
-    "M19.07 4.93a10 10 0 0 1 0 14.14",
-  ];
-
-  return (
-    <svg
-      width={ICON_SIZE}
-      height={ICON_SIZE}
-      viewBox="0 0 24 24"
-      fill="none"
-      className={className}
-      aria-hidden
-    >
-      <path
-        d="M11 5L6 9H2v6h4l5 4V5z"
-        stroke="currentColor"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      {waves.map((d, i) => {
-        const line = i + 1;
-        return (
-          <motion.path
-            key={d}
-            d={d}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
-            initial={false}
-            animate={{ opacity: waveStrokeOpacity(line, level) }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
-          />
-        );
-      })}
-    </svg>
-  );
 }
 
 export function MusicVolumeControl({
@@ -107,7 +38,6 @@ export function MusicVolumeControl({
   const [hintPulse, setHintPulse] = useState(false);
 
   const displayPct = isMuted ? 0 : clampPct(volume * 100);
-  const waveLevel = volumeWaveLevel(volume, isMuted);
   const showHint = isHovering || isDragging || hintPulse;
   const iconActive = isHovering || isDragging || hintPulse;
 
@@ -195,7 +125,7 @@ export function MusicVolumeControl({
           style={{ color: "var(--music-text-primary)" }}
           aria-label={isMuted ? "Unmute" : "Mute"}
         >
-          <MusicVolumeIcon level={waveLevel} muted={isMuted} />
+          <VolumeIcon level={volume} muted={isMuted} />
         </button>
       </div>
 

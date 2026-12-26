@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { ListMusic } from "lucide-react";
+import { ListMusic } from "@/components/icons/blade/icons";
 
 import type { SponsorBlockSegment } from "@/sponsorBlock";
 import type { Chapter } from "@/types";

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useAutoClear } from "@/hooks/useAutoClear";
 import { createPortal } from "react-dom";
 import { useReducedMotion } from "motion/react";
-import { GripVertical, Play } from "lucide-react";
+import { GripVertical, Play } from "@/components/icons/blade/icons";
 import type { MediaFile } from "@/types";
 import { localImageSrc } from "@/lib/localImageSrc";
 import { formatDuration } from "@/components/downloader/downloaderFormat";

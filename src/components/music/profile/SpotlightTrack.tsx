@@ -1,5 +1,5 @@
 import { localImageSrc } from "@/lib/localImageSrc";
-import { Music2, Play } from "lucide-react";
+import { Music2, Play } from "@/components/icons/blade/icons";
 import { bestCoverPath } from "@/mediaKind";
 import type { MediaFile } from "@/types";
 import { cn } from "@/lib/utils";
@@ -53,7 +53,7 @@ export function SpotlightTrack({ row, lookup, onPlay, onContextMenu, menuOpen }:
         )}
         {file && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity duration-200 group-hover/spot:opacity-100">
-            <Play size={14} fill="white" className="text-white" aria-hidden />
+            <Play size={14} className="text-white" aria-hidden />
           </div>
         )}
         </div>

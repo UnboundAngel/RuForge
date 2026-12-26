@@ -1,5 +1,5 @@
 import { motion, AnimatePresence, type MotionValue } from "motion/react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@/components/icons/blade/icons";
 
 export function TopChrome({
   show,

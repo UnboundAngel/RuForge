@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, type LucideIcon } from "lucide-react";
+import { ArrowRight, type IconType } from "@/components/icons/blade/icons";
 
 import { overlaySettleTransition } from "@/lib/overlayMotion";
 import { cn } from "@/lib/utils";
@@ -14,7 +14,7 @@ export type InkStep = {
   id: string;
   label: string;
   /** Left out in a numbered list, which shows the step's number instead. */
-  Icon?: LucideIcon;
+  Icon?: IconType;
   done: boolean;
   /** Something is running on this step right now, in plain words, with the doodle that goes with it. */
   working?: { text: string; sketch: SketchKind } | null;

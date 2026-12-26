@@ -1,4 +1,4 @@
-import { SkipForward, SkipBack, Shuffle } from "lucide-react";
+import { ShuffleIcon, SkipIcon } from "@/components/icons/blade/BladeControlIcons";
 import type { LoopMode } from "@/playbackLoopStorage";
 import { loopModeAriaLabel } from "@/playbackLoopStorage";
 import { cn } from "@/lib/utils";
@@ -41,7 +41,7 @@ export function MusicMiniTransport({
         onClick={onShuffle}
         aria-label="Shuffle"
       >
-        <Shuffle size={18} strokeWidth={2.5} />
+        <ShuffleIcon on={shuffled} size={18} />
       </button>
       <button
         type="button"
@@ -50,11 +50,11 @@ export function MusicMiniTransport({
         disabled={!hasPrev}
         aria-label="Previous"
       >
-        <SkipBack size={20} fill="currentColor" />
+        <SkipIcon back size={20} />
       </button>
       <button
         type="button"
-        className="relative w-16 h-16 rounded-full flex items-center justify-center hover:scale-105 active:scale-95 transition-transform duration-[220ms] overflow-hidden rf-mm-play-btn"
+        className="relative w-16 h-16 rounded-full flex items-center justify-center active:scale-95 transition-transform duration-[220ms] overflow-hidden rf-mm-play-btn"
         onClick={onToggle}
         aria-label={isPlaying ? "Pause" : "Play"}
       >
@@ -67,7 +67,7 @@ export function MusicMiniTransport({
         disabled={!hasNext}
         aria-label="Next"
       >
-        <SkipForward size={20} fill="currentColor" />
+        <SkipIcon size={20} />
       </button>
       <button
         type="button"

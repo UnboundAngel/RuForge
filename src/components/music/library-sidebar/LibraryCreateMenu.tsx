@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from "react";
-import { FileUp, Heart, Hourglass, ListMusic, Repeat, ScanText, type LucideIcon } from "lucide-react";
+import { FileUp, Heart, Hourglass, ListMusic, Repeat, ScanText, type IconType } from "@/components/icons/blade/icons";
 import { useHotkeyLabel } from "@/hooks/useHotkeys";
 import { cn } from "@/lib/utils";
 import { useRuforgeStore } from "@/store/ruforgeStore";
@@ -17,7 +17,7 @@ import { songs } from "./songCount";
 
 type Option = {
   key: string;
-  icon: LucideIcon;
+  icon: IconType;
   title: string;
   /** What it makes, or, when it cannot yet, what it is waiting for. */
   detail: string;

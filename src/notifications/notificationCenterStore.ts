@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { keepAcrossHmr } from "@/store/keepAcrossHmr";
 import type { NotificationCenterFilter, NotificationCenterTab, NotificationItem } from "./types";
+import { reviveThumbnails } from "@/youtubeUrl";
 
 export const NOTIFICATION_CENTER_STORAGE_KEY = "ruforge-notification-center-v1";
 export const LOCAL_ITEMS_CAP = 150;
@@ -15,6 +16,8 @@ type NotificationCenterState = {
   filter: NotificationCenterFilter;
   /** Video ids whose download was refused for storage this session. Never persisted. */
   storageHeldVideoIds: ReadonlySet<string>;
+  /** True once the stored feed is in, so the bell can tell it from news. */
+  loaded: boolean;
 };
 
 export const useNotificationCenterStore = keepAcrossHmr(import.meta.hot, () => create<NotificationCenterState>(() => ({
@@ -23,6 +26,7 @@ export const useNotificationCenterStore = keepAcrossHmr(import.meta.hot, () => c
   tab: "feed",
   filter: "all",
   storageHeldVideoIds: new Set(),
+  loaded: false,
 })));
 
 export function markStorageHeld(videoId: string): void {
@@ -59,7 +63,7 @@ export function pruneItems(list: NotificationItem[], now: number): NotificationI
 export function parseStoredItems(raw: string | null): NotificationItem[] {
   if (!raw) return [];
   try {
-    const parsed = JSON.parse(raw) as { items?: unknown };
+    const parsed = JSON.parse(raw, reviveThumbnails) as { items?: unknown };
     if (!Array.isArray(parsed.items)) return [];
     return parsed.items.filter(
       (i): i is NotificationItem =>
@@ -114,7 +118,7 @@ export function loadLocal(): void {
   }
   useNotificationCenterStore.setState((s) => {
     const ids = new Set(s.local.map((i) => i.id));
-    return { local: [...s.local, ...stored.filter((i) => !ids.has(i.id))] };
+    return { local: [...s.local, ...stored.filter((i) => !ids.has(i.id))], loaded: true };
   });
 }
 

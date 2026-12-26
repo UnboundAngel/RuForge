@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "@/components/icons/blade/icons";
 import { viewerShortcut } from "./viewerKeymap";
 
 type Props = { index: number; total: number; onNav: (to: number) => void };
@@ -16,7 +16,7 @@ export function ViewerCounter({ index, total, onNav }: Props) {
         disabled={index <= 0}
         onClick={() => onNav(index - 1)}
       >
-        <ChevronLeft size={18} strokeWidth={2} />
+        <ChevronLeft size={18} />
       </button>
       <span className="px-2 text-[13px] font-medium tabular-nums text-stone-100" aria-live="polite">
         {index + 1} of {total}
@@ -30,7 +30,7 @@ export function ViewerCounter({ index, total, onNav }: Props) {
         disabled={index >= total - 1}
         onClick={() => onNav(index + 1)}
       >
-        <ChevronRight size={18} strokeWidth={2} />
+        <ChevronRight size={18} />
       </button>
     </div>
   );

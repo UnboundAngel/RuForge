@@ -1,4 +1,4 @@
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus } from "@/components/icons/blade/icons";
 import { CUSTOM_CONCURRENT_DOWNLOADS_MIN, MAX_CONCURRENT_DOWNLOADS_CAP } from "@/store/types";
 import { SettingsSelect, type SelectOption } from "./SettingsSelect";
 import { presetOf, type Preset } from "./concurrentDownloadsHint";

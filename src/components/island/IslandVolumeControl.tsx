@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
-import { Volume1, Volume2, VolumeX } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { VolumeIcon } from "@/components/icons/blade/BladeControlIcons";
 import { Slider } from "@/components/ui/Slider";
 import { clamp01 } from "@/lib/clamp";
 
@@ -26,7 +26,6 @@ export function IslandVolumeControl({ volume, isMuted, onVolume, onMuted }: Prop
 
   const showSlider = hovering || dragging;
   const displayLevel = isMuted ? 0 : volume;
-  const VolumeIcon = isMuted || volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
 
   const toggleMute = useCallback(
     (e: { stopPropagation: () => void }) => {
@@ -103,7 +102,7 @@ export function IslandVolumeControl({ volume, isMuted, onVolume, onMuted }: Prop
         onClick={toggleMute}
         onMouseDown={handleAuxMute}
       >
-        <VolumeIcon className="pointer-events-none h-4 w-4" strokeWidth={2} />
+        <VolumeIcon level={volume} muted={isMuted} className="pointer-events-none" />
       </button>
 
       <motion.div

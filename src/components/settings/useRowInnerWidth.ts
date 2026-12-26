@@ -6,7 +6,8 @@ export function useRowInnerWidth(ref: RefObject<HTMLElement | null>): number {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    setWidth(el.clientWidth);
+    // No sync seed: reading clientWidth here forces layout and a second render inside Settings' first frame.
+    // The observer's first callback delivers the width right after.
     const ro = new ResizeObserver(() => setWidth(el.clientWidth));
     ro.observe(el);
     return () => ro.disconnect();

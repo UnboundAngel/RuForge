@@ -11,7 +11,7 @@ function SpotText({ item, label, playing, onPlay }: Props) {
   return (
     <div className="ph-spot-text">
       <span className="ph-spot-label">
-        {playing ? <Volume2 size={14} strokeWidth={2.5} aria-hidden /> : null}
+        {playing ? <Volume2 size={14} /> : null}
         {playing === null ? label : playing ? "Playing now" : "Paused"}
       </span>
       <MarqueeText text={item.title} className="ph-spot-title" />

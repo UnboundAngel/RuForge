@@ -1,0 +1,23 @@
+/* The recap's own inks, so the poster matches the slideshow it announces whatever the accent is. */
+.rf-wn-recap {
+  --recap-ink: #17120f;
+  --recap-paper: #efe6d2;
+  background: #d93a21;
+  color: var(--recap-ink);
+}
+
+.rf-wn-recap-title {
+  color: var(--recap-paper);
+}
+
+/* Black ink on paper, with the hard offset block the recap's prints sit on. */
+.rf-wn-recap-print {
+  background: var(--recap-paper);
+  box-shadow: 4px 5px 0 var(--recap-ink);
+}
+
+.rf-wn-recap-print img {
+  /* Darkened first so a nearly white cover keeps its drawing. */
+  filter: grayscale(1) brightness(0.8) contrast(1.3);
+  mix-blend-mode: multiply;
+}

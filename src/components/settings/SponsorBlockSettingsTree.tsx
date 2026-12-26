@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/components/icons/blade/icons";
 import { useRuforgeStore } from "../../store/ruforgeStore";
 import { openExternalUrl } from "@/lib/openExternal";
 import type { RuforgeSettings } from "../../store/types";

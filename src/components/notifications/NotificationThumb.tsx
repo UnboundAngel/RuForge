@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "@/components/icons/blade/icons";
 import { FallbackImg } from "@/components/ui/FallbackImg";
 import type { NotificationItem } from "@/notifications/types";
 import { NotificationKindIcon } from "./NotificationLeading";
@@ -29,7 +29,6 @@ export function NotificationThumb({
         <div className="flex h-full w-full items-center justify-center rounded-[10px] bg-[color:var(--rf-popover-raised)]">
           <ShieldCheck
             size={compact || dense ? 20 : 26}
-            strokeWidth={1.75}
             className={item.read ? "text-stone-600" : "text-stone-300"}
             aria-hidden
           />

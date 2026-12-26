@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useReducedMotion } from "framer-motion";
-import { PanelRightClose } from "lucide-react";
+import { RightPanelIcon } from "@/components/icons/blade/BladeNextIcons";
 import { cn } from "@/lib/utils";
 import { StateToggleButton } from "@/components/ui/StateToggleButton";
 import { PANEL_HEADER_ROW, PANEL_TOGGLE } from "./right-panel/panelToggle";
@@ -197,7 +197,7 @@ export function MusicRightPanel({
                   )}
                 </div>
                 <StateToggleButton label="Minimize panel" onClick={onClose} size="sm" className={PANEL_TOGGLE}>
-                  <PanelRightClose size={16} />
+                  <RightPanelIcon open size={16} />
                 </StateToggleButton>
               </div>
 

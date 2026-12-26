@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ChevronUp } from "lucide-react";
+import { ChevronUp } from "@/components/icons/blade/icons";
 import { useMusicMenuEscape, useMusicMenuOutsideDismiss } from "@/components/music/musicMenuUi";
 import { placeMusicFloatingMenu } from "@/components/music/musicMenuPlacement";
 import { exitTransition, motionDuration, overlayPanelTransition } from "@/lib/overlayMotion";

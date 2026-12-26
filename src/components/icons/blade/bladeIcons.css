@@ -1,0 +1,21 @@
+/* Blade cut icons. A part moves only when what it shows changes; hover, focus and press never move it. */
+.blade {
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .blade path {
+    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+[data-blade="volume"] {
+  & [data-p="mute"] { display: none; }
+  &[data-muted] [data-p^="wave"] { display: none; }
+  &[data-muted] [data-p="mute"] { display: inline; }
+}
+
+[data-blade="speed"] [data-p="needle"] {
+  transform: rotate(var(--needle, 0deg));
+  transform-origin: 12px 14px;
+}

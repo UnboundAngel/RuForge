@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/icons/blade/icons";
 import type { ChannelsUiState } from "@/watchlist/types";
 import { controlLabelClass, raisedClass } from "../panelStyles";
 

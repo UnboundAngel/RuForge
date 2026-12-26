@@ -1,4 +1,4 @@
-import { ChevronDown, Loader2 } from "lucide-react";
+import { ChevronDown, Loader2 } from "@/components/icons/blade/icons";
 import { AnimatePresence, motion } from "framer-motion";
 import { systemTrashName } from "../../platformPaths";
 import type { RecentlyDeletedEntry } from "../../lib/recentlyDeleted";
@@ -42,7 +42,7 @@ export function GoneSection({
             transition={{ duration: 0.25, ease: EASE }}
             className="flex shrink-0 text-stone-500"
           >
-            <ChevronDown size={15} strokeWidth={2.5} />
+            <ChevronDown size={15} />
           </motion.span>
           <span className="truncate text-[13px] font-medium text-stone-300">
             No longer in the {systemTrashName()}

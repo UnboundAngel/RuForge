@@ -9,7 +9,8 @@ import type { MediaFile } from "@/types";
 import { useAllTags } from "../library/tags/useVideoTags";
 
 const SHOWN_TAGS = 2;
-const SHOWN_SONGS = 4;
+// More than any tile shows, so the recap pile can skip covers that print badly.
+const SHOWN_SONGS = 10;
 
 export type ArtSong = { key: string; covers: string[] };
 

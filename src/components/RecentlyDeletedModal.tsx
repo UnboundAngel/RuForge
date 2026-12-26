@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Loader2, Undo2 } from "lucide-react";
+import { Loader2, Undo2 } from "@/components/icons/blade/icons";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "../lib/utils";
 import { useStuckHeader } from "../hooks/useStuckHeader";
@@ -7,6 +7,8 @@ import {
   listRecentlyDeleted,
   restoreRecentlyDeleted,
   removeRecentlyDeletedEntry,
+  bumpRecentlyDeletedCount,
+  setRecentlyDeletedCount,
   type RecentlyDeletedEntry,
 } from "../lib/recentlyDeleted";
 import { useRuforgeStore } from "../store/ruforgeStore";
@@ -97,6 +99,7 @@ export function RecentlyDeletedModal({ open, onClose }: Props) {
       const list = await listRecentlyDeleted();
       if (gen !== loadGen.current) return;
       setEntries(list);
+      setRecentlyDeletedCount(list.length);
       setSelectedId((prev) => {
         if (prev && list.some((e) => e.id === prev)) return prev;
         return list.find((e) => e.recoverable)?.id ?? list[0]?.id ?? null;
@@ -140,6 +143,7 @@ export function RecentlyDeletedModal({ open, onClose }: Props) {
     try {
       for (const id of ids) await removeRecentlyDeletedEntry(id);
       setEntries((prev) => prev.filter((e) => !ids.has(e.id)));
+      bumpRecentlyDeletedCount(-ids.size);
       if (selectedId && ids.has(selectedId)) setSelectedId(groups[0]?.entries[0]?.id ?? null);
       setGoneOpen(false);
     } catch (e) {
@@ -159,6 +163,7 @@ export function RecentlyDeletedModal({ open, onClose }: Props) {
     const rest = ordered.filter((e) => e.id !== removedId);
     setSelectedId((rest[idx] ?? rest[idx - 1] ?? rest[0])?.id ?? null);
     setEntries((prev) => prev.filter((e) => e.id !== removedId));
+    bumpRecentlyDeletedCount(-1);
   };
 
   const handleRestore = async (entry: RecentlyDeletedEntry) => {
@@ -229,7 +234,7 @@ export function RecentlyDeletedModal({ open, onClose }: Props) {
               </>
             ) : (
               <>
-                <Undo2 size={13} strokeWidth={2.75} aria-hidden />
+                <Undo2 size={13} aria-hidden />
                 Restore
               </>
             )}

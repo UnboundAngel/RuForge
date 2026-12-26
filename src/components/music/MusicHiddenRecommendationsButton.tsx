@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { localThumbSrc } from "@/lib/localImageSrc";
 import { AnimatePresence, motion } from "framer-motion";
-import { EyeOff, User } from "lucide-react";
+import { EyeOff, User } from "@/components/icons/blade/icons";
 import { MusicMissingCover } from "./MusicMissingCover";
 import { FallbackImg } from "@/components/ui/FallbackImg";
 import {

@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect } from "react";
-import { MapPin } from "lucide-react";
+import { MapPin } from "@/components/icons/blade/icons";
 import { BackButton } from "../ui/BackButton";
 import { MusicMissingCover } from "./MusicMissingCover";
 import { motion } from "framer-motion";

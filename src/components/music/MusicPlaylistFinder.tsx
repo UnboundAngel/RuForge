@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw } from "@/components/icons/blade/icons";
 import { cn } from "@/lib/utils";
 import type { MediaFile } from "@/types";
 import { filterTracksByQuery } from "./musicPlaylists";
@@ -365,15 +365,7 @@ export function MusicPlaylistFinder({
                         className="rf-music-press-soft flex shrink-0 items-center gap-1 font-semibold text-white/60 transition-colors hover:text-white before:mr-1 before:content-['·'] before:text-white/40"
                         aria-label="Refresh recommendations"
                       >
-                        {/* RefreshCw is symmetric at 180 degrees, so a half turn reads as a full refresh. */}
-                        <motion.span
-                          className="flex"
-                          initial={false}
-                          animate={{ rotate: round * 180 }}
-                          transition={{ duration: 0.3, ease: "easeOut" }}
-                        >
-                          <RefreshCw size={13} aria-hidden />
-                        </motion.span>
+                        <RefreshCw size={13} aria-hidden />
                         Refresh
                       </button>
                     )

@@ -19,12 +19,15 @@ export const NO_ZOOM: Zoom = { z: 1, x: 0, y: 0 };
 const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-/** Where a slide sits when current: never upscaled past 1:1 physical; unknown size is 16:9 at full width. */
+/** Small shots grow to fill a big window, but a tiny crop (an icon) stays recognizably small instead of a smear. */
+export const MAX_UPSCALE = 4;
+
+/** Where a slide sits when current: fills the stage, up to 4x its CSS size; unknown size is 16:9 at full width. */
 export function fitRect(nat: Size | null, view: Size, dpr: number): Rect {
   const maxW = Math.max(1, view.w - 2 * (PEEK + SLIDE_GAP));
   const maxH = Math.max(1, view.h - STAGE_TOP - STAGE_BOTTOM);
   const css = nat && nat.w > 0 && nat.h > 0 ? { w: nat.w / dpr, h: nat.h / dpr } : { w: maxW, h: (maxW * 9) / 16 };
-  const s = Math.min(maxW / css.w, maxH / css.h, 1);
+  const s = Math.min(maxW / css.w, maxH / css.h, MAX_UPSCALE);
   const w = css.w * s;
   const h = css.h * s;
   return { w, h, x: (view.w - w) / 2, y: STAGE_TOP + (maxH - h) / 2 };

@@ -14,6 +14,7 @@ import {
   allTags,
   applyRules,
   createPlainTag,
+  deletePlainTag,
   editPlainTag,
   pickNewerSnapshot,
   removeVideoTag,
@@ -230,6 +231,10 @@ export function untagVideo(file: MediaFile, tagId: string): void {
 
 export function editTag(tagId: string, patch: Partial<Omit<PlainTag, "id">>): void {
   updateLibraryTags((s) => editPlainTag(s, tagId, patch));
+}
+
+export function deleteTag(tagId: string): void {
+  updateLibraryTags((s) => deletePlainTag(s, tagId));
 }
 
 export function createTag(name: string, look?: TagLook): PlainTag | null {

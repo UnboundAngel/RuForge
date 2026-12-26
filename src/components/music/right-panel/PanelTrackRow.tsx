@@ -1,5 +1,5 @@
 import { useState, type HTMLAttributes, type ReactNode } from "react";
-import { MoreHorizontal, Play, Volume2 } from "lucide-react";
+import { Ellipsis, Play, Volume2 } from "@/components/icons/blade/icons";
 import { coverPathChain } from "@/albumCoverPath";
 import { FallbackImg } from "@/components/ui/FallbackImg";
 import { cn } from "@/lib/utils";
@@ -50,7 +50,7 @@ export function PanelTrackRow({ file, title, artist, active, menuOpen, restLabel
             missing
           )}
           <span className="rf-panel-row-cue absolute inset-0 flex items-center justify-center bg-black/45 text-white" aria-hidden>
-            {active ? <Volume2 size={16} /> : <Play size={14} fill="currentColor" />}
+            {active ? <Volume2 size={16} /> : <Play size={14} />}
           </span>
         </div>
         <div className="flex min-w-0 flex-1 flex-col">
@@ -75,7 +75,7 @@ export function PanelTrackRow({ file, title, artist, active, menuOpen, restLabel
         }}
         aria-label="More options"
       >
-        <MoreHorizontal size={16} />
+        <Ellipsis size={16} />
       </button>
     </div>
   );

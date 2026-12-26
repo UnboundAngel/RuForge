@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronRight, Eye, Wrench } from "lucide-react";
+import { ChevronRight, Eye, Wrench } from "@/components/icons/blade/icons";
 import type { PastRelease, ReleaseGroup } from "@/lib/releaseNotes";
 import ReleaseGroupList, { releaseGroupView } from "../../../website/src/components/ReleaseGroupList";
 import { partsPanelId } from "../../../website/src/components/PartsTray";
@@ -8,8 +8,8 @@ import "./releaseLanes.css";
 
 /** Look leads: it is what people come to the changelog for. Same lanes as ReleaseLanes.astro on the site. */
 const LANES = [
-  { tag: "look", title: "Front end", icon: <Eye size={16} strokeWidth={2.2} aria-hidden /> },
-  { tag: "under-the-hood", title: "Back end", icon: <Wrench size={15} strokeWidth={2.2} aria-hidden /> },
+  { tag: "look", title: "Front end", icon: <Eye size={16} aria-hidden /> },
+  { tag: "under-the-hood", title: "Back end", icon: <Wrench size={15} aria-hidden /> },
 ] as const;
 
 export function ReleaseLanes({ groups, idPrefix, ruled = false }: { groups: ReleaseGroup[]; idPrefix: string; ruled?: boolean }) {

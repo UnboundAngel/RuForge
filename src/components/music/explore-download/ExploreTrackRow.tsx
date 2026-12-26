@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Download, HardDrive, Loader2 } from "lucide-react";
+import { Download, HardDrive, Loader2, Check } from "@/components/icons/blade/icons";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import {
   isActiveMusicExploreDownloadUi,
@@ -78,9 +78,7 @@ export function ExploreTrackRow({
         aria-hidden
       >
         {selected && (
-          <svg width="8" height="8" viewBox="0 0 12 12" fill="white">
-            <path d="M2 6l3 3 5-5" stroke="white" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <Check size={10} className="text-white" />
         )}
       </span>
       {track.thumbnail ? (
@@ -133,7 +131,7 @@ export function ExploreTrackRow({
               : `${NOT_ENOUGH_STORAGE_LABEL}. The download folder's disk is too full; it starts on its own once there is space.`
           }
         >
-          <HardDrive size={9} strokeWidth={2.5} aria-hidden />
+          <HardDrive size={9} aria-hidden />
           No space
         </button>
       )}

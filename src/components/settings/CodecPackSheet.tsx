@@ -1,4 +1,4 @@
-import { Terminal } from "lucide-react";
+import { Terminal } from "@/components/icons/blade/icons";
 import { closeCodecSheet, useCodecSheetStore } from "@/lib/codecPackFlow";
 import { copyPlainText } from "@/lib/copyPlainText";
 import { useRuforgeStore } from "@/store/ruforgeStore";

@@ -1,11 +1,10 @@
 import { memo, useRef, useState } from "react";
 import { motion } from "motion/react";
-import { Music, Video } from "lucide-react";
+import { Music, Video } from "@/components/icons/blade/icons";
 import { FallbackImg } from "@/components/ui/FallbackImg";
 import { HoverMarqueeText } from "@/components/music/HoverMarqueeText";
 import { formatDuration } from "@/components/downloader/downloaderFormat";
 import { nextUpMeta, nextUpTitle } from "./nextUpText";
-import { useBakedBarCrop } from "@/hooks/useBakedBarCrop";
 import { getWatchProgress } from "@/playbackStorage";
 import { OVERLAY_EASE } from "@/lib/overlayMotion";
 import { cn } from "@/lib/utils";
@@ -25,7 +24,6 @@ export function NextUpThumb({
 }) {
   const progress = getWatchProgress(item.path, item.duration);
   const Icon = isAudioOnlyPath(item.path) ? Music : Video;
-  const crop = useBakedBarCrop();
   return (
     <div
       className={cn("rf-art-clip relative aspect-video shrink-0 bg-[color:var(--rf-well-raised)]", className)}
@@ -36,12 +34,10 @@ export function NextUpThumb({
         local
         loading="lazy"
         decoding="async"
-        onLoad={crop.onLoad}
-        style={crop.style}
         className="absolute inset-0 h-full w-full object-cover transition-[scale] duration-300 ease-out group-hover/card:scale-[1.03]"
         fallback={(
           <div className="absolute inset-0 flex items-center justify-center bg-[color:var(--rf-well-raised)]">
-            <Icon size={22} className="text-stone-600" strokeWidth={1.5} aria-hidden />
+            <Icon size={22} className="text-stone-600" aria-hidden />
           </div>
         )}
       />

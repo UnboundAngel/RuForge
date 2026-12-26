@@ -68,6 +68,7 @@ export const createPlaybackSlice: StateCreator<
   musicShuffleOn: playerInitMusicShuffle,
   musicShuffleBasePlaylist: [],
   manualQueue: [],
+  queueAdds: 0,
   playingFromManualQueue: false,
   manualQueueContextIndex: null,
   musicLikedKeys: loadLikedIdentityKeys(),
@@ -184,12 +185,12 @@ export const createPlaybackSlice: StateCreator<
   enqueueManualQueue: (path) => {
     const { manualQueue } = get();
     if (manualQueue.includes(path)) return;
-    set({ manualQueue: [...manualQueue, path] });
+    set((s) => ({ manualQueue: [...manualQueue, path], queueAdds: s.queueAdds + 1 }));
   },
   removeManualQueue: (path) => {
     set((s) => ({ manualQueue: s.manualQueue.filter((p) => p !== path) }));
   },
-  setManualQueueOrder: (paths) => {
+  setManualQueueOrder: (paths, added = false) => {
     const seen = new Set<string>();
     const deduped: string[] = [];
     for (const p of paths) {
@@ -197,7 +198,7 @@ export const createPlaybackSlice: StateCreator<
       seen.add(p);
       deduped.push(p);
     }
-    set({ manualQueue: deduped });
+    set((s) => ({ manualQueue: deduped, queueAdds: s.queueAdds + (added ? 1 : 0) }));
   },
   clearManualQueue: () => set({ manualQueue: [] }),
   applyManualQueueAdvance: (contextIndex) => {

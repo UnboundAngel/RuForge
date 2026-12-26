@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { keepAcrossHmr } from "@/store/keepAcrossHmr";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { type FeedVideo, type VideoStats, applyVideoStats, feedCookieSource } from "./youtubeFeed";
+import { reviveThumbnails } from "@/youtubeUrl";
 
 export type ChannelVideosStatus = "loading" | "done" | "error";
 
@@ -29,7 +30,7 @@ function readCache(key: string, ttl: number): FeedVideo[] | null {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as Cached;
+    const parsed = JSON.parse(raw, reviveThumbnails) as Cached;
     if (!Array.isArray(parsed.items) || typeof parsed.at !== "number" || Date.now() - parsed.at > ttl) return null;
     return parsed.items;
   } catch {

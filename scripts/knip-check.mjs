@@ -25,7 +25,7 @@ if (!existsSync(join(root, 'scripts', 'triggers'))) {
 }
 
 // A push that touches none of knip's inputs cannot change its result, and the whole-tree scan is the slow gate.
-const KNIP_INPUT = /^(src\/.*\.(ts|tsx|js)|src-tauri\/companion-web-src\/.*\.(ts|tsx|js)|scripts\/.*\.(mjs|js|cjs)|knip\.json|package\.json|package-lock\.json)$/;
+const KNIP_INPUT = /^((src|tests)\/.*\.(ts|tsx|js|mjs)|src-tauri\/companion-web-src\/.*\.(ts|tsx|js)|scripts\/.*\.(mjs|js|cjs)|knip\.json|package\.json|package-lock\.json)$/;
 const { rev, since } = revArgs(process.argv.slice(2));
 if (rev && since && ![...touchedBetween(since, rev)].some((file) => KNIP_INPUT.test(file))) {
   console.log('knip-check: skipped, no changed file is a knip input');

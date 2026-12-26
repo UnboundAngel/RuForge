@@ -35,7 +35,7 @@ export function SearchField({ value, placeholder, onChange, onSubmit }: Props) {
   return (
     <div className="ph-sf ph-pad-x">
       <label className="ph-sf-field">
-        <Search size={18} strokeWidth={2.25} />
+        <Search size={18} />
         <input
           ref={input}
           className="ph-sf-input"
@@ -67,7 +67,7 @@ export function SearchField({ value, placeholder, onChange, onSubmit }: Props) {
             }}
             aria-label="Clear search"
           >
-            <X size={16} strokeWidth={2.25} />
+            <X size={16} />
           </button>
         ) : null}
       </label>

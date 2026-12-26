@@ -1,0 +1,49 @@
+---
+import MobileShell from '../../layouts/MobileShell.astro';
+import MobileHeader from '../../components/mobile/MobileHeader';
+import MobileFooter from '../../components/mobile/MobileFooter.astro';
+import MobilePageHeader from '../../components/mobile/MobilePageHeader.astro';
+import UpdateClip from '../../components/UpdateClip.astro';
+import { getImage } from 'astro:assets';
+import ruforgeLogo from '../../assets/ruforge-logo.png';
+import { PAGE_SEO } from '../../lib/seoMeta';
+import { FOLLOW_LINKS, VIDEOS } from '../../lib/videos';
+
+const logoImage = await getImage({ src: ruforgeLogo, width: 64 });
+const [latest, ...earlier] = VIDEOS;
+---
+
+<MobileShell {...PAGE_SEO.videos}>
+  <MobileHeader client:load logoSrc={logoImage.src} />
+
+  <main class="pt-20 pb-12 px-5 min-h-screen">
+    <MobilePageHeader title="Videos" description="every RuForge update as a short clip, newest first" />
+
+    {latest && <UpdateClip video={latest} chip="latest" mobile story />}
+
+    <p class="mt-6 text-sm leading-relaxed text-rf-text-muted">
+      a new one comes out with every update. Follow along on
+      {FOLLOW_LINKS.map((link, i) => (
+        <>
+          {i > 0 && ' or '}
+          <a href={link.href} target="_blank" rel="noopener noreferrer" class="rf-inline-link rf-m-link">{link.label}</a>
+        </>
+      ))}
+    </p>
+
+    {
+      earlier.length > 0 && (
+        <section class="mt-12" aria-labelledby="m-videos-earlier-label">
+          <h2 id="m-videos-earlier-label" class="mb-4 text-[10px] font-black tracking-[0.16em] uppercase text-rf-text-muted/75">
+            earlier updates
+          </h2>
+          <div class="flex flex-col gap-4">
+            {earlier.map((video) => <UpdateClip video={video} mobile story />)}
+          </div>
+        </section>
+      )
+    }
+  </main>
+
+  <MobileFooter />
+</MobileShell>

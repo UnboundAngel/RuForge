@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type MouseEvent } from "react";
-import { ChevronDown, Copy, Check } from "lucide-react";
+import { ChevronDown, Copy, Check } from "@/components/icons/blade/icons";
 
 import { copyPlainText } from "@/lib/copyPlainText";
 export type CodeSnippetPanelProps = {
@@ -77,7 +77,6 @@ export function CodeSnippetPanel({
             <ChevronDown
               className={`rf-code-panel__chevron${open ? " rf-code-panel__chevron--open" : ""}`}
               size={14}
-              strokeWidth={1.75}
               aria-hidden
             />
           </span>
@@ -90,9 +89,9 @@ export function CodeSnippetPanel({
             onClick={(e) => void handleCopy(e)}
           >
             {copied ? (
-              <Check size={13} strokeWidth={2} aria-hidden />
+              <Check size={13} aria-hidden />
             ) : (
-              <Copy size={13} strokeWidth={1.75} aria-hidden />
+              <Copy size={13} aria-hidden />
             )}
           </button>
         ) : null}

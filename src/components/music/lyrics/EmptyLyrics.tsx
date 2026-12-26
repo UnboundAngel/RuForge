@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/icons/blade/icons";
 import { cn } from "@/lib/utils";
 
 export type LyricsVariant = "fullscreen" | "rail";
@@ -173,7 +173,7 @@ export function EmptyLyrics({
             "inline-flex items-center gap-2 rounded-xl text-[12px] font-semibold",
             "transition-[opacity,transform,filter] duration-200 ease-out",
             rail ? "mt-1 self-start px-3 py-2" : "mt-3 px-4 py-2.5",
-            canLookup && "hover:brightness-110 hover:scale-[1.02] active:scale-[0.97]",
+            canLookup && "hover:brightness-110 active:scale-[0.97]",
             !canLookup && "opacity-45 cursor-not-allowed",
           )}
           style={{
@@ -184,7 +184,7 @@ export function EmptyLyrics({
         >
           <span>{ctaLabel}</span>
           {ctaPhase === "idle" ? (
-            <ArrowUpRight size={14} strokeWidth={2} aria-hidden />
+            <ArrowUpRight size={14} aria-hidden />
           ) : null}
         </button>
       </div>

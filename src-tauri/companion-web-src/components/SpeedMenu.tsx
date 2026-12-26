@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, m } from "motion/react";
-import { Check, RfIcon } from "./icons";
+import { Check, Gauge } from "./icons";
 import { DUR, useStaggerMenu } from "../motion";
 
 type Props = {
@@ -44,7 +44,7 @@ export function SpeedMenu({ speed, speeds, grow, onSpeed }: Props) {
   return (
     <div ref={ref} className="ph-speed" data-grow={grow}>
       <span className="ph-util ph-speed-size" aria-hidden>
-        <RfIcon name="gauge" size={16} />
+        <Gauge size={16} />
         {label(speed)}
       </span>
       <button
@@ -57,7 +57,7 @@ export function SpeedMenu({ speed, speeds, grow, onSpeed }: Props) {
         data-open={open ? "" : undefined}
         onClick={() => setOpen(true)}
       >
-        <RfIcon name="gauge" size={16} />
+        <Gauge size={16} />
         <span className="ph-cap">{label(speed)}</span>
       </button>
       <AnimatePresence>
@@ -86,7 +86,7 @@ export function SpeedMenu({ speed, speeds, grow, onSpeed }: Props) {
                 }}
               >
                 <span className="ph-cap">{s === 1 ? "Normal" : label(s)}</span>
-                {s === speed ? <Check size={16} strokeWidth={2.5} /> : null}
+                {s === speed ? <Check size={16} /> : null}
               </m.button>
             ))}
           </m.div>

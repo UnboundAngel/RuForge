@@ -13,7 +13,9 @@ export function playNext(files: MediaFile[]) {
   const s = useRuforgeStore.getState();
   const paths = files.map((f) => f.path);
   const moving = new Set(paths);
-  s.setManualQueueOrder([...paths, ...s.manualQueue.filter((p) => !moving.has(p))]);
+  const rest = s.manualQueue.filter((p) => !moving.has(p));
+  // Only moving queued songs to the front adds nothing.
+  s.setManualQueueOrder([...paths, ...rest], moving.size > s.manualQueue.length - rest.length);
   s.notify(files.length === 1 ? "Playing next" : `${songs(files.length)} playing next`);
 }
 
@@ -26,7 +28,7 @@ export function addToQueue(files: MediaFile[]) {
     s.notify("Already in your queue");
     return;
   }
-  s.setManualQueueOrder([...s.manualQueue, ...fresh.map((f) => f.path)]);
+  s.setManualQueueOrder([...s.manualQueue, ...fresh.map((f) => f.path)], true);
   s.notify(fresh.length === 1 ? "Added to queue" : `${songs(fresh.length)} added to queue`);
 }
 

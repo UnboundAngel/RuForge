@@ -1,5 +1,5 @@
 import { memo, useState } from "react";
-import { Gamepad2 } from "lucide-react";
+import { Gamepad2 } from "@/components/icons/blade/icons";
 import { FallbackImg } from "@/components/ui/FallbackImg";
 import { useImageFallback } from "@/components/ui/useImageFallback";
 import type { StoreRef } from "../lib/gameInfo";

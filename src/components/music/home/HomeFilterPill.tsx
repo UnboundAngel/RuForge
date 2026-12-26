@@ -84,7 +84,7 @@ export function HomeFilterPill({ filter, isActive, compact, onSelect }: HomeFilt
       aria-pressed={isActive}
     >
       <span className="flex h-8 w-8 shrink-0 items-center justify-center">
-        <Icon size={14} strokeWidth={2.25} />
+        <Icon size={14} />
       </span>
       <span
         className="overflow-hidden whitespace-nowrap block"

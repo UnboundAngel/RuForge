@@ -211,6 +211,12 @@ export function DownloadsTab() {
           title="Auto-save Playing Songs"
           description="Automatically queues the song you're listening to in YouTube Music for smoother downloads."
         />
+        <SettingSwitch
+          setting="autoDownloadWatchedVideos"
+          anchor="auto-save-videos"
+          title="Auto-save Watched Videos"
+          description="Queues a video after you watch it for 15 seconds in the YouTube tab."
+        />
         <MusicSettingItems />
         <SettingSwitch
           setting="showYoutubeFeedInLibrary"

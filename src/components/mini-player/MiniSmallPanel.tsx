@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { Icon } from "@iconify/react";
+import { BladeIcon } from "@/components/icons/blade/BladeIcon";
 import { PlayPauseMorphIcon } from "@/components/ui/PlayPauseMorphIcon";
 import { LoopModeSwapIcon } from "@/components/ui/LoopModeSwapIcon";
 import { SponsorBlockScrubOverlay } from "@/components/player/SponsorBlockScrubOverlay";
@@ -58,15 +58,15 @@ export function MiniSmallPanel({
        </div>
        <div className={`flex items-center justify-center ${winWidth < 380 ? 'space-x-4' : 'space-x-8'} text-stone-200 pointer-events-auto transition-all`}>
           <button onClick={() => seek(-15)} className="text-stone-400 hover:text-[color:var(--accent)] transition-all active:scale-90">
-            <Icon icon="tabler:rewind-backward-15" width={winWidth < 380 ? 18 : 22} />
+            <BladeIcon name="rewind" size={winWidth < 380 ? 18 : 22} />
           </button>
-          <button onClick={togglePlay} className="text-[color:var(--accent)] hover:scale-110 active:scale-90 transition-all"><PlayPauseMorphIcon playing={!isPaused} size={winWidth < 380 ? 20 : 24} /></button>
+          <button onClick={togglePlay} className="text-[color:var(--accent)] active:scale-90 transition-all"><PlayPauseMorphIcon playing={!isPaused} size={winWidth < 380 ? 20 : 24} /></button>
           <button onClick={() => seek(15)} className="text-stone-400 hover:text-[color:var(--accent)] transition-all active:scale-90">
-            <Icon icon="tabler:rewind-forward-15" width={winWidth < 380 ? 18 : 22} />
+            <BladeIcon name="forward" size={winWidth < 380 ? 18 : 22} />
           </button>
           <button
             onClick={cycleLoop}
-            className={`transition-all p-1 rounded-lg active:scale-90 ${loopMode !== "off" ? 'bg-[color:var(--accent)]/20' : 'opacity-40 hover:opacity-100'}`}
+            className={`transition-all p-1 rounded-lg active:scale-90 ${loopMode !== "off" ? 'text-[color:var(--accent)] bg-[color:var(--accent)]/10' : 'opacity-40 hover:opacity-100'}`}
             data-tooltip={loopModeAriaLabel(loopMode)}
             aria-label={loopModeAriaLabel(loopMode)}
           >

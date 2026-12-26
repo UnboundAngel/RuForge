@@ -295,6 +295,38 @@ export function defaultGameRule(game: GameRecord, makeId: () => string): TagRule
   };
 }
 
+/** Same map back when nothing was dropped; keys left empty go. */
+function filterLists<T>(map: Record<string, T[]>, keep: (item: T) => boolean): Record<string, T[]> {
+  let out = map;
+  for (const [key, list] of Object.entries(map)) {
+    const kept = list.filter(keep);
+    if (kept.length === list.length) continue;
+    if (out === map) out = { ...map };
+    if (kept.length) out[key] = kept;
+    else delete out[key];
+  }
+  return out;
+}
+
+/** Rules, video tags and suppressions of tags `live` rejects. Unchanged parts keep their identity. */
+function dropTagRefs(
+  state: LibraryTagsState,
+  live: (tagId: string) => boolean,
+): Pick<LibraryTagsState, "rules" | "videos" | "suppressed"> {
+  const rules = state.rules.filter((r) => live(r.tagId));
+  return {
+    rules: rules.length === state.rules.length ? state.rules : rules,
+    videos: filterLists(state.videos, (r) => live(r.tagId)),
+    suppressed: filterLists(state.suppressed, live),
+  };
+}
+
+/** Removes a plain tag and everything that points at it; videos stay. Game tags belong to Games. */
+export function deletePlainTag(state: LibraryTagsState, tagId: string): LibraryTagsState {
+  if (!state.tags.some((t) => t.id === tagId)) return state;
+  return { ...state, tags: state.tags.filter((t) => t.id !== tagId), ...dropTagRefs(state, (id) => id !== tagId) };
+}
+
 /**
  * Drops everything that points at a deleted game and gives each new game its default rule once.
  * Returns the seeded rules so the caller can run them over the library.
@@ -305,34 +337,11 @@ export function reconcileGames(
   makeId: () => string = () => newTagEntityId("rule"),
 ): { state: LibraryTagsState; seeded: TagRule[] } {
   const ids = new Set(games.map((g) => g.id));
-  const live = (tagId: string) => {
+  const { rules: keptRules, videos, suppressed } = dropTagRefs(state, (tagId) => {
     const gameId = gameIdOfTag(tagId);
     return gameId == null || ids.has(gameId);
-  };
-  let changed = false;
-
-  const keptRules = state.rules.filter((r) => live(r.tagId));
-  if (keptRules.length !== state.rules.length) changed = true;
-
-  let videos = state.videos;
-  for (const [key, refs] of Object.entries(state.videos)) {
-    const kept = refs.filter((r) => live(r.tagId));
-    if (kept.length === refs.length) continue;
-    if (videos === state.videos) videos = { ...state.videos };
-    if (kept.length) videos[key] = kept;
-    else delete videos[key];
-    changed = true;
-  }
-
-  let suppressed = state.suppressed;
-  for (const [key, list] of Object.entries(state.suppressed)) {
-    const kept = list.filter(live);
-    if (kept.length === list.length) continue;
-    if (suppressed === state.suppressed) suppressed = { ...state.suppressed };
-    if (kept.length) suppressed[key] = kept;
-    else delete suppressed[key];
-    changed = true;
-  }
+  });
+  let changed = keptRules !== state.rules || videos !== state.videos || suppressed !== state.suppressed;
 
   const seededGames = state.seededGames.filter((id) => ids.has(id));
   if (seededGames.length !== state.seededGames.length) changed = true;

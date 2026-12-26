@@ -7,8 +7,8 @@ import { join, relative, sep } from 'node:path';
 import { ESLint } from 'eslint';
 import { root, revArgs, touchedBetween } from './baseline-lib.mjs';
 
-const TARGETS = ['src/**/*.{ts,tsx}', 'src-tauri/companion-web-src/**/*.{ts,tsx}'];
-const LINTED = /^(src|src-tauri\/companion-web-src)\/.*\.tsx?$/;
+const TARGETS = ['src/**/*.{ts,tsx}', 'src-tauri/companion-web-src/**/*.{ts,tsx}', 'tests/**/*.{ts,tsx}'];
+const LINTED = /^(src|src-tauri\/companion-web-src|tests)\/.*\.tsx?$/;
 
 export const NO_LINTED_FILES = 'This push changes no linted TypeScript under src/ or companion-web-src/, so there was nothing to lint; nothing to fix.';
 

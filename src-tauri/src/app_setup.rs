@@ -3,7 +3,6 @@
 
 use tauri::{Listener, Manager};
 
-use crate::commands::dev_captures::DevCaptureMainWindow;
 use crate::commands::island_overlay::note_main_window_monitor;
 use crate::commands::removable_drives::spawn_removable_drives_watcher;
 use crate::commands::ytdlp_update::warm_ytdlp_release_cache_spawn;
@@ -131,10 +130,9 @@ pub(crate) fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Erro
         crate::windows_audio_brand::spawn_mixer_branding_thread(display_name, icon_path);
     }
 
-    if let Some(main) = app.get_webview_window("main") {
-        app.manage(DevCaptureMainWindow(main.clone()));
+    if app.get_window("main").is_some() {
         note_main_window_monitor(app.handle());
-        let _ = main.listen(TRAY_SHOW_MAIN_EVENT, |_event| {
+        let _ = app.listen_any(TRAY_SHOW_MAIN_EVENT, |_event| {
             crate::rf_log!(
                 "core.tray",
                 log::Level::Info,

@@ -1,11 +1,8 @@
-import type { ComponentType } from "react";
-import { ChevronRight, CircleArrowDown, Disc3, MicVocal, Music, Tv } from "../icons";
+import { ChevronRight, CircleArrowDown, Disc3, MicVocal, Music, Tv, type IconType } from "../icons";
 import type { LibrarySection } from "../../types";
 import { SECTION_LABEL } from "./libraryView";
 
-export type IconProps = { size?: number; strokeWidth?: number; className?: string };
-
-export const CATEGORIES: Array<{ id: LibrarySection; Icon: ComponentType<IconProps> }> = [
+export const CATEGORIES: Array<{ id: LibrarySection; Icon: IconType }> = [
   { id: "songs", Icon: Music },
   { id: "albums", Icon: Disc3 },
   { id: "artists", Icon: MicVocal },
@@ -22,12 +19,12 @@ export function CategoryList({ counts, onOpen }: Props) {
       {CATEGORIES.map(({ id, Icon }) => (
         <button key={id} type="button" className="ph-lib-cat" data-cat-row data-swipe-open onClick={() => onOpen(id)}>
           <span className="ph-lib-cat-glyph" data-cat-glyph>
-            <Icon size={28} strokeWidth={1.75} />
+            <Icon size={28} />
           </span>
           <span className="ph-lib-cat-rest" data-cat-rest>
             <span className="ph-lib-cat-label">{SECTION_LABEL[id]}</span>
             <span className="ph-lib-cat-count">{counts[id]}</span>
-            <ChevronRight size={20} strokeWidth={2.25} className="ph-lib-cat-chev" />
+            <ChevronRight size={20} className="ph-lib-cat-chev" />
           </span>
         </button>
       ))}

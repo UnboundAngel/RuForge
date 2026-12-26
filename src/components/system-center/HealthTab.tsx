@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { Download, Loader2 } from "lucide-react";
+import { Download, Loader2 } from "@/components/icons/blade/icons";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { exitTransition, motionDuration, overlayFadeTransition } from "@/lib/overlayMotion";

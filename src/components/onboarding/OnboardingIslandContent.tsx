@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
-import { X } from "lucide-react";
+import { X } from "@/components/icons/blade/icons";
 
 import type { OnboardingGuidePhase, OnboardingIslandStep } from "@/lib/onboardingSteps";
 import { CelebrateHint } from "./CelebrateBurst";
@@ -138,7 +138,7 @@ export function OnboardingDismissButton({
           aria-label={`Dismiss ${label} tip`}
           className="absolute top-[6px] -right-[30px] flex h-6 w-6 items-center justify-center rounded-full bg-black text-stone-500 transition-colors hover:text-stone-100 focus-visible:text-stone-100 focus-visible:outline-none"
         >
-          <X size={12} strokeWidth={2.5} />
+          <X size={12} />
         </motion.button>
       ) : null}
     </AnimatePresence>

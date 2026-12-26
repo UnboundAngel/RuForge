@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/icons/blade/icons";
 import type { WhatsNewTile } from "@/lib/whatsNew";
 import { AREAS, FALLBACK_AREA } from "./areas";
 import { rowCols } from "./rowCols";
@@ -13,12 +13,11 @@ function ArtTile({ tile, onGo }: { tile: WhatsNewTile; onGo: (go: () => void) =>
       </span>
       <span className="block px-4 pb-4 pt-3">
         <span className="flex items-center gap-2">
-          <Icon size={15} strokeWidth={2.25} className="shrink-0 text-[color:var(--accent)]" aria-hidden />
+          <Icon size={15} className="shrink-0 text-[color:var(--accent)]" aria-hidden />
           <span className="min-w-0 flex-1 text-[14px] font-semibold text-stone-50">{tile.label}</span>
           {go ? (
             <ArrowUpRight
               size={15}
-              strokeWidth={2.5}
               className="shrink-0 text-stone-600 transition-colors duration-150 group-hover:text-stone-200"
               aria-hidden
             />

@@ -53,10 +53,18 @@ function SortHeader({
 function AreaChip({ area }: { area: RoadmapItem['area'] }) {
   const Icon = AREA_ICON[area];
   return (
-    <span className="rf-roadmap-ready-chip">
-      <Icon size={13} strokeWidth={2.4} aria-hidden="true" />
+    <span className="rf-roadmap-area-tag">
+      <Icon size={14} strokeWidth={2.2} aria-hidden="true" />
       {area}
     </span>
+  );
+}
+
+function AreaCell({ area }: { area: RoadmapItem['area'] }) {
+  return (
+    <td className={`rf-roadmap-table-area rf-roadmap-ready--${area.toLowerCase()}`}>
+      <AreaChip area={area} />
+    </td>
   );
 }
 
@@ -69,9 +77,9 @@ function PriorityCell({ item }: { item: RoadmapItem }) {
   );
 }
 
-function PlannedParentRows({ item }: { item: RoadmapItem }) {
+function PlannedParentRows({ item, compact }: { item: RoadmapItem; compact: boolean }) {
   const [open, setOpen] = useState(false);
-  const parts = roadmapParts(item);
+  const parts = roadmapParts(item, compact);
   const panelId = partsPanelId('roadmap-parts', item.title);
 
   return (
@@ -86,26 +94,35 @@ function PlannedParentRows({ item }: { item: RoadmapItem }) {
             onClick={() => setOpen((o) => !o)}
           >
             <span>{item.title}</span>
-            <PartsCount count={parts.length} noun="parts" open={open} />
+            <PartsCount count={parts.length} noun="parts" open={open} size={compact ? 13 : undefined} />
           </button>
         </td>
-        <td className={`rf-roadmap-table-area rf-roadmap-ready--${item.area.toLowerCase()}`}>
-          <AreaChip area={item.area} />
-        </td>
+        {!compact && <AreaCell area={item.area} />}
         <td className={`rf-roadmap-table-priority rf-roadmap-table-priority--${item.priority}`}>
           <PriorityCell item={item} />
         </td>
       </tr>
       <tr className="rf-roadmap-table-parts">
-        <td colSpan={3}>
-          <PartsTray parts={parts} open={open} id={panelId} className={roadmapTrayClass(item)} />
+        <td colSpan={compact ? 2 : 3}>
+          <PartsTray
+            parts={parts}
+            open={open}
+            id={panelId}
+            className={`${roadmapTrayClass(item)}${compact ? ' rf-parts-tray--bubbles' : ''}`}
+          />
         </td>
       </tr>
     </>
   );
 }
 
-export default function RoadmapPlannedTable({ items }: { items: RoadmapItem[] }) {
+export default function RoadmapPlannedTable({
+  items,
+  compact = false,
+}: {
+  items: RoadmapItem[];
+  compact?: boolean;
+}) {
   const [sort, setSort] = useState<PlannedSort>('priority');
   const [reversed, setReversed] = useState(false);
 
@@ -127,26 +144,28 @@ export default function RoadmapPlannedTable({ items }: { items: RoadmapItem[] })
   });
 
   return (
-    <table className="rf-roadmap-table">
-      <thead>
-        <tr>
-          <th scope="col" className="rf-roadmap-table-th">
-            <span className="rf-roadmap-table-label">feature</span>
-          </th>
-          <SortHeader label="area" column="area" sort={sort} reversed={reversed} onSort={onSort} />
-          <SortHeader label="priority" column="priority" sort={sort} reversed={reversed} onSort={onSort} />
-        </tr>
-      </thead>
+    <table className={`rf-roadmap-table${compact ? ' rf-roadmap-table--compact' : ''}`}>
+      {!compact && (
+        <thead>
+          <tr>
+            <th scope="col" className="rf-roadmap-table-th">
+              <span className="rf-roadmap-table-label">feature</span>
+            </th>
+            <SortHeader label="area" column="area" sort={sort} reversed={reversed} onSort={onSort} />
+            <SortHeader label="priority" column="priority" sort={sort} reversed={reversed} onSort={onSort} />
+          </tr>
+        </thead>
+      )}
       <tbody>
         {rows.map((item) =>
           item.children?.length ? (
-            <PlannedParentRows key={item.title} item={item} />
+            <PlannedParentRows key={item.title} item={item} compact={compact} />
           ) : (
             <tr key={item.title} className="rf-roadmap-table-row">
-              <td className="rf-roadmap-table-title">{item.title}</td>
-              <td className={`rf-roadmap-table-area rf-roadmap-ready--${item.area.toLowerCase()}`}>
-                <AreaChip area={item.area} />
+              <td className="rf-roadmap-table-title">
+                {item.title}
               </td>
+              {!compact && <AreaCell area={item.area} />}
               <td className={`rf-roadmap-table-priority rf-roadmap-table-priority--${item.priority}`}>
                 <PriorityCell item={item} />
               </td>

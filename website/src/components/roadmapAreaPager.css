@@ -1,0 +1,92 @@
+/* Phones: the planned list as one card of per-area tables, flipped by the tab strip on top. */
+.rf-area-pager {
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--color-rf-surface);
+  border: 1px solid rgb(var(--rf-muted-rgb) / 0.08);
+}
+
+.rf-area-pager-tabs {
+  display: flex;
+  gap: 1.25rem;
+  padding: 0 1rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--color-rf-raised);
+  border-bottom: 1px solid rgb(var(--rf-muted-rgb) / 0.1);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 2rem), transparent);
+}
+
+.rf-area-pager-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.rf-area-pager-tab {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.4375rem;
+  padding: 0.9375rem 0 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-rf-text-muted);
+  transition: color 150ms ease;
+}
+
+.rf-area-pager-tab:last-child {
+  margin-right: 1.5rem;
+}
+
+.rf-area-pager-tab::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--rf-chip);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.rf-area-pager-tab[aria-selected='true'] {
+  color: var(--color-rf-text);
+}
+
+.rf-area-pager-tab[aria-selected='true'] svg {
+  color: var(--rf-chip);
+}
+
+.rf-area-pager-tab[aria-selected='true']::after {
+  opacity: 1;
+}
+
+.rf-area-pager-count {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-rf-text-muted);
+}
+
+.rf-area-pager-page {
+  touch-action: pan-y;
+  animation: rf-area-page-in 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rf-area-pager-page--back {
+  animation-name: rf-area-page-in-back;
+}
+
+@keyframes rf-area-page-in {
+  from { opacity: 0; transform: translateX(14px); }
+}
+
+@keyframes rf-area-page-in-back {
+  from { opacity: 0; transform: translateX(-14px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-area-pager-page {
+    animation: none;
+  }
+}

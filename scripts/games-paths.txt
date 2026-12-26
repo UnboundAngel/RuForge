@@ -1,4 +1,4 @@
-# Games paths that must never publish. publish-snapshot.mjs aborts if any of
+# Private Games paths (guides Worker, gate and pricing plans) that must never publish. publish-snapshot.mjs aborts if any of
 # these remain in the snapshot tree after private-only removal.
 # One pattern per line. Trailing / = directory prefix. * = basename glob.
 # Matching is case-insensitive. Never matches src/games-stub/.

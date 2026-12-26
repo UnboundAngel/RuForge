@@ -1,14 +1,7 @@
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import {
-  HardDrive,
-  HeartPulse,
-  House,
-  LifeBuoy,
-  Tag,
-  type LucideIcon,
-} from "lucide-react";
+import { HardDrive, HeartPulse, House, LifeBuoy, Tag, type IconType } from "@/components/icons/blade/icons";
 import { cn } from "@/lib/utils";
 import { OVERLAY_Z_CLASS } from "@/lib/overlayZIndex";
 import {
@@ -30,7 +23,7 @@ import { StorageTab } from "./StorageTab";
 import { RecoveryTab } from "./RecoveryTab";
 import { LogoFlight } from "./LogoFlight";
 
-const TABS: { id: SystemCenterTab; label: string; icon: LucideIcon }[] = [
+const TABS: { id: SystemCenterTab; label: string; icon: IconType }[] = [
   { id: "home", label: "About", icon: House },
   { id: "version", label: "Version", icon: Tag },
   { id: "health", label: "Health", icon: HeartPulse },

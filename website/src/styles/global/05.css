@@ -16,10 +16,6 @@
     margin-bottom: 1.25rem;
   }
 
-  .rf-roadmap--mobile .rf-roadmap-section-head--horizon {
-    margin-bottom: 1rem;
-  }
-
   .rf-roadmap--mobile .rf-roadmap-section-head--shipped {
     margin-bottom: 0.875rem;
   }
@@ -151,10 +147,6 @@
   .rf-roadmap--mobile .rf-roadmap-ready-chip {
     padding: 0.4375rem 0.75rem 0.4375rem 0.625rem;
     font-size: 0.625rem;
-  }
-
-  .rf-roadmap--mobile .rf-roadmap-shipped {
-    padding-top: 2rem;
   }
 
   .rf-roadmap--mobile .rf-roadmap-ghost-cta {

@@ -3,6 +3,8 @@ use std::path::PathBuf;
 use tauri::{AppHandle, Manager};
 use tokio::sync::Semaphore;
 
+use crate::cover_bars;
+
 const DEFAULT_EDGE: u32 = 256;
 // Rows and tiles use 256; hero and player surfaces ask for the larger ones. Anything else falls back to 256.
 const EDGES: [u32; 3] = [DEFAULT_EDGE, 640, 1024];
@@ -19,8 +21,7 @@ pub fn edge_for(w: Option<u32>) -> u32 {
 /// A square JPEG (at most `edge` px, never upscaled) for one cover, built once and kept in the app cache dir.
 pub async fn variant(app: &AppHandle, id: &str, version: u64, edge: u32, source: PathBuf) -> Option<Vec<u8>> {
     let dir = app.path().app_cache_dir().ok()?.join("companion-art");
-    // 256 keeps the original `-sq` name so covers already cached stay valid.
-    let suffix = if edge == DEFAULT_EDGE { "sq".to_string() } else { edge.to_string() };
+    let suffix = format!("{edge}-v3");
     let file = dir.join(format!("{id}-{version}-{suffix}.jpg"));
     if let Ok(bytes) = tokio::fs::read(&file).await {
         return Some(bytes);
@@ -59,6 +60,9 @@ pub async fn variant(app: &AppHandle, id: &str, version: u64, edge: u32, source:
 
 fn encode(source: &std::path::Path, max_edge: u32) -> Option<Vec<u8>> {
     let mut img = image::open(source).ok()?;
+    if let Some(cropped) = cover_bars::crop_bars(&img) {
+        img = cropped;
+    }
     // The lock screen and Dynamic Island letterbox non-square art, so the cover is cut square here.
     let side = img.width().min(img.height());
     if img.width() != img.height() {

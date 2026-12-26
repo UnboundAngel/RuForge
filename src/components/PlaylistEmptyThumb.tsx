@@ -1,4 +1,4 @@
-import { ListVideo, MoreHorizontal } from "lucide-react";
+import { ListVideo, Ellipsis } from "@/components/icons/blade/icons";
 
 /** Empty playlist thumb — muted plate + list mark (YouTube-style empty, not a branded cover). */
 export function PlaylistEmptyThumb({ className = "" }: { className?: string }) {
@@ -8,11 +8,10 @@ export function PlaylistEmptyThumb({ className = "" }: { className?: string }) {
       aria-hidden
     >
       <div className="w-14 h-11 rounded-lg bg-[color:var(--rf-field-hover)] border border-white/[0.06] flex items-center justify-center">
-        <MoreHorizontal size={22} strokeWidth={2} className="text-[#6b635c]" />
+        <Ellipsis size={22} className="text-[#6b635c]" />
       </div>
       <ListVideo
         size={14}
-        strokeWidth={2}
         className="absolute bottom-3 right-3 text-white/35"
       />
     </div>

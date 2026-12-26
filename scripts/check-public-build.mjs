@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Prove the public snapshot tree typechecks without Games / private-only paths.
+ * Prove the public snapshot tree typechecks without the private-only paths.
  *
  * Builds the would-be snapshot (sync/main tree minus private-only-paths.txt) into a
  * temporary git worktree under the OS temp dir, runs `npx tsc --noEmit -p .` and

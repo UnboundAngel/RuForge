@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { emit } from "@tauri-apps/api/event";
 import { openExternalUrl } from "@/lib/openExternal";
-import { ArrowUpRight, Loader2, RefreshCw } from "lucide-react";
-import { ReleaseNotesIcon } from "@/components/icons/ReleaseNotesIcon";
-import { compareVersions, pastReleases, whatsNewToShow, type ReleaseGroup } from "@/lib/releaseNotes";
+import { ArrowUpRight, Loader2, RefreshCw, FileText } from "@/components/icons/blade/icons";
+import { bundledReleaseDate, compareVersions, pastReleases, whatsNewToShow,type ReleaseGroup } from "@/lib/releaseNotes";
 import { loadDraftRelease } from "@/lib/releaseNotesPreview";
 import { buildPostInstallPayload } from "@/updatePostInstall";
 import { useUpdateCheckBusy } from "@/lib/updateCheckStatus";
@@ -26,7 +25,7 @@ function WhatsNewButton() {
         void emit("ruforge-open-whats-new");
       }}
     >
-      <ReleaseNotesIcon size={14} />
+      <FileText size={14} />
       What's new
     </PillButton>
   );
@@ -86,11 +85,12 @@ function useLatestRelease(version: string | null) {
     };
     const groups = page?.groups.length ? page.groups : (latest.groups ?? (additions.length + fixes.length ? [fallback] : []));
     const counts = tally(page?.additions.length ?? additions.length, page?.fixes.length ?? fixes.length);
+    const date = page?.date || bundledReleaseDate(latest.version);
     return {
       version: latest.version,
       notes: latest.notes,
       groups,
-      dateLine: [page?.date ? releaseDate(page.date) : "", counts].filter(Boolean).join(", "),
+      dateLine: [date ? releaseDate(date) : "", counts].filter(Boolean).join(", "),
     };
   }, [latest]);
 }

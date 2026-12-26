@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useRef, useState, type SVGProps } from "react";
-import { ArrowDown, Check, Loader2, Pause, Play } from "lucide-react";
+import { ArrowDown, Check, Loader2, Pause, Play } from "@/components/icons/blade/icons";
 import { MarqueeText } from "@/components/downloader/DownloadJobQueuePanel";
 import {
   easeInOutCubic,
@@ -47,7 +47,7 @@ function DoneCheck() {
       className="flex text-[color:var(--accent)]"
       aria-label="Finished"
     >
-      <Check size={13} strokeWidth={3} />
+      <Check size={13} />
     </motion.span>
   );
 }
@@ -72,7 +72,7 @@ export function IslandDownloadContent({
         {download.thumbnail ? (
           <img key={download.key} src={download.thumbnail} alt="" className="h-full w-full object-cover" />
         ) : (
-          <ArrowDown size={13} strokeWidth={2.5} />
+          <ArrowDown size={13} />
         )}
       </span>
       <MarqueeText
@@ -98,8 +98,8 @@ export function IslandDownloadContent({
             }}
             className="group pointer-events-auto -my-1 -mr-1 flex h-6 w-6 items-center justify-center rounded-full text-stone-300 transition-colors hover:bg-white/10 hover:text-[color:var(--accent)]"
           >
-            <Pause size={12} strokeWidth={2.75} fill="currentColor" className="group-hover:hidden" />
-            <Play size={12} strokeWidth={2.75} fill="currentColor" className="hidden translate-x-px group-hover:block" />
+            <Pause size={12} className="group-hover:hidden" />
+            <Play size={12} className="hidden translate-x-px group-hover:block" />
           </button>
         ) : download.doneCount ? (
           <DoneCheck key={download.key} />

@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from "react";
 import { m } from "motion/react";
-import { ArrowDownUp, Play, Shuffle } from "../icons";
+import { ArrowUpDown, Play, Shuffle } from "../icons";
 import { PRESS_SPRING } from "../../motion";
 
 type PlayProps = { label: string; onPlay: () => void; onShuffle: () => void };
@@ -10,7 +10,7 @@ function PlayCluster({ label, onPlay, onShuffle }: PlayProps) {
   return (
     <span className="ph-lsh-play">
       <button type="button" className="ph-lsh-shuffle" onClick={onShuffle} aria-label={`Shuffle ${label}`}>
-        <Shuffle size={22} strokeWidth={2.25} />
+        <Shuffle size={22} />
       </button>
       <m.button
         type="button"
@@ -20,7 +20,7 @@ function PlayCluster({ label, onPlay, onShuffle }: PlayProps) {
         whileTap={{ scale: 0.97 }}
         transition={PRESS_SPRING}
       >
-        <Play size={20} fill="currentColor" strokeWidth={0} />
+        <Play size={20} />
       </m.button>
     </span>
   );
@@ -53,7 +53,7 @@ export function SectionHead({ title, titleRef, count, sortText, onSort, play, to
       {sortText ? (
         <div className="ph-lsh-tools">
           <button type="button" className="ph-lib-sort" onClick={onSort} aria-label={`Sorted by ${sortText}. Change sort`}>
-            <ArrowDownUp size={15} strokeWidth={2.25} />
+            <ArrowUpDown size={15} />
             <span key={sortText} className="ph-lib-sort-label">{sortText}</span>
           </button>
           {tools}

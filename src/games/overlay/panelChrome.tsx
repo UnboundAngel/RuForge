@@ -1,26 +1,24 @@
 import type { ReactNode } from "react";
-import { Icon } from "@iconify/react";
 import { cn } from "@/lib/utils";
+import { type IconType } from "@/components/icons/blade/icons";
 
-import type { PANEL_ICONS } from "./panelTokens";
 
 export function PanelIcon({
-  name,
+  name: Glyph,
   size = 16,
   className,
 }: {
-  name: (typeof PANEL_ICONS)[keyof typeof PANEL_ICONS];
+  name: IconType;
   size?: number;
   className?: string;
 }) {
-  // Iconify SVGs are inline by default and sit on the text baseline; grid + block kills the drift.
   return (
     <span
       className={cn("inline-grid shrink-0 place-items-center leading-none", className)}
       style={{ width: size, height: size }}
       aria-hidden
     >
-      <Icon icon={name} width={size} height={size} className="block" />
+      <Glyph size={size} className="block" />
     </span>
   );
 }

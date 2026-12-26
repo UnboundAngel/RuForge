@@ -21,6 +21,7 @@ import {
   getEmbeddedExplorerWebview,
   placeLinuxExplorerSurface,
 } from "@/explorerWebviewLifecycle";
+import { keepSurface, releaseSurfaceWhenIdle, takeReleasedUrl } from "@/lib/idleSurfaceRelease";
 import {
   createExplorerBoundsRafScheduler,
   explorerBoundsEqual,
@@ -39,6 +40,12 @@ interface ExplorerWebviewParams {
   shellBlocked: boolean;
   isMainMaximized: boolean;
   mainContentRef: RefObject<HTMLElement | null>;
+}
+
+/** A webview released while idle reopens where it was, unless something asked for another page. */
+function explorerStartUrl(releasedUrl: string | null): string {
+  const url = releasedUrl && (useRuforgeStore.getState().explorerNavTarget ?? releasedUrl);
+  return url && isTrustedExplorerUrl(url) ? url : "https://www.youtube.com";
 }
 
 export function useExplorerWebview({
@@ -62,11 +69,10 @@ export function useExplorerWebview({
   const explorerLinuxEmbedRef = useRef(isLinuxPlatform());
   const explorerWebviewLabelRef = useRef(explorerSurfaceLabel());
   const prevActiveTabRef = useRef<ActiveTab>(activeTab);
-  const prevExplorerSurfaceRef = useRef(false);
+  const prevExplorerTabRef = useRef(false);
   // Only the surface on screen is covered; Music being covered must not read as an Explorer leave.
   const explorerCovered =
     useNativeSurfaceCovered() && activeTab === "explorer" && navMode !== "music";
-  const prevExplorerCoveredRef = useRef(false);
   /** One reload when entering Explorer; layout sync must not re-arm this. */
   const explorerReloadPendingRef = useRef(false);
   const explorerLastSyncedBoundsRef = useRef<ExplorerBounds | null>(null);
@@ -81,26 +87,22 @@ export function useExplorerWebview({
   // the download or settings overlay is open.
   useEffect(() => {
     let active = true;
+    const onExplorerTab = activeTab === "explorer" && navMode !== "music";
+    const leftExplorerTab = prevExplorerTabRef.current && !onExplorerTab;
+    prevExplorerTabRef.current = onExplorerTab;
     const explorerSurfaceActive =
-      activeTab === "explorer" &&
-      navMode !== "music" &&
+      onExplorerTab &&
       navSurfacesReady &&
       !downloaderOpen &&
       !settingsOpen &&
       !shellBlocked &&
       !explorerCovered;
-    const wasOnExplorer = prevExplorerSurfaceRef.current;
-    const wasCovered = prevExplorerCoveredRef.current;
     const onExplorer = explorerSurfaceActive;
-    // In-page popovers and the radial menu hide the page the user is watching; only a real leave may pause it.
-    const leavingExplorer = !onExplorer && !explorerCovered && (wasOnExplorer || wasCovered);
-    prevExplorerCoveredRef.current = explorerCovered;
     const tabEnteringExplorer =
       prevActiveTabRef.current !== "explorer" && activeTab === "explorer";
     const tabLeavingExplorer =
       prevActiveTabRef.current === "explorer" && activeTab !== "explorer";
     prevActiveTabRef.current = activeTab;
-    prevExplorerSurfaceRef.current = onExplorer;
     if (tabEnteringExplorer) {
       explorerReloadPendingRef.current = true;
       explorerLastSyncedBoundsRef.current = null;
@@ -111,6 +113,15 @@ export function useExplorerWebview({
     }
     if (tabLeavingExplorer) {
       onYoutubeAuthSurfaceLeave();
+    }
+    // Settings or the downloader covering the tab is not a leave: releasing would lose a paused position.
+    if (onExplorerTab) keepSurface(explorerWebviewLabelRef.current);
+    else if (leftExplorerTab) {
+      releaseSurfaceWhenIdle(explorerWebviewLabelRef.current, () => {
+        explorerWebviewRef.current = null;
+        explorerLastSyncedBoundsRef.current = null;
+        explorerScheduleSyncRef.current?.();
+      });
     }
     if (!onExplorer) {
       explorerReloadPendingRef.current = false;
@@ -187,10 +198,12 @@ export function useExplorerWebview({
             "get_hardware_acceleration_browser_args",
           );
 
+          const releasedUrl = takeReleasedUrl(explorerWebviewLabelRef.current);
+
           const webview = await ensureEmbeddedExplorerWebview({
             window: appWindow,
             label: explorerWebviewLabelRef.current,
-            url: "https://www.youtube.com",
+            url: explorerStartUrl(releasedUrl),
             x: finalX,
             y: finalY,
             width: finalW,
@@ -204,6 +217,10 @@ export function useExplorerWebview({
           if (!active) return;
           explorerWebviewRef.current = webview;
           ensureNativeSurfaceOverlays();
+          if (releasedUrl) {
+            explorerReloadPendingRef.current = false;
+            clearExplorerNavTarget();
+          }
           if (onExplorer) {
             void maybeReloadExplorerOnEnter();
             scheduleExplorerProfileProbeAfterShow("explorer-open");
@@ -260,7 +277,8 @@ export function useExplorerWebview({
         return;
       }
 
-      if (leavingExplorer) {
+      // App UI over the page only hides it; pausing is for actually leaving the tab.
+      if (leftExplorerTab) {
         await pauseExplorerMedia();
       }
       if (explorerLinuxEmbedRef.current) {

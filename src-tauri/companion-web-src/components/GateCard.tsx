@@ -1,5 +1,6 @@
 import { useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import type { SessionState } from "../types";
+import { Check, Share } from "./icons";
 import { PairBackdrop } from "./PairBackdrop";
 import "./pair.css";
 
@@ -75,16 +76,6 @@ function pickScreen(session: Gate, remote: boolean): Screen {
   return (remote ? REMOTE : LOCAL)[session];
 }
 
-function ShareGlyph() {
-  return (
-    <svg className="pair-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-label="Share">
-      <path d="M12 3v12" />
-      <path d="m8 7 4-4 4 4" />
-      <path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" />
-    </svg>
-  );
-}
-
 type Mood = "idle" | "checking" | "error" | "done";
 
 /** The app icon heads every state at the same spot, so switching states never moves it. */
@@ -95,10 +86,7 @@ function Mark({ mood = "idle" }: { mood?: Mood }) {
         <span className="pair-disc-in">
           <span className="pair-disc-spin" />
           {mood === "done" ? (
-            <svg className="pair-mark-badge" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="12" />
-              <path d="m7 12.5 3.2 3.2L17 9" />
-            </svg>
+            <span className="pair-mark-badge"><Check size={18} /></span>
           ) : null}
         </span>
       </span>
@@ -190,7 +178,7 @@ function Steps({ items, onRetry }: { items?: ReactNode[]; onRetry: () => void })
 function InstallTip({ hidden }: { hidden: boolean }) {
   return (
     <p className={`pair-tip${hidden ? " pair-tip--hidden" : ""}`} aria-hidden={hidden}>
-      Tap <ShareGlyph /> then <strong>Add to Home Screen</strong> before pairing, so RuForge stays signed in on this phone.
+      Tap <Share className="pair-share" role="img" aria-label="Share" /> then <strong>Add to Home Screen</strong> before pairing, so RuForge stays signed in on this phone.
     </p>
   );
 }

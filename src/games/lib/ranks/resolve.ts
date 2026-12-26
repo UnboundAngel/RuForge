@@ -10,6 +10,8 @@ export type ResolvedRank = {
   next: RankTier | null;
   /** 0..1 from the reached tier to the next. */
   progress: number;
+  /** What the number leaves out, when that is not obvious. */
+  note?: string;
 };
 
 const MONTH_MS = 1000 * 60 * 60 * 24 * 30.4375;
@@ -30,14 +32,26 @@ export function resolveRank(category: RankCategory, value: number): ResolvedRank
   return { category, value, tier, next, progress };
 }
 
-export function globalRanks(stats: RankStats, now = Date.now()): ResolvedRank[] {
+const OPEN_ONLY = "only while RuForge was open";
+
+/** `shelfSize` is how many games are on the shelf, so Game Variety can say how many of them it has seen played. */
+export function globalRanks(stats: RankStats, shelfSize: number, now = Date.now()): ResolvedRank[] {
   const values: Record<string, number> = {
     variety: stats.gamesPlayed,
     playTime: stats.playSec / 3600,
     accountAge: monthsSince(stats.firstSeen, now),
     watchTime: stats.watchSec / 3600,
   };
-  return laddersFor("global").map((c) => resolveRank(c, values[c.id] ?? 0));
+  // Without Steam's own playtime, only sessions RuForge saw count.
+  const caveat = stats.steamPlay ? "" : ` (counts play ${OPEN_ONLY})`;
+  const onShelf = shelfSize >= stats.gamesPlayed && shelfSize > 0;
+  const notes: Record<string, string | undefined> = {
+    variety: onShelf
+      ? `${whole.format(stats.gamesPlayed)} of the ${plural(shelfSize, "game")} on your shelf${caveat}`
+      : (caveat && `Counts games played ${OPEN_ONLY}`) || undefined,
+    playTime: stats.steamPlay ? "Includes your Steam playtime" : `Counts time played ${OPEN_ONLY}`,
+  };
+  return laddersFor("global").map((c) => ({ ...resolveRank(c, values[c.id] ?? 0), note: notes[c.id] }));
 }
 
 export function gameRanks(row: GameRankRow | null): ResolvedRank[] {

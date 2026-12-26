@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { RowMoreButton } from "@/components/music/RowMoreButton";
 import { BackButton } from "../ui/BackButton";
 import { useImageFallback } from "@/components/ui/useImageFallback";
 import { useRuforgeStore } from "@/store/ruforgeStore";
@@ -71,17 +72,7 @@ function TrackRow({ file, index, isPlaying, onClick, onContextMenu, menuOpen }: 
         className={menuOpen ? "opacity-100" : "opacity-0 group-hover/row:opacity-100 shrink-0"}
       />
       {onContextMenu && (
-        <button
-          type="button"
-          className={`shrink-0 w-7 h-7 flex items-center justify-center rounded-full border-0 bg-transparent transition-opacity duration-100 ${menuOpen ? "opacity-100" : "opacity-0 group-hover/row:opacity-100"}`}
-          style={{ color: "var(--music-text-muted)" }}
-          onClick={(e) => { e.stopPropagation(); onContextMenu(e); }}
-          aria-label="More options"
-        >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-            <circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>
-          </svg>
-        </button>
+        <RowMoreButton menuOpen={menuOpen} onOpen={onContextMenu} />
       )}
     </div>
   );

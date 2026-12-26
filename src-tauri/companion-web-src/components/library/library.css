@@ -162,7 +162,7 @@
 
 /* The triangle's weight sits left of its box; nudge it so it reads centered in the circle. */
 .ph-lsh-bigplay svg {
-  margin-left: 3px;
+  margin-left: 2px;
 }
 
 .ph-lsh-tools {

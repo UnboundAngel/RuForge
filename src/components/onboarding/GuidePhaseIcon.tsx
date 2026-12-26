@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import type { LucideIcon } from "lucide-react";
+import type { IconType } from "@/components/icons/blade/icons";
 
 import type { OnboardingGuidePhase } from "@/lib/onboardingSteps";
 import { exitTransition, motionDuration, overlayFadeTransition } from "@/lib/overlayMotion";
@@ -13,7 +13,7 @@ export function GuidePhaseIcon({
   phase: OnboardingGuidePhase;
   size: number;
   /** Replaces the phase icon (the pill shows a tick while "Nice" lands). */
-  override?: LucideIcon;
+  override?: IconType;
 }) {
   const reduced = useReducedMotion();
   const Icon = override ?? phase.icon;
@@ -29,7 +29,7 @@ export function GuidePhaseIcon({
           exit={{ opacity: 0, y: -y, transition: exitTransition(reduced, overlayFadeTransition) }}
           className="absolute inset-0 flex items-center justify-center"
         >
-          <Icon size={size} strokeWidth={2} className="text-[color:var(--accent)]" />
+          <Icon size={size} className="text-[color:var(--accent)]" />
         </motion.div>
       </AnimatePresence>
     </div>

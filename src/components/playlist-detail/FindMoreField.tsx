@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { Search, X } from "lucide-react";
+import { Search, X } from "@/components/icons/blade/icons";
 import { cn } from "@/lib/utils";
 import { overlayPanelTransition } from "@/lib/overlayMotion";
 

@@ -1,11 +1,11 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { Icon } from "@iconify/react";
 import type { MediaFile } from "@/types";
 import { coverPathChain } from "@/albumCoverPath";
 import { FallbackImg } from "@/components/ui/FallbackImg";
 import { cn } from "@/lib/utils";
 import { musicTrackDragProps } from "./musicDragImage";
 import { MusicMissingCover } from "./MusicMissingCover";
+import { Play } from "@/components/icons/blade/icons";
 
 export type AboutTopTrack = { key: string; title: string; playCount: number; file: MediaFile | null };
 
@@ -95,7 +95,7 @@ function TopTrackCover({ file, playable }: { file: MediaFile | null; playable: b
       />
       {playable && (
         <span className="absolute inset-0 flex items-center justify-center bg-black/55 text-white opacity-0 transition-opacity duration-150 group-hover/top:opacity-100">
-          <Icon icon="tabler:player-play-filled" width={14} height={14} aria-hidden />
+          <Play size={14} aria-hidden />
         </span>
       )}
     </span>

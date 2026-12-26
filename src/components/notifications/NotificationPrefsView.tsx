@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ChevronRight, ExternalLink } from "lucide-react";
+import { ChevronRight, ExternalLink } from "@/components/icons/blade/icons";
 import { NOTIFICATION_MUTE_OPTIONS } from "@/notifications/muteModel";
 import type { NotificationMuteKey, NotificationPrefs } from "@/notifications/types";
 import type { WatchedChannel } from "@/watchlist/types";

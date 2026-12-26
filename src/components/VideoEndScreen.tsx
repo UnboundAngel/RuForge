@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { localImageSrc } from "@/lib/localImageSrc";
 import { motion } from "motion/react";
-import { EyeOff } from "lucide-react";
+import { EyeOff } from "@/components/icons/blade/icons";
 import type { MediaFile } from "../types";
 import { VIDEO_END_SCREEN_COUNTDOWN_SEC } from "../videoEndScreenSuggestions";
 import { ChannelAvatar } from "./library/VideoByline";

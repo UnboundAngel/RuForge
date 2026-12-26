@@ -5,3 +5,6 @@ pub mod names;
 
 #[path = "../../../src/commands/dev_captures/store.rs"]
 pub mod store;
+
+#[path = "../../../src/commands/dev_captures/edit.rs"]
+pub mod edit;

@@ -12,7 +12,7 @@
  *
  * Every subcommand takes --json. Exit 0 ok / free, 1 failure / busy, 2 usage.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { useHints } from './agent-hint.mjs';
 import { emit, parseArgs } from './worktrees-cli.mjs';
@@ -177,6 +177,15 @@ function inspectAll(ctx) {
     .sort((a, b) => (b.ageDays ?? Infinity) - (a.ageDays ?? Infinity));
 }
 
+/** The shared parent goes with its last worktree; a non-empty one refuses and stays. */
+function dropEmptyHome(main) {
+  try {
+    rmdirSync(join(dirname(main), 'ruforge-worktrees'));
+  } catch {
+    // missing or still in use
+  }
+}
+
 const pad = (v, n) => String(v ?? '-').padEnd(n);
 
 function cmdList(ctx) {
@@ -223,7 +232,10 @@ function cmdClean(ctx, o) {
     const br = r.branch ? git(main, ['branch', '-d', r.branch]) : { ok: true };
     removed.push({ path: r.path, branch: r.branch, branchDeleted: br.ok, ...(br.ok ? {} : { branchNote: br.err }) });
   }
-  if (!o.dryRun) git(main, ['worktree', 'prune']);
+  if (!o.dryRun) {
+    git(main, ['worktree', 'prune']);
+    dropEmptyHome(main);
+  }
   const verb = o.dryRun ? 'would remove' : 'removed';
   const text = [
     `${verb}: ${removed.length}`,
@@ -276,6 +288,7 @@ function cmdFinish(ctx) {
       `Merged; leave ${cur.path} (cd elsewhere) and run \`${next}\`.`,
     );
   }
+  dropEmptyHome(main);
   const br = git(main, ['branch', '-d', cur.branch]);
   const text = `Merged ${cur.branch} into main, removed ${cur.path}${br.ok ? ' and deleted the branch' : `; branch kept: ${br.err}`}.`;
   return done(text, { ...data, merged: true, removed: true, branchDeleted: br.ok }, `Merged into local main; run \`commit and push\` from ${main} to publish.`);

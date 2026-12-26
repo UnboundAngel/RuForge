@@ -1,8 +1,8 @@
-import { AlignLeft, Clock, ListTree, type LucideIcon } from "lucide-react";
+import { AlignLeft, Clock, ListTree, type IconType } from "@/components/icons/blade/icons";
 import { hasTranscriptChapters, type TranscriptVariant } from "@/copyTranscript";
 import type { MediaFile } from "@/types";
 
-const TRANSCRIPT_ROWS: ReadonlyArray<readonly [TranscriptVariant, string, LucideIcon]> = [
+const TRANSCRIPT_ROWS: ReadonlyArray<readonly [TranscriptVariant, string, IconType]> = [
   ["plain", "Copy transcript", AlignLeft],
   ["timestamped", "Copy with timestamps", Clock],
   ["markdown", "Copy by chapter", ListTree],

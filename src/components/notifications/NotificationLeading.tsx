@@ -1,4 +1,16 @@
-import { Check, Film, HardDrive, ListVideo, Pause, Megaphone, Radio, Trophy, Vote, X } from "lucide-react";
+import {
+  Check,
+  Film,
+  HardDrive,
+  ListVideo,
+  Pause,
+  Megaphone,
+  Radio,
+  Sparkles,
+  Trophy,
+  Vote,
+  X,
+} from "@/components/icons/blade/icons";
 import { ChannelAvatar } from "@/components/library/VideoByline";
 import type { NotificationItem } from "@/notifications/types";
 
@@ -13,6 +25,7 @@ const KIND_BADGE: Record<NotificationItem["kind"], { Icon: typeof X; className: 
   "playlist-new": { Icon: ListVideo, className: "bg-[color:var(--accent)] text-stone-900" },
   "dev-notice": { Icon: Megaphone, className: "bg-[color:var(--accent)] text-stone-900" },
   "dev-poll": { Icon: Vote, className: "bg-[color:var(--accent)] text-stone-900" },
+  "app-note": { Icon: Sparkles, className: "bg-[color:var(--accent)] text-stone-900" },
   upload: { Icon: Film, className: "bg-stone-200 text-stone-900" },
   premiere: { Icon: Film, className: "bg-[color:var(--accent)] text-stone-900" },
   live: { Icon: Radio, className: "bg-[color:var(--accent)] text-stone-900" },
@@ -33,7 +46,7 @@ export function NotificationLeading({ item, channelName }: { item: NotificationI
         aria-label={STORAGE_HELD_LABEL}
         className={`pointer-events-auto relative flex h-5 w-5 items-center justify-center rounded-full ${held.className} ${RING}`}
       >
-        <held.Icon size={11} strokeWidth={2.75} aria-hidden />
+        <held.Icon size={11} aria-hidden />
       </span>
     );
   }
@@ -49,7 +62,7 @@ export function NotificationLeading({ item, channelName }: { item: NotificationI
   const { Icon, className } = KIND_BADGE[item.kind];
   const badge = (
     <span className={`relative flex h-5 w-5 items-center justify-center rounded-full ${className} ${RING}`}>
-      <Icon size={12} strokeWidth={3.25} aria-hidden />
+      <Icon size={12} aria-hidden />
     </span>
   );
   const attempts = item.ref.failedAttempts;
@@ -62,26 +75,26 @@ export function NotificationLeading({ item, channelName }: { item: NotificationI
       <span
         data-tooltip={label}
         aria-label={label}
-        className="peer pointer-events-auto absolute -left-3 -top-1 z-20 h-7 w-4"
+        className="peer pointer-events-auto absolute -right-3 -top-1 z-20 h-7 w-4"
       />
       <span
-        className={`${STACKED} z-0 -translate-x-2.5 scale-75 peer-hover:z-10 peer-hover:translate-x-0 peer-hover:scale-100 ${failed.className}`}
+        className={`${STACKED} z-0 translate-x-2.5 scale-75 peer-hover:z-10 peer-hover:scale-100 ${failed.className}`}
       >
-        <failed.Icon size={12} strokeWidth={3.25} aria-hidden />
+        <failed.Icon size={12} aria-hidden />
       </span>
       <span
-        className={`${STACKED} z-10 peer-hover:z-0 peer-hover:-translate-x-2.5 peer-hover:scale-75 ${className}`}
+        className={`${STACKED} z-10 peer-hover:z-0 ${className}`}
       >
-        <Icon size={12} strokeWidth={3.25} aria-hidden />
+        <Icon size={12} aria-hidden />
       </span>
     </span>
   );
 }
 
 /** Two same-size badges in one slot; hover swaps which sits in front. */
-const STACKED = `absolute inset-0 flex items-center justify-center rounded-full ${RING} transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none`;
+const STACKED = `absolute inset-0 flex items-center justify-center rounded-full ${RING}`;
 
 export function NotificationKindIcon({ item }: { item: NotificationItem }) {
   const { Icon } = KIND_BADGE[item.kind];
-  return <Icon size={20} strokeWidth={2} className="text-stone-600" aria-hidden />;
+  return <Icon size={20} className="text-stone-600" aria-hidden />;
 }

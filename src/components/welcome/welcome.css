@@ -427,10 +427,12 @@
   height: 34px;
   border-radius: 999px;
   background: var(--rf-welcome-c);
-  transition: transform 300ms var(--rf-welcome-spring);
+  transition:
+    transform 300ms var(--rf-welcome-spring),
+    filter 150ms ease;
 }
 .rf-welcome-swatch:hover {
-  transform: scale(1.1);
+  filter: brightness(1.12);
 }
 .rf-welcome-swatch[aria-pressed="true"] {
   transform: scale(1.18);

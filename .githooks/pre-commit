@@ -1,0 +1,5 @@
+#!/bin/sh
+# RuForge: refuse concluding a merge from public; see scripts/githooks-no-public-merge.mjs
+[ -f "$(git rev-parse --git-path MERGE_HEAD)" ] || exit 0
+ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+exec node "$ROOT/scripts/githooks-no-public-merge.mjs"

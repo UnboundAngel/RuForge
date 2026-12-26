@@ -79,7 +79,7 @@ pub fn park<R: tauri::Runtime>(app: &tauri::App<R>) {
     if !active() {
         return;
     }
-    let Some(main) = app.get_webview_window("main") else {
+    let Some(main) = app.get_window("main") else {
         return;
     };
     let Ok(raw) = main.hwnd() else {

@@ -25,6 +25,7 @@ const KIND_TO_MUTE: Record<NotificationKind, NotificationMuteKey> = {
   "playlist-new": "uploads",
   "dev-notice": "dev",
   "dev-poll": "dev",
+  "app-note": "milestones",
 };
 
 export function muteKeyForKind(kind: NotificationKind): NotificationMuteKey {

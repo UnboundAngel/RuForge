@@ -1,4 +1,3 @@
-import { Icon } from "@iconify/react";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { findLibraryDuplicate } from "../duplicateDownload";
@@ -7,7 +6,6 @@ import {
   canonicalYouTubeWatchUrl,
   isYouTubeDotComWatchPageUrl,
 } from "../youtubeUrl";
-import { WarningPlaylistIcon } from "./icons/WarningPlaylistIcon";
 import { titlebarIconButtonClass } from "./titlebarButtonClasses";
 import {
   enqueueExplorerWatch,
@@ -16,6 +14,7 @@ import {
   readLiveExplorerUrl,
   refuseFullStorageDownload,
 } from "./navigation/explorerDownload";
+import { ListPlus, ListChecks, ListMinus, WarningPlaylist } from "@/components/icons/blade/icons";
 
 const STORAGE_FULL_REASON = "Your storage is full";
 
@@ -189,7 +188,7 @@ export function ExplorerWatchQueueButton({
                 }}
                 transition={{ duration: 0.5, ease: "easeInOut" }}
               >
-                <WarningPlaylistIcon className="text-current" />
+                <WarningPlaylist size={18} className="text-current" />
               </motion.span>
             ) : (
               <>
@@ -198,7 +197,7 @@ export function ExplorerWatchQueueButton({
                   animate={{ opacity: inQueue ? 0 : 1, scale: inQueue ? 0.88 : 1 }}
                   transition={tIcon}
                 >
-                  <Icon icon="ic:round-playlist-add" width={18} height={18} />
+                  <ListPlus size={18} />
                 </motion.span>
                 <motion.span
                   className="absolute inset-0 flex items-center justify-center"
@@ -208,7 +207,7 @@ export function ExplorerWatchQueueButton({
                   }}
                   transition={tIcon}
                 >
-                  <Icon icon="ic:round-playlist-add-check" width={18} height={18} />
+                  <ListChecks size={18} />
                 </motion.span>
                 <motion.span
                   className="absolute inset-0 flex items-center justify-center"
@@ -218,7 +217,7 @@ export function ExplorerWatchQueueButton({
                   }}
                   transition={tIcon}
                 >
-                  <Icon icon="ic:round-playlist-remove" width={18} height={18} />
+                  <ListMinus size={18} />
                 </motion.span>
               </>
             )}

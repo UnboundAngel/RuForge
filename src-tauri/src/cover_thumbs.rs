@@ -1,4 +1,5 @@
-//! Small cached thumbnails of local cover images, served by the asset protocol for `?thumb=` URLs.
+//! Cached copies of local cover images, served by the asset protocol: small thumbnails for `?thumb=`
+//! URLs, and for `?cover=` URLs a full-size copy of a cover that has baked black bars.
 //! Music lists show ~1280 px covers at 24 to 64 px, so a view switch moved ~18 MB and decoded
 //! hundreds of full-size images. A thumb is made once per source version and kept in
 //! `app_cache_dir/cover-thumbs/`; anything that cannot be thumbed falls back to the original.
@@ -16,6 +17,8 @@ use image::{ImageEncoder, ImageReader};
 use sha2::{Digest, Sha256};
 use tauri::{AppHandle, Manager, Runtime};
 
+use crate::cover_bars::{self, Wanted};
+
 pub const THUMB_DIR: &str = "cover-thumbs";
 
 /// Short edge, not long edge: small spots crop with `object-cover`, so a 16:9 thumbnail needs
@@ -23,6 +26,8 @@ pub const THUMB_DIR: &str = "cover-thumbs";
 const THUMB_SHORT_EDGE: u32 = 128;
 const THUMB_MAX_LONG_EDGE: u32 = 384;
 const JPEG_QUALITY: u8 = 85;
+const FULL_JPEG_QUALITY: u8 = 95;
+const FULL_STEM_SUFFIX: &str = "-full";
 const MAX_SOURCE_BYTES: u64 = 40 * 1024 * 1024;
 
 /// Generation is CPU-bound; a cold Music view asks for hundreds at once and must not starve
@@ -39,20 +44,17 @@ const TOUCH_AFTER: Duration = Duration::from_secs(24 * 3600);
 /// already small), so it is not decoded again on every request.
 const SKIP_EXT: &str = "none";
 
-pub fn wants_thumb(query: Option<&str>) -> bool {
-    query.is_some_and(|q| q.split('&').any(|kv| kv.strip_prefix("thumb=").is_some_and(|v| !v.is_empty())))
-}
-
 pub fn is_thumbable_ext(path: &str) -> bool {
     let ext = Path::new(path).extension().and_then(|e| e.to_str()).unwrap_or("");
     matches!(ext.to_ascii_lowercase().as_str(), "jpg" | "jpeg" | "png" | "webp")
 }
 
 /// Changes whenever the source path, size, or mtime changes, so a replaced cover gets a new thumb.
+/// Bump `v3` when the encoding changes; the size cap prunes the old files.
 pub fn thumb_stem(path: &str, mtime_ms: u128, size: u64) -> String {
     let digest = Sha256::digest(path.as_bytes());
     let hash: String = digest[..10].iter().map(|b| format!("{b:02x}")).collect();
-    format!("{hash}-{mtime_ms}-{size}")
+    format!("v3-{hash}-{mtime_ms}-{size}")
 }
 
 /// `None` when the source is already small enough to serve as is.
@@ -105,14 +107,17 @@ pub enum Lookup {
 }
 
 /// Blocking. `src` must already be validated against the asset scope.
-pub fn lookup(dir: &Path, src: &str) -> Lookup {
+pub fn lookup(dir: &Path, src: &str, wanted: Wanted) -> Lookup {
     let Ok(meta) = std::fs::metadata(src) else {
         return Lookup::Skip;
     };
     if !meta.is_file() || meta.len() > MAX_SOURCE_BYTES {
         return Lookup::Skip;
     }
-    let stem = thumb_stem(src, mtime_ms(&meta), meta.len());
+    let mut stem = thumb_stem(src, mtime_ms(&meta), meta.len());
+    if wanted == Wanted::Full {
+        stem.push_str(FULL_STEM_SUFFIX);
+    }
     for ext in ["jpg", "png"] {
         let p = dir.join(format!("{stem}.{ext}"));
         if let Ok(m) = std::fs::metadata(&p) {
@@ -140,7 +145,7 @@ fn touch_if_stale(path: &Path, meta: &std::fs::Metadata) {
 /// skip marker when the source cannot be thumbed.
 pub fn generate(dir: &Path, src: &str, stem: &str) -> Option<PathBuf> {
     std::fs::create_dir_all(dir).ok()?;
-    let made = encode_thumb(src);
+    let made = encode_copy(src, stem.ends_with(FULL_STEM_SUFFIX));
     let Some((bytes, ext)) = made else {
         let _ = File::create(dir.join(format!("{stem}.{SKIP_EXT}")));
         return None;
@@ -155,10 +160,16 @@ pub fn generate(dir: &Path, src: &str, stem: &str) -> Option<PathBuf> {
     Some(dest)
 }
 
-fn encode_thumb(src: &str) -> Option<(Vec<u8>, &'static str)> {
+/// `None` means the original is served: unreadable, or nothing to change.
+fn encode_copy(src: &str, full: bool) -> Option<(Vec<u8>, &'static str)> {
     let img = ImageReader::open(src).ok()?.with_guessed_format().ok()?.decode().ok()?;
-    let (w, h) = target_size(img.width(), img.height())?;
-    let thumb = img.thumbnail_exact(w, h);
+    let cropped = cover_bars::crop_bars(&img);
+    let had_bars = cropped.is_some();
+    let img = cropped.unwrap_or(img);
+    // A small source still needs a copy when bars came off it.
+    let uncropped_size = had_bars.then(|| (img.width(), img.height()));
+    let (w, h) = if full { uncropped_size? } else { target_size(img.width(), img.height()).or(uncropped_size)? };
+    let thumb = if full { img } else { img.thumbnail_exact(w, h) };
     let mut out = Vec::with_capacity(16 * 1024);
     if thumb.color().has_alpha() {
         let rgba = thumb.to_rgba8();
@@ -168,7 +179,7 @@ fn encode_thumb(src: &str) -> Option<(Vec<u8>, &'static str)> {
         Some((out, "png"))
     } else {
         let rgb = thumb.to_rgb8();
-        JpegEncoder::new_with_quality(&mut out, JPEG_QUALITY)
+        JpegEncoder::new_with_quality(&mut out, if full { FULL_JPEG_QUALITY } else { JPEG_QUALITY })
             .write_image(&rgb, w, h, image::ExtendedColorType::Rgb8)
             .ok()?;
         Some((out, "jpg"))
@@ -189,6 +200,7 @@ fn inflight() -> &'static Inflight {
 
 /// One generation per stem at a time; later callers for the same cover wait and reuse its file.
 pub async fn ensure(dir: PathBuf, src: String, stem: String) -> Option<PathBuf> {
+    let wanted = if stem.ends_with(FULL_STEM_SUFFIX) { Wanted::Full } else { Wanted::Thumb };
     let gate = {
         let mut map = inflight().lock().ok()?;
         map.entry(stem.clone()).or_default().clone()
@@ -196,7 +208,7 @@ pub async fn ensure(dir: PathBuf, src: String, stem: String) -> Option<PathBuf> 
     let result = {
         let _same_stem = gate.lock().await;
         let (d, s) = (dir.clone(), src.clone());
-        match tauri::async_runtime::spawn_blocking(move || lookup(&d, &s)).await.ok()? {
+        match tauri::async_runtime::spawn_blocking(move || lookup(&d, &s, wanted)).await.ok()? {
             Lookup::Ready(p) => Some(p),
             Lookup::Skip => None,
             Lookup::Missing(stem) => {

@@ -87,7 +87,7 @@ async fn watch(app: &tauri::AppHandle) -> zbus::Result<()> {
             continue;
         }
         let hidden = app
-            .get_webview_window("main")
+            .get_window("main")
             .is_some_and(|w| !w.is_visible().unwrap_or(true));
         if hidden {
             crate::focus_protocol::request_show_main(app);

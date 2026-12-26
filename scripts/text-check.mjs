@@ -14,7 +14,7 @@ useHints();
 
 const TEXT = /\.(tsx?|jsx?|mjs|cjs|rs|css|astro|md|mdc|json|jsonl|html|txt|toml|ya?ml)$/;
 const SKIPPED = /^imports\/|^website\/|package-lock\.json$|Cargo\.lock$|^scripts\/(text-check|.*-baseline.*)\./;
-const APP_TS = /^(src|src-tauri\/companion-web-src)\/.*\.tsx?$/;
+const APP_TS = /^(src|src-tauri\/companion-web-src|tests)\/.*\.tsx?$/;
 
 const RULES = [
   { id: 'emdash', applies: () => true, re: /—/, say: 'emdash (use a comma, colon or new sentence)' },
@@ -23,6 +23,13 @@ const RULES = [
     applies: (p) => APP_TS.test(p) && !/\.test\.tsx?$/.test(p),
     re: /\.path\s*[!=]==\s*[A-Za-z_][\w?.]*\.path\b/,
     say: 'paths compared with === (use mediaPathsMatch / mediaPathKey from src/lib/mediaPathMatch.ts)',
+  },
+  // Both fail once the window has a child webview (Explorer, overlays, glance).
+  {
+    id: 'child-webview-window',
+    applies: (p) => p.startsWith('src-tauri/src/'),
+    re: /get_webview_window\(\s*("main"|"glance-popout"|GLANCE_POPOUT_WINDOW_LABEL)|^\s*\w+: (tauri::)?WebviewWindow,/,
+    say: 'main / glance-popout host child webviews (use get_window or get_webview; commands take Webview)',
   },
 ];
 

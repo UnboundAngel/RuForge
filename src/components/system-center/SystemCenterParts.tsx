@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Copy } from "lucide-react";
+import { Copy } from "@/components/icons/blade/icons";
 import { cn } from "@/lib/utils";
 import { HoverMarqueeText } from "@/components/music/HoverMarqueeText";
 import type { DetailRow } from "./systemCenterData";

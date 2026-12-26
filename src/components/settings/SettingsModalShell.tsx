@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import type { LucideIcon } from "lucide-react";
+import type { IconType } from "@/components/icons/blade/icons";
 import { OVERLAY_Z_CLASS } from "../../lib/overlayZIndex";
 import {
   exitTransition,
@@ -23,7 +23,7 @@ type SettingsModalShellProps = {
   description?: ReactNode;
   /** Uppercase label above title; omit or null to hide. Default: Settings */
   eyebrow?: string | null;
-  icon?: LucideIcon;
+  icon?: IconType;
   children: ReactNode;
   footer?: ReactNode;
   /** z-index tier; default matches legacy settings modals in `OVERLAY_Z_CLASS`. */
@@ -328,15 +328,18 @@ export function SettingsModalBtnPrimary({
   onClick,
   disabled,
   className = "",
+  autoFocus,
 }: {
   children: ReactNode;
   onClick?: () => void;
   disabled?: boolean;
   className?: string;
+  autoFocus?: boolean;
 }) {
   return (
     <button
       type="button"
+      autoFocus={autoFocus}
       disabled={disabled}
       onClick={onClick}
       className={`${btnBase} rounded-[var(--radius-input)] bg-[color:var(--accent)] text-[color:var(--rf-on-accent)] hover:brightness-105 ${className}`}

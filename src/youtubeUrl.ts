@@ -3,6 +3,24 @@ const YT_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
 export function isYouTubeVideoId(value: unknown): value is string {
   return typeof value === "string" && YT_ID_RE.test(value);
 }
+
+/** `mqdefault` is 16:9 and exists for every video; `hqdefault` is 4:3 with baked-in black bars. */
+export function youtubeThumbnailUrl(videoId: string): string {
+  return `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`;
+}
+
+const BARRED_THUMB_RE = /^(?:https?:)?\/\/(?:[\w-]+\.)*ytimg\.com\/vi(?:_webp)?\/([\w-]+)\/(?:default|hqdefault|sddefault|0)\.(?:jpg|webp)(?:[?#].*)?$/i;
+
+/** Swaps a barred 4:3 YouTube thumbnail for `mqdefault`; any other URL comes back unchanged. */
+export function unbarredThumbnailUrl(url: string): string {
+  const id = BARRED_THUMB_RE.exec(url)?.[1];
+  return id ? youtubeThumbnailUrl(id) : url;
+}
+
+/** `JSON.parse` reviver for data saved with older thumbnail URLs. */
+export const reviveThumbnails = (_key: string, value: unknown) =>
+  typeof value === "string" ? unbarredThumbnailUrl(value) : value;
+
 const YT_PLAYLIST_ID_RE = /^[A-Za-z0-9_-]{10,}$/;
 
 function isYoutubeHost(host: string): boolean {

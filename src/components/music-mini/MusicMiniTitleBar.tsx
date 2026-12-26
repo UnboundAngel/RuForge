@@ -1,4 +1,4 @@
-import { Pin, ExternalLink, X } from "lucide-react";
+import { Pin, ExternalLink, X, PinLine } from "@/components/icons/blade/icons";
 import { closeMusicMiniFromMini } from "@/lib/mainPlaybackClaim";
 import { cn } from "@/lib/utils";
 
@@ -30,7 +30,7 @@ export function MusicMiniTitleBar({
         className="rf-mm-chrome-btn pointer-events-auto"
         aria-label="Back to RuForge"
       >
-        <ExternalLink size={14} strokeWidth={2.25} />
+        <ExternalLink size={14} />
       </button>
 
       <div
@@ -54,7 +54,7 @@ export function MusicMiniTitleBar({
           className={cn("rf-mm-chrome-btn", isPinned && "rf-mm-control-active")}
           aria-label={isPinned ? "Unpin" : "Pin"}
         >
-          <Pin size={13} strokeWidth={2.25} className={isPinned ? "fill-current" : ""} />
+          {isPinned ? <Pin size={13} /> : <PinLine size={13} />}
         </button>
         <button
           type="button"
@@ -62,7 +62,7 @@ export function MusicMiniTitleBar({
           className="rf-mm-chrome-btn"
           aria-label="Close"
         >
-          <X size={15} strokeWidth={2.25} />
+          <X size={15} />
         </button>
       </div>
     </div>

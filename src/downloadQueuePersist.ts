@@ -1,4 +1,4 @@
-import { normalizeYouTubeUrlForCompare } from "./youtubeUrl";
+import { normalizeYouTubeUrlForCompare, reviveThumbnails } from "./youtubeUrl";
 import { readQueueRaw, writeQueueRaw } from "./downloadQueueDisk";
 import { normalizePersistedOptions } from "./downloadQueueOptions";
 import { createDownloadJobId, downloadJobDestinationKey, type DownloadJob } from "./downloadQueue";
@@ -99,7 +99,7 @@ export function loadPersistedDownloadJobs(): DownloadJob[] {
   try {
     const raw = readQueueRaw();
     if (!raw) return [];
-    const parsed = JSON.parse(raw) as DownloadJob[];
+    const parsed = JSON.parse(raw, reviveThumbnails) as DownloadJob[];
     if (!Array.isArray(parsed)) return [];
     const normalized = parsed
       .map((j) => normalizePersistedDownloadJob(j as DownloadJob))

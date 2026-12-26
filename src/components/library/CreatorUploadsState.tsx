@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { RotateCcw } from "lucide-react";
+import { RotateCcw } from "@/components/icons/blade/icons";
 import type { ChannelVideosStatus } from "./useChannelVideos";
 import { loadChannelVideos } from "./useChannelVideos";
 
@@ -43,7 +43,7 @@ export function CreatorUploadsState({
           onClick={() => void loadChannelVideos(channelId, { force: true })}
           className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-stone-500 transition-colors duration-150 hover:text-stone-200"
         >
-          <RotateCcw size={12} strokeWidth={2.5} />
+          <RotateCcw size={12} />
           Retry
         </button>
       </div>

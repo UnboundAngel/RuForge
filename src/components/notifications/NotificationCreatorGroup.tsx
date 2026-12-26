@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "@/components/icons/blade/icons";
 import { formatAge } from "@/components/library/youtubeFeed";
 import { ChannelAvatar } from "@/components/library/VideoByline";
 import { notificationHeadline } from "@/notifications/panelModel";
@@ -115,7 +115,7 @@ export function NotificationCreatorGroup({
             }}
             className={`${iconButtonClass} opacity-0 group-focus-within:opacity-100 group-hover:opacity-100`}
           >
-            <Check size={15} strokeWidth={2.5} />
+            <Check size={15} />
           </button>
         ) : null}
         <ChevronDown

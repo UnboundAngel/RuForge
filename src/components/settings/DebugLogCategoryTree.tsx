@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, ChevronRight, Minus } from "lucide-react";
+import { Check, ChevronRight, Minus } from "@/components/icons/blade/icons";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "motion/react";
 import { useRuforgeStore } from "../../store/ruforgeStore";
@@ -65,9 +65,9 @@ function CategoryCheckbox({
               : "border-stone-700 bg-[color:var(--rf-surface-deep)]",
         )}
       >
-        {checked ? <Check size={10} strokeWidth={3} className="text-[color:var(--rf-on-accent)]" /> : null}
+        {checked ? <Check size={10} className="text-[color:var(--rf-on-accent)]" /> : null}
         {indeterminate && !checked ? (
-          <Minus size={10} strokeWidth={3} className="text-stone-400" />
+          <Minus size={10} className="text-stone-400" />
         ) : null}
       </span>
     </label>

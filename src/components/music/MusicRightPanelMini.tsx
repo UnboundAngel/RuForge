@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { Icon } from "@iconify/react";
-import { History, PanelRightOpen } from "lucide-react";
+import { QueueIcon, RecentIcon, RightPanelIcon } from "@/components/icons/blade/BladeNextIcons";
 import { cn } from "@/lib/utils";
 import { MUSIC_MENU_SURFACE } from "./musicMenuTokens";
 import type { RightPanelTab } from "./MusicRightPanel";
 import { StateToggleButton } from "@/components/ui/StateToggleButton";
 import { PANEL_TOGGLE } from "./right-panel/panelToggle";
+import { Music2 } from "@/components/icons/blade/icons";
+import { BladeIcon } from "@/components/icons/blade/BladeIcon";
 
 /**
  * Clears the custom scrollbar thumb (right 3px + 5px wide) and, with the 1px border and 52px
@@ -29,30 +30,30 @@ type MiniProps = {
   hintKey: number;
 };
 
-type TabDef = { id: RightPanelTab; label: string; icon: ReactNode };
+type TabDef = { id: RightPanelTab; label: string; icon: (selected: boolean) => ReactNode };
 
 const NOW_PLAYING_TAB: TabDef = {
   id: "nowPlaying",
   label: "Now Playing",
-  icon: <Icon icon="solar:music-note-bold" width={19} height={19} aria-hidden />,
+  icon: () => <Music2 size={19} aria-hidden />,
 };
 
 const QUEUE_TAB: TabDef = {
   id: "queue",
   label: "Queue",
-  icon: <Icon icon="material-symbols:queue-music-rounded" width={19} height={19} aria-hidden />,
+  icon: () => <QueueIcon size={19} />,
 };
 
 const HISTORY_TAB: TabDef = {
   id: "history",
   label: "Recent",
-  icon: <History size={19} />,
+  icon: (selected) => <RecentIcon selected={selected} size={19} />,
 };
 
 const SEGMENTS_TAB: TabDef = {
   id: "segments",
   label: "Segments",
-  icon: <Icon icon="tabler:line-dashed" width={19} height={19} aria-hidden />,
+  icon: () => <BladeIcon name="section" size={19} aria-hidden />,
 };
 
 function tabItemsFor(showSegmentsTab: boolean, showNowPlaying: boolean): TabDef[] {
@@ -169,7 +170,7 @@ export function MusicRightPanelMini({
               size="sm"
               className={PANEL_TOGGLE}
             >
-              <PanelRightOpen size={16} />
+              <RightPanelIcon open={false} size={16} />
             </StateToggleButton>
           </div>
 
@@ -188,7 +189,7 @@ export function MusicRightPanelMini({
                   data-tooltip={item.label}
                 >
                   <span data-nav-icon className="inline-flex w-5 h-5 items-center justify-center shrink-0">
-                    {item.icon}
+                    {item.icon(active)}
                   </span>
                 </button>
               );

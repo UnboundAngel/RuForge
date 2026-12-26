@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Play } from "lucide-react";
+import { Play } from "@/components/icons/blade/icons";
 import { localThumbSrc } from "@/lib/localImageSrc";
 import { useImageFallback } from "@/components/ui/useImageFallback";
 import { HoverMarqueeText } from "../HoverMarqueeText";
@@ -51,7 +51,7 @@ export function AlbumRow({ album, artist, covers, trackCount, onClick, onContext
             className="w-11 h-11 rounded-full flex items-center justify-center"
             style={{ background: "var(--music-accent)" }}
           >
-            <Play size={18} className="text-white fill-white ml-0.5" />
+            <Play size={18} className="text-white ml-0.5" />
           </div>
         </div>
       </div>

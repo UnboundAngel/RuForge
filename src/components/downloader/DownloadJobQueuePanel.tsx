@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Music, Video } from "lucide-react";
+import { Music, Video } from "@/components/icons/blade/icons";
 import { DOWNLOAD_CARD_SIZE_CLASS } from "./downloadCardSize";
 
 /** Marquee text that animates when title overflows its container boundaries. */
@@ -233,7 +233,6 @@ export function DownloadJobAudioToggle({
       >
         <IconComponent
           size={13}
-          strokeWidth={2.5}
           className={audioOnly ? "opacity-90" : "opacity-70"}
         />
       </button>

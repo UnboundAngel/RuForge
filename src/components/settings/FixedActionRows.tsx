@@ -39,6 +39,12 @@ function rowsFor(group: HotkeyGroup): Row[] {
           keywords: "cancel a drag escape",
           combos: [["Esc"]],
         },
+        {
+          title: "Recap slideshow",
+          description: "Arrows or a click on either half change the slide. Space or holding the mouse pauses, Esc closes.",
+          keywords: "recap slides previous next pause close",
+          combos: [["←"], ["→"], ["Space"], ["Esc"], [MOUSE_HOLD]],
+        },
       ];
     case "library":
       return [

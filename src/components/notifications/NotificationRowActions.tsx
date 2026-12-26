@@ -1,4 +1,4 @@
-import { Check, Download } from "lucide-react";
+import { Check, Download } from "@/components/icons/blade/icons";
 import type { NotificationActionId, NotificationItem } from "@/notifications/types";
 import { ACTION_META, sideButtonClass } from "./notificationActionMeta";
 
@@ -6,7 +6,7 @@ type Props = {
   item: NotificationItem;
   onAction: (item: NotificationItem, action: NotificationActionId) => void;
   onMarkRead: (item: NotificationItem) => void;
-  /** Island density: the buttons slide in on hover and take the title's room, so they never cover text. */
+  /** Island density: the buttons fade in on hover and take the title's room, so they never cover text. */
   dense?: boolean;
 };
 
@@ -32,7 +32,7 @@ export function NotificationPrimaryAction({ item, onAction }: Omit<Props, "onMar
         held ? "cursor-default text-stone-400" : "text-stone-50"
       }`}
     >
-      {held ? <Download size={22} strokeWidth={2.25} /> : ACTION_META[action!].icon(22)}
+      {held ? <Download size={22} /> : ACTION_META[action!].icon(22)}
     </button>
   );
 }
@@ -43,10 +43,10 @@ export function NotificationSideActions({ item, onAction, onMarkRead, dense = fa
   if (dense && rest.length === 0 && item.read) return null;
   return (
     <div
-      className={`opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 ${
+      className={`opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 ${
         dense
-          ? "flex max-w-0 shrink-0 items-center gap-0.5 overflow-hidden transition-[max-width,opacity] group-focus-within:max-w-24 group-hover:max-w-24"
-          : "flex w-7 shrink-0 flex-col items-center gap-1"
+          ? "flex max-w-0 shrink-0 items-center gap-0.5 overflow-hidden transition-[opacity,max-width] duration-[150ms,0ms] delay-[0ms,150ms] group-focus-within:max-w-24 group-focus-within:delay-0 group-hover:max-w-24 group-hover:delay-0"
+          : "flex w-7 shrink-0 flex-col items-center gap-1 transition-opacity duration-150"
       }`}
     >
       {rest.map((action) => (
@@ -69,7 +69,7 @@ export function NotificationSideActions({ item, onAction, onMarkRead, dense = fa
           onClick={() => onMarkRead(item)}
           className={sideButtonClass}
         >
-          <Check size={15} strokeWidth={2.5} />
+          <Check size={15} />
         </button>
       ) : null}
     </div>

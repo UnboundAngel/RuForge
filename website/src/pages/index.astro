@@ -5,6 +5,7 @@ import HeroCarousel from '../components/HeroCarousel.astro';
 import HeroAnimatedTitle from '../components/HeroAnimatedTitle';
 import LandingFeaturesSection from '../components/LandingFeaturesSection.astro';
 import GamesPeek from '../components/GamesPeek.astro';
+import UpdateClip from '../components/UpdateClip.astro';
 import TechTickerIcon from '../components/TechTickerIcon.astro';
 import Icon from '../components/Icon.astro';
 import { techTickerItems } from '../lib/techTickerIcons';
@@ -17,8 +18,10 @@ import { SITE } from '../lib/site';
 import { PAGE_SEO } from '../lib/seoMeta';
 import { HERO_TAGLINE, PITCH } from '../lib/siteCopy';
 import { landingLoginTrust } from '../lib/landingFeatures';
+import { VIDEOS } from '../lib/videos';
 
 const loginTrust = landingLoginTrust('');
+const [latestVideo] = VIDEOS;
 ---
 
 <BaseLayout
@@ -100,6 +103,12 @@ const loginTrust = landingLoginTrust('');
         </div>
       </div>
     </section>
+
+    {latestVideo && (
+      <div class="rf-container pt-16 scroll-reveal">
+        <UpdateClip video={latestVideo} chip="latest update" preview />
+      </div>
+    )}
 
     <LandingFeaturesSection />
 

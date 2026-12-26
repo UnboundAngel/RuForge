@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft } from "@/components/icons/blade/icons";
 
 /** Top of a drill-in page: the way back, named after where you are, with an optional control at the end. */
 export function PlayerMenuPageHeader({ title, onBack, end }: { title: string; onBack: () => void; end?: ReactNode }) {

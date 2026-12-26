@@ -18,6 +18,7 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, Webview};
 
 pub use bests::{stats_bests, StatsBests};
+pub(crate) use bests::{longest_binge, LongestBinge};
 pub use calendar::{stats_calendar, stats_clock};
 pub use item::{stats_item, StatsItemQuery};
 pub use milestones::{
@@ -52,7 +53,7 @@ pub(crate) fn lock_milestones() -> MutexGuard<'static, ()> {
 
 /// Whichever caller finds a crossing tells main; a crossing marked without the ping waits for a restart.
 pub(crate) fn ping_milestones(app: &AppHandle) {
-    if let Some(main) = app.get_webview_window("main") {
+    if let Some(main) = app.get_window("main") {
         let _ = main.emit(STATS_MILESTONES_EVENT, ());
     }
 }

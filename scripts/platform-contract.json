@@ -21,7 +21,7 @@
       "names": [
         "system_center_drives",
         "capture_main_window_dev", "dev_captures_folder_path", "list_dev_captures", "read_dev_capture_png",
-        "write_dev_capture_png", "dev_capture_thumb", "trash_dev_captures", "restore_dev_captures", "start_dev_capture_file_drag",
+        "write_dev_capture_png", "dev_capture_thumb", "read_dev_capture_marks", "write_dev_capture_marks", "revert_dev_capture", "reveal_dev_capture", "trash_dev_captures", "restore_dev_captures", "start_dev_capture_file_drag",
         "start_library_file_drag", "prepare_drag_card", "drag_card", "drag_card_painted", "warm_drag_card",
         "sync_debug_log_categories", "dev_console_write", "is_store_install", "open_store_page", "open_discord_invite", "store_autostart", "tray_front_debug",
         "tray_host_available", "island_overlay_supported", "is_linux_host", "desktop_session_is_wayland",
@@ -87,7 +87,7 @@
         "companion_start", "companion_stop", "companion_status", "companion_qr_payload", "companion_sessions",
         "companion_revoke_all",
         "discord_rpc_set_enabled", "discord_rpc_set_activity", "discord_rpc_clear_activity", "discord_rpc_status",
-        "media_controls_sync"
+        "media_controls_sync", "webview_release_if_silent"
       ]
     },
     "games": {

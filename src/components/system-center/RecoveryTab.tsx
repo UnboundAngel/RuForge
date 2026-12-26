@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { ArrowUpRight, FileText, FolderOpen, Loader2, RotateCcw, Wrench } from "lucide-react";
+import { ArrowUpRight, FileText, FolderOpen, Loader2, RotateCcw, Wrench } from "@/components/icons/blade/icons";
 import type { ReactNode } from "react";
 import { askConfirm } from "@/components/confirmApi";
 import { installTools } from "@/lib/toolsInstallFlow";

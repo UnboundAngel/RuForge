@@ -1,30 +1,43 @@
 import { useMemo } from "react";
 import type { MediaFile } from "@/types";
 import type { GameRecord } from "../../lib/games";
+import { gameIdOfTag } from "@/lib/libraryTags";
 import { useLibraryTags } from "@/lib/libraryTagsStore";
 import { gameVideos } from "../../lib/gamesRoute";
-import { useRankStats, type GameItems, type GameRankRow, type RankStats } from "../../lib/ranks/rankStats";
+import { useRankStats, type GameRankRow, type RankQuery, type RankStats } from "../../lib/ranks/rankStats";
 import { gameRanks, globalRanks, type ResolvedRank } from "../../lib/ranks/resolve";
 
 /** Rank stats for the games on this shelf, with each game's videos sent along by library id. */
-export function useGamesRankStats(games: readonly Pick<GameRecord, "id">[], files: readonly MediaFile[]): RankStats | null {
+export function useGamesRankStats(
+  games: readonly Pick<GameRecord, "id" | "steamAppId">[],
+  files: readonly MediaFile[],
+): RankStats | null {
   const tagIndex = useLibraryTags((s) => s.videos);
-  const gameItems = useMemo(() => {
-    const out: GameItems = {};
+  const query = useMemo((): RankQuery => {
+    const sets = new Map(games.map((g) => [g.id, new Set<string>()]));
     for (const g of games) {
-      const ids = gameVideos(files, tagIndex, g.id)
-        .map((f) => f.sourceId)
-        .filter((id): id is string => Boolean(id))
-        .sort();
-      if (ids.length) out[g.id] = ids;
+      for (const f of gameVideos(files, tagIndex, g.id)) if (f.sourceId) sets.get(g.id)?.add(f.sourceId);
     }
-    return out;
+    // Tags outlive deleted files, so a video watched and then deleted still counts for its game.
+    for (const [key, refs] of Object.entries(tagIndex)) {
+      if (!key.startsWith("yt:")) continue;
+      for (const r of refs) sets.get(gameIdOfTag(r.tagId) ?? "")?.add(key.slice(3));
+    }
+    const gameItems: RankQuery["gameItems"] = {};
+    for (const [id, ids] of sets) if (ids.size) gameItems[id] = [...ids].sort();
+    return { gameItems, steamApps: steamAppsOf(games) };
   }, [games, files, tagIndex]);
-  return useRankStats(gameItems);
+  return useRankStats(query);
 }
 
-export function useGlobalRanks(stats: RankStats | null): ResolvedRank[] {
-  return useMemo(() => (stats ? globalRanks(stats) : []), [stats]);
+function steamAppsOf(games: readonly Pick<GameRecord, "id" | "steamAppId">[]): RankQuery["steamApps"] {
+  const out: RankQuery["steamApps"] = {};
+  for (const g of games) if (g.steamAppId) out[g.id] = g.steamAppId;
+  return out;
+}
+
+export function useGlobalRanks(stats: RankStats | null, shelfSize: number): ResolvedRank[] {
+  return useMemo(() => (stats ? globalRanks(stats, shelfSize) : []), [stats, shelfSize]);
 }
 
 /** This game's stats row and its ranks; the row is null until the game has been played. */

@@ -1,4 +1,4 @@
-import { ExternalLink, Globe } from "lucide-react";
+import { ExternalLink, Globe } from "@/components/icons/blade/icons";
 import { steamStoreUrl, type GameDetails } from "../lib/gameInfo";
 
 export type StoreLink = { label: string; short: string; url: string; icon: typeof Globe };

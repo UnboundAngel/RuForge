@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { Pause, Play, Volume2, VolumeX } from "@/components/icons/blade/icons";
 import { formatTime } from "@/components/player-view/formatTime";
 import { Slider } from "@/components/ui/Slider";
 import { StateToggleButton } from "@/components/ui/StateToggleButton";
@@ -29,7 +29,7 @@ export function ViewerClipControls({ video }: { video: HTMLVideoElement | null }
       onDoubleClick={(e) => e.stopPropagation()}
     >
       <StateToggleButton label={paused ? "Play" : "Pause"} size="sm" className="rf-capture-viewer-chevron" onClick={() => void (paused ? video.play() : video.pause())}>
-        {paused ? <Play size={16} strokeWidth={2} fill="currentColor" /> : <Pause size={16} strokeWidth={2} fill="currentColor" />}
+        {paused ? <Play size={16} /> : <Pause size={16} />}
       </StateToggleButton>
       <Slider
         level={duration ? video.currentTime / duration : 0}
@@ -47,7 +47,7 @@ export function ViewerClipControls({ video }: { video: HTMLVideoElement | null }
       <StateToggleButton label={video.muted ? "Unmute" : "Mute"} size="sm" className="rf-capture-viewer-chevron" onClick={() => {
           video.muted = !video.muted;
         }}>
-        {video.muted ? <VolumeX size={16} strokeWidth={2} /> : <Volume2 size={16} strokeWidth={2} />}
+        {video.muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
       </StateToggleButton>
     </div>
   );

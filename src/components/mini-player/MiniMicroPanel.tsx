@@ -1,7 +1,8 @@
 import { motion, AnimatePresence } from "motion/react";
-import { Icon } from "@iconify/react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { ExternalLink, Pin } from "lucide-react";
+import { ExternalLink, Pin, X, PinLine } from "@/components/icons/blade/icons";
+import { BladeIcon } from "@/components/icons/blade/BladeIcon";
+import { SkipIcon } from "@/components/icons/blade/BladeControlIcons";
 import { PlayPauseMorphIcon } from "@/components/ui/PlayPauseMorphIcon";
 import { LoopModeSwapIcon } from "@/components/ui/LoopModeSwapIcon";
 import { closeVideoMiniFromMini } from "@/lib/mainPlaybackClaim";
@@ -52,8 +53,8 @@ export function MiniMicroPanel({
     >
       {/* Hover Sidebar (Left controls) */}
       <div
-        className={`absolute left-1.5 w-8 z-30 flex flex-col items-center justify-between ${isTinyMode ? "top-1 bottom-1 py-1" : "top-1.5 bottom-1.5 py-1.5"} transition-all duration-300 pointer-events-auto bg-stone-950/85 backdrop-blur-md border border-white/10 rounded-2xl
-          ${(isHovering || isDragging) ? "translate-x-0 opacity-100" : "-translate-x-12 opacity-0"}`}
+        className={`absolute left-1.5 w-8 z-30 flex flex-col items-center justify-between ${isTinyMode ? "top-1 bottom-1 py-1" : "top-1.5 bottom-1.5 py-1.5"} transition-opacity duration-300 pointer-events-auto bg-stone-950/85 backdrop-blur-md border border-white/10 rounded-2xl
+          ${(isHovering || isDragging) ? "opacity-100" : "opacity-0 pointer-events-none"}`}
       >
         {/* Top: Close Button */}
         <button
@@ -66,7 +67,7 @@ export function MiniMicroPanel({
           data-tooltip="Close Player"
           aria-label="Close Player"
         >
-          <Icon icon="tabler:x" width={16} height={16} />
+          <X size={16} />
         </button>
 
         {sidebarShowsBack ? (
@@ -80,7 +81,7 @@ export function MiniMicroPanel({
             data-tooltip="Back to Library"
             aria-label="Back to Library"
           >
-            <ExternalLink size={12} strokeWidth={2.5} />
+            <ExternalLink size={12} />
           </button>
         ) : null}
 
@@ -102,8 +103,8 @@ export function MiniMicroPanel({
 
       {!isTinyMode && (
         <div
-          className={`absolute top-1.5 right-1.5 z-30 flex items-center gap-1 transition-all duration-300 pointer-events-auto
-            ${(isHovering || isDragging) ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2 pointer-events-none"}`}
+          className={`absolute top-1.5 right-1.5 z-30 flex items-center gap-1 transition-opacity duration-300 pointer-events-auto
+            ${(isHovering || isDragging) ? "opacity-100" : "opacity-0 pointer-events-none"}`}
         >
           {!sidebarShowsBack && (
             <button
@@ -116,7 +117,7 @@ export function MiniMicroPanel({
               data-tooltip="Back to Library"
               aria-label="Back to Library"
             >
-              <ExternalLink size={12} strokeWidth={2.5} />
+              <ExternalLink size={12} />
             </button>
           )}
           <button
@@ -133,7 +134,7 @@ export function MiniMicroPanel({
             data-tooltip={isPinned ? "Unpin Window" : "Pin Window"}
             aria-label={isPinned ? "Unpin Window" : "Pin Window"}
           >
-            <Pin size={12} strokeWidth={2.5} className={isPinned ? 'fill-current' : ''} />
+            {isPinned ? <Pin size={12} /> : <PinLine size={12} />}
           </button>
         </div>
       )}
@@ -196,7 +197,7 @@ export function MiniMicroPanel({
                   aria-label="Next track"
                   disabled={!queuedNext}
                 >
-                  <Icon icon="tabler:player-skip-forward-filled" width={14} height={14} />
+                  <SkipIcon size={14} />
                 </button>
 
                 <button
@@ -211,7 +212,7 @@ export function MiniMicroPanel({
                   data-tooltip="Back to Library"
                   aria-label="Back to Library"
                 >
-                  <ExternalLink size={13} strokeWidth={2.5} />
+                  <ExternalLink size={13} />
                 </button>
               </div>
             </motion.div>
@@ -236,7 +237,7 @@ export function MiniMicroPanel({
                     data-tooltip="Rewind 15s"
                     aria-label="Rewind 15s"
                   >
-                    <Icon icon="tabler:rewind-backward-15" width={16} />
+                    <BladeIcon name="rewind" />
                   </button>
                 )}
 
@@ -257,7 +258,7 @@ export function MiniMicroPanel({
                   data-tooltip="Forward 15s"
                   aria-label="Forward 15s"
                 >
-                  <Icon icon="tabler:rewind-forward-15" width={16} />
+                  <BladeIcon name="forward" />
                 </button>
 
                 {/* Loop */}

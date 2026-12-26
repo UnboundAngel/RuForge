@@ -1,5 +1,5 @@
 import { localThumbSrc } from "@/lib/localImageSrc";
-import { Music2 } from "lucide-react";
+import { Music2 } from "@/components/icons/blade/icons";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { useOptionalMainAudioPlayback } from "@/playback/mainAudioPlaybackContext";
 import type { MediaFile } from "@/types";

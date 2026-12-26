@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Play } from "lucide-react";
+import { Play } from "@/components/icons/blade/icons";
 import { useReducedMotion } from "motion/react";
 import type { WhatsNewTile } from "@/lib/whatsNew";
 import { BackButton } from "../ui/BackButton";
@@ -79,7 +79,7 @@ export function WhatsNewPreview({ tile, area, reel, onSwitch, onBack, onGo, minH
             className={`pointer-events-none absolute left-1/2 top-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-black transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${paused ? "scale-100 opacity-100" : "scale-75 opacity-0"}`}
             aria-hidden
           >
-            <Play size={20} strokeWidth={2.5} fill="currentColor" className="translate-x-0.5" />
+            <Play size={20} className="translate-x-0.5" />
           </span>
         </div>
 

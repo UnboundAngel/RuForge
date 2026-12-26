@@ -13,7 +13,7 @@ import {
   MoreVertical,
   Play,
   Trash2,
-} from "lucide-react";
+} from "@/components/icons/blade/icons";
 import { localImageSrc } from "@/lib/localImageSrc";
 import { getPlaybackThumbnailBar } from "@/playbackStorage";
 import { formatDuration } from "@/components/downloader/downloaderFormat";
@@ -121,8 +121,8 @@ export const PlaylistVideoRow = memo(function PlaylistVideoRow({
         }`}
       >
         <span
-          className={`font-mono text-[13px] font-semibold tabular-nums text-stone-300 transition-[opacity,transform] duration-200 ease-out ${
-            canDrag ? `group-hover:scale-75 group-hover:opacity-0 ${dragging ? "scale-75 opacity-0" : ""}` : ""
+          className={`font-mono text-[13px] font-semibold tabular-nums text-stone-300 transition-opacity duration-200 ease-out ${
+            canDrag ? `group-hover:opacity-0 ${dragging ? "opacity-0" : ""}` : ""
           }`}
         >
           {row.position}
@@ -130,8 +130,8 @@ export const PlaylistVideoRow = memo(function PlaylistVideoRow({
         {canDrag ? (
           <GripVertical
             size={18}
-            className={`absolute text-stone-300 transition-[opacity,transform] duration-200 ease-out group-hover:scale-100 group-hover:opacity-100 ${
-              dragging ? "scale-100 opacity-100" : "scale-75 opacity-0"
+            className={`absolute text-stone-300 transition-opacity duration-200 ease-out group-hover:opacity-100 ${
+              dragging ? "opacity-100" : "opacity-0"
             }`}
           />
         ) : null}
@@ -218,19 +218,19 @@ export const PlaylistVideoRow = memo(function PlaylistVideoRow({
           <MusicMenuRow
             tone={MUSIC_MENU_TONES.playback}
             label="Play next"
-            icon={<ListStart size={icon} strokeWidth={2.25} />}
+            icon={<ListStart size={icon} />}
             onClick={act(() => handlers.onPlayNext(row))}
           />
           <MusicMenuRow
             tone={MUSIC_MENU_TONES.playback}
             label="Add to queue"
-            icon={<ListEnd size={icon} strokeWidth={2.25} />}
+            icon={<ListEnd size={icon} />}
             onClick={act(() => handlers.onAddToQueue(row))}
           />
           <MusicMenuRow
             tone={MUSIC_MENU_TONES.playback}
             label={watched ? "Mark as unwatched" : "Mark as watched"}
-            icon={watched ? <EyeOff size={icon} strokeWidth={2.25} /> : <Eye size={icon} strokeWidth={2.25} />}
+            icon={watched ? <EyeOff size={icon} /> : <Eye size={icon} />}
             onClick={act(() => handlers.onToggleWatched(row, !watched))}
           />
         </MusicMenuSection>
@@ -239,7 +239,7 @@ export const PlaylistVideoRow = memo(function PlaylistVideoRow({
             <MusicMenuRow
               tone={MUSIC_MENU_TONES.navigate}
               label="Move to top"
-              icon={<ArrowUpToLine size={icon} strokeWidth={2.25} />}
+              icon={<ArrowUpToLine size={icon} />}
               onClick={act(() => handlers.onMoveTop?.(row))}
             />
           ) : null}
@@ -247,14 +247,14 @@ export const PlaylistVideoRow = memo(function PlaylistVideoRow({
             <MusicMenuRow
               tone={MUSIC_MENU_TONES.navigate}
               label="Move to bottom"
-              icon={<ArrowDownToLine size={icon} strokeWidth={2.25} />}
+              icon={<ArrowDownToLine size={icon} />}
               onClick={act(() => handlers.onMoveBottom?.(row))}
             />
           ) : null}
           <MusicMenuRow
             tone={MUSIC_MENU_TONES.navigate}
             label={isStart ? "Clear start video" : "Set as start video"}
-            icon={isStart ? <FlagOff size={icon} strokeWidth={2.25} /> : <Flag size={icon} strokeWidth={2.25} />}
+            icon={isStart ? <FlagOff size={icon} /> : <Flag size={icon} />}
             onClick={act(() => handlers.onSetStart(isStart ? null : row))}
           />
         </MusicMenuSection>
@@ -263,7 +263,7 @@ export const PlaylistVideoRow = memo(function PlaylistVideoRow({
             <MusicMenuRow
               tone={MUSIC_MENU_TONES.playlist}
               label="Use as playlist cover"
-              icon={<ImageIcon size={icon} strokeWidth={2.25} />}
+              icon={<ImageIcon size={icon} />}
               onClick={act(() => handlers.onSetCover?.(row))}
             />
           ) : null}
@@ -271,7 +271,7 @@ export const PlaylistVideoRow = memo(function PlaylistVideoRow({
             tone={MUSIC_MENU_TONES.playlist}
             label={removeLabel}
             variant="danger"
-            icon={<Trash2 size={icon} strokeWidth={2.25} />}
+            icon={<Trash2 size={icon} />}
             onClick={act(() => handlers.onRemove(row))}
           />
         </MusicMenuSection>

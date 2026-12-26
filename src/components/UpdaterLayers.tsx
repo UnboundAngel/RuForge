@@ -1,8 +1,7 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { Icon } from "@iconify/react";
 import { openExternalUrl } from "@/lib/openExternal";
 import { isLinuxPlatform } from "@/platformPaths";
-import { Loader2, AlertTriangle, ExternalLink, X } from "lucide-react";
+import { Loader2, AlertTriangle, ExternalLink, X, FolderCheck, Download } from "@/components/icons/blade/icons";
 import Markdown from "markdown-to-jsx";
 
 /** Shared styles for updater JSON / Tauri `notes` strings (headings, lists, links, code). */
@@ -122,7 +121,7 @@ export function UpdaterMainOverlays({
             </div>
             <div className="flex justify-end">
               <motion.button
-                whileHover={{ scale: 1.02, filter: "brightness(1.08)" }}
+                whileHover={{ filter: "brightness(1.08)" }}
                 whileTap={{ scale: 0.98 }}
                 type="button"
                 onClick={onInstallRestart}
@@ -223,32 +222,29 @@ export function UpdaterFullWindowUpdate({
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                 {onRetry ? (
                   <motion.button
-                    whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     type="button"
                     onClick={onRetry}
-                    className="rounded-lg bg-[color:var(--accent)] px-4 py-2 text-[10px] font-black uppercase tracking-widest text-[color:var(--rf-on-accent)]"
+                    className="rounded-lg bg-[color:var(--accent)] px-4 py-2 text-[10px] font-black uppercase tracking-widest text-[color:var(--rf-on-accent)] transition-[filter] hover:brightness-110"
                   >
                     Try again
                   </motion.button>
                 ) : null}
                 <motion.button
-                  whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   type="button"
                   onClick={() => void openExternalUrl(RELEASES_PAGE)}
-                  className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-stone-300"
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-stone-300 transition-colors hover:bg-white/10"
                 >
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden />
                   GitHub Releases
                 </motion.button>
                 {onDismissFailed ? (
                   <motion.button
-                    whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     type="button"
                     onClick={onDismissFailed}
-                    className="rounded-lg px-4 py-2 text-[10px] font-black uppercase tracking-widest text-stone-500"
+                    className="rounded-lg px-4 py-2 text-[10px] font-black uppercase tracking-widest text-stone-500 transition-colors hover:text-stone-300"
                   >
                     Dismiss
                   </motion.button>
@@ -266,9 +262,9 @@ export function UpdaterFullWindowUpdate({
             >
               <div className="mb-8 flex h-16 w-16 items-center justify-center rounded-2xl bg-white/5 shadow-inner backdrop-blur-md">
                 {phase === "installing" ? (
-                  <Icon icon="line-md:folder-check-twotone" className="h-8 w-8 text-[color:var(--accent)]" />
+                  <FolderCheck className="h-8 w-8 text-[color:var(--accent)]" />
                 ) : (
-                  <Icon icon="line-md:downloading-loop" className="h-8 w-8 text-[color:var(--accent)]" />
+                  <Download className="h-8 w-8 text-[color:var(--accent)]" />
                 )}
               </div>
 

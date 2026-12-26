@@ -2,6 +2,7 @@ import { chordKeyLabels } from "@/lib/hotkeys";
 import { FixedHotkeyKeys } from "../../settings/HotkeyBindingControl";
 import { MOUSE_DOUBLE_CLICK, MOUSE_DRAG, MOUSE_SCROLL } from "../../settings/hotkeyMouseTokens";
 import { SettingItem, SettingsSection } from "../../settings/settingsChrome";
+import { EDITOR_SHORTCUT_ROWS } from "../editor/captureShortcutRows";
 import { VIEWER_KEYMAP, VIEWER_TOOL_KEYS, type ViewerAction } from "./viewerKeymap";
 
 const combos = (...actions: ViewerAction[]) => actions.flatMap((a) => VIEWER_KEYMAP[a].map(chordKeyLabels));
@@ -38,11 +39,12 @@ const ROWS = [
   { title: "Close", description: "Closes the viewer and leaves Settings where it was.", combos: combos("close") },
 ];
 
-/** Settings > Shortcuts group for the Bug screenshots viewer; the caller shows it only in dev with Debugging on. */
-export function CaptureShortcutRows() {
+type Row = { title: string; description: string; keywords?: string; combos: string[][] };
+
+function Section({ title, keywords, rows }: { title: string; keywords: string; rows: Row[] }) {
   return (
-    <SettingsSection title="Bug screenshots" keywords="keyboard shortcuts hotkeys screenshot capture viewer markup annotate">
-      {ROWS.map((row) => (
+    <SettingsSection title={title} keywords={keywords}>
+      {rows.map((row) => (
         <SettingItem
           key={row.title}
           title={row.title}
@@ -52,5 +54,19 @@ export function CaptureShortcutRows() {
         />
       ))}
     </SettingsSection>
+  );
+}
+
+/** Settings > Shortcuts groups for the Bug screenshots viewer and its markup editor; the caller shows them only in dev with Debugging on. */
+export function CaptureShortcutRows() {
+  return (
+    <>
+      <Section title="Bug screenshots" keywords="keyboard shortcuts hotkeys screenshot capture viewer" rows={ROWS} />
+      <Section
+        title="Bug screenshot markup"
+        keywords="keyboard shortcuts hotkeys screenshot capture markup annotate draw pen"
+        rows={EDITOR_SHORTCUT_ROWS}
+      />
+    </>
   );
 }

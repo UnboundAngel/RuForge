@@ -135,6 +135,7 @@ Defined in `src/components/Icon.astro`, typed in `src/lib/icons.ts`.
 | `external` | Stroke 1.75 | Outbound links |
 | `chevron-left`, `chevron-right` | Stroke 1.75 | Hero carousel |
 | `pause`, `play` | Stroke 1.75 | Hero carousel |
+| `video` | Stroke 1.75 | Videos page links |
 
 **Convention:** stroke icons use `currentColor`, `stroke-width: 1.75` (2 for plus/check), round caps. Color comes from parent (`text-rf-accent`, `text-rf-add`, etc.). GitHub is filled, not stroked.
 

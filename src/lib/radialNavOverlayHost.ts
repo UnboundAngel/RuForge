@@ -8,7 +8,7 @@ import {
 } from "@tauri-apps/api/window";
 
 import { debugLog } from "@/debug/debugLog";
-import { NATIVE_SURFACE_LABELS, overlayWebview } from "@/lib/overlayWebview";
+import { NATIVE_SURFACE_LABELS, overlayWebview, setOverlaysNeeded } from "@/lib/overlayWebview";
 import { radialMenuHalfExtent } from "@/lib/radialMenuAnchor";
 import {
   RADIAL_NAV_FOCUSED_EVENT,
@@ -41,6 +41,7 @@ let listenersInstalled = false;
 export function setRadialNavSurfaceActive(label: string, active: boolean): void {
   if (active) activeSurfaces.add(label);
   else activeSurfaces.delete(label);
+  setOverlaysNeeded(activeSurfaces.size > 0);
 }
 
 export function activeRadialNavSurface(): string | null {

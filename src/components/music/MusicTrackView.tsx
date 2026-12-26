@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { localImageSrc } from "@/lib/localImageSrc";
-import { ChevronLeft, Play, Youtube, Link } from "lucide-react";
+import { ChevronLeft, Play, Youtube, Link2 } from "@/components/icons/blade/icons";
 import { BackButton } from "../ui/BackButton";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { isAudioOnlyPath, bestCoverPath } from "@/mediaKind";
@@ -106,7 +106,7 @@ export function MusicTrackView({
   if (!file) {
     return (
       <div className="flex flex-col h-full items-center justify-center gap-3 px-8 text-center text-[var(--music-text-muted)] bg-black">
-        <Play size={40} strokeWidth={1.5} className="opacity-25" />
+        <Play size={40} className="opacity-25" />
         <p className="text-sm">Track not found in library.</p>
         <button
           type="button"
@@ -167,9 +167,9 @@ export function MusicTrackView({
               <button
                 type="button"
                 onClick={() => onPlayFile(file, [file], musicQueueSource("track", file.name))}
-                className="w-24 h-24 flex items-center justify-center rounded-full bg-[var(--music-accent)] text-white hover:scale-110 active:scale-95 transition-transform duration-200"
+                className="w-24 h-24 flex items-center justify-center rounded-full bg-[var(--music-accent)] text-white hover:brightness-110 active:scale-95 transition-[scale,filter] duration-200"
               >
-                <Play size={36} fill="currentColor" className="ml-2" />
+                <Play size={36} className="ml-2" />
               </button>
             </div>
           </div>
@@ -215,15 +215,15 @@ export function MusicTrackView({
               <button
                 type="button"
                 onClick={() => onPlayFile(file, [file], musicQueueSource("track", file.name))}
-                className="px-6 py-2.5 rounded-full bg-white text-black font-bold text-sm hover:scale-105 active:scale-95 transition-transform flex items-center gap-2"
+                className="px-6 py-2.5 rounded-full bg-white text-black font-bold text-sm hover:bg-white/90 active:scale-95 transition-[scale,background-color] flex items-center gap-2"
               >
-                <Play size={16} fill="currentColor" />
+                <Play size={16} />
                 Play Now
               </button>
               <MusicLikeButton
                 file={file}
                 size={24}
-                className="hover:scale-110 active:scale-95 transition-transform"
+                className="hover:bg-white/10 active:scale-95 transition-[scale,background-color]"
               />
             </div>
 
@@ -327,9 +327,9 @@ export function MusicTrackView({
                 <button
                   type="button"
                   onClick={() => void openExternalUrl(youtubeWatchUrl)}
-                  className="inline-flex items-center gap-2 text-white/40 hover:text-white transition-colors duration-200 w-fit group"
+                  className="inline-flex items-center gap-2 text-white/40 hover:text-white transition-colors duration-200 w-fit"
                 >
-                  <Youtube size={15} className="text-red-500/90 group-hover:scale-105 transition-transform duration-200" />
+                  <Youtube size={15} className="text-red-500/90" />
                   <span className="text-xs font-medium tracking-tight">
                     Watch on YouTube
                   </span>
@@ -356,7 +356,7 @@ export function MusicTrackView({
                   onClick={() => void openInFileManager(file.path)}
                   className="group flex items-center gap-2 text-white/20 hover:text-[var(--music-accent)] transition-colors text-[10px] font-mono text-left w-fit max-w-full"
                 >
-                  <Link size={11} strokeWidth={2} className="shrink-0 opacity-0 group-hover:opacity-100 transition-opacity duration-150" />
+                  <Link2 size={11} className="shrink-0 opacity-0 group-hover:opacity-100 transition-opacity duration-150" />
                   <span className="truncate group-hover:text-white/50 transition-colors">
                     {file.size ? `${(file.size / (1024 * 1024)).toFixed(1)} MB · ` : ""}
                     {file.path}

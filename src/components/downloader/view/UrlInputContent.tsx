@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from "motion/react";
-import { Ban } from "lucide-react";
+import { Ban } from "@/components/icons/blade/icons";
 import { QuickEnqueueButton, QuickEnqueuePinnedChip } from "../LinkChips";
 import { UrlInputPacer } from "../DownloadJobQueuePanel";
 import type { useDownloaderView } from "../useDownloaderView";
@@ -156,7 +156,7 @@ export function UrlInputContent({ d }: { d: View }) {
             onClick={d.handleStopActiveDownload}
             className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[10px] font-black uppercase tracking-[0.28em] text-stone-500 transition-colors hover:text-stone-200"
           >
-            <Ban size={12} strokeWidth={2.5} aria-hidden />
+            <Ban size={12} aria-hidden />
             Cancel
           </button>
         ) : null}

@@ -27,8 +27,9 @@ export function PlayRecord({
       {played ? (
         <div className="flex flex-wrap gap-x-8 gap-y-3">
           <Stat label="Time played" value={formatPlayTime(row?.playSec ?? 0)} />
-          <Stat label="Sessions" value={String(row?.sessions ?? 0)} />
-          <Stat label="Days" value={String(row?.daysPlayed ?? 0)} />
+          {/* Games known only from Steam's playtime have no sessions RuForge saw. */}
+          {row?.sessions ? <Stat label="Sessions" value={String(row.sessions)} /> : null}
+          {row?.daysPlayed ? <Stat label="Days" value={String(row.daysPlayed)} /> : null}
           <Stat label="Last played" value={formatDay(row?.lastPlayed ?? null)} />
         </div>
       ) : (

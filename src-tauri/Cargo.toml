@@ -1,6 +1,6 @@
 [package]
 name = "ruforge"
-version = "0.13.0"
+version = "0.14.0"
 description = "RuForge: YouTube downloader, media library and player"
 authors = ["UnboundAngel"]
 edition = "2021"

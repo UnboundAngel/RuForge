@@ -11,17 +11,9 @@ import { copyDevCapturePngBytesToClipboard } from "@/lib/copyDevCapturePng";
 import { captureMainWindowDev, listDevCaptures, readDevCapturePng } from "@/lib/devCaptureIpc";
 import { notifyDevCapturesChanged } from "@/lib/devCapturesEvents";
 import { isDevCaptureEnabled } from "@/lib/devCaptureGate";
-import {
-  closeDevCaptureViewer,
-  finishCloseDevCaptureViewer,
-  openDevCaptureByName,
-  setDevCaptureViewerMode,
-  useDevCaptureViewer,
-  useOpenDevCapture,
-} from "@/lib/devCaptureViewerStore";
-import { isDevCaptureClip, type DevCaptureEntry } from "@/lib/devCapturesTypes";
+import { finishCloseDevCaptureViewer, openDevCaptureByName } from "@/lib/devCaptureViewerStore";
+import type { DevCaptureEntry } from "@/lib/devCapturesTypes";
 import { useRuforgeStore } from "@/store/ruforgeStore";
-import { DevCaptureAnnotateModal } from "./DevCaptureAnnotateModal";
 import { DevCaptureViewerHost } from "./viewer/DevCaptureViewerHost";
 import { DevCaptureChromeContext } from "./devCaptureChromeContext";
 import {
@@ -58,9 +50,6 @@ export function DevCaptureChromeProvider({ children }: { children: ReactNode }) 
   const [morphHandoffId, setMorphHandoffId] = useState<string | null>(null);
   const [lastCapture, setLastCapture] = useState<DevCaptureEntry | null>(null);
   const [capturing, setCapturing] = useState(false);
-  const viewerEntry = useOpenDevCapture();
-  const editing = useDevCaptureViewer((s) => s.mode === "edit");
-  const editEntry = editing && viewerEntry && !isDevCaptureClip(viewerEntry.name) ? viewerEntry : null;
 
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -88,17 +77,6 @@ export function DevCaptureChromeProvider({ children }: { children: ReactNode }) 
       console.error("[dev-capture] list for edit-last failed", e);
     }
   }, []);
-
-  // Edit-last opens straight into markup, so leaving markup leaves the viewer too.
-  const leaveEdit = useCallback(() => {
-    if (useDevCaptureViewer.getState().origin?.kind === "trigger") closeDevCaptureViewer();
-    else setDevCaptureViewerMode("view");
-  }, []);
-
-  const handleAnnotateSaved = useCallback(() => {
-    leaveEdit();
-    notifyDevCapturesChanged();
-  }, [leaveEdit]);
 
   const goToDevCaptures = useCallback(() => {
     const st = useRuforgeStore.getState();
@@ -141,12 +119,13 @@ export function DevCaptureChromeProvider({ children }: { children: ReactNode }) 
       setCapturing(true);
       try {
         const result = await captureMainWindowDev(screenLabel);
+        const pngBytes = await readDevCapturePng(result.name);
         const entry: DevCaptureEntry = {
           path: result.path,
           name: result.name,
           modifiedMs: result.modifiedMs,
+          bytes: pngBytes.byteLength,
         };
-        const pngBytes = await readDevCapturePng(result.name);
         void copyDevCapturePngBytesToClipboard(pngBytes).catch((e) => {
           console.error("[dev-capture] clipboard copy failed", e);
         });
@@ -242,12 +221,7 @@ export function DevCaptureChromeProvider({ children }: { children: ReactNode }) 
         />
       ) : null}
 
-      {chromeEnabled ? (
-        <>
-          <DevCaptureViewerHost />
-          <DevCaptureAnnotateModal entry={editEntry} onClose={leaveEdit} onSaved={handleAnnotateSaved} />
-        </>
-      ) : null}
+      {chromeEnabled ? <DevCaptureViewerHost /> : null}
     </DevCaptureChromeContext.Provider>
   );
 }

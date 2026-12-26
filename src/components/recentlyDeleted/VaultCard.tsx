@@ -1,5 +1,5 @@
 import { memo, useState } from "react";
-import { Loader2, Undo2, Video } from "lucide-react";
+import { Loader2, Undo2, Video } from "@/components/icons/blade/icons";
 import { FallbackImg } from "@/components/ui/FallbackImg";
 import { motion } from "framer-motion";
 import { cn } from "../../lib/utils";
@@ -112,12 +112,12 @@ export const VaultCard = memo(function VaultCard({
                 onRestore(entry);
               }}
               onDoubleClick={(e) => e.stopPropagation()}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-[color:var(--accent)] text-[color:var(--rf-on-accent)] transition-transform duration-150 hover:scale-105 active:scale-95"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-[color:var(--accent)] text-[color:var(--rf-on-accent)] transition-[scale,filter] duration-150 hover:brightness-110 active:scale-95"
             >
               {restoring ? (
                 <Loader2 size={15} className="animate-spin" aria-hidden />
               ) : (
-                <Undo2 size={15} strokeWidth={2.75} aria-hidden />
+                <Undo2 size={15} aria-hidden />
               )}
             </button>
           </div>

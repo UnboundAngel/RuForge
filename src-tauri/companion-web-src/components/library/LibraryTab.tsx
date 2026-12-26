@@ -34,7 +34,7 @@ export const LibraryTab = memo(function LibraryTab({ items, activeId, playsHere,
         trailing={
           <>
             <HeaderButton label="Search your library" onClick={onSearch}>
-              <Search size={22} strokeWidth={2.25} />
+              <Search size={22} />
             </HeaderButton>
           </>
         }

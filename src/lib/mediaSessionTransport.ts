@@ -1,4 +1,4 @@
-import { convertFileSrc } from "@tauri-apps/api/core";
+import { localImageSrc } from "@/lib/localImageSrc";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 
 import { activeMainPlaybackBridge } from "@/lib/activityIslandResolve";
@@ -67,6 +67,7 @@ function setupNativeMediaTransport(): () => void {
     sync.push({
       ...nowPlayingMeta(file),
       playing: !bridge.paused,
+      muted: st.isMuted || st.volume === 0,
       position: Math.max(0, bridge.currentTime),
       duration: bridge.duration,
       canPrev: Boolean(bridge.skipPrev ?? bridge.seek),
@@ -104,7 +105,7 @@ function syncMediaSessionMetadata(): void {
   navigator.mediaSession.metadata = new MediaMetadata({
     title,
     artist,
-    artwork: coverPath ? [{ src: convertFileSrc(coverPath) }] : [],
+    artwork: coverPath ? [{ src: localImageSrc(coverPath) }] : [],
   });
 }
 

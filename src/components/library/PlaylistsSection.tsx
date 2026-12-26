@@ -1,6 +1,6 @@
 import { useMemo, useState, type CSSProperties, type MouseEvent, type ReactNode, type Ref } from "react";
 import { nextVideoPlaylistTitle } from "@/lib/playlistRecordOps";
-import { ArrowUpDown, Check, ChevronDown, Plus } from "lucide-react";
+import { ArrowUpDown, Check, ChevronDown, Plus } from "@/components/icons/blade/icons";
 import type { MediaFile, PlaylistCollection } from "@/types";
 import { playlistLastPlayedAt } from "@/lib/playlistSession";
 import { isVirtualPlaylistPath, parseVirtualPlaylistId, virtualPlaylistPath } from "@/virtualPlaylists";
@@ -98,7 +98,7 @@ export function PlaylistsSection({
               onClick={onNew}
               className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white/[0.08] pl-3 pr-4 text-[12px] font-semibold text-stone-100 transition-colors duration-150 hover:bg-[color:var(--accent)] hover:text-[color:var(--rf-on-accent)]"
             >
-              <Plus size={15} strokeWidth={2.5} />
+              <Plus size={15} />
               New playlist
             </button>
           </div>
@@ -169,10 +169,10 @@ export function PlaylistsSection({
               tone={MUSIC_MENU_TONES.navigate}
               label={o.label}
               active={mode === o.mode}
-              icon={<ArrowUpDown size={icon} strokeWidth={2.25} />}
+              icon={<ArrowUpDown size={icon} />}
               trailing={
                 mode === o.mode ? (
-                  <Check size={12} strokeWidth={2.5} className="shrink-0 text-[color:var(--accent)]" aria-hidden />
+                  <Check size={12} className="shrink-0 text-[color:var(--accent)]" aria-hidden />
                 ) : null
               }
               onClick={() => {

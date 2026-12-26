@@ -1,4 +1,14 @@
 import { invoke } from "@tauri-apps/api/core";
+import { create } from "zustand";
+import { keepAcrossHmr } from "@/store/keepAcrossHmr";
+
+/** Null until the first load. Deletes and restores adjust it, so nothing has to list the trash again. */
+export const useRecentlyDeletedCount = keepAcrossHmr(import.meta.hot, () => create<{ count: number | null }>(() => ({ count: null })));
+
+export const setRecentlyDeletedCount = (count: number) => useRecentlyDeletedCount.setState({ count });
+
+export const bumpRecentlyDeletedCount = (by: number) =>
+  useRecentlyDeletedCount.setState((s) => ({ count: s.count === null ? null : Math.max(0, s.count + by) }));
 
 export type RecentlyDeletedEntry = {
   id: string;

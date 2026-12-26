@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Plus } from "lucide-react";
+import { Plus } from "@/components/icons/blade/icons";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import type { VirtualPlaylistRecord } from "@/virtualPlaylists";
 import type { MediaFile } from "@/types";
@@ -23,7 +23,7 @@ export function MusicLibraryPlaylistsGrid() {
           className="group/tile flex flex-col gap-2 p-2 rounded-xl text-left hover:bg-[var(--music-surface-raised)] transition-colors"
         >
           <div className="aspect-square w-full flex items-center justify-center rounded-[var(--music-card-radius)] bg-white/[0.06] text-[color:var(--music-text-secondary)] group-hover/tile:text-[color:var(--music-text-primary)] transition-colors">
-            <Plus size={36} strokeWidth={1.75} />
+            <Plus size={36} />
           </div>
           <div className="text-sm font-bold text-[color:var(--music-text-primary)]">New playlist</div>
         </button>

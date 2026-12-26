@@ -26,6 +26,14 @@ import { syncVirtualPlaylistsIntoState } from "./virtualPlaylistSlice";
 
 /** Monotonic token: only the latest `fetchEntries` run may write `entries` or clear `galleryLoading`. */
 let galleryFetchToken = 0;
+/** Token of the latest `fetchEntries` run; single-entry edits bump only `galleryFetchToken`. */
+let latestScanToken = 0;
+
+const nonEmpty = <T,>(list: T[]) => (list.length > 0 ? list : null);
+
+/** The latest run still owes the first full library. */
+const scanStillOwed = (token: number, store: RuforgeStore) =>
+  token === latestScanToken && !store.libraryScanned;
 
 /** Last snapshot `fetchEntries` applied, and the `entries` array it produced. */
 let lastAppliedGallerySnapshot: { json: string; entries: GalleryEntry[] } | null = null;
@@ -79,6 +87,7 @@ export const createGallerySlice: StateCreator<
   entries: mergeVirtualPlaylistsIntoEntries([]),
   libraryScanRevision: 0,
   galleryLoading: true,
+  libraryScanned: false,
   galleryDesktopReady: false,
   extractingByPath: {},
   activeMenu: null,
@@ -91,6 +100,7 @@ export const createGallerySlice: StateCreator<
     }
     noteGalleryFetchStart();
     const myToken = ++galleryFetchToken;
+    latestScanToken = myToken;
     const manageLoadingStart = opts?.manageLoadingStart !== false;
     const skipPosterBackfill = opts?.skipPosterBackfill === true;
     const skipScrubBackfill = opts?.skipScrubBackfill === true;
@@ -113,7 +123,8 @@ export const createGallerySlice: StateCreator<
         entries: GalleryEntry[];
       }>("get_library_snapshot", { force: forceReindex });
       const unique = snapshot.entries;
-      if (myToken !== galleryFetchToken) return;
+      // A single-entry edit discards the first scan: run it again or the library stays partial.
+      if (myToken !== galleryFetchToken) return scanStillOwed(myToken, get()) ? get().fetchEntries(opts) : undefined;
       if (galleryPosterEpoch !== posterEpoch || galleryScrubEpoch !== scrubEpoch) return;
       const json = JSON.stringify(unique);
       const last = lastAppliedGallerySnapshot;
@@ -141,19 +152,17 @@ export const createGallerySlice: StateCreator<
       const mediaFiles = unique.flatMap((e) =>
         e.kind === "media" ? [e as MediaFile] : (e as PlaylistCollection).items,
       );
-      if (!skipPosterBackfill) {
-        const need = filesMissingPoster(mediaFiles);
-        if (need.length > 0) posterBackfillList = need;
-      }
+      if (!skipPosterBackfill) posterBackfillList = nonEmpty(filesMissingPoster(mediaFiles));
       if (!skipScrubBackfill && settings.autoDownloadScrubberPreviews !== false) {
-        const need = topNScrubBackfillCandidates(mediaFiles);
-        if (need.length > 0) scrubBackfillList = need;
+        scrubBackfillList = nonEmpty(topNScrubBackfillCandidates(mediaFiles));
       }
     } catch (e) {
       console.error(e);
       if (myToken === galleryFetchToken) notify("Failed to load video library.");
     } finally {
       if (myToken === galleryFetchToken) set({ galleryLoading: false });
+      // A retry has already taken over `latestScanToken` by now.
+      if (scanStillOwed(myToken, get())) set({ libraryScanned: true });
     }
 
     if (posterBackfillList || scrubBackfillList) {

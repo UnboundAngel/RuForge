@@ -1,0 +1,26 @@
+.rf-roadmap-say {
+  max-width: 44rem;
+  margin-bottom: 4rem;
+}
+
+.rf-roadmap-split-head--say {
+  align-items: center;
+}
+
+.rf-roadmap-say-suggest {
+  gap: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.8125rem;
+}
+
+.rf-roadmap-polls {
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--color-rf-raised);
+}
+
+@media (max-width: 767px) {
+  .rf-roadmap-say {
+    margin-bottom: 2.5rem;
+  }
+}

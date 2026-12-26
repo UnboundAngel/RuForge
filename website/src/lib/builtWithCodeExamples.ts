@@ -259,16 +259,16 @@ export const builtWithCodeExamples: Record<string, CodeSnippetSource[]> = {
   ],
   lucide: [
     {
-      file: 'src/components/downloader/DownloadJobQueuePanel.tsx',
-      startLine: 4,
-      endLine: 18,
-      caption: 'Queue UI imports only the glyphs it needs; Vite tree-shakes the rest of `lucide-react`.',
+      file: 'website/src/components/download/DownloadOwlHero.tsx',
+      startLine: 1,
+      endLine: 3,
+      caption: 'The download page imports only the two icons it uses.',
     },
     {
-      file: 'src/components/MediaView.tsx',
-      startLine: 1,
-      endLine: 14,
-      caption: 'Library cards use Music, Play, and Trash icons for audio badge, preview, and delete actions.',
+      file: 'website/src/components/ReleaseLanes.astro',
+      startLine: 2,
+      endLine: 5,
+      caption: 'The changelog lanes use Lucide icons for their two headings.',
     },
   ],
   sharp: [

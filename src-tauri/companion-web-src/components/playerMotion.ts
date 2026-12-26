@@ -1,7 +1,7 @@
-/** Icon swap on toggles like loop: the old glyph twists out as the new one twists in. */
-export const SWAP_ENTER = { opacity: 0, rotate: -20, scale: 0.8 };
-export const SWAP_REST = { opacity: 1, rotate: 0, scale: 1 };
-export const SWAP_EXIT = { opacity: 0, rotate: 20, scale: 0.8 };
+/** Icon swap on toggles like loop: the old glyph shrinks away as the new one grows in. */
+export const SWAP_ENTER = { opacity: 0, scale: 0.8 };
+export const SWAP_REST = { opacity: 1, scale: 1 };
+export const SWAP_EXIT = { opacity: 0, scale: 0.8 };
 
 /** Album art slides in from the side the track moved toward. */
 export const ART_SLIDE = {

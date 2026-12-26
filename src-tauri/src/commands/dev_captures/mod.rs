@@ -4,6 +4,7 @@
 #[cfg(windows)]
 mod capture_win;
 mod drag;
+mod edit;
 mod names;
 mod store;
 mod thumb;
@@ -20,16 +21,15 @@ use write::DevCaptureWriteResult;
 
 const CAPTURES_SUBDIR: &str = "dev-captures";
 const TRASH_MAX_AGE_MS: u64 = 7 * 24 * 60 * 60 * 1000;
+const AGENT_KEEP: usize = 24;
+const AGENT_MAX_AGE_MS: u64 = 48 * 60 * 60 * 1000;
 
 /// Decoding a 4K PNG costs tens of MB, so a grid of tiles must not decode all at once.
 static THUMB_GATE: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(2);
 
-pub struct DevCaptureMainWindow(pub tauri::WebviewWindow);
-
 #[cfg(not(target_os = "linux"))]
-fn resolve_main_window(app: &AppHandle) -> Result<tauri::WebviewWindow, String> {
-    app.try_state::<DevCaptureMainWindow>()
-        .map(|st| st.0.clone())
+fn resolve_main_window(app: &AppHandle) -> Result<tauri::Window, String> {
+    app.get_window("main")
         .ok_or_else(|| "main window not found".to_string())
 }
 
@@ -39,6 +39,10 @@ pub struct DevCaptureEntry {
     pub path: String,
     pub name: String,
     pub modified_ms: u64,
+    pub bytes: u64,
+    pub kind: &'static str,
+    pub original_path: Option<String>,
+    pub has_marks: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -97,11 +101,24 @@ pub fn list_dev_captures(app: AppHandle, webview: Webview) -> Result<Vec<DevCapt
             continue;
         }
         let path = entry.path();
+        let original = store::original_path(&dir, &name);
         entries.push(DevCaptureEntry {
             modified_ms: store::modified_ms(&path),
+            bytes: entry.metadata().map_or(0, |m| m.len()),
             path: path.to_string_lossy().into_owned(),
+            kind: if name.to_ascii_lowercase().ends_with(".mp4") { "mp4" } else { "png" },
+            original_path: original.is_file().then(|| original.to_string_lossy().into_owned()),
+            has_marks: store::marks_path(&dir, &name).is_file(),
             name,
         });
+    }
+    let now = now_ms();
+    let stale = {
+        let items: Vec<(&str, u64)> = entries.iter().map(|e| (e.name.as_str(), e.modified_ms)).collect();
+        store::agent_prune(&items, now, AGENT_KEEP, AGENT_MAX_AGE_MS)
+    };
+    if !stale.is_empty() && store::trash(&dir, &stale, &now.to_string()).is_ok() {
+        entries.retain(|e| !stale.contains(&e.name));
     }
     entries.sort_by(|a, b| b.modified_ms.cmp(&a.modified_ms));
     Ok(entries)
@@ -110,7 +127,7 @@ pub fn list_dev_captures(app: AppHandle, webview: Webview) -> Result<Vec<DevCapt
 #[tauri::command]
 pub async fn dev_capture_thumb(app: AppHandle, webview: Webview, name: String) -> Result<String, String> {
     let dir = gated_dir(&app, &webview)?;
-    let source = names::capture_file(&dir, &name, PNG)?;
+    let source = names::capture_file(&dir, &name, names::BOTH)?;
     let _permit = THUMB_GATE.acquire().await.map_err(|e| e.to_string())?;
     let thumb = tauri::async_runtime::spawn_blocking(move || thumb::ensure(&dir, &name, &source))
         .await
@@ -131,6 +148,31 @@ pub fn write_dev_capture_png(
     request: Request<'_>,
 ) -> Result<DevCaptureWriteResult, String> {
     write::write_png(&gated_dir(&app, &webview)?, &request)
+}
+
+#[tauri::command]
+pub fn read_dev_capture_marks(app: AppHandle, webview: Webview, name: String) -> Result<Option<String>, String> {
+    edit::read_marks(&gated_dir(&app, &webview)?, &name)
+}
+
+#[tauri::command]
+pub fn write_dev_capture_marks(app: AppHandle, webview: Webview, name: String, json: String) -> Result<(), String> {
+    edit::write_marks(&gated_dir(&app, &webview)?, &name, &json)
+}
+
+/// Returns the restored file's new mtime.
+#[tauri::command]
+pub fn revert_dev_capture(app: AppHandle, webview: Webview, name: String) -> Result<u64, String> {
+    edit::revert(&gated_dir(&app, &webview)?, &name)
+}
+
+#[tauri::command]
+pub fn reveal_dev_capture(app: AppHandle, webview: Webview, name: String) -> Result<(), String> {
+    let file = names::capture_file(&gated_dir(&app, &webview)?, &name, names::BOTH)?;
+    if !file.is_file() {
+        return Err("capture not found".into());
+    }
+    tauri_plugin_opener::reveal_item_in_dir(file).map_err(|e| e.to_string())
 }
 
 /// Moves captures to `.trash/<batch>/` and returns the batch id for `restore_dev_captures`.

@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Icon } from "@iconify/react";
 import {
   Check,
   Ellipsis,
@@ -9,8 +8,9 @@ import {
   SkipBack,
   SkipForward,
   SlidersVertical,
-  type LucideIcon,
-} from "lucide-react";
+  type IconType,
+  FileText,
+} from "@/components/icons/blade/icons";
 import { MusicMenuRow, MusicMenuSection, MusicMenuSubmenuRow } from "@/components/music/musicMenuUi";
 import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
 import { transcriptRowsFor } from "@/components/library/transcriptRows";
@@ -19,10 +19,10 @@ import type { SubtitleTrack } from "@/localVideoSubtitles";
 import type { MediaFile } from "@/types";
 import { PlayerMenuPageHeader } from "./PlayerMenuPageHeader";
 import { useVideoSteps, type VideoSequence } from "./useVideoSteps";
+import { BladeIcon } from "@/components/icons/blade/BladeIcon";
 
 const TONE = MUSIC_MENU_TONES.player;
-const lucide = (C: LucideIcon) => <C size={MUSIC_MENU_ICON_SIZE} strokeWidth={2.25} />;
-const iconify = (name: string) => <Icon icon={name} width={MUSIC_MENU_ICON_SIZE} />;
+const glyph = (C: IconType) => <C size={MUSIC_MENU_ICON_SIZE} />;
 
 export type PlayerMenuPage = "main" | "subtitles" | "equalizer" | "genres" | "more" | "transcript";
 
@@ -49,7 +49,7 @@ export type PageProps = {
 const valueText = (text: string) => <span className="shrink-0 text-[11px] text-white/45">{text}</span>;
 
 function checkMark(on: boolean): ReactNode {
-  return on ? <Check size={12} strokeWidth={2.5} className="shrink-0 text-[color:var(--rf-menu-accent)]" /> : null;
+  return on ? <Check size={12} className="shrink-0 text-[color:var(--rf-menu-accent)]" /> : null;
 }
 
 /** Runs `fn` and closes, for rows whose result shows on the video rather than in the menu. */
@@ -69,14 +69,14 @@ function SequenceRows({ a, close }: PageProps) {
     <MusicMenuSection label={noun === "track" ? "Tracks" : "Videos"}>
       <MusicMenuRow
         tone={TONE}
-        icon={lucide(SkipBack)}
+        icon={glyph(SkipBack)}
         label={`Previous ${noun}`}
         disabled={!prev}
         onClick={prev ? andClose(close, prev) : undefined}
       />
       <MusicMenuRow
         tone={TONE}
-        icon={lucide(SkipForward)}
+        icon={glyph(SkipForward)}
         label={`Next ${noun}`}
         disabled={!next}
         onClick={next ? andClose(close, next) : undefined}
@@ -88,7 +88,7 @@ function SequenceRows({ a, close }: PageProps) {
 function SubtitlesRow({ a, go, close }: PageProps) {
   const s = a.subtitles;
   if (!s) return null;
-  const icon = iconify("streamline-ultimate:subtitles");
+  const icon = <BladeIcon name="captions" size={MUSIC_MENU_ICON_SIZE} />;
   if (s.tracks.length === 1) {
     const on = s.enabledLang != null;
     return (
@@ -114,13 +114,13 @@ export function PlayerMenuMainPage(p: PageProps & { eqValue: string }) {
     <>
       <MusicMenuSection label="Watch">
         <SubtitlesRow {...p} />
-        <MusicMenuSubmenuRow tone={TONE} icon={lucide(SlidersVertical)} label="Equalizer" value={p.eqValue} onClick={() => go("equalizer")} />
-        <MusicMenuRow tone={TONE} icon={lucide(Layers)} label="Up next" active={a.upNext.active} onClick={andClose(close, a.upNext.onToggle)} />
+        <MusicMenuSubmenuRow tone={TONE} icon={glyph(SlidersVertical)} label="Equalizer" value={p.eqValue} onClick={() => go("equalizer")} />
+        <MusicMenuRow tone={TONE} icon={glyph(Layers)} label="Up next" active={a.upNext.active} onClick={andClose(close, a.upNext.onToggle)} />
       </MusicMenuSection>
       <SequenceRows {...p} />
       {hasMorePage(a) && (
         <MusicMenuSection label="More">
-          <MusicMenuSubmenuRow tone={TONE} icon={lucide(Ellipsis)} label="More" value="" onClick={() => go("more")} />
+          <MusicMenuSubmenuRow tone={TONE} icon={glyph(Ellipsis)} label="More" value="" onClick={() => go("more")} />
         </MusicMenuSection>
       )}
     </>
@@ -136,20 +136,20 @@ export function PlayerMenuMorePage({ a, go, back, close }: PageProps) {
           {a.comments && (
             <MusicMenuRow
               tone={TONE}
-              icon={lucide(MessageSquare)}
+              icon={glyph(MessageSquare)}
               label="Description and comments"
               active={a.comments.active}
               onClick={andClose(close, a.comments.onToggle)}
             />
           )}
           {a.onCopyTranscript && (
-            <MusicMenuSubmenuRow tone={TONE} icon={iconify("tabler:file-text")} label="Copy transcript" value="" onClick={() => go("transcript")} />
+            <MusicMenuSubmenuRow tone={TONE} icon={glyph(FileText)} label="Copy transcript" value="" onClick={() => go("transcript")} />
           )}
         </MusicMenuSection>
       )}
       {a.onRefreshSponsorBlock && (
         <MusicMenuSection label="SponsorBlock">
-          <MusicMenuRow tone={TONE} icon={lucide(RefreshCw)} label="Refresh SponsorBlock" onClick={andClose(close, a.onRefreshSponsorBlock)} />
+          <MusicMenuRow tone={TONE} icon={glyph(RefreshCw)} label="Refresh SponsorBlock" onClick={andClose(close, a.onRefreshSponsorBlock)} />
         </MusicMenuSection>
       )}
     </>
@@ -187,7 +187,7 @@ export function PlayerMenuTranscriptPage({ a, back, close }: PageProps) {
       <PlayerMenuPageHeader title="Copy transcript" onBack={back} />
       <MusicMenuSection label="Copy transcript">
         {transcriptRowsFor(a.file).map(([variant, label, RowIcon]) => (
-          <MusicMenuRow key={variant} tone={TONE} icon={lucide(RowIcon)} label={label} onClick={andClose(close, () => copy(variant))} />
+          <MusicMenuRow key={variant} tone={TONE} icon={glyph(RowIcon)} label={label} onClick={andClose(close, () => copy(variant))} />
         ))}
       </MusicMenuSection>
     </>

@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { Music, Video } from "lucide-react";
+import { Music, Video } from "@/components/icons/blade/icons";
 
 const OPTIONS = [
   { audio: false, label: "Video", Icon: Video },
@@ -29,7 +29,7 @@ export function HeroFormatSwitch({ audioOnly, onToggle }: { audioOnly: boolean; 
                 className="absolute inset-0 rounded-full bg-[color:var(--rf-field-hover)]"
               />
             )}
-            <Icon size={13} strokeWidth={2.5} className="relative" />
+            <Icon size={13} className="relative" />
             <span className="relative">{label}</span>
           </button>
         );

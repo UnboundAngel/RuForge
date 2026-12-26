@@ -1,4 +1,4 @@
-import { EyeOff, ListPlus, User, UserX } from "lucide-react";
+import { EyeOff, ListPlus, User, UserX } from "@/components/icons/blade/icons";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { artistKeyFromFile } from "./musicArtist";
 import { shelfItemArtist } from "./musicHiddenRecommendations";
@@ -50,7 +50,7 @@ export function MusicRecommendationMenu({ menu, onClose, onHide, onAddOutside }:
           <MusicMenuRow
             tone={MUSIC_MENU_TONES.playlist}
             label="Download and add"
-            icon={<ListPlus size={icon} strokeWidth={2.25} />}
+            icon={<ListPlus size={icon} />}
             onClick={act(() => onAddOutside(item))}
           />
         )}
@@ -61,7 +61,7 @@ export function MusicRecommendationMenu({ menu, onClose, onHide, onAddOutside }:
           <MusicMenuRow
             tone={MUSIC_MENU_TONES.navigate}
             label="Artist"
-            icon={<User size={icon} strokeWidth={2.25} />}
+            icon={<User size={icon} />}
             onClick={act(() => openMusicArtist(artistKey))}
           />
         </MusicMenuSection>
@@ -72,7 +72,7 @@ export function MusicRecommendationMenu({ menu, onClose, onHide, onAddOutside }:
           tone={MUSIC_MENU_TONES.file}
           label="Hide this song"
           variant="danger"
-          icon={<EyeOff size={icon} strokeWidth={2.25} />}
+          icon={<EyeOff size={icon} />}
           onClick={act(() => onHide(item, "song"))}
         />
         {hasArtist && (
@@ -80,7 +80,7 @@ export function MusicRecommendationMenu({ menu, onClose, onHide, onAddOutside }:
             tone={MUSIC_MENU_TONES.file}
             label="Hide songs by this artist"
             variant="danger"
-            icon={<UserX size={icon} strokeWidth={2.25} />}
+            icon={<UserX size={icon} />}
             onClick={act(() => onHide(item, "artist"))}
           />
         )}

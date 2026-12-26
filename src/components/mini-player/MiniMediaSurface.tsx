@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from "motion/react";
-import { Icon } from "@iconify/react";
-import { convertFileSrc } from "@tauri-apps/api/core";
+import { PlayPauseMorphIcon } from "@/components/ui/PlayPauseMorphIcon";
+import { localImageSrc } from "@/lib/localImageSrc";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { mediaSrc } from "@/lib/mediaSrc";
 import { applyMediaOutputState } from "@/applyMediaOutputState";
@@ -137,7 +137,7 @@ export function MiniMediaSurface({
             autoPlay
             playsInline
             preload="metadata" crossOrigin="anonymous"
-            poster={coverArtSrc ? convertFileSrc(coverArtSrc) : undefined}
+            poster={coverArtSrc ? localImageSrc(coverArtSrc) : undefined}
             data-zoom={freezeZoom.dataZoom}
             className={`${!isLargeMode ? "hidden" : "h-full w-full object-contain"} freeze-zoom-media cursor-pointer pointer-events-auto`}
             style={freezeZoom.mediaStyle}
@@ -217,7 +217,7 @@ export function MiniMediaSurface({
                 exit={{ opacity: 0, y: -12, x: "-50%" }}
                 className="absolute top-[16%] left-1/2 z-[100] px-4 py-1.5 bg-black/50 backdrop-blur-md border border-white/10 rounded-full flex items-center gap-2 pointer-events-none"
               >
-                <Icon icon="tabler:player-play-filled" className="w-3.5 h-3.5 text-white" />
+                <PlayPauseMorphIcon playing={false} size={14} className="text-white" />
                 <span className="text-[10px] font-black tracking-widest text-white uppercase">
                   {isPressing === "right" ? "2.0x" : "0.5x"}
                 </span>

@@ -156,14 +156,21 @@ export function ExpandedDemo({
       }}
     >
       {canLightbox ? (
-        <button
-          type="button"
+        // Not a <button>: the island shell around this already is one.
+        <div
+          role="button"
+          tabIndex={0}
           onClick={openLightbox}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" && e.key !== " ") return;
+            e.preventDefault();
+            e.currentTarget.click();
+          }}
           className="flex h-[200px] w-full cursor-zoom-in items-center justify-center overflow-hidden rounded-2xl bg-[color:var(--rf-field-raised)] p-0"
           aria-label={`Enlarge ${mediaAlt}`}
         >
           {islandMedia}
-        </button>
+        </div>
       ) : (
         <div className="flex h-[200px] w-full items-center justify-center overflow-hidden rounded-2xl bg-[color:var(--rf-field-raised)]">
           {islandMedia}

@@ -1,12 +1,12 @@
-import { Icon } from "@iconify/react";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { Pin, ExternalLink, Speaker, Ghost } from "lucide-react";
+import { Pin, ExternalLink, Speaker, Ghost, X, PinLine } from "@/components/icons/blade/icons";
 import { closeVideoMiniFromMini } from "@/lib/mainPlaybackClaim";
 import { isWindowsPlatform } from "@/platformPaths";
 import type { MediaFile } from "@/types";
 import { Tooltip } from "./MiniPrimitives";
 import type { useMiniGhost } from "./useMiniGhost";
+import { BladeIcon } from "@/components/icons/blade/BladeIcon";
 
 export function MiniTopStrip({
   playingFile,
@@ -54,7 +54,7 @@ export function MiniTopStrip({
             onClick={() => setIsMediaSelectorOpen(!isMediaSelectorOpen)}
             className={`p-1.5 pointer-events-auto transition-colors ${isMediaSelectorOpen ? 'text-[color:var(--accent)]' : 'text-stone-400 hover:text-white'}`}
           >
-            <Icon icon="tabler:library" width={18} height={18} />
+            <BladeIcon name="music-library" size={18} />
           </button>
         </Tooltip>
       ) : (
@@ -85,7 +85,7 @@ export function MiniTopStrip({
               }}
               className="p-1.5 text-stone-400 hover:text-[color:var(--accent)] transition-colors"
             >
-              <ExternalLink size={16} strokeWidth={2.5} />
+              <ExternalLink size={16} />
             </button>
           </Tooltip>
         )}
@@ -99,7 +99,7 @@ export function MiniTopStrip({
               }}
               className="p-1.5 text-stone-400 hover:text-[color:var(--accent)] transition-colors"
             >
-              <Speaker size={16} strokeWidth={2.5} aria-hidden />
+              <Speaker size={16} aria-hidden />
             </button>
           </Tooltip>
         )}
@@ -116,7 +116,7 @@ export function MiniTopStrip({
               className="p-1.5 text-stone-400 hover:text-white transition-colors"
               aria-label="Ghost mode: clicks pass through to the window behind"
             >
-              <Ghost size={16} strokeWidth={2.5} aria-hidden />
+              <Ghost size={16} aria-hidden />
             </button>
           </Tooltip>
         )}
@@ -130,7 +130,7 @@ export function MiniTopStrip({
             }}
             className={`p-1.5 transition-colors ${isPinned ? 'text-[color:var(--accent)]' : 'text-stone-400 hover:text-white'}`}
           >
-            <Pin size={16} strokeWidth={2.5} className={isPinned ? 'fill-current' : ''} />
+            {isPinned ? <Pin size={16} /> : <PinLine size={16} />}
           </button>
         </Tooltip>
 
@@ -143,7 +143,7 @@ export function MiniTopStrip({
             }}
             className="p-1.5 text-stone-400 hover:text-white transition-colors"
           >
-            <Icon icon="tabler:x" width={18} height={18} />
+            <X size={18} />
           </button>
         </Tooltip>
       </div>

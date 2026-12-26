@@ -314,11 +314,8 @@ export function RadialMenu({
                     }}
                   >
                     <span
-                      className="flex transition-[color,transform] duration-150 ease-out"
-                      style={{
-                        color: isActive ? palette.accent : palette.iconIdle,
-                        transform: isActive ? "translateY(-1px)" : undefined,
-                      }}
+                      className="flex transition-colors duration-150 ease-out"
+                      style={{ color: isActive ? palette.accent : palette.iconIdle }}
                     >
                       <RadialNavIcon id={item.iconId} size={iconSize} />
                     </span>
@@ -367,7 +364,7 @@ export function RadialMenu({
                     </span>
                   ) : (
                     <span
-                      className="block overflow-hidden rounded-full transition-transform duration-150 ease-out group-hover/hub:scale-[1.06] group-active/hub:scale-[0.96]"
+                      className="block overflow-hidden rounded-full transition-[scale,filter] duration-150 ease-out group-hover/hub:brightness-110 group-active/hub:scale-[0.96]"
                       style={{ width: logoSize, height: logoSize }}
                     >
                       <img

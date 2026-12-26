@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Check, X } from "lucide-react";
+import { Check, X } from "@/components/icons/blade/icons";
 import type { YtdlpUpdateStatusPayload } from "../../types";
 
 type YtdlpUpdateBannerProps = {
@@ -129,12 +129,12 @@ export function YtdlpUpdateBanner({
                 <p className="flex items-center gap-2 font-display text-[15px] font-bold text-stone-100">
                   {phase === "done" && (
                     <motion.span
-                      initial={reduceMotion ? false : { scale: 0.3, rotate: -45 }}
-                      animate={{ scale: 1, rotate: 0 }}
+                      initial={reduceMotion ? false : { opacity: 0, scale: 0.3 }}
+                      animate={{ opacity: 1, scale: 1 }}
                       transition={reduceMotion ? { duration: 0 } : POP_SPRING}
                       className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[color:var(--accent)] text-[color:var(--rf-on-accent)]"
                     >
-                      <Check size={13} strokeWidth={3.25} />
+                      <Check size={13} />
                     </motion.span>
                   )}
                   <span className="truncate">{title}</span>
@@ -186,7 +186,7 @@ export function YtdlpUpdateBanner({
                   data-tooltip="Remind me later"
                   className="flex h-9 w-8 items-center justify-center text-stone-600 transition-colors hover:text-stone-300"
                 >
-                  <X size={15} strokeWidth={2.5} />
+                  <X size={15} />
                 </button>
               </motion.div>
             )}

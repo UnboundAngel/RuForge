@@ -7,10 +7,8 @@ import {
   ChevronUp,
   ListFilter,
   MoreVertical,
-  ThumbsDown,
-  ThumbsUp,
   X,
-} from "lucide-react";
+} from "@/components/icons/blade/icons";
 import type { VideoComment } from "@/lib/videoCommentsTypes";
 import { getTotalRepliesCount, sortComments } from "./commentThreadUtils";
 import { CommentAvatar, ReactionButton } from "./CommentReactions";
@@ -95,7 +93,7 @@ export function FilterMenu({
         className={`flex cursor-pointer items-center justify-center rounded-full p-2.5 text-white/90 transition-colors hover:bg-white/10 ${isOpen ? "bg-white/10" : ""}`}
         aria-label="Filter comments"
       >
-        <ListFilter size={20} strokeWidth={2} />
+        <ListFilter size={20} />
       </button>
       <AnimatePresence>
         {isOpen ? (
@@ -126,7 +124,7 @@ export function FilterMenu({
                   }`}
                 >
                   <span>{label}</span>
-                  {selected ? <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} /> : null}
+                  {selected ? <Check className="h-3.5 w-3.5 shrink-0" /> : null}
                 </button>
               );
             })}
@@ -258,8 +256,8 @@ export function CommentThread({
           <FormattedText text={comment.text} />
 
           <div className="mt-1 flex items-center gap-1.5 text-white/80">
-            <ReactionButton icon={ThumbsUp} type="up" count={comment.likes} />
-            <ReactionButton icon={ThumbsDown} type="down" />
+            <ReactionButton type="up" count={comment.likes} />
+            <ReactionButton type="down" />
             {hasReplies ? (
               <button
                 type="button"
@@ -387,7 +385,7 @@ export function CommentsPanel({
             onClick={onClose}
             aria-label="Close panel"
           >
-            <X size={22} strokeWidth={2} />
+            <X size={22} />
           </button>
         </div>
       </div>

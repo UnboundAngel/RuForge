@@ -1,4 +1,4 @@
-import { Music } from "lucide-react";
+import { Music } from "@/components/icons/blade/icons";
 import { useHeroSkin, type HeroSkin } from "./heroSkins/heroSkin";
 import { SkinScene } from "./heroSkins/skinParts";
 import { COVER_FACE_FRAME, SKIN_BACKDROP } from "./heroSkins/skinTables";
@@ -61,7 +61,6 @@ export function CoverFace({
     <div className="flex h-full w-full items-center justify-center bg-white/5">
       <Music
         className="w-24 h-24 text-[color:var(--accent)] opacity-35"
-        strokeWidth={1}
         aria-hidden
       />
     </div>

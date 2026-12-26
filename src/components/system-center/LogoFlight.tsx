@@ -26,8 +26,11 @@ const HANDOFF_MS = 180;
 const FLYER_PX = 128;
 
 function FlyingLogo({ flight, onLanded }: { flight: Flight; onLanded: () => void }) {
-  const ref = useRef<HTMLImageElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLImageElement>(null);
   const logo = useAppLogo();
+  // The title bar draws the thicker small variant, so the flyer fades from it to the master by size instead of snapping at either end.
+  const barPicture = useAppLogo(32);
   const { from, dir, origin } = flight;
 
   useLayoutEffect(() => {
@@ -49,6 +52,7 @@ function FlyingLogo({ flight, onLanded }: { flight: Flight; onLanded: () => void
       const tilt = (origin?.rotate ?? 0) * (1 - p.size);
       // Turns about the logo's middle, so the tilt never pulls it off its path.
       el.style.transform = `translate3d(${cx}px, ${cy}px, 0) scale(${size / FLYER_PX}) rotate(${tilt}deg) translate(${-FLYER_PX / 2}px, ${-FLYER_PX / 2}px)`;
+      if (barRef.current) barRef.current.style.opacity = String(1 - p.size);
     };
     place(0);
     const controls = animate(0, 1, {
@@ -67,14 +71,14 @@ function FlyingLogo({ flight, onLanded }: { flight: Flight; onLanded: () => void
   }, [flight, from, dir, origin, onLanded]);
 
   return createPortal(
-    <img
+    <div
       ref={ref}
-      src={origin?.src ?? logo}
-      alt=""
-      draggable={false}
       aria-hidden
-      className="pointer-events-none fixed left-0 top-0 z-[460] origin-top-left select-none size-32 object-cover transition-opacity duration-150 will-change-transform"
-    />,
+      className="pointer-events-none fixed left-0 top-0 z-[460] origin-top-left select-none size-32 transition-opacity duration-150 will-change-transform"
+    >
+      <img src={origin?.src ?? logo} alt="" draggable={false} className="absolute inset-0 size-full object-cover" />
+      {origin ? null : <img ref={barRef} src={barPicture} alt="" draggable={false} className="absolute inset-0 size-full object-cover" />}
+    </div>,
     document.body,
   );
 }

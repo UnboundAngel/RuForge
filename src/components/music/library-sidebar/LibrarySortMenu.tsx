@@ -1,11 +1,6 @@
 import { useState } from "react";
-import {
-  ArrowDownAZ,
-  Check,
-  Clock,
-  ListOrdered,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowDownAZ, Check, ListOrdered, type IconType } from "@/components/icons/blade/icons";
+import { RecentIcon } from "@/components/icons/blade/BladeNextIcons";
 import { cn } from "@/lib/utils";
 import { LIBRARY_SORT_MENU_WIDTH, LIBRARY_VIEW_ICONS } from "./sidebarTokens";
 import { MusicFloatingMenu } from "../musicMenuUi";
@@ -17,8 +12,7 @@ import {
 } from "../musicLibrarySidebar";
 
 const SORTS: LibrarySort[] = ["recents", "alphabetical", "custom"];
-const SORT_ICONS: Record<LibrarySort, LucideIcon> = {
-  recents: Clock,
+const SORT_ICONS: Record<Exclude<LibrarySort, "recents">, IconType> = {
   alphabetical: ArrowDownAZ,
   custom: ListOrdered,
 };
@@ -54,8 +48,9 @@ export function LibrarySortMenu({ at, onClose, sort, onSort, view, onView }: Pro
       <section role="group" aria-label="Sort by" className="flex flex-col">
         <p className={HEADING}>Sort by</p>
         {SORTS.map((key) => {
-          const Icon = SORT_ICONS[key];
+          const Icon = key === "recents" ? null : SORT_ICONS[key];
           const on = key === sort;
+          const tint = cn("shrink-0", on ? "" : "text-white/60");
           return (
             <button
               key={key}
@@ -73,9 +68,15 @@ export function LibrarySortMenu({ at, onClose, sort, onSort, view, onView }: Pro
                   : "text-white/90 hover:text-white hover:bg-white/[0.07]",
               )}
             >
-              <Icon size={17} className={cn("shrink-0", on ? "" : "text-white/60")} />
+              {Icon ? (
+                <Icon size={17} className={tint} />
+              ) : (
+                <span className={cn("flex", tint)}>
+                  <RecentIcon selected={on} size={17} />
+                </span>
+              )}
               <span className="min-w-0 flex-1 truncate">{LIBRARY_SORT_LABELS[key]}</span>
-              {on && <Check size={17} strokeWidth={2.5} className="shrink-0" />}
+              {on && <Check size={17} className="shrink-0" />}
             </button>
           );
         })}

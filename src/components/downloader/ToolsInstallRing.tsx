@@ -1,4 +1,4 @@
-import { ArrowDown, RefreshCw } from "lucide-react";
+import { ArrowDown, RefreshCw } from "@/components/icons/blade/icons";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { BrandIcon, type BrandName } from "@/components/icons/BrandIcon";
 import { RadialNavIcon } from "@/components/navigation/RadialNavIcon";
@@ -126,7 +126,7 @@ export function ToolsInstallRing() {
               )}
             </svg>
             <span className="absolute bottom-[2px] right-[2px] flex h-3 w-3 items-center justify-center rounded-full bg-[color:var(--rf-surface-deep)] text-[color:var(--accent)]">
-              <Badge size={8} strokeWidth={3} />
+              <Badge size={8} />
             </span>
           </motion.span>
         ) : null}

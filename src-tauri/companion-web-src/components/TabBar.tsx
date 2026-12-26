@@ -1,12 +1,12 @@
 import { useState, type PointerEvent } from "react";
 import { m, useMotionValueEvent, useTransform } from "motion/react";
-import { Home, Library, RfIcon, Search, type IconifyName } from "./icons";
+import { House, Library, Search, type IconType } from "./icons";
 import { TAB_ORDER, type Tab } from "../types";
 import type { useTabPager } from "../motion";
 import "./tabbar.css";
 
-const TAB_LOOK: Record<Tab, { label: string; Icon: typeof Home; filled?: IconifyName }> = {
-  home: { label: "Home", Icon: Home, filled: "homeFilled" },
+const TAB_LOOK: Record<Tab, { label: string; Icon: IconType }> = {
+  home: { label: "Home", Icon: House },
   search: { label: "Search", Icon: Search },
   library: { label: "Library", Icon: Library },
 };
@@ -53,7 +53,7 @@ export function TabBar({ tab, onTab, pager }: { tab: Tab; onTab: (t: Tab) => voi
       onPointerCancel={pager.barDrag.up}
     >
       <m.span className="ph-tabbar-slide" style={{ x: pillX }} aria-hidden />
-      {TABS.map(({ id, label, Icon, filled }) => {
+      {TABS.map(({ id, label, Icon }) => {
         const active = shown === id;
         return (
           <button
@@ -69,7 +69,7 @@ export function TabBar({ tab, onTab, pager }: { tab: Tab; onTab: (t: Tab) => voi
             aria-label={label}
           >
             <span className="ph-tabbar-icon">
-              {active && filled ? <RfIcon name={filled} size={26} /> : <Icon size={24} strokeWidth={active ? 2.4 : 2} />}
+              <Icon size={24} />
             </span>
             <span className="ph-tabbar-label" aria-hidden>{label}</span>
           </button>

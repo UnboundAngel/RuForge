@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { X } from "lucide-react";
+import { X } from "@/components/icons/blade/icons";
 import { MusicFloatingMenu, type MenuAt } from "@/components/music/musicMenuUi";
 import { VideoPlaylistPicker } from "./VideoPlaylistPicker";
 

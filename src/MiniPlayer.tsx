@@ -37,6 +37,7 @@ import { useMiniHotkeys } from "./components/mini-player/useMiniHotkeys";
 import { useMiniTimeUpdate } from "./components/mini-player/useMiniTimeUpdate";
 import { useMiniVideoSurface } from "./components/mini-player/useMiniVideoSurface";
 import { useMiniWindowChrome } from "./components/mini-player/useMiniWindowChrome";
+import { ResizeGrip } from "@/components/icons/blade/icons";
 
 export default function MiniPlayer() {
   const { settings, setSettings, defaultAccent, miniNavMode, setMiniNavMode } = useMiniShell();
@@ -363,10 +364,7 @@ export default function MiniPlayer() {
               getCurrentWindow().startResizeDragging("SouthEast").catch(console.error);
             }}
           >
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-stone-400">
-              <line x1="12" y1="4" x2="4" y2="12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.8" />
-              <line x1="12" y1="8" x2="8" y2="12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.5" />
-            </svg>
+            <ResizeGrip size={14} className="text-stone-400" />
           </motion.div>
         )}
       </AnimatePresence>

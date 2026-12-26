@@ -61,6 +61,7 @@ import { initialMiniKind, miniKindFromWindowLabel } from "./app/miniKind";
 import { miniWindowRoot } from "./app/miniWindowRoot";
 import { useAppEventListeners } from "./app/useAppEventListeners";
 import { useAppHotkeys } from "./app/useAppHotkeys";
+import { useRemotePageScripts } from "./app/useRemotePageScripts";
 import { useAppSettingsSync } from "./app/useAppSettingsSync";
 import { useAppUpdater } from "./app/useAppUpdater";
 import { useDownloadIpc } from "./app/useDownloadIpc";
@@ -173,6 +174,7 @@ function App() {
     mainContentRef,
   });
   useExplorerProfileEvents(navMode, shellBlocked);
+  useRemotePageScripts();
   useWindowHandoffs();
   useFolderAudioNeighbors();
   useAppHotkeys(navMode, shellBlocked, miniKind, searchInputRef);

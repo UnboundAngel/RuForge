@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type MouseEvent } from "react";
 import { getVersion } from "@tauri-apps/api/app";
 import { openExternalUrl } from "@/lib/openExternal";
-import { Copy, Check, ExternalLink } from "lucide-react";
+import { Copy, Check, ExternalLink } from "@/components/icons/blade/icons";
 
 import { CodeSnippetPanel } from "@/components/ui/CodeSnippetPanel";
 import { copyPlainText } from "@/lib/copyPlainText";
@@ -98,9 +98,9 @@ export function CrashErrorDetails({
             onClick={(e) => void handleCopyAll(e)}
           >
             {copiedAll ? (
-              <Check size={13} strokeWidth={2} aria-hidden />
+              <Check size={13} aria-hidden />
             ) : (
-              <Copy size={13} strokeWidth={1.75} aria-hidden />
+              <Copy size={13} aria-hidden />
             )}
             <span>{copiedAll ? "Copied" : "Copy all"}</span>
           </button>
@@ -109,7 +109,7 @@ export function CrashErrorDetails({
             className="rf-crash-details-action rf-crash-details-action--accent"
             onClick={(e) => void handleReport(e)}
           >
-            <ExternalLink size={13} strokeWidth={1.75} aria-hidden />
+            <ExternalLink size={13} aria-hidden />
             <span>{reported ? "Opened" : "Report"}</span>
           </button>
         </div>

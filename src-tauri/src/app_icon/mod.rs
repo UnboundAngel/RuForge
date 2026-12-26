@@ -11,7 +11,7 @@ const WINDOW_ICON_MAX: u32 = 256;
 
 /// The OS theme as the main window sees it; dark when it cannot tell.
 pub fn os_theme(app: &AppHandle) -> Theme {
-    app.get_webview_window("main")
+    app.get_window("main")
         .and_then(|w| w.theme().ok())
         .unwrap_or(Theme::Dark)
 }

@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { HardDrive } from "lucide-react";
+import { BladeIcon } from "@/components/icons/blade/BladeIcon";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { CLEANUP_SUGGEST_USAGE_RATIO } from "@/cleanupCandidates";
 import { cn } from "@/lib/utils";
@@ -58,7 +58,7 @@ export function StorageRailMeter() {
           />
         </span>
       ) : (
-        <HardDrive size={16} aria-hidden />
+        <BladeIcon name="storage" size={16} />
       )}
     </button>
   );

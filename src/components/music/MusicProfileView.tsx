@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useIntervalTick } from "@/hooks/useIntervalTick";
 import { localImageSrc } from "@/lib/localImageSrc";
-import { Heart } from "lucide-react";
+import { HeartSolid } from "@/components/icons/blade/icons";
 import { BackButton } from "../ui/BackButton";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { bestCoverPath } from "@/mediaKind";
@@ -355,7 +355,7 @@ export function MusicProfileView({ onBack }: Props) {
               </div>
               <div className="min-w-0">
                 <p className="text-sm font-semibold flex items-center gap-1.5" style={{ color: "var(--music-text-primary)" }}>
-                  <Heart size={14} fill="var(--music-accent)" stroke="var(--music-accent)" />
+                  <HeartSolid size={14} color="var(--music-accent)" />
                   {snapshot.likedCount} {snapshot.likedCount === 1 ? "track" : "tracks"}
                 </p>
                 <p className="text-xs mt-0.5" style={{ color: "var(--music-text-muted)" }}>

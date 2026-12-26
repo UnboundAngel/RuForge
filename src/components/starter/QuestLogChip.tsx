@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Check } from "lucide-react";
+import { Check } from "@/components/icons/blade/icons";
 import { useMusicMenuEscape, useMusicMenuOutsideDismiss } from "@/components/music/musicMenuUi";
 import {
   exitTransition,

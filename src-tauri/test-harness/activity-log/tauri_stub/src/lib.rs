@@ -16,7 +16,7 @@ impl PathResolver {
 }
 pub trait Manager {
     fn path(&self) -> PathResolver;
-    fn get_webview_window(&self, _label: &str) -> Option<WebviewWindow> {
+    fn get_window(&self, _label: &str) -> Option<WebviewWindow> {
         None
     }
 }

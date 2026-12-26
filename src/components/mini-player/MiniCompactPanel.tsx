@@ -1,6 +1,8 @@
 import { motion } from "motion/react";
-import { Icon } from "@iconify/react";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink } from "@/components/icons/blade/icons";
+import { BladeIcon } from "@/components/icons/blade/BladeIcon";
+import { VolumeIcon } from "@/components/icons/blade/BladeControlIcons";
+import { ShuffleIcon } from "@/components/icons/blade/BladeControlIcons";
 import { PlayPauseMorphIcon } from "@/components/ui/PlayPauseMorphIcon";
 import { LoopModeSwapIcon } from "@/components/ui/LoopModeSwapIcon";
 import { Slider } from "@/components/ui/Slider";
@@ -8,7 +10,7 @@ import { applyMediaOutputState } from "@/applyMediaOutputState";
 import { loopModeAriaLabel } from "@/playbackLoopStorage";
 import { getArtistName, getTrackTitle } from "@/lib/miniTrackLabels";
 import type { MediaFile } from "@/types";
-import { MarqueeText, MiniVolumeIcon } from "./MiniPrimitives";
+import { MarqueeText } from "./MiniPrimitives";
 import { Waveform } from "./MiniWaveform";
 import type { MiniPlaybackCore } from "./useMiniPlaybackCore";
 import type { useMiniScrub } from "./useMiniScrub";
@@ -130,11 +132,7 @@ export function MiniCompactPanel({
               data-tooltip={isMuted ? "Unmute" : "Mute"}
               aria-label={isMuted ? "Unmute" : "Mute"}
             >
-              <MiniVolumeIcon
-                size={outerIconSize}
-                muted={isMuted}
-                volumePercent={isMuted ? 0 : volumeLabel}
-              />
+              <VolumeIcon size={outerIconSize} level={volumeLabel / 100} muted={isMuted} />
             </button>
             {/* Sliding range input overlays sibling buttons */}
             <div className={`absolute ${isUltraCompact ? "left-6" : "left-8"} top-1/2 -translate-y-1/2 w-0 overflow-hidden group-hover/vol:w-20 transition-all duration-300 ease-out flex items-center h-8 pl-2 z-20 pointer-events-none group-hover/vol:pointer-events-auto`}>
@@ -171,7 +169,7 @@ export function MiniCompactPanel({
             data-tooltip={isShuffling ? "Disable shuffle" : "Shuffle"}
             aria-label={isShuffling ? "Disable shuffle" : "Shuffle"}
           >
-            <Icon icon="tabler:arrows-shuffle" width={controlIconWidth} />
+            <ShuffleIcon on={isShuffling} size={controlIconWidth} />
           </button>
 
           {/* 2. Rewind 15s */}
@@ -181,7 +179,7 @@ export function MiniCompactPanel({
             data-tooltip="Rewind 15s"
             aria-label="Rewind 15s"
           >
-            <Icon icon="tabler:rewind-backward-15" width={rewindForwardIconWidth} />
+            <BladeIcon name="rewind" size={rewindForwardIconWidth} />
           </button>
 
           {/* 3. Play/Pause (Spotify style circle, using accent color) */}
@@ -201,7 +199,7 @@ export function MiniCompactPanel({
             data-tooltip="Forward 15s"
             aria-label="Forward 15s"
           >
-            <Icon icon="tabler:rewind-forward-15" width={rewindForwardIconWidth} />
+            <BladeIcon name="forward" size={rewindForwardIconWidth} />
           </button>
 
           {/* 5. Loop */}
@@ -227,7 +225,7 @@ export function MiniCompactPanel({
             data-tooltip="Back to Library"
             aria-label="Back to Library"
           >
-            <ExternalLink size={outerIconSize} strokeWidth={2.5} />
+            <ExternalLink size={outerIconSize} />
           </button>
         </div>
       </div>

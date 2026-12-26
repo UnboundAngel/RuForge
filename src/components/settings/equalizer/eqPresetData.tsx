@@ -1,5 +1,14 @@
 import type { ReactNode } from "react";
-import { ChevronsDown, ChevronsUp, MicVocal, Moon, Music, Speaker, Speech, Volume2 } from "lucide-react";
+import {
+  ChevronsDown,
+  ChevronsUp,
+  MicVocal,
+  Moon,
+  Music,
+  Speaker,
+  Speech,
+  Volume2,
+} from "@/components/icons/blade/icons";
 import { MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
 import { EQ_PRESETS, eqPresetLabel, type EqPresetId, type EqPresetKey } from "@/playback/equalizer/eqPresets";
 

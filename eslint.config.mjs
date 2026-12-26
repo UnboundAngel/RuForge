@@ -41,7 +41,7 @@ const BANNED = [
 export default defineConfig(
   { ignores: ['**/*.d.ts', 'src/**/gen/**'] },
   {
-    files: ['src/**/*.{ts,tsx}', 'src-tauri/companion-web-src/**/*.{ts,tsx}'],
+    files: ['src/**/*.{ts,tsx}', 'src-tauri/companion-web-src/**/*.{ts,tsx}', 'tests/**/*.{ts,tsx}'],
     languageOptions: {
       parser: tseslint.parser,
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
@@ -53,6 +53,10 @@ export default defineConfig(
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'error',
       'no-restricted-syntax': ['error', ...BANNED],
+      'no-restricted-imports': ['error', { paths: [
+        { name: 'lucide-react', message: 'Use @/components/icons/blade/icons.' },
+        { name: '@iconify/react', message: 'Use @/components/icons/blade/icons; brand logos go through BrandIcon.' },
+      ] }],
       ...COMPLEXITY,
     },
   },

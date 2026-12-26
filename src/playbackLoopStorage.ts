@@ -54,12 +54,6 @@ export function musicUserLoopEndIndex(
   return Math.max(0, Math.min(endlessFromIndex, playlistLength));
 }
 
-export function loopModeIcon(mode: LoopMode): string {
-  if (mode === "one") return "lucide:repeat-1";
-  if (mode === "all") return "streamline:arrow-infinite-loop";
-  return "radix-icons:loop";
-}
-
 export function loopModeAriaLabel(mode: LoopMode): string {
   if (mode === "one") return "Loop one";
   if (mode === "all") return "Loop all";

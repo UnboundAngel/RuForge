@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { Plus } from "@/components/icons/blade/icons";
 import { useRuforgeStore } from "../../store/ruforgeStore";
 import { HoverMarqueeText } from "../../components/music/HoverMarqueeText";
 import { useGameIcons } from "../hooks/useGameIcons";
@@ -61,7 +61,7 @@ export function GamesLibrary() {
           onClick={() => setSearchOpen(true)}
           poster={
             <span className="flex aspect-[2/3] items-center justify-center rounded-[16px] bg-[color:var(--rf-field)] text-stone-500 transition-colors group-hover:text-[color:var(--accent)] group-focus-visible:text-[color:var(--accent)]">
-              <Plus size={28} strokeWidth={2.25} />
+              <Plus size={28} />
             </span>
           }
           title="Add game"

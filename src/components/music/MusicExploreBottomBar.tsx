@@ -1,5 +1,15 @@
 import { useCallback, useState } from "react";
-import { Download, ListMusic, RefreshCw, Link2, Copy, Loader2, CloudDownload, Check, CheckCheck } from "lucide-react";
+import {
+  Download,
+  ListMusic,
+  RefreshCw,
+  Link2,
+  Copy,
+  Loader2,
+  Check,
+  CheckCheck,
+} from "@/components/icons/blade/icons";
+import { AutoSaveCloud } from "@/components/icons/AutoSaveCloud";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { useAutoClear } from "@/hooks/useAutoClear";
@@ -207,7 +217,7 @@ export function MusicExploreBottomBar({
               : "var(--music-text-secondary)",
           }}
         >
-          <CloudDownload size={15} />
+          <AutoSaveCloud on={settings.autoDownloadPlayingSongs !== false} size={15} />
           <span>Auto-save</span>
         </RippleBtn>
 

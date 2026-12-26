@@ -1,4 +1,4 @@
-import { RotateCcw } from "lucide-react";
+import { RotateCcw } from "@/components/icons/blade/icons";
 import { motion, useReducedMotion } from "motion/react";
 import { motionDuration, overlayFadeTransition } from "../../lib/overlayMotion";
 
@@ -61,7 +61,7 @@ export function CrashRecoveryScreen({
               onClick={onReload}
               className="rf-crash-reload-btn mt-8"
             >
-              <RotateCcw size={15} strokeWidth={2.25} aria-hidden />
+              <RotateCcw size={15} aria-hidden />
               <span>Reload app</span>
             </button>
           </div>

@@ -2,7 +2,7 @@ import { useCallback, useMemo, useRef, type RefObject } from "react";
 import { animate, motionValue } from "motion/react";
 import {
   exitTransition,
-  motionDuration,
+  overlayFadeTransition,
   overlayPanelTransition,
   overlaySettleTransition,
 } from "@/lib/overlayMotion";
@@ -37,6 +37,7 @@ export function useViewerMorph(
 ) {
   const p = useMemo(() => motionValue(0), []);
   const fromRef = useRef<MorphFrom>(null);
+  const fadeOnlyRef = useRef(false);
 
   const apply = useCallback(
     (v: number) => {
@@ -46,7 +47,7 @@ export function useViewerMorph(
       const from = fromRef.current;
       if (!from) {
         outer.style.opacity = String(v);
-        outer.style.transform = `scale(${NO_ORIGIN_SCALE + (1 - NO_ORIGIN_SCALE) * v})`;
+        if (!fadeOnlyRef.current) outer.style.transform = `scale(${NO_ORIGIN_SCALE + (1 - NO_ORIGIN_SCALE) * v})`;
         return;
       }
       const f = morphFrame(from.rect, fitRef.current!, v, from.radius);
@@ -78,15 +79,20 @@ export function useViewerMorph(
         if (hide) hide.style.visibility = prevVisibility;
       }
     };
+    // Reduced motion drops the travel and the scale, not the fade: the slide only cross-fades with the backdrop.
     return {
       /** Frame 0 is written before the first paint, so the slide never flashes at its fit rect. */
       open: async (from: MorphFrom, hide: HTMLElement | null, reduce: boolean | null) => {
         const morph = from && !reduce ? from : null;
-        await run(morph, morph ? hide : null, 1, morph ? overlaySettleTransition : motionDuration(reduce, overlayPanelTransition));
+        fadeOnlyRef.current = !!reduce;
+        const plain = reduce ? overlayFadeTransition : overlayPanelTransition;
+        await run(morph, morph ? hide : null, 1, morph ? overlaySettleTransition : plain);
         clear();
       },
-      close: (from: MorphFrom, hide: HTMLElement | null, reduce: boolean | null) =>
-        run(reduce ? null : from, reduce ? null : hide, 0, exitTransition(reduce, overlayPanelTransition)),
+      close: (from: MorphFrom, hide: HTMLElement | null, reduce: boolean | null) => {
+        fadeOnlyRef.current = !!reduce;
+        return run(reduce ? null : from, reduce ? null : hide, 0, exitTransition(null, reduce ? overlayFadeTransition : overlayPanelTransition));
+      },
       stop: () => p.stop(),
     };
   }, [p, apply, clear]);

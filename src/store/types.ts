@@ -197,6 +197,8 @@ export interface RuforgeSettings {
    * an audio-only download for that track (silently, no prompts).
    */
   autoDownloadPlayingSongs: boolean;
+  /** When true, a video watched in the Explorer for 15 seconds is queued for download. */
+  autoDownloadWatchedVideos: boolean;
   /** When true, playlist Recommended also suggests YouTube Music songs not in the library (seed ids go to YouTube). */
   suggestYoutubeMusicSongs: boolean;
   /** When true, the Video Library shows the signed-in YouTube home feed beside downloaded videos. */
@@ -245,6 +247,8 @@ export interface RuforgeSettings {
   musicMergeNoConfirm?: boolean;
   /** The one-time GitHub star tip was answered; it never shows again. */
   githubStarAsked?: boolean;
+  /** Ids of one-time bell notes already posted. */
+  shownNotes?: string[];
 }
 
 export const MINI_GHOST_OPACITY_MIN = 0.4;
@@ -291,6 +295,7 @@ export const DEFAULT_SETTINGS: RuforgeSettings = {
   sponsorBlockCategoryModes: defaultCategoryModes(),
   sponsorBlockCategoryStats: defaultCategoryStats(),
   autoDownloadPlayingSongs: true,
+  autoDownloadWatchedVideos: false,
   suggestYoutubeMusicSongs: true,
   showYoutubeFeedInLibrary: true,
   downloadComments: false,
@@ -349,6 +354,7 @@ export function loadMergedSettings(): RuforgeSettings {
       downloadSubtitles: merged.downloadSubtitles !== false,
       autoDownloadScrubberPreviews: merged.autoDownloadScrubberPreviews !== false,
       autoDownloadPlayingSongs: merged.autoDownloadPlayingSongs !== false,
+      autoDownloadWatchedVideos: merged.autoDownloadWatchedVideos === true,
       suggestYoutubeMusicSongs: merged.suggestYoutubeMusicSongs !== false,
       showYoutubeFeedInLibrary: merged.showYoutubeFeedInLibrary !== false,
       downloadComments: merged.downloadComments === true,

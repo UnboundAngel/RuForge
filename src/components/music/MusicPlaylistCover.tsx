@@ -1,4 +1,4 @@
-import { ListMusic } from "lucide-react";
+import { ListMusic } from "@/components/icons/blade/icons";
 import { useImageFallback } from "@/components/ui/useImageFallback";
 import type { MediaFile } from "@/types";
 import { cn } from "@/lib/utils";
@@ -19,7 +19,7 @@ type Props = {
 
 export function MusicPlaylistCover({ files, coverFile, src, className, iconSize = 40, radius, thumb }: Props) {
   const remote = useImageFallback(src);
-  const icon = <ListMusic size={iconSize} strokeWidth={1.75} style={{ color: "var(--music-text-muted)" }} />;
+  const icon = <ListMusic size={iconSize} style={{ color: "var(--music-text-muted)" }} />;
 
   if (remote.src) {
     return (

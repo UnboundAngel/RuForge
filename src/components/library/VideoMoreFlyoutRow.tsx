@@ -1,4 +1,11 @@
-import { Copy, FolderOpen, FolderOutput, Image as ImageIcon, Ellipsis, type LucideIcon } from "lucide-react";
+import {
+  Copy,
+  FolderOpen,
+  FolderOutput,
+  Image as ImageIcon,
+  Ellipsis,
+  type IconType,
+} from "@/components/icons/blade/icons";
 import { copyTranscriptForFile } from "@/copyTranscript";
 import { transcriptRowsFor } from "./transcriptRows";
 import { copyFilePath, openInFileManager } from "@/openInFileManager";
@@ -8,7 +15,7 @@ import { MusicMenuRow, MusicMenuSection } from "@/components/music/musicMenuUi";
 import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
 import { MusicMenuFlyoutNotch } from "@/components/music/musicMenuFlyout";
 
-type Row = { label: string; Icon: LucideIcon; run: () => void };
+type Row = { label: string; Icon: IconType; run: () => void };
 
 function RowGroup({ label, rows, onClose }: { label: string; rows: Row[]; onClose: () => void }) {
   const tone = MUSIC_MENU_TONES.file;
@@ -19,7 +26,7 @@ function RowGroup({ label, rows, onClose }: { label: string; rows: Row[]; onClos
           key={rowLabel}
           tone={tone}
           label={rowLabel}
-          icon={<Icon size={MUSIC_MENU_ICON_SIZE} strokeWidth={2.25} />}
+          icon={<Icon size={MUSIC_MENU_ICON_SIZE} />}
           onClick={() => {
             onClose();
             run();
@@ -62,7 +69,7 @@ export function VideoMoreFlyoutNotch({
   return (
     <MusicMenuFlyoutNotch
       ariaLabel="More file actions"
-      icon={<Ellipsis size={MUSIC_MENU_ICON_SIZE} strokeWidth={2.25} />}
+      icon={<Ellipsis size={MUSIC_MENU_ICON_SIZE} />}
       renderFlyout={() => (
         <>
           <RowGroup label="Tools" rows={tools} onClose={onClose} />

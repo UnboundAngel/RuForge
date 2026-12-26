@@ -3,7 +3,7 @@ import { PRESS_SPRING, SELECTION_FADE, pageTransition } from "../../motion";
 import { ScrubBar } from "../ScrubBar";
 import { SpeedMenu } from "../SpeedMenu";
 import { SaveButton } from "../SaveButton";
-import { Repeat1, RfIcon } from "../icons";
+import { ListVideo, Repeat, Repeat1, Shuffle, SkipBack, SkipForward } from "../icons";
 import { MarqueeText } from "../MarqueeText";
 import { PlayFace, playLabel } from "../BufferRing";
 import { SWAP_ENTER, SWAP_EXIT, SWAP_REST } from "../playerMotion";
@@ -77,10 +77,10 @@ export function ListenBody({
           aria-pressed={shuffle}
           aria-label={shuffle ? "Disable shuffle" : "Enable shuffle"}
         >
-          <RfIcon name="shuffle" size={24} />
+          <Shuffle size={24} />
         </button>
         <button type="button" className="ph-transport-btn" onClick={onPrev} disabled={!hasPrev} aria-label="Previous track">
-          <RfIcon name="skipPrev" size={34} />
+          <SkipBack size={34} />
         </button>
         <m.button
           type="button"
@@ -93,7 +93,7 @@ export function ListenBody({
           <PlayFace paused={paused} buffering={buffering} icon={28} ring={80} />
         </m.button>
         <button type="button" className="ph-transport-btn" onClick={onNext} disabled={!hasNext} aria-label="Next track">
-          <RfIcon name="skipNext" size={34} />
+          <SkipForward size={34} />
         </button>
         <button
           type="button"
@@ -111,7 +111,7 @@ export function ListenBody({
               exit={SWAP_EXIT}
               transition={SELECTION_FADE}
             >
-              {loop ? <Repeat1 size={22} /> : <RfIcon name="loop" size={22} />}
+              {loop ? <Repeat1 size={22} /> : <Repeat size={22} />}
             </m.span>
           </AnimatePresence>
         </button>
@@ -131,7 +131,7 @@ export function ListenBody({
           </button>
         ) : null}
         <button type="button" className="ph-icon-btn ph-utils-queue" onClick={onOpenQueue} aria-label="Up next">
-          <RfIcon name="queue" size={24} />
+          <ListVideo size={24} />
         </button>
       </div>
     </div>

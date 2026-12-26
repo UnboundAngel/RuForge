@@ -1,5 +1,4 @@
-import { Icon } from "@iconify/react";
-import { ChevronLeft, X } from "lucide-react";
+import { ChevronLeft, X, Users, Settings } from "@/components/icons/blade/icons";
 import { PageSwap } from "@/components/motion/PageSwap";
 import type { NotificationCenterTab } from "@/notifications/types";
 
@@ -75,7 +74,7 @@ export function NotificationCenterHeader({ tab, channelCount, onTab, onClose, co
               data-tooltip="Channels"
               className={iconButtonClass}
             >
-              <Icon icon="tabler:users" width={iconSize} height={iconSize} aria-hidden />
+              <Users size={iconSize} aria-hidden />
             </button>
             <button
               type="button"
@@ -84,7 +83,7 @@ export function NotificationCenterHeader({ tab, channelCount, onTab, onClose, co
               data-tooltip="Notification settings"
               className={iconButtonClass}
             >
-              <Icon icon="tabler:settings" width={iconSize} height={iconSize} aria-hidden />
+              <Settings size={iconSize} aria-hidden />
             </button>
           </>
         ) : null}

@@ -1,5 +1,7 @@
 import { motion, AnimatePresence } from "motion/react";
-import { Pause, Play, Volume1, Volume2, VolumeX } from "lucide-react";
+import { BladeIcon } from "@/components/icons/blade/BladeIcon";
+import { VolumeIcon } from "@/components/icons/blade/BladeControlIcons";
+import { PlayPauseMorphIcon } from "@/components/ui/PlayPauseMorphIcon";
 
 export type PlayerCenterFeedbackState =
   | { kind: "play" }
@@ -8,18 +10,18 @@ export type PlayerCenterFeedbackState =
   | { kind: "cc"; enabled: boolean }
   | { kind: "cc-unavailable" };
 
-const ICON_CLASS = "w-7 h-7 text-white";
-const MUTE_ICON_CLASS = "w-7 h-7 text-red-500";
-const COMPACT_ICON_CLASS = "w-4 h-4 text-white";
-const COMPACT_MUTE_ICON_CLASS = "w-4 h-4 text-red-500";
+const ICON_SIZE = 28;
+const COMPACT_ICON_SIZE = 16;
 
-function VolumeIcon({ level, muted, compact = false }: { level: number; muted: boolean; compact?: boolean }) {
-  const base = compact ? COMPACT_ICON_CLASS : ICON_CLASS;
-  if (muted || level <= 0) {
-    return <VolumeX className={muted ? (compact ? COMPACT_MUTE_ICON_CLASS : MUTE_ICON_CLASS) : base} />;
-  }
-  if (level <= 0.5) return <Volume1 className={base} />;
-  return <Volume2 className={base} />;
+function FeedbackVolumeIcon({ level, muted, compact = false }: { level: number; muted: boolean; compact?: boolean }) {
+  return (
+    <VolumeIcon
+      level={level}
+      muted={muted}
+      size={compact ? COMPACT_ICON_SIZE : ICON_SIZE}
+      className={muted ? "text-red-500" : "text-white"}
+    />
+  );
 }
 
 function CcIcon({ enabled, unavailable }: { enabled?: boolean; unavailable?: boolean }) {
@@ -30,10 +32,8 @@ function CcIcon({ enabled, unavailable }: { enabled?: boolean; unavailable?: boo
       : "text-white/55";
 
   return (
-    <span className={`relative text-[13px] font-black leading-none ${colorClass}`}>
-      <span className="inline-flex items-center justify-center rounded-[3px] border-2 border-current px-[3px] py-[2px]">
-        CC
-      </span>
+    <span className={`relative inline-flex ${colorClass}`}>
+      <BladeIcon name="captions" size={ICON_SIZE} />
       {unavailable && (
         <span
           className="pointer-events-none absolute inset-0 flex items-center justify-center"
@@ -78,11 +78,12 @@ export function PlayerCenterFeedback({
             className="absolute inset-0 z-[100] flex items-center justify-center pointer-events-none"
           >
             <div className="flex h-7 items-center gap-1.5 rounded-full bg-black/70 px-2.5">
-              {feedback.kind === "play" && <Play className={`${COMPACT_ICON_CLASS} fill-white`} />}
-              {feedback.kind === "pause" && <Pause className={`${COMPACT_ICON_CLASS} fill-white`} />}
+              {(feedback.kind === "play" || feedback.kind === "pause") && (
+                <PlayPauseMorphIcon playing={feedback.kind === "pause"} size={COMPACT_ICON_SIZE} className="text-white" />
+              )}
               {feedback.kind === "volume" && (
                 <>
-                  <VolumeIcon level={feedback.level} muted={feedback.muted} compact />
+                  <FeedbackVolumeIcon level={feedback.level} muted={feedback.muted} compact />
                   <span className="text-[12px] font-semibold tabular-nums text-white">
                     {feedback.muted ? 0 : Math.round(feedback.level * 100)}%
                   </span>
@@ -126,14 +127,15 @@ export function PlayerCenterFeedback({
               </span>
             )}
             <div className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-black/60">
-              {feedback.kind === "play" && (
-                <Play className={`${ICON_CLASS} fill-white ml-0.5`} />
-              )}
-              {feedback.kind === "pause" && (
-                <Pause className={`${ICON_CLASS} fill-white`} />
+              {(feedback.kind === "play" || feedback.kind === "pause") && (
+                <PlayPauseMorphIcon
+                  playing={feedback.kind === "pause"}
+                  size={ICON_SIZE}
+                  className={feedback.kind === "play" ? "ml-0.5 text-white" : "text-white"}
+                />
               )}
               {feedback.kind === "volume" && (
-                <VolumeIcon level={feedback.level} muted={feedback.muted} />
+                <FeedbackVolumeIcon level={feedback.level} muted={feedback.muted} />
               )}
               {feedback.kind === "cc" && <CcIcon enabled={feedback.enabled} />}
               {feedback.kind === "cc-unavailable" && <CcIcon unavailable />}

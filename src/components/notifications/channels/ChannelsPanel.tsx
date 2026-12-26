@@ -6,6 +6,7 @@ import { controlLabelClass, panelLabelClass } from "../panelStyles";
 import { ChannelAddField } from "./ChannelAddField";
 import { ChannelRow } from "./ChannelRow";
 import { CheckNowButton } from "./CheckNowButton";
+import { UserPlus } from "@/components/icons/blade/icons";
 
 export type ChannelHandlers = {
   onFollowInput: (input: string) => void;
@@ -28,7 +29,7 @@ export function ChannelsPanel({ channels, ui, handlers }: Props) {
       <ChannelAddField ui={ui} onFollowInput={handlers.onFollowInput} />
       {sorted.length === 0 ? (
         <PanelEmptyState
-          icon="tabler:user-plus"
+          icon={<UserPlus size={24} aria-hidden />}
           title="Not following anyone yet"
           body="Paste a channel or video link above. New uploads from that channel show up under Notifications."
         />

@@ -66,7 +66,7 @@ fn log_failure(e: &str) {
 }
 
 fn create(app: &AppHandle, owner: &Owner) -> Result<SystemMediaTransportControls, String> {
-    let main = app.get_webview_window("main").ok_or("main window missing")?;
+    let main = app.get_window("main").ok_or("main window missing")?;
     let hwnd = HWND(main.hwnd().map_err(|e| e.to_string())?.0);
     let interop = factory::<SystemMediaTransportControls, ISystemMediaTransportControlsInterop>()
         .map_err(|e| format!("interop factory: {e}"))?;

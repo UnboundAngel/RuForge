@@ -1,5 +1,5 @@
 import type { MouseEvent, ReactNode, Ref } from "react";
-import { ListVideo } from "lucide-react";
+import { ListVideo } from "@/components/icons/blade/icons";
 import { localImageSrc } from "@/lib/localImageSrc";
 import { distinctChannels } from "@/components/playlist-detail/distinctChannels";
 import type { MediaFile } from "@/types";
@@ -82,7 +82,7 @@ export function PlaylistCard({
           (emptyCover ?? <PlaylistEmptyThumb className="absolute inset-0" />)
         )}
         <span className="absolute bottom-2 right-2 inline-flex h-6 items-center gap-1 rounded-full bg-black/70 px-2 text-[11px] font-semibold tabular-nums text-white">
-          <ListVideo size={12} strokeWidth={2.25} aria-hidden />
+          <ListVideo size={12} aria-hidden />
           {count}
         </span>
         {demo ? (
@@ -115,7 +115,7 @@ export function PlaylistCard({
               e.stopPropagation();
               action.onClick();
             }}
-            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-[color:var(--accent)] pl-2.5 pr-3.5 text-[11px] font-bold text-[color:var(--rf-on-accent)] transition-transform duration-150 hover:scale-105 active:scale-95"
+            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-[color:var(--accent)] pl-2.5 pr-3.5 text-[11px] font-bold text-[color:var(--rf-on-accent)] transition-[scale,filter] duration-150 hover:brightness-110 active:scale-95"
           >
             {action.icon}
             {action.label}

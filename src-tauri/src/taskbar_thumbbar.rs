@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Mutex, OnceLock};
 
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Emitter, EventTarget, Manager, WebviewWindow};
+use tauri::{AppHandle, Emitter, EventTarget, Manager, Window};
 use windows::core::PCWSTR;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::System::Com::{
@@ -299,7 +299,7 @@ pub fn sync_taskbar_transport(
 }
 
 pub fn attach_to_main(app: &tauri::App) {
-    let Some(main) = app.get_webview_window("main") else {
+    let Some(main) = app.get_window("main") else {
         crate::rf_log!(
             "core.platform",
             log::Level::Warn,
@@ -343,7 +343,7 @@ pub fn on_main_destroyed() {
     }
 }
 
-fn try_attach_subclass(main: &WebviewWindow) {
+fn try_attach_subclass(main: &Window) {
     let hwnd = match main.hwnd() {
         Ok(h) => h,
         Err(e) => {

@@ -1,11 +1,18 @@
-import { useEffect } from "react";
-import { Bot, FileText, FolderOpen, Trash2, type LucideIcon } from "lucide-react";
+import { Bot, FileText, FolderOpen, Trash2, Undo2, type IconType } from "@/components/icons/blade/icons";
 import { MusicFloatingMenu, MusicMenuRow, MusicMenuSection, type MusicMenuTone } from "@/components/music/musicMenuUi";
 import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
 import { copyPlainText } from "@/lib/copyPlainText";
-import { yieldDevCaptureViewerKeys } from "@/lib/devCaptureViewerStore";
+import {
+  readDevCaptureMarks,
+  readDevCapturePng,
+  revealDevCapture,
+  revertDevCapture,
+  writeDevCaptureMarks,
+  writeDevCapturePng,
+} from "@/lib/devCaptureIpc";
+import { notifyDevCapturesChanged } from "@/lib/devCapturesEvents";
+import { useYieldDevCaptureViewerKeys } from "@/lib/devCaptureViewerStore";
 import type { DevCaptureEntry } from "@/lib/devCapturesTypes";
-import { openInFileManager } from "@/openInFileManager";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 
 type Props = {
@@ -20,20 +27,37 @@ async function copyWithToast(text: string, done: string) {
   useRuforgeStore.getState().notify(ok ? done : "Couldn't copy to the clipboard", ok ? "info" : "error");
 }
 
+/** The revert deletes the marked PNG and its marks, so Undo writes back copies read just before. */
+async function revertWithUndo(name: string) {
+  const notify = useRuforgeStore.getState().notify;
+  try {
+    const [png, marks] = await Promise.all([readDevCapturePng(name), readDevCaptureMarks(name)]);
+    await revertDevCapture(name);
+    notifyDevCapturesChanged();
+    notify("Reverted to the original", "info", { label: "Undo", run: () => void undoRevert(name, png, marks) });
+  } catch (e) {
+    notify(`Couldn't revert the shot: ${String(e)}`, "error");
+  }
+}
+
+async function undoRevert(name: string, png: Uint8Array, marks: string | null) {
+  try {
+    await writeDevCapturePng(name, png);
+    if (marks != null) await writeDevCaptureMarks(name, marks);
+    notifyDevCapturesChanged();
+  } catch (e) {
+    useRuforgeStore.getState().notify(`Couldn't undo the revert: ${String(e)}`, "error");
+  }
+}
+
 export function ViewerMoreMenu({ entry, anchor, onTrash, onClose }: Props) {
   const open = anchor != null;
-  // The menu owns Esc and arrows while it is open; the viewer's key owner steps aside.
-  useEffect(() => {
-    if (!open) return;
-    yieldDevCaptureViewerKeys(1);
-    return () => yieldDevCaptureViewerKeys(-1);
-  }, [open]);
+  useYieldDevCaptureViewerKeys(open);
 
-  const showInFolder = () =>
-    void openInFileManager(entry.path).catch((e) =>
-      useRuforgeStore.getState().notify(`Couldn't open the folder: ${String(e)}`, "error"),
-    );
-  const sections: { label: string; tone: MusicMenuTone; rows: { Icon: LucideIcon; label: string; run: () => void; danger?: boolean }[] }[] = [
+  const fail = (what: string) => (e: unknown) => useRuforgeStore.getState().notify(`Couldn't ${what}: ${String(e)}`, "error");
+  const showInFolder = () => void revealDevCapture(entry.name).catch(fail("open the folder"));
+  const revert = () => void revertWithUndo(entry.name);
+  const sections: { label: string; tone: MusicMenuTone; rows: { Icon: IconType; label: string; run: () => void; danger?: boolean }[] }[] = [
     {
       label: "File",
       tone: MUSIC_MENU_TONES.navigate,
@@ -43,6 +67,9 @@ export function ViewerMoreMenu({ entry, anchor, onTrash, onClose }: Props) {
         { Icon: Bot, label: "Copy as prompt", run: () => void copyWithToast(`Look at ${entry.path}`, "Prompt copied") },
       ],
     },
+    ...(entry.originalPath
+      ? [{ label: "Marks", tone: MUSIC_MENU_TONES.file, rows: [{ Icon: Undo2, label: "Revert to original", run: revert }] }]
+      : []),
     { label: "Trash", tone: MUSIC_MENU_TONES.file, rows: [{ Icon: Trash2, label: "Move to trash", run: onTrash, danger: true }] },
   ];
 
@@ -63,7 +90,7 @@ export function ViewerMoreMenu({ entry, anchor, onTrash, onClose }: Props) {
               key={label}
               tone={s.tone}
               variant={danger ? "danger" : undefined}
-              icon={<Icon size={MUSIC_MENU_ICON_SIZE} strokeWidth={2.25} />}
+              icon={<Icon size={MUSIC_MENU_ICON_SIZE} />}
               label={label}
               onClick={() => {
                 run();

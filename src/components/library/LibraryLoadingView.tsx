@@ -1,5 +1,5 @@
 import { useEffect, useMemo, type ReactNode } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/icons/blade/icons";
 import { isAudioOnlyPath } from "@/mediaKind";
 import type { MediaFile } from "@/types";
 import { PageSwap } from "../motion/PageSwap";

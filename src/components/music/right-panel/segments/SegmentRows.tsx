@@ -12,8 +12,8 @@ import {
   Play,
   Star,
   Scissors,
-  type LucideIcon,
-} from "lucide-react";
+  type IconType,
+} from "@/components/icons/blade/icons";
 
 import { formatDuration } from "@/components/downloader/downloaderFormat";
 import { HoverMarqueeText } from "../../HoverMarqueeText";
@@ -67,7 +67,7 @@ export function ChapterRow({
         <span className="rf-seg-row-lead" aria-hidden>
           <span data-lead="rest">{state.active ? <AudioLines size={15} /> : index + 1}</span>
           <span data-lead="hover">
-            <Play size={13} fill="currentColor" strokeWidth={0} />
+            <Play size={13} />
           </span>
         </span>
       }
@@ -78,7 +78,7 @@ export function ChapterRow({
   );
 }
 
-const SKIP_KINDS: Record<string, { label: string; icon: LucideIcon }> = {
+const SKIP_KINDS: Record<string, { label: string; icon: IconType }> = {
   sponsor: { label: "Sponsor", icon: BadgeDollarSign },
   selfpromo: { label: "Self-promo", icon: Megaphone },
   interaction: { label: "Like and subscribe", icon: MousePointerClick },

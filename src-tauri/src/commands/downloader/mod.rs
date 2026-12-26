@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, State};
 
+use crate::cover_bars::unbarred_thumbnail_url;
 use crate::download_job_manager::{kill_ytdlp_tree, DownloadJobManager};
 use crate::media_engine_adapter::{auth_from_download_options, MediaEngineState};
 use media_engine::{
@@ -422,7 +423,7 @@ pub(crate) fn video_info_cookie_probe(
 pub fn media_inspection_to_video_info(inspection: MediaInspection) -> VideoInfo {
     VideoInfo {
         title: inspection.title,
-        thumbnail: inspection.thumbnail,
+        thumbnail: unbarred_thumbnail_url(inspection.thumbnail),
         duration: inspection.duration,
         formats: inspection.formats,
         file_size_bytes: inspection.file_size_bytes,
@@ -434,7 +435,7 @@ pub fn media_inspection_to_video_info(inspection: MediaInspection) -> VideoInfo 
                 .into_iter()
                 .map(|p: EnginePlaylistItemPreview| PlaylistItemPreview {
                     title: p.title,
-                    thumbnail: p.thumbnail,
+                    thumbnail: unbarred_thumbnail_url(p.thumbnail),
                     duration: p.duration,
                     id: p.id,
                     webpage_url: p.webpage_url,

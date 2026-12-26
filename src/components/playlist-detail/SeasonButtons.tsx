@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { ChevronDown, Play, RotateCcw, Shuffle } from "lucide-react";
+import { ChevronDown, Play, RotateCcw, Shuffle } from "@/components/icons/blade/icons";
 import { playlistResume, playlistShuffle, playlistStartOver } from "@/lib/playlistSession";
 import { overlayFadeTransition, overlayPanelTransition, motionDuration } from "@/lib/overlayMotion";
 
@@ -61,7 +61,7 @@ export function SeasonButtons({ sessionId, started, disabled, trailing }: Props)
               }}
               className={`${SEG_IN} min-w-0 px-6`}
             >
-              <Play size={15} fill="currentColor" />
+              <Play size={15} />
               Resume where you left off
             </button>
             <span className="my-2.5 w-px bg-[color:var(--rf-on-accent)] opacity-25" aria-hidden />
@@ -112,7 +112,7 @@ export function SeasonButtons({ sessionId, started, disabled, trailing }: Props)
           onClick={() => playlistStartOver(sessionId)}
           className={`${PILL} ${SEG} min-w-0 px-7`}
         >
-          <Play size={15} fill="currentColor" />
+          <Play size={15} />
           Play all
         </button>
       )}

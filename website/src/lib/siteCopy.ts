@@ -35,8 +35,6 @@ export const SOURCE = {
   details: [
     `The app's code is on <a href="${SITE.github}">GitHub</a>. Every release there comes with the installer and its release notes.`,
     "I work in a private copy of the repo and update the public one with each release, so new features show up there once they ship, not while I'm still building them.",
-    // Drop at the next full snapshot: d35bb450 made Games source public, but public/main still has only src/games-stub.
-    "Games is the one gap right now. I built it in private before announcing it, so the public repo has a stand-in instead, and a build from that code comes without Games. Its code joins the public repo with the next release.",
     'A few things stay private for good: the server behind Games guides, my site stats, and my own dev notes and tools. None of it ships inside the app.',
   ],
 } as const;

@@ -21,7 +21,7 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Search, X } from "lucide-react";
+import { Search, X } from "@/components/icons/blade/icons";
 
 import { keysInRange } from "../../lib/playlistPreviewState";
 import { DRAG_OVERLAY_Z } from "../../lib/overlayZIndex";
@@ -217,7 +217,7 @@ export function PlaylistPreviewList<T>({
     <div className="mx-auto mt-6 w-full max-w-4xl px-4 sm:mt-10">
       {canCancel && items.length > 1 && (
         <label className="mb-2 flex h-9 items-center gap-2 rounded-full bg-[color:var(--rf-well-raised)] px-3.5 text-stone-400 focus-within:text-stone-200">
-          <Search size={14} strokeWidth={2.5} aria-hidden />
+          <Search size={14} aria-hidden />
           <input
             value={query}
             onChange={(ev) => setQuery(ev.target.value)}
@@ -234,7 +234,7 @@ export function PlaylistPreviewList<T>({
               data-tooltip="Clear search"
               className="grid h-5 w-5 place-items-center rounded-full text-stone-400 hover:text-white"
             >
-              <X size={12} strokeWidth={2.75} />
+              <X size={12} />
             </button>
           )}
         </label>

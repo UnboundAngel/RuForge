@@ -1,21 +1,21 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { Icon } from "@iconify/react";
+import { BrandIcon, type BrandName } from "@/components/icons/BrandIcon";
 import { openExternalUrl } from "@/lib/openExternal";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Globe } from "@/components/icons/blade/icons";
 import type { MediaFile } from "@/types";
 import type { ArtistAbout, ArtistLinkKind } from "@/lib/musicMeta";
 import { formatListenDuration } from "./musicListenStats";
 import { MusicArtistAboutTopTracks, type AboutTopTrack } from "./MusicArtistAboutTopTracks";
 
-const LINK_META: Record<ArtistLinkKind, { icon: string; label: string }> = {
-  instagram: { icon: "tabler:brand-instagram", label: "Instagram" },
-  x: { icon: "tabler:brand-x", label: "X" },
-  facebook: { icon: "tabler:brand-facebook", label: "Facebook" },
-  youtube: { icon: "tabler:brand-youtube", label: "YouTube" },
-  bandcamp: { icon: "simple-icons:bandcamp", label: "Bandcamp" },
-  soundcloud: { icon: "tabler:brand-soundcloud", label: "SoundCloud" },
-  tiktok: { icon: "tabler:brand-tiktok", label: "TikTok" },
-  homepage: { icon: "tabler:world", label: "Website" },
+const LINK_META: Record<ArtistLinkKind, { brand?: BrandName; label: string }> = {
+  instagram: { brand: "instagram", label: "Instagram" },
+  x: { brand: "x", label: "X" },
+  facebook: { brand: "facebook", label: "Facebook" },
+  youtube: { brand: "youtubeoutline", label: "YouTube" },
+  bandcamp: { brand: "bandcamp", label: "Bandcamp" },
+  soundcloud: { brand: "soundcloud", label: "SoundCloud" },
+  tiktok: { brand: "tiktok", label: "TikTok" },
+  homepage: { label: "Website" },
 };
 
 type StatsProps = {
@@ -41,10 +41,10 @@ export function MusicArtistAboutStats({ playCount, listenTimeSec, songCount, top
       {about && (about.links.length > 0 || about.wikipediaUrl || about.mbId) && (
         <div className="flex flex-col gap-0.5">
           {about.links.map((l) => (
-            <LinkRow key={l.kind} url={l.url} icon={LINK_META[l.kind].icon} label={LINK_META[l.kind].label} />
+            <LinkRow key={l.kind} url={l.url} brand={LINK_META[l.kind].brand} label={LINK_META[l.kind].label} />
           ))}
-          {about.wikipediaUrl && <LinkRow url={about.wikipediaUrl} icon="tabler:brand-wikipedia" label="Wikipedia" />}
-          <LinkRow url={`https://musicbrainz.org/artist/${about.mbId}`} icon="simple-icons:musicbrainz" label="MusicBrainz" />
+          {about.wikipediaUrl && <LinkRow url={about.wikipediaUrl} brand="wikipedia" label="Wikipedia" />}
+          <LinkRow url={`https://musicbrainz.org/artist/${about.mbId}`} brand="musicbrainz" label="MusicBrainz" />
         </div>
       )}
     </div>
@@ -60,14 +60,14 @@ function BigStat({ value, label }: { value: string; label: string }) {
   );
 }
 
-function LinkRow({ url, icon, label }: { url: string; icon: string; label: string }) {
+function LinkRow({ url, brand, label }: { url: string; brand?: BrandName; label: string }) {
   return (
     <button
       type="button"
       onClick={() => void openExternalUrl(url)}
       className="group/link -mx-2 flex h-9 items-center gap-3 rounded-lg px-2 text-left text-sm font-bold text-white/80 transition-colors hover:bg-white/[0.06] hover:text-white"
     >
-      <Icon icon={icon} width={18} height={18} aria-hidden />
+      {brand ? <BrandIcon name={brand} size={18} /> : <Globe size={18} aria-hidden />}
       <span className="flex-1 truncate">{label}</span>
       <ArrowUpRight size={14} className="opacity-0 transition-opacity group-hover/link:opacity-60" aria-hidden />
     </button>

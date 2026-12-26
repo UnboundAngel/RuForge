@@ -1,0 +1,181 @@
+@font-face {
+  font-family: "Anton";
+  src: url("./fonts/anton.woff2") format("woff2");
+  font-display: block;
+}
+
+@keyframes rp-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes rp-press {
+  from {
+    opacity: 0.35;
+  }
+}
+
+@layer components {
+  .rp-root {
+    --ink: #17120f;
+    --paper: #efe6d2;
+    --red: #d93a21;
+    --rp-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --rp-travel: cubic-bezier(0.6, 0, 0.15, 1);
+    background: var(--ink);
+  }
+
+  .rp-stage {
+    position: absolute;
+    width: 1280px;
+    height: 800px;
+    transform-origin: 0 0;
+    font-family: "Anton", Impact, sans-serif;
+  }
+
+  .rp-ground {
+    position: absolute;
+    background-image: url("./prints/grain.png");
+    opacity: 0;
+    transform: translate(60px, -90px) rotate(5deg) scale(1.14);
+    transition:
+      transform 0.32s cubic-bezier(0.7, 0, 0.84, 0),
+      opacity 0.12s linear 0.2s;
+  }
+
+  .rp-ground[data-on="true"] {
+    opacity: 1;
+    transform: none;
+    transition:
+      transform 0.5s var(--rp-out),
+      opacity 0.08s linear;
+  }
+
+  .rp-tile {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 300px;
+    height: 300px;
+    transform-origin: 0 0;
+    transition:
+      transform 1.05s var(--rp-travel) var(--td),
+      opacity 0.5s ease var(--td);
+  }
+
+  .rp-print {
+    position: absolute;
+    inset: 0;
+    transition: opacity 0.5s ease var(--td);
+  }
+
+  .rp-print > canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Type lands slightly off register, then settles. */
+  .rp-txt {
+    position: absolute;
+    z-index: 8;
+    opacity: 0;
+    transform: translate(-14px, 8px);
+    transition:
+      opacity 0.1s,
+      transform 0.1s;
+    pointer-events: none;
+    line-height: 1;
+    white-space: nowrap;
+    text-transform: uppercase;
+  }
+
+  .rp-slap {
+    transform: translate(60px, -90px) rotate(5deg) scale(1.14);
+  }
+
+  .rp-still {
+    transform: none;
+  }
+
+  [data-on="true"] > .rp-txt,
+  [data-on="true"] > .rp-txt .rp-txt {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.16s linear var(--d, 0.7s),
+      transform 0.34s var(--rp-out) var(--d, 0.7s);
+  }
+
+  [data-on="true"] > .rp-slap {
+    transition:
+      opacity 0.08s linear var(--d, 0.7s),
+      transform 0.5s var(--rp-out) var(--d, 0.7s);
+  }
+
+  .rp-ink {
+    color: var(--ink);
+  }
+
+  .rp-paper {
+    color: var(--paper);
+  }
+
+  .rp-red {
+    color: var(--red);
+  }
+
+  .rp-slab {
+    background: var(--red);
+    color: var(--paper);
+    padding: 4px 20px 10px;
+  }
+
+  .rp-sheet {
+    background: var(--paper) url("./prints/grain.png");
+    color: var(--red);
+  }
+
+  .rp-button {
+    outline: none;
+  }
+
+  .rp-button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -6px;
+  }
+
+  .rp-button:active {
+    transform: scale(0.97);
+  }
+
+  .rp-button:disabled {
+    opacity: 0.6;
+  }
+
+  /* The loading poster's squares, like sheets coming off a press. */
+  .rp-printing .rp-tile > .rp-print:first-child {
+    animation: rp-press 0.44s ease-in-out var(--td) infinite alternate;
+  }
+
+  .rp-fill {
+    animation: rp-fill 7s linear both;
+  }
+
+  .rp-root[data-reduce="true"] :is(.rp-ground, .rp-tile, .rp-print, .rp-txt) {
+    transition: none;
+  }
+
+  .rp-root[data-reduce="true"] :is(.animate-marquee-slow, .rp-print) {
+    animation: none;
+  }
+}
+
+/* The window buttons sit on the poster too. Outside the layer, to beat their own color classes. */
+body:has(.rp-root) .rf-autohide-chrome :is(button:not([aria-label^="Log in"]), .rf-bell-lit) {
+  color: #efe6d2;
+}
+
+body:has(.rp-bars.rp-ink) .rf-autohide-chrome :is(button:not([aria-label^="Log in"]), .rf-bell-lit) {
+  color: #17120f;
+}

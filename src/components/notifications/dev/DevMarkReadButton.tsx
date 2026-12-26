@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check } from "@/components/icons/blade/icons";
 import type { NotificationItem } from "@/notifications/types";
 import { sideButtonClass } from "../notificationActionMeta";
 
@@ -19,7 +19,7 @@ export function DevMarkReadButton({ item, onMarkRead }: Props) {
         onClick={() => onMarkRead(item)}
         className={sideButtonClass}
       >
-        <Check size={15} strokeWidth={2.5} />
+        <Check size={15} />
       </button>
     </div>
   );

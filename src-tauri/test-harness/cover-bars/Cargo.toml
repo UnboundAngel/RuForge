@@ -1,0 +1,9 @@
+[package]
+name = "rf_cover_bars_harness"
+version = "0.0.0"
+edition = "2021"
+
+[workspace]
+
+[dependencies]
+image = { version = "0.25", default-features = false }

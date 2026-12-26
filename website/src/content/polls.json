@@ -1,0 +1,25 @@
+[
+  {
+    "id": "popout-miniplayer-use",
+    "title": "Do you use the popout miniplayer?",
+    "tab": "Miniplayer",
+    "ended": "2026-12-18",
+    "options": [
+      { "id": "a", "label": "Yes, all the time", "percent": 50 },
+      { "id": "b", "label": "Now and then", "percent": 25 },
+      { "id": "c", "label": "No, never", "percent": 25 },
+      { "id": "d", "label": "Didn't know it existed", "percent": 0 }
+    ]
+  },
+  {
+    "id": "music-share-option",
+    "title": "Should Music mode get a Share option?",
+    "tab": "Music share",
+    "ended": "2026-12-11",
+    "options": [
+      { "id": "a", "label": "Yes, I'd use it", "percent": 60 },
+      { "id": "b", "label": "Maybe, depends on the look", "percent": 20 },
+      { "id": "c", "label": "No, not for me", "percent": 20 }
+    ]
+  }
+]

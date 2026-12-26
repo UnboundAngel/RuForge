@@ -2,7 +2,6 @@ import { useMemo } from "react";
 import {
   Pause,
   Play,
-  Heart,
   SkipBack,
   SkipForward,
   ListVideo,
@@ -11,7 +10,8 @@ import {
   Disc3,
   Minimize2,
   FolderOpen,
-} from "lucide-react";
+} from "@/components/icons/blade/icons";
+import { BladeIcon } from "@/components/icons/blade/BladeIcon";
 import { albumKeyFromFile, fileHasBrowsableAlbum, musicTrackIdentityKey } from "./musicShelfDedup";
 import { flattenGalleryScanToMediaFiles } from "@/galleryScan";
 import { isAudioOnlyPath } from "@/mediaKind";
@@ -98,7 +98,7 @@ export function MusicExpandedContextMenu({
         <MusicMenuRow
           tone={MUSIC_MENU_TONES.playback}
           label={paused ? "Resume" : "Pause"}
-          icon={paused ? <Play size={icon} strokeWidth={2.25} /> : <Pause size={icon} strokeWidth={2.25} />}
+          icon={paused ? <Play size={icon} /> : <Pause size={icon} />}
           onClick={act(onTogglePlay)}
         />
         <MusicMenuRow
@@ -106,11 +106,7 @@ export function MusicExpandedContextMenu({
           label={liked ? "Unlike" : "Like"}
           active={liked}
           icon={
-            <Heart
-              size={icon}
-              strokeWidth={2.25}
-              fill={liked ? "currentColor" : "none"}
-            />
+            <BladeIcon name={liked ? "heart" : "heart-line"} size={icon} />
           }
           onClick={act(() => toggleMusicLike(file))}
         />
@@ -120,14 +116,14 @@ export function MusicExpandedContextMenu({
         <MusicMenuRow
           tone={MUSIC_MENU_TONES.transport}
           label="Previous"
-          icon={<SkipBack size={icon} strokeWidth={2.25} />}
+          icon={<SkipBack size={icon} />}
           disabled={!canSkipPrev}
           onClick={canSkipPrev ? act(onSkipPrev) : undefined}
         />
         <MusicMenuRow
           tone={MUSIC_MENU_TONES.transport}
           label="Next"
-          icon={<SkipForward size={icon} strokeWidth={2.25} />}
+          icon={<SkipForward size={icon} />}
           disabled={!canSkipNext}
           onClick={canSkipNext ? act(onSkipNext) : undefined}
         />
@@ -137,13 +133,13 @@ export function MusicExpandedContextMenu({
         <MusicMenuRow
           tone={MUSIC_MENU_TONES.player}
           label="Open queue"
-          icon={<ListVideo size={icon} strokeWidth={2.25} />}
+          icon={<ListVideo size={icon} />}
           onClick={act(onOpenQueue)}
         />
         <MusicMenuRow
           tone={MUSIC_MENU_TONES.player}
           label="Collapse"
-          icon={<Minimize2 size={icon} strokeWidth={2.25} />}
+          icon={<Minimize2 size={icon} />}
           onClick={act(onCollapse)}
         />
       </MusicMenuSection>
@@ -152,14 +148,14 @@ export function MusicExpandedContextMenu({
         <MusicMenuRow
           tone={MUSIC_MENU_TONES.navigate}
           label="Song"
-          icon={<Music2 size={icon} strokeWidth={2.25} />}
+          icon={<Music2 size={icon} />}
           onClick={act(() => openMusicSong(file.path))}
         />
         {hasArtistKey && (
           <MusicMenuRow
             tone={MUSIC_MENU_TONES.navigate}
             label="Artist"
-            icon={<User size={icon} strokeWidth={2.25} />}
+            icon={<User size={icon} />}
             onClick={act(() => openMusicArtist(artistKey))}
           />
         )}
@@ -167,7 +163,7 @@ export function MusicExpandedContextMenu({
           <MusicMenuRow
             tone={MUSIC_MENU_TONES.navigate}
             label="Album"
-            icon={<Disc3 size={icon} strokeWidth={2.25} />}
+            icon={<Disc3 size={icon} />}
             onClick={act(() => openMusicAlbum(artistKey, albumKey))}
           />
         )}
@@ -177,7 +173,7 @@ export function MusicExpandedContextMenu({
         <MusicMenuRow
           tone={MUSIC_MENU_TONES.file}
           label="Show in folder"
-          icon={<FolderOpen size={icon} strokeWidth={2.25} />}
+          icon={<FolderOpen size={icon} />}
           onClick={act(() => void openInFileManager(file.path))}
         />
       </MusicMenuSection>

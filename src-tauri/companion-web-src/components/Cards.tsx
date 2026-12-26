@@ -2,20 +2,11 @@ import { RowTitle } from "./Highlight";
 import { LazyThumb, type ArtSize } from "./LazyThumb";
 import { SQUISH_COVER } from "./SquishShelf";
 import { SaveButton } from "./SaveButton";
-import { Video, Volume2 } from "./icons";
+import { Music2, Video, Volume2 } from "./icons";
 import { useOfflineState } from "../offlineStore";
 import { addedAgo, type Group } from "../library";
 import { fmtDuration, itemMediaType, type CompanionItem } from "../types";
 import "./cards.css";
-
-/** The desktop Music fallback note (no cover yet). */
-function NoteIcon({ size = 20 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-      <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
-    </svg>
-  );
-}
 
 export function Art({
   item,
@@ -29,8 +20,7 @@ export function Art({
   /** Large surfaces ask the server for a bigger cover; rows keep the default. */
   size?: ArtSize;
 }) {
-  const icon =
-    item && itemMediaType(item) === "video" ? <Video size={iconSize} strokeWidth={1.25} /> : <NoteIcon size={iconSize} />;
+  const icon = item && itemMediaType(item) === "video" ? <Video size={iconSize} /> : <Music2 size={iconSize} />;
   if (!item) return <div className={className}>{icon}</div>;
   return (
     <LazyThumb id={item.id} hasThumb={item.hasThumb} thumbV={item.thumbV} className={className} size={size}>

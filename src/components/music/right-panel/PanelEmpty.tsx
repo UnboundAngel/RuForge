@@ -15,7 +15,7 @@ export function PanelEmpty({ title, line }: { title: string; line: string }) {
       <button
         type="button"
         onClick={() => setMusicView("explore")}
-        className="px-6 py-2.5 rounded-full text-xs font-bold text-white bg-[color:var(--music-accent)] transition-transform duration-200 hover:scale-105 active:scale-95"
+        className="px-6 py-2.5 rounded-full text-xs font-bold text-white bg-[color:var(--music-accent)] transition-[scale,filter] duration-200 hover:brightness-110 active:scale-95"
       >
         Go to Explore
       </button>

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Library, Maximize2, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { BladeIcon } from "@/components/icons/blade/BladeIcon";
+import { PanelToggleIcon } from "@/components/icons/blade/PanelToggleIcon";
 import { UpdateAvailableButton } from "@/components/UpdateAvailableButton";
 import { useHotkeyTooltip } from "@/hooks/useHotkeys";
 import { cn } from "@/lib/utils";
@@ -28,12 +29,20 @@ const TOGGLE_ICON = 22;
 /** Both states pin the toggle 16px in from the left at the same height, so it holds still. */
 const TOGGLE_ROW = "flex items-center shrink-0 h-14 pl-4";
 
-/** Collapsed rail: library icon that turns into the open icon on hover, like Spotify's. */
-function RailToggleIcon({ size }: { size: number }) {
+/**
+ * Collapsed rail: library icon that turns into the open icon on hover, like Spotify's. Both sidebar
+ * states render this at the same place, so the panel icon stays mounted and can redraw between them.
+ */
+function ToggleIcon({ collapsed }: { collapsed: boolean }) {
   return (
-    <span className="relative inline-flex shrink-0" style={{ width: size, height: size }} aria-hidden>
-      <Library size={size} className="rf-music-rail-icon absolute inset-0" />
-      <PanelLeftOpen size={size} className="rf-music-rail-icon absolute inset-0" data-swap="in" />
+    <span className="relative inline-flex shrink-0" style={{ width: TOGGLE_ICON, height: TOGGLE_ICON }} aria-hidden>
+      {collapsed && <BladeIcon name="music-library" size={TOGGLE_ICON} className="rf-music-rail-icon absolute inset-0" />}
+      <PanelToggleIcon
+        open={!collapsed}
+        size={TOGGLE_ICON}
+        className={cn("absolute inset-0", collapsed ? "rf-music-rail-icon" : "rf-music-nav-head-icon")}
+        data-swap={collapsed ? "in" : undefined}
+      />
     </span>
   );
 }
@@ -53,7 +62,7 @@ export function MusicNav({ activeView, onSelect, collapsed, onToggleCollapse, pa
       <nav className="flex flex-col h-full w-full overflow-hidden">
         <div className={TOGGLE_ROW}>
           <StateToggleButton label={openTooltip} onClick={onToggleCollapse} className={cn(TOGGLE, "group/toggle")}>
-            <RailToggleIcon size={TOGGLE_ICON} />
+            <ToggleIcon collapsed />
           </StateToggleButton>
         </div>
         {/* Holds the height of the expanded search and filter rows, so the covers below never move. */}
@@ -73,7 +82,7 @@ export function MusicNav({ activeView, onSelect, collapsed, onToggleCollapse, pa
     <nav className="rf-music-nav flex flex-col h-full w-full overflow-hidden">
       <div className={cn(TOGGLE_ROW, "gap-2 pr-3")}>
         <StateToggleButton label={collapseTooltip} onClick={onToggleCollapse} className={TOGGLE}>
-          <PanelLeftClose size={TOGGLE_ICON} aria-hidden className="rf-music-nav-head-icon" />
+          <ToggleIcon collapsed={false} />
         </StateToggleButton>
         <span className="rf-music-nav-head-label pointer-events-none min-w-0 mr-auto truncate text-base font-bold text-white/80">
           Your Library
@@ -91,7 +100,7 @@ export function MusicNav({ activeView, onSelect, collapsed, onToggleCollapse, pa
           aria-label={fullLibraryTooltip}
           data-tooltip={fullLibraryTooltip}
         >
-          <Maximize2 size={16} />
+          <BladeIcon name="expand" size={16} />
         </button>
       </div>
 

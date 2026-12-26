@@ -1,4 +1,4 @@
-import { Play } from "lucide-react";
+import { Play } from "@/components/icons/blade/icons";
 import { localThumbSrc } from "@/lib/localImageSrc";
 import type { MediaFile } from "@/types";
 import { musicCollectionDragProps } from "./add-songs/musicCollectionDrag";
@@ -36,7 +36,7 @@ export function MusicArtistPill({ artist, tracks, cover, onClick, onContextMenu 
             <MusicMissingCover className="w-full h-full" />
           )}
           <div className="absolute inset-0 bg-black/35 flex items-center justify-center opacity-0 group-hover/artist:opacity-100 transition-opacity duration-200">
-            <Play size={16} className="text-white fill-white" />
+            <Play size={16} className="text-white" />
           </div>
         </div>
       </div>

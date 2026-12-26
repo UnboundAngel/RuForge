@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState, useRef, useCallback } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/icons/blade/icons";
 import { releasePlaybackBeforeDelete } from "../releasePlaybackBeforeDelete";
 import { bumpLocalImageGeneration } from "../lib/localImageSrc";
+import { bumpRecentlyDeletedCount } from "../lib/recentlyDeleted";
 import { deleteMediaErrorNotice } from "../lib/deleteMediaErrorNotice";
 import { OVERLAY_Z_CLASS } from "../lib/overlayZIndex";
 import { cn } from "../lib/utils";
@@ -209,6 +210,7 @@ export function AuthorizeCleanupModal() {
         });
       }
       bumpLocalImageGeneration();
+      bumpRecentlyDeletedCount(removed.length);
       clearPlaybackStateForDeletedPaths(removed);
 
       const removedSet = new Set(deletedPaths);

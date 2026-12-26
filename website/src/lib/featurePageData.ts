@@ -77,7 +77,9 @@ export const FEATURE_PAGES: FeaturePageDef[] = [
       {
         heading: 'Keep using the app while you wait',
         body: 'Downloads keep going while you watch something or browse your library. Click the bar at the top of the window to see what is downloading, what is next, and how far along each one is.',
-        bullets: [],
+        bullets: [
+          'Turn on Auto-save videos from the cloud button in the title bar while you are in Explorer (or in Settings > Downloads), and a video you watch saves itself after 15 seconds',
+        ],
         imageFile: 'dl-island-queue.webp',
         imageAlt: 'RuForge download list open from the top of the window, one video at 54 percent and two queued',
       },

@@ -1,5 +1,5 @@
 import { localImageSrc } from "@/lib/localImageSrc";
-import { Music2 } from "lucide-react";
+import { Music2 } from "@/components/icons/blade/icons";
 import type { MediaFile } from "@/types";
 import { cn } from "@/lib/utils";
 import type { ListenStat } from "../musicListenStats";

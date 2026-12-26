@@ -54,7 +54,8 @@
 
 .rf-liked-banner__title {
   font-size: 3.75rem;
-  line-height: 1.05;
+  line-height: 1.25;
+  padding-bottom: 0.08em;
   font-weight: 900;
   letter-spacing: -0.025em;
   color: #fff;

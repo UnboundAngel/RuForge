@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Play } from "lucide-react";
+import { Play } from "@/components/icons/blade/icons";
 import type { MediaFile } from "@/types";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { musicCollectionDragProps } from "./add-songs/musicCollectionDrag";
@@ -30,7 +30,7 @@ function MixCard({ title, files, onPlay }: { title: string; files: MediaFile[]; 
         <TrackMosaicCover files={files} className="w-full h-full" thumb />
         <div className="absolute inset-0 flex items-center justify-center rounded-[var(--music-card-radius,14px)] bg-black/45 opacity-0 transition-opacity duration-300 group-hover/card:opacity-100">
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--music-accent)]">
-            <Play size={18} className="ml-0.5 fill-white text-white" />
+            <Play size={18} className="ml-0.5 text-white" />
           </span>
         </div>
       </div>

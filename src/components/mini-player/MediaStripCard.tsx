@@ -1,6 +1,6 @@
 import { memo, useState } from "react";
-import { convertFileSrc } from "@tauri-apps/api/core";
-import { Video, Layers } from "lucide-react";
+import { localImageSrc } from "@/lib/localImageSrc";
+import { Video, Layers } from "@/components/icons/blade/icons";
 import { HoverMarqueeText } from "@/components/music/HoverMarqueeText";
 import { getPlaybackThumbnailBar } from "@/playbackStorage";
 import { formatDuration } from "@/components/downloader/downloaderFormat";
@@ -43,7 +43,7 @@ export const MediaStripCard = memo(function MediaStripCard({
       >
         {poster ? (
           <img
-            src={convertFileSrc(poster)}
+            src={localImageSrc(poster)}
             alt=""
             loading="lazy"
             decoding="async"
@@ -53,7 +53,7 @@ export const MediaStripCard = memo(function MediaStripCard({
         ) : playlistCount != null ? (
           <Layers size={16} className="absolute inset-0 m-auto text-stone-600" aria-hidden />
         ) : (
-          <Video size={16} className="absolute inset-0 m-auto text-stone-600" strokeWidth={1.5} aria-hidden />
+          <Video size={16} className="absolute inset-0 m-auto text-stone-600" aria-hidden />
         )}
         {playlistCount != null && (
           <span className="absolute right-1 top-1 inline-flex items-center gap-0.5 rounded bg-black/75 px-1 py-px text-[9px] font-semibold tabular-nums text-white">

@@ -92,7 +92,7 @@ fn hwnd_is_or_under(fg: windows::Win32::Foundation::HWND, root: windows::Win32::
 
 #[cfg(windows)]
 fn main_window_hwnd(app: &AppHandle) -> Option<windows::Win32::Foundation::HWND> {
-    app.get_webview_window("main")
+    app.get_window("main")
         .and_then(|w| w.hwnd().ok())
 }
 
@@ -108,7 +108,7 @@ fn read_main_foreground(app: &AppHandle) -> bool {
 
 #[cfg(not(windows))]
 fn read_main_foreground(app: &AppHandle) -> bool {
-    app.get_webview_window("main")
+    app.get_window("main")
         .and_then(|w| w.is_focused().ok())
         .unwrap_or(false)
 }
@@ -278,7 +278,7 @@ fn cover_foreground_monitor(app: &AppHandle, window: &tauri::WebviewWindow) -> R
 
         let fg = unsafe { GetForegroundWindow() };
         let hwnd = if fg.0.is_null() {
-            app.get_webview_window("main")
+            app.get_window("main")
                 .and_then(|m| m.hwnd().ok())
                 .ok_or_else(|| "no monitor".to_string())?
         } else {
@@ -366,7 +366,7 @@ fn emit_arrange(app: &AppHandle, active: bool) {
 
 fn raise_arrange_windows(app: &AppHandle) {
     for label in ["mini", "music-mini", "glance-popout"] {
-        if let Some(w) = app.get_webview_window(label) {
+        if let Some(w) = app.get_window(label) {
             if w.is_visible().unwrap_or(false) {
                 let _ = w.set_always_on_top(true);
             }

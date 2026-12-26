@@ -227,7 +227,7 @@ export function PlayerSheet(props: PlayerSheetProps) {
       {video ? null : (
         <div className="ph-player-top">
           <button type="button" className="ph-icon-btn" onClick={onClose} aria-label="Close player">
-            <ChevronDown size={28} strokeWidth={2.25} />
+            <ChevronDown size={28} />
           </button>
           <div className="ph-player-context">
             <span className="ph-player-context-name">{context}</span>
@@ -298,7 +298,7 @@ export function PlayerSheet(props: PlayerSheetProps) {
                   animate={{ scale: 1 + Math.min(ripple.total / SEEK_STEP - 1, 5) * 0.16 }}
                   transition={PRESS_SPRING}
                 >
-                  {ripple.side < 0 ? <ChevronLeft size={26} strokeWidth={2.5} /> : <ChevronRight size={26} strokeWidth={2.5} />}
+                  {ripple.side < 0 ? <ChevronLeft size={26} /> : <ChevronRight size={26} />}
                 </m.span>
                 <span>{ripple.side < 0 ? "-" : "+"}{ripple.total}</span>
               </m.span>
@@ -334,7 +334,7 @@ export function PlayerSheet(props: PlayerSheetProps) {
               aria-label="Unlock screen"
               tabIndex={lockHint ? 0 : -1}
             >
-              <Unlock size={20} strokeWidth={2.25} />
+              <Unlock size={20} />
               <span>Unlock</span>
             </button>
           ) : null}

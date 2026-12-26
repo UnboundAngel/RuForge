@@ -1,7 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Pipette, RotateCcw } from "lucide-react";
+import { Pipette, RotateCcw } from "@/components/icons/blade/icons";
 import "../../styles/accent-picker.css";
 import { usePopoverDismiss } from "../../hooks/usePopoverDismiss";
 import { ACCENT_PRESETS as PRESETS, DEFAULT_ACCENT, hexToHsv, hsvToHex, hueHex, parseHex, type Hsv } from "../../lib/accentColorMath";
@@ -181,7 +181,7 @@ export function AccentColorPicker({ value, onChange }: AccentColorPickerProps) {
                         onClick={pickEyedrop}
                         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-[color:var(--rf-surface-deep)] text-stone-400 transition-colors hover:bg-[color:var(--rf-field-raised)] hover:text-stone-200"
                       >
-                        <Pipette className="h-3.5 w-3.5" strokeWidth={2} />
+                        <Pipette className="h-3.5 w-3.5" />
                       </button>
                     ) : null}
 

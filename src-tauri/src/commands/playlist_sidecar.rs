@@ -2,6 +2,8 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+use crate::cover_bars::unbarred_thumbnail_url;
+
 const SIDECAR_SCHEMA_VERSION: u32 = 2;
 pub(crate) const SIDECAR_FILENAME: &str = ".ruforge-playlist.json";
 const PLAYLIST_COVER_FILENAME: &str = ".ruforge-playlist-cover.jpg";
@@ -135,12 +137,23 @@ fn schedule_playlist_cover_persist(cover_url: String, output_dir: String, folder
             Ok(c) => c,
             Err(_) => return,
         };
-        let Ok(resp) = client.get(&cover_url).send().await else {
+        // A file on disk wants the biggest picture: maxres when YouTube has it, else 4:3 (cropped on display).
+        let candidates = match cover_url.strip_suffix("/mqdefault.jpg") {
+            Some(base) => vec![format!("{base}/maxresdefault.jpg"), format!("{base}/hqdefault.jpg")],
+            None => vec![cover_url],
+        };
+        let mut found = None;
+        for url in candidates {
+            if let Ok(resp) = client.get(&url).send().await {
+                if resp.status().is_success() {
+                    found = Some(resp);
+                    break;
+                }
+            }
+        }
+        let Some(resp) = found else {
             return;
         };
-        if !resp.status().is_success() {
-            return;
-        }
         let Ok(bytes) = resp.bytes().await else {
             return;
         };
@@ -239,7 +252,9 @@ fn derive_playlist_status(tracks: &[PlaylistSidecarTrackDto], batch_idle: bool) 
 
 pub(crate) fn read_sidecar(path: &Path) -> Option<PlaylistSidecarDto> {
     let content = std::fs::read_to_string(path).ok()?;
-    serde_json::from_str(&content).ok()
+    let mut dto: PlaylistSidecarDto = serde_json::from_str(&content).ok()?;
+    dto.cover_url = dto.cover_url.map(unbarred_thumbnail_url);
+    Some(dto)
 }
 
 pub(crate) fn extract_playlist_list_id(url: &str) -> Option<String> {

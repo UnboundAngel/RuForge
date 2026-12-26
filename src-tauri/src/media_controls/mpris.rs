@@ -284,7 +284,7 @@ struct Root {
 #[interface(name = "org.mpris.MediaPlayer2")]
 impl Root {
     fn raise(&self) {
-        if let Some(w) = self.app.get_webview_window("main") {
+        if let Some(w) = self.app.get_window("main") {
             let _ = w.show();
             let _ = w.unminimize();
             let _ = w.set_focus();
@@ -495,6 +495,7 @@ mod tests {
             cover_path: Some("/home/a b/cover #1.jpg".into()),
             cover_url: None,
             playing: true,
+            muted: false,
             position: 12.5,
             duration: 200.0,
             can_prev: true,

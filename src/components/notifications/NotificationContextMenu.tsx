@@ -1,7 +1,7 @@
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { writeText } from "@tauri-apps/plugin-clipboard-manager";
-import { BellOff, Check, ClipboardCopy, Link } from "lucide-react";
+import { BellOff, Check, ClipboardCopy, Link2 } from "@/components/icons/blade/icons";
 import { MUSIC_MENU_WIDTH, MusicMenuPanel, MusicMenuRow, MusicMenuSection } from "@/components/music/musicMenuUi";
 import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
 import { muteKeyForKind, muteLabel } from "@/notifications/muteModel";
@@ -113,7 +113,7 @@ export function NotificationContextMenu({ menu, containerRef, onReserve, onActio
             {!item.read ? (
               <MusicMenuRow
                 tone={MUSIC_MENU_TONES.playback}
-                icon={<Check size={icon} strokeWidth={2.25} />}
+                icon={<Check size={icon} />}
                 label="Mark read"
                 onClick={select(() => onMarkRead(item))}
               />
@@ -125,7 +125,7 @@ export function NotificationContextMenu({ menu, containerRef, onReserve, onActio
             {error ? (
               <MusicMenuRow
                 tone={MUSIC_MENU_TONES.file}
-                icon={<ClipboardCopy size={icon} strokeWidth={2.25} />}
+                icon={<ClipboardCopy size={icon} />}
                 label={errorLabel}
                 onClick={select(() => void copyText(error))}
               />
@@ -133,7 +133,7 @@ export function NotificationContextMenu({ menu, containerRef, onReserve, onActio
             {link ? (
               <MusicMenuRow
                 tone={MUSIC_MENU_TONES.file}
-                icon={<Link size={icon} strokeWidth={2.25} />}
+                icon={<Link2 size={icon} />}
                 label="Copy link"
                 onClick={select(() => void copyText(link))}
               />
@@ -143,7 +143,7 @@ export function NotificationContextMenu({ menu, containerRef, onReserve, onActio
         <MusicMenuSection label="Notifications" tone={MUSIC_MENU_TONES.file}>
           <MusicMenuRow
             tone={MUSIC_MENU_TONES.file}
-            icon={<BellOff size={icon} strokeWidth={2.25} />}
+            icon={<BellOff size={icon} />}
             label={`Mute ${muteLabel(muteKey).toLowerCase()}`}
             onClick={select(() => onMute(muteKey, true))}
           />

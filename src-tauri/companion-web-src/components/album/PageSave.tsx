@@ -1,5 +1,5 @@
 import { useSaveAll } from "../SaveAllButton";
-import { Check, CircleArrowDown } from "../icons";
+import { Check, CircleArrowDownLine } from "../icons";
 import type { CompanionItem } from "../../types";
 
 const R = 13;
@@ -36,9 +36,9 @@ export function PageSave({ items, label }: { items: CompanionItem[]; label: stri
       {state === "saving" ? (
         <SavingRing fraction={s.fraction} />
       ) : state === "saved" ? (
-        <span className="ph-psave-done"><Check size={17} strokeWidth={3} /></span>
+        <span className="ph-psave-done"><Check size={17} /></span>
       ) : (
-        <CircleArrowDown size={30} strokeWidth={1.6} />
+        <CircleArrowDownLine size={30} />
       )}
       {state === "armed" ? <span className="ph-psave-ask">Save {s.open}?</span> : null}
     </button>

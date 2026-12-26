@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
-import { X } from "lucide-react";
+import { X } from "@/components/icons/blade/icons";
 import { cn } from "@/lib/utils";
 import { SettingItem } from "./settingsChrome";
 

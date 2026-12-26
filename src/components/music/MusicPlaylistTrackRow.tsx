@@ -1,6 +1,6 @@
 import { memo, useMemo } from "react";
 import { localThumbSrc } from "@/lib/localImageSrc";
-import { ChevronDown, ChevronUp, Clock3, MoreHorizontal, Music } from "lucide-react";
+import { ChevronDown, ChevronUp, Clock, Ellipsis, Music } from "@/components/icons/blade/icons";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { bestCoverPath } from "@/mediaKind";
 import { formatDuration } from "@/components/downloader/downloaderFormat";
@@ -113,7 +113,7 @@ export function MusicPlaylistColumnHeader({ prefs, onSort }: HeaderProps) {
               data-tooltip="Duration"
             >
               {prefs.sort === "duration" && (prefs.desc ? <ChevronDown size={14} /> : <ChevronUp size={14} />)}
-              <Clock3 size={16} />
+              <Clock size={16} />
             </button>
           </div>
         </div>
@@ -308,7 +308,7 @@ export const MusicPlaylistTrackRow = memo(function MusicPlaylistTrackRow({
           }}
           aria-label={`More options for ${title}`}
         >
-          <MoreHorizontal size={16} />
+          <Ellipsis size={16} />
         </button>
       </div>
     </div>

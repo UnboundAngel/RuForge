@@ -1,4 +1,4 @@
-import { SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal } from "@/components/icons/blade/icons";
 import { Switch } from "@/components/ui/Switch";
 import { FadePresence } from "@/components/motion/PageSwap";
 import { MusicMenuRow, MusicMenuSection, MusicMenuSubmenuRow } from "@/components/music/musicMenuUi";
@@ -58,7 +58,7 @@ export function PlayerEqPage({
       <MusicMenuSection label="Settings">
         <MusicMenuRow
           tone={EQ_MENU_TONE}
-          icon={<SlidersHorizontal size={MUSIC_MENU_ICON_SIZE} strokeWidth={2.25} />}
+          icon={<SlidersHorizontal size={MUSIC_MENU_ICON_SIZE} />}
           label="More in Settings"
           onClick={() => {
             onClose();

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Icon } from "@iconify/react";
+import { ChevronLeft, ChevronRight, Music2 } from "@/components/icons/blade/icons";
 
 const FADE = { duration: 0.25, ease: [0.16, 1, 0.3, 1] as const };
 
@@ -43,7 +42,7 @@ export function MusicArtistAboutHero({ images }: { images: string[][] }) {
           />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center text-white/25">
-            <Icon icon="solar:music-note-bold" width={56} height={56} aria-hidden />
+            <Music2 size={56} aria-hidden />
           </div>
         )}
       </AnimatePresence>

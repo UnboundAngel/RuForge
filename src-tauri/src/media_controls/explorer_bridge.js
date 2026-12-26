@@ -66,6 +66,7 @@
         artist: String((meta && meta.artist) || ""),
         artwork: artwork(meta),
         playing: !video.paused && !video.ended,
+        muted: video.muted || video.volume === 0,
         position: video.currentTime || 0,
         duration: video.duration || 0,
         canPrev: !!handlers.previoustrack,
@@ -80,7 +81,7 @@
         invoke(null);
         return;
       }
-      var key = JSON.stringify([state.title, state.artist, state.artwork, state.playing, state.duration, state.canPrev, state.canNext]);
+      var key = JSON.stringify([state.title, state.artist, state.artwork, state.playing, state.muted, state.duration, state.canPrev, state.canNext]);
       var now = performance.now();
       var expected = sentPosition + (sentPlaying ? (now - sentAt) / 1000 : 0);
       if (key === sentKey && Math.abs(state.position - expected) < DRIFT_S) return;
@@ -115,11 +116,11 @@
         }, 1500);
         return;
       }
-      if (e.type === "playing" && !video.muted) active = true;
+      if ((e.type === "playing" || e.type === "volumechange") && !video.paused && !video.muted) active = true;
       schedule();
     }
 
-    ["playing", "pause", "seeked", "ratechange", "durationchange", "loadedmetadata", "ended", "emptied", "timeupdate"].forEach(
+    ["playing", "pause", "volumechange", "seeked", "ratechange", "durationchange", "loadedmetadata", "ended", "emptied", "timeupdate"].forEach(
       function (type) {
         document.addEventListener(type, onMedia, true);
       }

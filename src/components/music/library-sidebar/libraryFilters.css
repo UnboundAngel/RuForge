@@ -79,17 +79,14 @@
   top: 0;
   opacity: 0;
   scale: 0.4;
-  rotate: -90deg;
   transition:
     opacity 150ms var(--rf-filter-ease),
-    scale 150ms var(--rf-filter-ease),
-    rotate 150ms var(--rf-filter-ease);
+    scale 150ms var(--rf-filter-ease);
 }
 
 .rf-lib-filter-x[data-shown="true"] {
   opacity: 1;
   scale: 1;
-  rotate: 0deg;
   transition-duration: 440ms;
   transition-delay: 140ms;
 }

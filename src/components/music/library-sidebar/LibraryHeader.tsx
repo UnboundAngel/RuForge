@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Search, X } from "lucide-react";
+import { X } from "@/components/icons/blade/icons";
+import { SearchMorph } from "@/components/icons/blade/SearchMorph";
 import { cn } from "@/lib/utils";
 import { LIBRARY_SORT_LABELS, type LibraryFilter, type LibrarySort, type LibraryView } from "../musicLibrarySidebar";
 import { menuAnchorPoint } from "../musicMenuPlacement";
@@ -43,14 +44,6 @@ export function LibraryHeader({ filter, onFilter, sort, onSort, view, onView, qu
   const closeSearch = () => {
     onQuery("");
     setSearchOpen(false);
-  };
-  const toggleSearch = () => {
-    if (!searching) setSearchOpen(true);
-    else if (query) searchRef.current?.focus();
-    else {
-      searchRef.current?.blur();
-      setSearchOpen(false);
-    }
   };
 
   return (
@@ -97,26 +90,27 @@ export function LibraryHeader({ filter, onFilter, sort, onSort, view, onView, qu
 
       <div className="flex items-center gap-2 pl-2 pr-4 pb-1 shrink-0">
         <div className="flex-1 min-w-0">
-          <div
-            className={cn(
-              "flex items-center h-8 rounded-md overflow-hidden transition-[width,background-color] duration-300 ease-out",
-              searching ? "w-full bg-white/[0.08]" : "w-8 bg-transparent",
-            )}
-          >
+          <div data-search-field className={cn("relative flex items-center h-8", searching ? "w-full" : "w-8")}>
             <button
               type="button"
-              // Taking focus on press would blur the input (closing the search) and replay the tooltip.
+              // Taking focus on press would replay the tooltip.
               onMouseDown={(e) => e.preventDefault()}
-              onClick={toggleSearch}
+              onClick={() => setSearchOpen(true)}
               className={cn(
-                "rf-music-tooltip-anchor rf-music-press w-8 h-8 shrink-0 flex items-center justify-center rounded-full",
-                searching ? "text-white/70" : cn("text-white/60 hover:text-white", MUSIC_ICON_HOVER),
+                "rf-music-tooltip-anchor rf-music-press absolute left-0 top-0 w-8 h-8 rounded-full",
+                searching ? "pointer-events-none text-white/70" : cn("text-white/60 hover:text-white", MUSIC_ICON_HOVER),
               )}
               aria-label="Search in Your Library"
               data-tooltip={searching ? undefined : "Search in Your Library"}
               tabIndex={searching ? -1 : 0}
             >
-              <Search size={16} />
+              <SearchMorph
+                open={searching}
+                size={16}
+                radius={6}
+                fillClass="fill-white/[0.08]"
+                caretClass="fill-[color:var(--music-accent)]"
+              />
             </button>
             <input
               ref={searchRef}
@@ -132,8 +126,8 @@ export function LibraryHeader({ filter, onFilter, sort, onSort, view, onView, qu
               aria-label="Search in Your Library"
               tabIndex={searching ? 0 : -1}
               className={cn(
-                "min-w-0 flex-1 bg-transparent text-sm text-white placeholder:text-white/50 outline-none caret-[color:var(--music-accent)] transition-opacity duration-200",
-                searching ? "opacity-100 delay-100" : "opacity-0 pointer-events-none",
+                "relative z-[1] min-w-0 flex-1 pl-3 bg-transparent text-sm text-white placeholder:text-white/50 outline-none caret-[color:var(--music-accent)]",
+                !searching && "opacity-0 pointer-events-none",
               )}
             />
             {query && (
@@ -144,7 +138,7 @@ export function LibraryHeader({ filter, onFilter, sort, onSort, view, onView, qu
                   onQuery("");
                   searchRef.current?.focus();
                 }}
-                className="rf-music-press w-7 h-7 mr-0.5 shrink-0 flex items-center justify-center rounded-full text-white/60 hover:text-white"
+                className="rf-music-press relative z-[1] w-7 h-7 mr-0.5 shrink-0 flex items-center justify-center rounded-full text-white/60 hover:text-white"
                 aria-label="Clear search"
               >
                 <X size={14} />
@@ -166,7 +160,7 @@ export function LibraryHeader({ filter, onFilter, sort, onSort, view, onView, qu
         >
           <span
             className={cn(
-              "overflow-hidden whitespace-nowrap transition-[max-width,opacity,margin] duration-300 ease-out",
+              "overflow-hidden whitespace-nowrap transition-[max-width,opacity,margin] duration-300 ease-out motion-reduce:transition-none",
               searching ? "max-w-0 opacity-0 mr-0" : "max-w-[120px] opacity-100 mr-1.5",
             )}
           >

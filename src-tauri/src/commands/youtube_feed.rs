@@ -8,6 +8,7 @@ use super::downloader::{
 };
 use super::explorer_cookies::RuforgeCookieExport;
 use super::music_preview::{most_replayed_start, MusicPreviewStream};
+use super::watchlist::model::thumbnail_for;
 use crate::youtube_id::is_video_id;
 
 /// The signed-in home feed; yt-dlp maps it to youtube.com/feed/recommended.
@@ -68,7 +69,7 @@ pub(crate) fn feed_item_from_entry(entry: &Value) -> Option<YoutubeFeedItem> {
         channel_id: entry.get("channel_id").and_then(Value::as_str).map(str::to_string),
         channel_verified: entry.get("channel_is_verified").and_then(Value::as_bool).unwrap_or(false),
         thumbnail: best_thumbnail_url(entry)
-            .or_else(|| Some(format!("https://i.ytimg.com/vi/{id}/hqdefault.jpg"))),
+            .or_else(|| Some(thumbnail_for(id))),
         duration: entry.get("duration").and_then(Value::as_f64).filter(|d| *d > 0.0),
         view_count: entry.get("view_count").and_then(Value::as_u64),
         timestamp: entry.get("timestamp").and_then(Value::as_i64),
@@ -376,7 +377,7 @@ mod tests {
                 channel: Some("Someone".into()),
                 channel_id: Some("UCabcdefghijklmnopqrstuv".into()),
                 channel_verified: true,
-                thumbnail: Some("https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg".into()),
+                thumbnail: Some("https://i.ytimg.com/vi/dQw4w9WgXcQ/mqdefault.jpg".into()),
                 duration: Some(213.0),
                 view_count: Some(1200),
                 timestamp: Some(1_790_000_000),
@@ -395,7 +396,7 @@ mod tests {
         .expect("item");
         assert_eq!(item.title, "Spaced");
         assert_eq!(item.channel.as_deref(), Some("Uploader"));
-        assert_eq!(item.thumbnail.as_deref(), Some("https://i.ytimg.com/vi/abc_def-123/hqdefault.jpg"));
+        assert_eq!(item.thumbnail.as_deref(), Some("https://i.ytimg.com/vi/abc_def-123/mqdefault.jpg"));
         assert!(!feed_page_from_root(&json!({ "entries": [] }), 24).has_more);
     }
 

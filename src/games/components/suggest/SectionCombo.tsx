@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, ChevronDown, Plus } from "lucide-react";
+import { Check, ChevronDown, Plus } from "@/components/icons/blade/icons";
 import { GUIDE_LIMITS, tidy } from "../../lib/guides";
 import { OVERLAY_Z_CLASS } from "@/lib/overlayZIndex";
 import { cn } from "@/lib/utils";
@@ -118,7 +118,7 @@ export function SectionCombo({
           }}
           className="absolute inset-y-0 right-1 flex w-9 items-center justify-center text-stone-500 transition-colors hover:text-stone-200"
         >
-          <ChevronDown size={16} strokeWidth={2.5} className={cn("transition-transform duration-200", open && "rotate-180")} />
+          <ChevronDown size={16} className={cn("transition-transform duration-200", open && "rotate-180")} />
         </button>
       ) : null}
       {showList
@@ -151,7 +151,7 @@ export function SectionCombo({
                   >
                     {r.kind === "new" ? (
                       <>
-                        <Plus size={14} strokeWidth={2.5} className="shrink-0 text-[color:var(--accent)]" />
+                        <Plus size={14} className="shrink-0 text-[color:var(--accent)]" />
                         <span className="min-w-0 truncate">
                           New section <span className="text-stone-50">{r.label}</span>
                         </span>
@@ -159,7 +159,7 @@ export function SectionCombo({
                     ) : (
                       <>
                         <span className="min-w-0 flex-1 truncate">{r.label}</span>
-                        {selected ? <Check size={14} strokeWidth={3} className="shrink-0 text-[color:var(--accent)]" /> : null}
+                        {selected ? <Check size={14} className="shrink-0 text-[color:var(--accent)]" /> : null}
                       </>
                     )}
                   </div>

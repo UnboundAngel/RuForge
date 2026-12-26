@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
+import { RowMoreButton } from "@/components/music/RowMoreButton";
 import { localThumbSrc } from "@/lib/localImageSrc";
-import { Shuffle, Play, MoreHorizontal } from "lucide-react";
+import { Shuffle, Play } from "@/components/icons/blade/icons";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { useOptionalMainAudioPlayback } from "@/playback/mainAudioPlaybackContext";
 import { isAudioOnlyPath, bestCoverPath } from "@/mediaKind";
@@ -70,15 +71,7 @@ function TrackRow({ file, index, isPlaying, onClick, onContextMenu, menuOpen }: 
         size={15}
       />
       {onContextMenu && (
-        <button
-          type="button"
-          className={`shrink-0 w-7 h-7 flex items-center justify-center rounded-full border-0 bg-transparent transition-opacity duration-100 ${menuOpen ? "opacity-100" : "opacity-0 group-hover/row:opacity-100"}`}
-          style={{ color: "var(--music-text-muted)" }}
-          onClick={(e) => { e.stopPropagation(); onContextMenu(e); }}
-          aria-label="More options"
-        >
-          <MoreHorizontal size={15} />
-        </button>
+        <RowMoreButton menuOpen={menuOpen} onOpen={onContextMenu} />
       )}
     </div>
   );
@@ -138,7 +131,7 @@ export function MusicLikedView({ onPlayFile, onBack }: Props) {
           style={{ background: "var(--music-accent)", color: "#fff", borderRadius: 12 }}
           disabled={tracks.length === 0}
         >
-          <Play size={15} fill="currentColor" /> Play
+          <Play size={15} /> Play
         </button>
         <button
           type="button"

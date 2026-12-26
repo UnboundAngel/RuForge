@@ -1,4 +1,5 @@
 import type { NotificationItem } from "@/notifications/types";
+import { youtubeThumbnailUrl } from "@/youtubeUrl";
 import type { PlaylistNewRecord } from "./types";
 
 export function isPlaylistRecord(v: unknown): v is PlaylistNewRecord {
@@ -46,7 +47,7 @@ export function recordToItem(r: PlaylistNewRecord, previous?: NotificationItem):
     kind: "playlist-new",
     title: r.title || "Playlist",
     subtitle: subtitleFor(videos),
-    thumbnail: videos[0] ? `https://i.ytimg.com/vi/${videos[0].id}/mqdefault.jpg` : null,
+    thumbnail: videos[0] ? youtubeThumbnailUrl(videos[0].id) : null,
     channelId: null,
     createdAt: r.at * 1000,
     read: false,

@@ -24,6 +24,7 @@ const host = overlayWebview({
   query: TOOLTIP_OVERLAY_QUERY,
   side: 64,
   logCategory: "explorer.webview",
+  busy: () => visible,
 });
 
 let visible = false;

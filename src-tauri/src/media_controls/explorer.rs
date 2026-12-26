@@ -34,6 +34,7 @@ struct PageReport {
     artist: String,
     artwork: Option<String>,
     playing: bool,
+    muted: bool,
     position: f64,
     duration: f64,
     can_prev: bool,
@@ -47,7 +48,7 @@ pub fn init() -> TauriPlugin<Wry> {
         .build()
 }
 
-pub(super) fn is_explorer_label(label: &str) -> bool {
+pub(crate) fn is_explorer_label(label: &str) -> bool {
     EXPLORER_LABELS.contains(&label)
 }
 
@@ -67,7 +68,8 @@ fn report(app: AppHandle, webview: Webview, state: Option<PageReport>) -> Result
             return Err("not a YouTube page".into());
         }
     }
-    super::submit(&app, label, state.and_then(sanitize))
+    let audible = state.as_ref().is_some_and(|s| s.playing && !s.muted);
+    super::submit(&app, label, state.and_then(sanitize), audible)
 }
 
 fn sanitize(r: PageReport) -> Option<NowPlaying> {
@@ -80,8 +82,9 @@ fn sanitize(r: PageReport) -> Option<NowPlaying> {
         title,
         artist: clean_text(&r.artist),
         cover_path: None,
-        cover_url: r.artwork.as_deref().and_then(image_url),
+        cover_url: r.artwork.as_deref().and_then(image_url).map(crate::cover_bars::unbarred_thumbnail_url),
         playing: r.playing,
+        muted: r.muted,
         position: clamp_seconds(r.position).min(duration),
         duration,
         can_prev: r.can_prev,
@@ -141,6 +144,7 @@ mod tests {
             artist: "x".repeat(500),
             artwork: Some(artwork.into()),
             playing: true,
+            muted: false,
             position: f64::NAN,
             duration: f64::INFINITY,
             can_prev: false,

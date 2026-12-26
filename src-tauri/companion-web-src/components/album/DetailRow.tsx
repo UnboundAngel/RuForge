@@ -19,7 +19,7 @@ function SaveMark({ item, saved }: { item: CompanionItem; saved: boolean }) {
   if (progress.has(item.id) || queued.has(item.id) || failed.has(item.id)) {
     return <SaveButton item={item} size={18} className="ph-drow-save" />;
   }
-  return saved ? <CircleArrowDown size={15} strokeWidth={2.25} className="ph-drow-saved" aria-label="On this phone" /> : null;
+  return saved ? <CircleArrowDown size={15} role="img" className="ph-drow-saved" aria-label="On this phone" /> : null;
 }
 
 /**

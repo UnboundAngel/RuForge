@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { usePopoverDismiss } from "../../hooks/usePopoverDismiss";
 import { OVERLAY_Z_CLASS } from "../../lib/overlayZIndex";
 import { motionDuration, overlayPanelTransition } from "../../lib/overlayMotion";
+import { Info } from "@/components/icons/blade/icons";
 import { ProgressBar } from "../ui/ProgressBar";
 import { SettingsButton } from "./SettingsButton";
 
@@ -31,7 +32,7 @@ function fmtDuration(sec: number): string {
 
 const PAD = 10;
 const GAP = 8;
-const RING_R = 10;
+const RING_R = 12.5;
 const RING_C = 2 * Math.PI * RING_R;
 
 function useLibraryStatus() {
@@ -105,27 +106,25 @@ export function VolumeLevelingMeasurePopover() {
           open || running ? "text-stone-200" : "text-stone-500 hover:text-stone-300"
         } hover:bg-white/5`}
       >
-        {/* Progress draws on the info icon's own circle, so ring and glyph share one center. */}
-        <svg viewBox="0 0 24 24" width={18} height={18} fill="none" strokeWidth={2} strokeLinecap="round" aria-hidden>
+        <Info size={18} aria-hidden />
+        <svg
+          viewBox="0 0 28 28"
+          className={`absolute inset-0.5 transition-opacity duration-300 ${running ? "opacity-100" : "opacity-0"}`}
+          fill="none"
+          strokeWidth={2}
+          strokeLinecap="round"
+          aria-hidden
+        >
+          <circle cx="14" cy="14" r={RING_R} stroke="currentColor" className="opacity-30" />
           <circle
-            cx="12"
-            cy="12"
+            cx="14"
+            cy="14"
             r={RING_R}
-            stroke="currentColor"
-            className={`transition-opacity duration-300 ${running ? "opacity-30" : "opacity-100"}`}
-          />
-          <circle
-            cx="12"
-            cy="12"
-            r={RING_R}
-            transform="rotate(-90 12 12)"
-            className={`stroke-[color:var(--accent)] transition-[stroke-dashoffset,opacity] duration-300 ${
-              running ? "opacity-100" : "opacity-0"
-            }`}
+            transform="rotate(-90 14 14)"
+            className="stroke-[color:var(--accent)] transition-[stroke-dashoffset] duration-300"
             strokeDasharray={RING_C}
             strokeDashoffset={RING_C * (1 - (running ? Math.max(0.02, frac) : 0))}
           />
-          <path d="M12 16v-4M12 8h.01" stroke="currentColor" />
         </svg>
       </button>
 

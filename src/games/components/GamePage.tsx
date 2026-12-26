@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/icons/blade/icons";
 import { PageSwap } from "@/components/motion/PageSwap";
 import type { MediaFile } from "@/types";
 import type { GameRecord } from "../lib/games";
@@ -62,7 +62,8 @@ export function GamePage({ target, games, icons, files, columns, renderGrid }: P
   const tagIndex = useLibraryTags((s) => s.videos);
   const videos = useMemo(() => (gameId ? gameVideos(files, tagIndex, gameId) : []), [files, tagIndex, gameId]);
   useEffect(() => publishGameVideoCount(videos.length), [videos.length]);
-  const rankGames = useMemo(() => (gameId ? [{ id: gameId }] : []), [gameId]);
+  const steamAppId = game?.steamAppId;
+  const rankGames = useMemo(() => (gameId ? [{ id: gameId, steamAppId }] : []), [gameId, steamAppId]);
   const record = useGameRanks(useGamesRankStats(rankGames, files), gameId);
 
   const targetKey = target.kind === "game" ? target.id : `add:${target.draft.name}`;

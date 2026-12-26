@@ -28,7 +28,7 @@ export function CategoryDock({ onOpen }: { onOpen: (section: LibrarySection) => 
               aria-label={SECTION_LABEL[id]}
               onClick={() => onOpen(id)}
             >
-              <Icon size={24} strokeWidth={1.9} />
+              <Icon size={24} />
             </button>
           ))}
         </div>

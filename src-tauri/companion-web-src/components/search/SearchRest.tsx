@@ -38,11 +38,11 @@ function RecentTerms({ recent, onPick, onDrop, onClear }: Pick<Props, "recent" |
         {recent.slice(0, TERMS_MAX).map((term) => (
           <m.div key={term} className="ph-find-term" exit={{ opacity: 0, x: -24, transition: FADE_OUT }}>
             <button type="button" className="ph-find-term-go" onClick={() => onPick(term)}>
-              <Clock size={18} strokeWidth={2} />
+              <Clock size={18} />
               <span className="ph-find-term-text">{term}</span>
             </button>
             <button type="button" className="ph-find-term-x" onClick={() => onDrop(term)} aria-label={`Remove ${term}`}>
-              <X size={16} strokeWidth={2.25} />
+              <X size={16} />
             </button>
           </m.div>
         ))}

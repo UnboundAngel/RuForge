@@ -1,6 +1,7 @@
-import { Icon } from "@iconify/react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { loopModeIcon, type LoopMode } from "@/playbackLoopStorage";
+import { useRef, useState } from "react";
+import { drawRepeat } from "@/components/icons/blade/bladeControls";
+import { useBladeSprings, type SpringTuning } from "@/components/icons/blade/bladeMotion";
+import type { LoopMode } from "@/playbackLoopStorage";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -9,26 +10,28 @@ type Props = {
   className?: string;
 };
 
-const ENTER = { opacity: 0, rotate: -20, scale: 0.8 };
-const REST = { opacity: 1, rotate: 0, scale: 1 };
-const EXIT = { opacity: 0, rotate: 20, scale: 0.8 };
+const STOP: Record<LoopMode, number> = { off: 0, all: 1, one: 2 };
+const SPRINGS: SpringTuning[] = [[13, 1]];
 
-/** Crossfade + twist when cycling off → all → one. */
+/** The centre mark grows out of the loop and goes back into it, always forward around off, all, one. */
 export function LoopModeSwapIcon({ mode, size = 16, className }: Props) {
-  const reduceMotion = useReducedMotion();
+  const path = useRef<SVGPathElement>(null);
+  const [turn, setTurn] = useState(STOP[mode]);
+  const ahead = (STOP[mode] - (turn % 3) + 3) % 3;
+  if (ahead) setTurn(turn + ahead);
+  const [first] = useState(() => drawRepeat(STOP[mode]));
+  useBladeSprings([turn], SPRINGS, ([x]) => path.current?.setAttribute("d", drawRepeat(x)));
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.span
-        key={mode}
-        className={cn("flex items-center justify-center", className)}
-        initial={reduceMotion ? false : ENTER}
-        animate={REST}
-        exit={reduceMotion ? { opacity: 0 } : EXIT}
-        transition={{ duration: reduceMotion ? 0 : 0.15 }}
-      >
-        <Icon icon={loopModeIcon(mode)} width={size} height={size} />
-      </motion.span>
-    </AnimatePresence>
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="currentColor"
+      className={cn("shrink-0 overflow-visible", className)}
+      aria-hidden
+    >
+      <path ref={path} d={first} />
+    </svg>
   );
 }

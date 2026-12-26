@@ -77,7 +77,7 @@ fn cache_main_monitor(monitor: Monitor) {
 
 /// Snapshot the monitor the main window currently occupies (call while still visible).
 pub fn note_main_window_monitor(app: &AppHandle) {
-    let Some(main) = app.get_webview_window("main") else {
+    let Some(main) = app.get_window("main") else {
         return;
     };
     if let Ok(Some(m)) = main.current_monitor() {
@@ -151,7 +151,7 @@ fn resolve_island_monitor(app: &AppHandle) -> Result<Monitor, String> {
         }
     }
 
-    if let Some(main) = app.get_webview_window("main") {
+    if let Some(main) = app.get_window("main") {
         let pos_ok = main
             .outer_position()
             .ok()
@@ -286,10 +286,10 @@ pub fn app_is_foreground(app: AppHandle) -> bool {
     // means the user is in the app.
     #[cfg(not(windows))]
     {
-        if app.get_webview_window("main").is_none() {
+        if app.get_window("main").is_none() {
             return true;
         }
-        app.webview_windows()
+        app.windows()
             .iter()
             .any(|(label, w)| label != ISLAND_LABEL && w.is_focused().unwrap_or(false))
     }

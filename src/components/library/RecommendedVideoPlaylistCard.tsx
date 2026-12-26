@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Plus } from "lucide-react";
+import { Plus } from "@/components/icons/blade/icons";
 import { isVideoWatched } from "@/playbackStorage";
 import { formatHoursMinutes } from "@/components/playlist-detail/playlistRows";
 import { ChannelAvatar, MetaParts, VerifiedMark } from "./VideoByline";
@@ -50,7 +50,7 @@ export function RecommendedVideoPlaylistCard({
       action={{
         label: "Create",
         ariaLabel: `Create a playlist from ${suggestion.title}`,
-        icon: <Plus size={13} strokeWidth={2.75} aria-hidden />,
+        icon: <Plus size={13} aria-hidden />,
         onClick: onCreate,
       }}
     />

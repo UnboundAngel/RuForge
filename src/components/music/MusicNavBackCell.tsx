@@ -1,4 +1,4 @@
-import { ChevronLeft } from "lucide-react";
+import { BladeIcon } from "@/components/icons/blade/BladeIcon";
 import { useHotkeyLabel } from "@/hooks/useHotkeys";
 import { cn } from "@/lib/utils";
 
@@ -60,7 +60,7 @@ export function MusicNavBackCell({ collapsed, shellBlack, inLeftStack = false, o
           collapsed || !navKey ? "Back to RuForge" : `Back to RuForge (${navKey} toggles nav)`
         }
       >
-        <ChevronLeft size={16} className="shrink-0" />
+        <BladeIcon name="back" size={16} className="shrink-0" />
         <span
           className={cn(
             "whitespace-nowrap transition-all duration-200 ease-out",

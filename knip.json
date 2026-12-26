@@ -16,9 +16,10 @@
   "project": [
     "src/**/*.{ts,tsx,js}",
     "src-tauri/companion-web-src/**/*.{ts,tsx,js}",
-    "scripts/**/*.{mjs,js,cjs}"
+    "scripts/**/*.{mjs,js,cjs}",
+    "tests/**/*.{ts,tsx,js,mjs}"
   ],
   "ignore": ["src/**/*.d.ts"],
   "ignoreDependencies": ["tailwindcss"],
-  "ignoreBinaries": ["wsl", "flock", "Xvfb", "dbus-run-session", "ffmpeg"]
+  "ignoreBinaries": ["wsl", "flock", "Xvfb", "dbus-run-session", "ffmpeg", "choco"]
 }

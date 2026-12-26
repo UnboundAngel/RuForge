@@ -72,7 +72,7 @@ fn validate_layout(layout: &LayoutEditorLayout) -> Result<(), String> {
 
 fn cover_current_monitor(app: &AppHandle, window: &tauri::WebviewWindow) -> Result<(), String> {
     let monitor = app
-        .get_webview_window("main")
+        .get_window("main")
         .and_then(|m| m.current_monitor().ok().flatten())
         .or_else(|| app.primary_monitor().ok().flatten())
         .ok_or_else(|| "no monitor".to_string())?;
@@ -91,7 +91,7 @@ fn cover_current_monitor(app: &AppHandle, window: &tauri::WebviewWindow) -> Resu
 }
 
 fn restore_main(app: &AppHandle) {
-    if let Some(main) = app.get_webview_window("main") {
+    if let Some(main) = app.get_window("main") {
         let _ = main.show();
         let _ = main.set_focus();
         let _ = main.unminimize();
@@ -179,7 +179,7 @@ pub async fn open_layout_editor(
         return Err(e);
     }
 
-    if let Some(main) = app.get_webview_window("main") {
+    if let Some(main) = app.get_window("main") {
         let _ = main.hide();
     }
     if let Some(island) = app.get_webview_window(crate::commands::island_overlay::ISLAND_LABEL) {

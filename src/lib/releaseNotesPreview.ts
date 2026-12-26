@@ -15,7 +15,9 @@ export const MOCK_POST_INSTALL_JSON = JSON.stringify({
  * Newest `docs/agents/release/notes-<version>.json` draft, in the shape `updater.json` carries.
  * Dev only: the glob sits behind the DEV guard so production bundles never contain the draft.
  */
-export async function loadDraftRelease(): Promise<DraftRelease | null> {
+export const loadDraftRelease = () => load();
+
+let load = async (): Promise<DraftRelease | null> => {
   if (!import.meta.env.DEV) return null;
   const files = import.meta.glob<string>("../../docs/agents/release/notes-*.json", {
     query: "?raw",
@@ -28,4 +30,9 @@ export async function loadDraftRelease(): Promise<DraftRelease | null> {
   const newest = entries[entries.length - 1];
   if (!newest) return null;
   return { version: newest.version, body: await newest.load() };
-}
+};
+
+// An open window's listener keeps this copy of the module, so a draft added later has to be handed to it.
+import.meta.hot?.accept((next) => {
+  if (next) load = next.loadDraftRelease;
+});

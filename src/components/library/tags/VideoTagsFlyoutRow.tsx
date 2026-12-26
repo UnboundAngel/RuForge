@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Tag, WandSparkles } from "lucide-react";
+import { Tag, WandSparkles } from "@/components/icons/blade/icons";
 import { MusicMenuRow, MusicMenuSection } from "@/components/music/musicMenuUi";
 import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
 import { MusicMenuFlyoutRow } from "@/components/music/musicMenuFlyout";
@@ -16,7 +16,7 @@ export function VideoTagsFlyoutRow({ file, onClose }: { file: MediaFile; onClose
       tone={MUSIC_MENU_TONES.playlist}
       label="Tags"
       ariaLabel="Tags"
-      icon={<Tag size={MUSIC_MENU_ICON_SIZE} strokeWidth={2.25} />}
+      icon={<Tag size={MUSIC_MENU_ICON_SIZE} />}
       renderFlyout={(openedByClick) => (
         <VideoTagsPicker key={String(openedByClick)} file={file} onClose={onClose} autoFocus={openedByClick} />
       )}
@@ -49,7 +49,7 @@ function VideoTagsPicker({ file, onClose, autoFocus }: { file: MediaFile; onClos
               key={tag.id}
               tone={MUSIC_MENU_TONES.navigate}
               label={`Rules for ${tag.name}`}
-              icon={<WandSparkles size={MUSIC_MENU_ICON_SIZE} strokeWidth={2.25} />}
+              icon={<WandSparkles size={MUSIC_MENU_ICON_SIZE} />}
               onClick={() => {
                 onClose();
                 openTag(tag.id);

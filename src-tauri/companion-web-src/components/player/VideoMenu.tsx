@@ -1,6 +1,6 @@
 import { AnimatePresence, m } from "motion/react";
 import { DUR, FADE_OUT, IOS_EASE } from "../../motion";
-import { Check, ChevronRight, ChevronLeft, Lock, Repeat1, RfIcon } from "../icons";
+import { Check, ChevronRight, ChevronLeft, FastForward, Gauge, Lock, Repeat, Repeat1 } from "../icons";
 import { stop } from "./stop";
 
 export type SettingsPage = "main" | "speed";
@@ -45,19 +45,19 @@ export function VideoMenu({ menu, speed, speeds, loop, sbEnabled, hasSegments, o
             {menu === "main" ? (
               <>
                 <button type="button" className="ph-vmenu-row" onClick={() => onMenu("speed")}>
-                  <RfIcon name="gauge" size={20} />
+                  <Gauge size={20} />
                   <span className="ph-vmenu-label">Playback speed</span>
                   <span className="ph-vmenu-value">{speed === 1 ? "Normal" : `${speed}×`}</span>
                   <ChevronRight size={16} />
                 </button>
                 <button type="button" className="ph-vmenu-row" role="switch" aria-checked={loop} onClick={() => onLoop(!loop)}>
-                  {loop ? <Repeat1 size={20} /> : <RfIcon name="loop" size={20} />}
+                  {loop ? <Repeat1 size={20} /> : <Repeat size={20} />}
                   <span className="ph-vmenu-label">Loop</span>
                   <span className="ph-vmenu-value">{loop ? "On" : "Off"}</span>
                 </button>
                 {hasSegments ? (
                   <button type="button" className="ph-vmenu-row" role="switch" aria-checked={sbEnabled} onClick={() => onSbEnabled(!sbEnabled)}>
-                    <RfIcon name="next" size={20} />
+                    <FastForward size={20} />
                     <span className="ph-vmenu-label">Skip sponsors</span>
                     <span className="ph-vmenu-value">{sbEnabled ? "On" : "Off"}</span>
                   </button>
@@ -82,7 +82,7 @@ export function VideoMenu({ menu, speed, speeds, loop, sbEnabled, hasSegments, o
                       onClick={() => { onSpeed(sp); onMenu(null); }}
                       aria-pressed={sp === speed}
                     >
-                      <span className="ph-vmenu-check">{sp === speed ? <Check size={18} strokeWidth={2.5} /> : null}</span>
+                      <span className="ph-vmenu-check">{sp === speed ? <Check size={18} /> : null}</span>
                       <span className="ph-vmenu-label">{sp === 1 ? "Normal" : `${sp}×`}</span>
                     </button>
                   ))}

@@ -19,7 +19,7 @@ export const BRIDGE_OUT = [
   "website/functions/_shared/announcePubkey.ts",
 ];
 
-/** Website files the app compiles: exact files, or a trailing "/" for a whole folder. Derived from the import closure of
+/** Files both sides compile: exact files, or a trailing "/" for a whole folder. Derived from the import closure of
  * src/components/system-center/ReleaseNotesParts.tsx and src/lib/releaseNotes.ts (glob of releases/*.md). */
 export const SHARED_IMPORTS = [
   "website/src/content/releases/",
@@ -35,6 +35,8 @@ export const SHARED_IMPORTS = [
   "website/src/components/releaseGroups.css",
   "website/src/components/partsTray.css",
   "website/src/components/releaseTileArt/",
+  // The other direction: releaseAreaIcons.ts draws with the app icons, so changing them affects both.
+  "src/components/icons/blade/",
 ];
 
 /** Root files and folders the site build reads outside website/. Documented, not scoped. */

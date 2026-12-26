@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Ban, Check, Search } from "lucide-react";
+import { Ban, Check, Search } from "@/components/icons/blade/icons";
 import { TAG_COLORS, type TagColorId, type TagIconId } from "@/lib/tagStyle";
 import { cn } from "@/lib/utils";
 import { tagBrandArt } from "./tagBrandArt";
@@ -38,15 +38,15 @@ export function TagColorSwatches({
             data-tooltip={c.label}
             onClick={() => onChange(c.id)}
             className={cn(
-              "flex shrink-0 items-center justify-center rounded-full transition-transform duration-150 ease-out hover:scale-110 active:scale-95",
+              "flex shrink-0 items-center justify-center rounded-full transition-[scale,filter] duration-150 ease-out hover:brightness-110 active:scale-95",
               on && "scale-110",
             )}
             style={{ width: size, height: size, background: c.value }}
           >
             {on ? (
-              <Check size={mark} strokeWidth={3} className={c.id ? "text-stone-950/85" : "text-stone-100"} />
+              <Check size={mark} className={c.id ? "text-stone-950/85" : "text-stone-100"} />
             ) : c.id ? null : (
-              <Ban size={mark} strokeWidth={2.4} className="text-stone-400" />
+              <Ban size={mark} className="text-stone-400" />
             )}
           </button>
         );
@@ -84,7 +84,7 @@ function IconShelf({ label, ids, pick }: { label?: string; ids: readonly TagIcon
               )}
               style={tint ? { color: tint } : undefined}
             >
-              {Art ? <Art size={18} /> : <Icon size={18} strokeWidth={2.1} />}
+              {Art ? <Art size={18} /> : <Icon size={18} />}
             </button>
           );
         })}

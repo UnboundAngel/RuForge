@@ -10,6 +10,7 @@ import {
   resolveMusicExplorePasteUrl,
   extractYouTubeVideoId,
   canonicalYouTubeWatchUrl,
+  youtubeThumbnailUrl,
 } from "@/youtubeUrl";
 import { fetchVideoInfoWithTimeout } from "@/downloadVideoInfoFetch";
 import { ytdlpVideoFormatForMetadata } from "@/downloadFormat";
@@ -167,7 +168,7 @@ export function useExplorePanelLoader({
           title: videoId,
           url: watchUrl,
           duration: null,
-          thumbnail: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+          thumbnail: youtubeThumbnailUrl(videoId),
           artist: null,
           album: null,
         };

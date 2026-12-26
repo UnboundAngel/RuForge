@@ -1,4 +1,4 @@
-import { ListPlus } from "lucide-react";
+import { ListPlus } from "@/components/icons/blade/icons";
 import { MusicAddToPlaylistPicker } from "./MusicAddToPlaylistMenu";
 import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "./musicMenuTokens";
 import { MusicMenuFlyoutRow } from "./musicMenuFlyout";
@@ -10,7 +10,7 @@ export function MusicAddToPlaylistFlyoutRow({ paths, onClose }: { paths: string[
       tone={MUSIC_MENU_TONES.playlist}
       label="Add to playlist"
       ariaLabel="Add to playlist"
-      icon={<ListPlus size={MUSIC_MENU_ICON_SIZE} strokeWidth={2.25} />}
+      icon={<ListPlus size={MUSIC_MENU_ICON_SIZE} />}
       disabled={paths.length === 0}
       renderFlyout={(openedByClick) => (
         <MusicAddToPlaylistPicker

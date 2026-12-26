@@ -1,28 +1,13 @@
-import { useMemo, useState } from "react";
-import { useAutoClear } from "@/hooks/useAutoClear";
-import { motion, AnimatePresence } from "framer-motion";
-import { Heart } from "lucide-react";
+import { useMemo } from "react";
+import { motion } from "framer-motion";
+import { LIKE_IDLE } from "@/components/icons/blade/bladeLike";
+import { LikeIcon } from "@/components/icons/blade/BladeLikeIcon";
 import type { MediaFile } from "@/types";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { cn } from "@/lib/utils";
 import { primaryArtist } from "./musicArtist";
 import { musicTrackIdentityKey } from "./musicShelfDedup";
 import { isLikedKey } from "./musicLikedTracks";
-
-const ACCENT = "#ff0033";
-
-const PARTICLES = [0, 1, 2, 3, 4].map((i) => {
-  const angle = (i / 5) * Math.PI * 2;
-  const radius = 18 + (i % 3) * 3;
-  const scale = 0.85 + (i % 2) * 0.2;
-  return {
-    x: Math.cos(angle) * radius,
-    y: Math.sin(angle) * radius * 0.75,
-    scale,
-    delay: i * 0.04,
-    duration: 0.62 + (i % 2) * 0.08,
-  };
-});
 
 type Props = {
   file: MediaFile;
@@ -38,93 +23,31 @@ export function MusicLikeButton({ file, className, size = 17 }: Props) {
   );
   const liked = useRuforgeStore((s) => isLikedKey(s.musicLikedKeys, identityKey));
   const toggleMusicLike = useRuforgeStore((s) => s.toggleMusicLike);
-  const [burst, setBurst] = useState(false);
-
-  useAutoClear(burst, setBurst, false, 720);
 
   return (
     <button
       type="button"
       className={cn(
-        "relative shrink-0 flex h-8 w-8 items-center justify-center rounded-full border-0 bg-transparent overflow-visible transition-colors duration-150",
+        "relative shrink-0 flex h-8 w-8 items-center justify-center rounded-full border-0 bg-transparent overflow-visible",
         className,
       )}
-      style={{ color: liked ? "var(--music-accent)" : "rgba(255, 255, 255, 0.52)" }}
+      style={{ color: liked ? "var(--music-accent)" : LIKE_IDLE }}
       aria-label={liked ? "Remove from Liked Songs" : "Add to Liked Songs"}
       aria-pressed={liked}
       onClick={(e) => {
         e.stopPropagation();
-        if (!liked) setBurst(true);
         toggleMusicLike(file);
       }}
     >
-      <AnimatePresence>
-        {burst && (
-          <>
-            <motion.span
-              key="burst"
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full pointer-events-none"
-              style={{
-                width: size * 2.6,
-                height: size * 2.6,
-                background: `radial-gradient(circle, rgba(255,0,51,0.45) 0%, rgba(255,0,51,0) 78%)`,
-              }}
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: [0, 1.35, 1], opacity: [0, 0.45, 0] }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.7, ease: "easeOut" }}
-            />
-            {PARTICLES.map((p, i) => (
-              <motion.span
-                key={`particle-${i}`}
-                className="absolute left-1/2 top-1/2 rounded-full pointer-events-none"
-                style={{
-                  width: 4 + (i % 2),
-                  height: 4 + (i % 2),
-                  marginLeft: -2,
-                  marginTop: -2,
-                  background: ACCENT,
-                  filter: "blur(0.5px)",
-                }}
-                initial={{ x: 0, y: 0, opacity: 0.35, scale: 0 }}
-                animate={{
-                  x: [0, p.x],
-                  y: [0, p.y],
-                  opacity: [0.35, 0.85, 0],
-                  scale: [0, p.scale, 0],
-                }}
-                transition={{ duration: p.duration, delay: p.delay, ease: "easeOut" }}
-              />
-            ))}
-          </>
-        )}
-      </AnimatePresence>
-
+      {/* Keyed by track: another track's heart starts at rest. */}
       <motion.div
+        key={identityKey}
         className="relative flex items-center justify-center"
         initial={false}
         animate={{ scale: liked ? 1.08 : 1 }}
-        whileTap={
-          liked
-            ? { scale: 1, rotate: 0 }
-            : { scale: 0.85, rotate: -10 }
-        }
         transition={{ type: "spring", stiffness: 300, damping: 15 }}
       >
-        <Heart
-          size={size}
-          strokeWidth={2}
-          className={liked ? "opacity-0" : "opacity-100"}
-          aria-hidden
-        />
-        <Heart
-          size={size}
-          strokeWidth={2}
-          fill="currentColor"
-          className="absolute inset-0 m-auto transition-opacity duration-300"
-          style={{ opacity: liked ? 1 : 0 }}
-          aria-hidden
-        />
+        <LikeIcon liked={liked} size={size} />
       </motion.div>
     </button>
   );

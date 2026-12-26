@@ -1,7 +1,8 @@
-import type { ComponentType, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Art } from "../Cards";
+import type { IconType } from "../icons";
 import type { CompanionItem, LibrarySection } from "../../types";
-import { CATEGORIES, type IconProps } from "./CategoryList";
+import { CATEGORIES } from "./CategoryList";
 import { SavedMark } from "./LibraryEntry";
 import "./void.css";
 
@@ -13,7 +14,7 @@ const COPY: Record<LibrarySection, { title: string; line: string }> = {
   saved: { title: "nothing on this phone yet", line: "save your songs and they play without the PC" },
 };
 
-const ICON = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.Icon])) as Record<LibrarySection, ComponentType<IconProps>>;
+const ICON = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.Icon])) as Record<LibrarySection, IconType>;
 
 /** Three of the user's own covers fanned out, the front one wearing the same saved mark a row shows. */
 function CoverFan({ covers }: { covers: CompanionItem[] }) {
@@ -24,7 +25,7 @@ function CoverFan({ covers }: { covers: CompanionItem[] }) {
           <Art item={item} className="ph-fill-art" iconSize={28} />
         </span>
       ))}
-      <SavedMark size={36} className="ph-void-mark" />
+      <SavedMark size={44} className="ph-void-mark" />
     </span>
   );
 }
@@ -46,7 +47,7 @@ export function SectionEmpty({ section, covers = [], action }: Props) {
         <CoverFan covers={fan} />
       ) : (
         <span className="ph-void-icon" aria-hidden>
-          <Icon size={44} strokeWidth={1.6} />
+          <Icon size={44} />
         </span>
       )}
       <h2 className="ph-void-title">{COPY[section].title}</h2>

@@ -9,7 +9,7 @@ export async function runNotificationAction(item: NotificationItem, action: Noti
   if (!source) return;
   if (actionClosesPopover(action)) setNotificationPopoverOpen(false);
   try {
-    if ((await source.runAction(item, action)) === false) return;
+    if ((await source.runAction(item, action)) === false || item.keepUnread) return;
     await markNotificationsRead([item]);
   } catch (e) {
     console.error(e);

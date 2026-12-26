@@ -7,7 +7,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/components/icons/blade/icons";
 import { cn } from "@/lib/utils";
 import { HoverMarqueeText } from "./HoverMarqueeText";
 import { FLYOUT_ATTR, PANEL_ATTR, panelClass } from "./musicMenuTokens";

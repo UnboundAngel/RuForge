@@ -1,5 +1,5 @@
 import { motion, AnimatePresence, LayoutGroup } from "motion/react";
-import { Ban, Download, Info, Trash2 } from "lucide-react";
+import { Ban, Download, Info, Trash2 } from "@/components/icons/blade/icons";
 import { DuplicateDownloadDialog } from "./DuplicateDownloadDialog";
 import { downloadSubtitleLangLabel } from "../store/types";
 import {
@@ -316,7 +316,7 @@ export const DownloaderView = (props: DownloaderViewProps) => {
                                         : undefined
                                   }
                                   onClick={d.handleDownloadClick}
-                                  className={`flex items-center gap-3 rounded-xl bg-[color:var(--accent)] px-6 py-2.5 text-[9px] font-black uppercase tracking-[0.35em] text-stone-950 transition-all duration-300 hover:scale-[1.03] hover:bg-white disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100 disabled:hover:bg-[color:var(--accent)] sm:gap-4 sm:px-12 sm:py-4 sm:text-xs ${
+                                  className={`flex items-center gap-3 rounded-xl bg-[color:var(--accent)] px-6 py-2.5 text-[9px] font-black uppercase tracking-[0.35em] text-stone-950 transition-all duration-300 hover:bg-white disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[color:var(--accent)] sm:gap-4 sm:px-12 sm:py-4 sm:text-xs ${
                                     d.downloadStartPending ? "animate-pulse" : ""
                                   }`}
                                 >
@@ -326,7 +326,7 @@ export const DownloaderView = (props: DownloaderViewProps) => {
                               )}
                               {d.queuedRemovable && !d.downloadStartPending && (
                                 <button type="button" onClick={() => void d.removeQueued()} className={QUIET_ACTION}>
-                                  <Trash2 size={12} strokeWidth={2.5} aria-hidden />
+                                  <Trash2 size={12} aria-hidden />
                                   Remove from queue
                                 </button>
                               )}
@@ -395,7 +395,7 @@ export const DownloaderView = (props: DownloaderViewProps) => {
                         speedLabel={heroSpeedLabel}
                       />
                       <button type="button" onClick={d.handleStopActiveDownload} className={QUIET_ACTION}>
-                        <Ban size={12} strokeWidth={2.5} aria-hidden />
+                        <Ban size={12} aria-hidden />
                         Stop download
                       </button>
                     </div>

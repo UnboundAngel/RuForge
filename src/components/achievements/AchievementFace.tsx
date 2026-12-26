@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Check } from "lucide-react";
+import { Check } from "@/components/icons/blade/icons";
 import "../../styles/achievements.css";
 import { lookFor, markFor, type AchievementTier, type FaceSize } from "./achievementCatalog";
 import { paintAchievementTexture } from "./achievementTextures";
@@ -127,7 +127,7 @@ export function AchievementStreakBanner({ tier, width, days, age, className }: {
         <div className="ach-week" aria-hidden>
           {Array.from({ length: 7 }, (_, i) => (
             <i key={i}>
-              <Check strokeWidth={3.5} />
+              <Check />
             </i>
           ))}
         </div>

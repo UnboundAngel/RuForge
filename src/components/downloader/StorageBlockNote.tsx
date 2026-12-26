@@ -1,4 +1,4 @@
-import { HardDrive } from "lucide-react";
+import { HardDrive } from "@/components/icons/blade/icons";
 import type { DownloadJob } from "../../downloadQueue";
 import { mediaPathsMatch } from "../../lib/mediaPathMatch";
 import { useRuforgeStore } from "../../store/ruforgeStore";
@@ -29,7 +29,7 @@ export function StorageBlockNote({ job, className = "" }: Props) {
         className="flex items-center gap-1.5 text-[10px] font-semibold text-red-300/85"
         data-tooltip={tooltip}
       >
-        <HardDrive size={11} strokeWidth={2.25} aria-hidden />
+        <HardDrive size={11} aria-hidden />
         {NOT_ENOUGH_STORAGE_LABEL}
       </span>
       {canCleanup && (

@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "motion/react";
-import { Icon } from "@iconify/react";
 import { cn } from "@/lib/utils";
 import { formatZoom } from "@/lib/freezeFrameZoom";
+import { ZoomIn } from "@/components/icons/blade/icons";
 
 export function FreezeZoomPill({
   scale,
@@ -34,7 +34,7 @@ export function FreezeZoomPill({
             className,
           )}
         >
-          <Icon icon="tabler:zoom-in" className="h-3.5 w-3.5" aria-hidden />
+          <ZoomIn className="h-3.5 w-3.5" aria-hidden />
           {formatZoom(scale)}
         </motion.button>
       )}

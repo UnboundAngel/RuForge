@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { BookOpen, CloudOff, Pin, Plus, RotateCcw } from "lucide-react";
+import { BookOpen, CloudOff, Pin, Plus, RotateCcw, PinLine } from "@/components/icons/blade/icons";
 import type { GameRecord } from "../lib/games";
 import {
   GUIDES_REFRESHED_EVENT,
@@ -163,7 +163,7 @@ export function GuidesTab({ game }: { game: GuidesGame }) {
                     aria-label={`Suggest a site for ${section.title}`}
                     className="ml-auto flex h-8 items-center gap-1.5 self-center rounded-full px-3 text-[12px] font-semibold text-stone-500 outline-none transition-colors hover:bg-[color:var(--rf-field)] hover:text-[color:var(--accent)] focus-visible:bg-[color:var(--rf-field)] focus-visible:text-[color:var(--accent)] active:scale-[0.97]"
                   >
-                    <Plus size={14} strokeWidth={2.5} />
+                    <Plus size={14} />
                     Add
                   </button>
                 </div>
@@ -202,7 +202,7 @@ function SuggestButton({ onClick }: { onClick: () => void }) {
       onClick={onClick}
       className="flex h-10 shrink-0 items-center gap-2 rounded-[12px] bg-[color:var(--accent)] pl-3.5 pr-4 text-[13px] font-bold text-[color:var(--rf-on-accent)] transition-[filter,transform] duration-150 hover:brightness-110 active:scale-[0.97]"
     >
-      <Plus size={16} strokeWidth={2.75} />
+      <Plus size={16} />
       Suggest a site
     </button>
   );
@@ -231,7 +231,7 @@ function PinButton({ pinned, menuOpen, onToggle }: { pinned: boolean; menuOpen: 
         menuOpen && !pinned && "opacity-100",
       )}
     >
-      <Pin size={15} strokeWidth={2.25} className={pinned ? "fill-current" : undefined} />
+      {pinned ? <Pin size={15} /> : <PinLine size={15} />}
     </button>
   );
 }
@@ -322,7 +322,7 @@ function NoGuides({ name, onSuggest }: { name: string; onSuggest: () => void }) 
   return (
     <div className="flex flex-col items-center pt-16 pb-20 text-center">
       <span className="flex h-20 w-20 items-center justify-center rounded-[24px] bg-[color:color-mix(in_srgb,var(--accent),transparent_86%)] text-[color:var(--accent)]">
-        <BookOpen size={34} strokeWidth={1.75} />
+        <BookOpen size={34} />
       </span>
       <p className="mt-6 text-[17px] font-bold text-stone-100">No guides for {name} yet</p>
       <p className="mt-1.5 max-w-md text-[13px] font-medium leading-relaxed text-stone-500">
@@ -351,7 +351,7 @@ function GuidesFailed({ onRetry }: { onRetry: () => void }) {
         onClick={onRetry}
         className="mt-6 flex h-10 items-center gap-2 rounded-[12px] bg-[color:var(--rf-field)] px-4 text-[13px] font-bold text-stone-100 transition-colors hover:bg-[color:var(--rf-field-hover)] active:scale-[0.97]"
       >
-        <RotateCcw size={14} strokeWidth={2.5} />
+        <RotateCcw size={14} />
         Try again
       </button>
     </div>

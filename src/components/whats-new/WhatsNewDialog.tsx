@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/icons/blade/icons";
 import { openDiscordInvite } from "@/lib/discordInvite";
 import { parseWhatsNew } from "@/lib/whatsNew";
 import { BrandIcon } from "../icons/BrandIcon";
@@ -191,7 +191,7 @@ export function WhatsNewDialog({ open, version, notes, onDismiss, raisePill, onF
               className="inline-flex items-center gap-1.5 transition-colors hover:text-stone-200"
             >
               {extras.length > 0 ? "More in the full notes" : "Full release notes"}
-              <ArrowUpRight size={12} strokeWidth={2.25} aria-hidden />
+              <ArrowUpRight size={12} aria-hidden />
             </button>
             <button
               type="button"

@@ -18,7 +18,20 @@ type OverlayWebviewOptions = {
   logCategory: string;
   /** The ready flag the host tracks: true when adopting an overlay that already loaded, false on recreation. */
   setReady?: (ready: boolean) => void;
+  /** True while the overlay is on screen, so an idle release leaves it alone. */
+  busy?: () => boolean;
 };
+
+const OVERLAY_IDLE_MS = 60_000;
+const hosts: { release: () => void; restore: () => void }[] = [];
+let idleTimer: number | undefined;
+
+/** Each overlay is a whole renderer process, so close them once no YouTube surface has been up for a while. */
+export function setOverlaysNeeded(needed: boolean): void {
+  window.clearTimeout(idleTimer);
+  if (needed) hosts.forEach((host) => host.restore());
+  else idleTimer = window.setTimeout(() => hosts.forEach((host) => host.release()), OVERLAY_IDLE_MS);
+}
 
 async function liveSurfaceLabels(): Promise<string[]> {
   const found = await Promise.all(
@@ -63,6 +76,8 @@ export function overlayWebview(opts: OverlayWebviewOptions) {
   // Child webviews stack in creation order, so the overlay only covers surfaces that existed before it.
   let stackedAbove = new Set<string>();
   let pendingEnsure: Promise<Webview | null> | null = null;
+  let closing: Promise<void> | null = null;
+  let released = false;
 
   /** Create the overlay, or recreate it when a YouTube webview was created after it. */
   const ensure = (): Promise<Webview | null> => {
@@ -71,8 +86,11 @@ export function overlayWebview(opts: OverlayWebviewOptions) {
     // Callers already handle null: the bell renders in the page, tips skip the surface.
     if (isLinuxPlatform()) return Promise.resolve(null);
     if (pendingEnsure) return pendingEnsure;
+    released = false;
     pendingEnsure = (async () => {
       try {
+        // A label lookup during a release would adopt the webview that is on its way out.
+        await closing;
         const surfaces = await liveSurfaceLabels();
         const existing = overlay ?? (await Webview.getByLabel(opts.label).catch(() => null));
         if (existing) {
@@ -99,6 +117,20 @@ export function overlayWebview(opts: OverlayWebviewOptions) {
     })();
     return pendingEnsure;
   };
+
+  hosts.push({
+    release: () => {
+      if (pendingEnsure || !overlay || opts.busy?.()) return;
+      const idle = overlay;
+      overlay = null;
+      released = true;
+      opts.setReady?.(false);
+      closing = idle.close().catch(() => {});
+    },
+    restore: () => {
+      if (released) void ensure();
+    },
+  });
 
   return { ensure, current: () => overlay };
 }

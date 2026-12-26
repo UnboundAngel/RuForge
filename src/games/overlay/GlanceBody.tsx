@@ -1,7 +1,7 @@
 import type { GameOverlayStatePayload } from "../lib/gameOverlayEvents";
 import { emitGameOverlayAction } from "../lib/gameOverlayHost";
 import { EmptyState, PanelIcon } from "./panelChrome";
-import { PANEL_ICONS, iconBtn } from "./panelTokens";
+import { PANEL_ICONS, pinIcon, iconBtn } from "./panelTokens";
 
 export function GlanceBody({
   glance,
@@ -63,7 +63,7 @@ export function GlanceBody({
                 }
               >
                 <PanelIcon
-                  name={PANEL_ICONS.pin}
+                  name={pinIcon(r.pinned)}
                   size={15}
                   className={r.pinned ? "text-[color:var(--accent)]" : undefined}
                 />

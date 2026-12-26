@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { FolderTree } from "lucide-react";
+import { FolderTree } from "@/components/icons/blade/icons";
 import { migrateLibraryLayout, remapMigrationLocalStorage, type MigrateResult } from "../lib/migrateLibrary";
 import { useRuforgeStore } from "../store/ruforgeStore";
 import { pathBaseName } from "../lib/pathKey";

@@ -2,7 +2,6 @@ import { useMemo } from "react";
 import {
   Disc3,
   FolderOpen,
-  Heart,
   Image,
   ListMinus,
   ListVideo,
@@ -10,7 +9,8 @@ import {
   Play,
   Trash2,
   User,
-} from "lucide-react";
+} from "@/components/icons/blade/icons";
+import { BladeIcon } from "@/components/icons/blade/BladeIcon";
 import { albumKeyFromFile, fileHasBrowsableAlbum, musicTrackIdentityKey } from "./musicShelfDedup";
 import { dedupeAlbumTracks } from "./musicAlbumTracks";
 import { flattenGalleryScanToMediaFiles } from "@/galleryScan";
@@ -100,13 +100,13 @@ export function MusicRowContextMenu({ menu, onClose }: Props) {
           <MusicMenuRow
             tone={MUSIC_MENU_TONES.playlist}
             label="Remove from this playlist"
-            icon={<ListMinus size={icon} strokeWidth={2.25} />}
+            icon={<ListMinus size={icon} />}
             onClick={act(() => removeFromVirtualPlaylist(playlistId, context.file.path))}
           />
           <MusicMenuRow
             tone={MUSIC_MENU_TONES.playlist}
             label="Use as playlist cover"
-            icon={<Image size={icon} strokeWidth={2.25} />}
+            icon={<Image size={icon} />}
             onClick={act(() => setVirtualPlaylistThumbnail(playlistId, context.file.path))}
           />
         </>
@@ -130,7 +130,7 @@ export function MusicRowContextMenu({ menu, onClose }: Props) {
             <MusicMenuRow
               tone={MUSIC_MENU_TONES.playback}
               label="Play"
-              icon={<Play size={icon} strokeWidth={2.25} />}
+              icon={<Play size={icon} />}
               onClick={act(menu.onPlay)}
             />
           )}
@@ -139,11 +139,7 @@ export function MusicRowContextMenu({ menu, onClose }: Props) {
             label={liked ? "Unlike" : "Like"}
             active={liked}
             icon={
-              <Heart
-                size={icon}
-                strokeWidth={2.25}
-                fill={liked ? "currentColor" : "none"}
-              />
+              <BladeIcon name={liked ? "heart" : "heart-line"} size={icon} />
             }
             onClick={act(() => toggleMusicLike(file))}
           />
@@ -153,7 +149,7 @@ export function MusicRowContextMenu({ menu, onClose }: Props) {
           <MusicMenuRow
             tone={MUSIC_MENU_TONES.queue}
             label="Add to queue"
-            icon={<ListVideo size={icon} strokeWidth={2.25} />}
+            icon={<ListVideo size={icon} />}
             onClick={act(() => enqueueManualQueue(file.path))}
           />
         </MusicMenuSection>
@@ -164,14 +160,14 @@ export function MusicRowContextMenu({ menu, onClose }: Props) {
           <MusicMenuRow
             tone={MUSIC_MENU_TONES.navigate}
             label="Song"
-            icon={<Music2 size={icon} strokeWidth={2.25} />}
+            icon={<Music2 size={icon} />}
             onClick={act(() => openMusicSong(file.path))}
           />
           {hasArtist && (
             <MusicMenuRow
               tone={MUSIC_MENU_TONES.navigate}
               label="Artist"
-              icon={<User size={icon} strokeWidth={2.25} />}
+              icon={<User size={icon} />}
               onClick={act(() => openMusicArtist(artistKey))}
             />
           )}
@@ -179,7 +175,7 @@ export function MusicRowContextMenu({ menu, onClose }: Props) {
             <MusicMenuRow
               tone={MUSIC_MENU_TONES.navigate}
               label="Album"
-              icon={<Disc3 size={icon} strokeWidth={2.25} />}
+              icon={<Disc3 size={icon} />}
               onClick={act(() => openMusicAlbum(artistKey, albumKey))}
             />
           )}
@@ -189,14 +185,14 @@ export function MusicRowContextMenu({ menu, onClose }: Props) {
           <MusicMenuRow
             tone={MUSIC_MENU_TONES.file}
             label="Show in folder"
-            icon={<FolderOpen size={icon} strokeWidth={2.25} />}
+            icon={<FolderOpen size={icon} />}
             onClick={act(() => void openInFileManager(file.path))}
           />
           <MusicMenuRow
             tone={MUSIC_MENU_TONES.file}
             label="Delete song"
             variant="danger"
-            icon={<Trash2 size={icon} strokeWidth={2.25} />}
+            icon={<Trash2 size={icon} />}
             onClick={act(() => void deleteLibraryMedia(file, { noun: "song", preview: bestCoverPath(file) }))}
           />
         </MusicMenuSection>
@@ -211,7 +207,7 @@ export function MusicRowContextMenu({ menu, onClose }: Props) {
             <MusicMenuRow
               tone={MUSIC_MENU_TONES.playback}
               label="Play all"
-              icon={<Play size={icon} strokeWidth={2.25} />}
+              icon={<Play size={icon} />}
               onClick={act(menu.onPlay)}
             />
           )}
@@ -221,7 +217,7 @@ export function MusicRowContextMenu({ menu, onClose }: Props) {
           <MusicMenuRow
             tone={MUSIC_MENU_TONES.navigate}
             label="Artist"
-            icon={<User size={icon} strokeWidth={2.25} />}
+            icon={<User size={icon} />}
             onClick={act(() => openMusicArtist(context.artistKey))}
           />
         </MusicMenuSection>
@@ -236,7 +232,7 @@ export function MusicRowContextMenu({ menu, onClose }: Props) {
             <MusicMenuRow
               tone={MUSIC_MENU_TONES.playback}
               label="Play album"
-              icon={<Play size={icon} strokeWidth={2.25} />}
+              icon={<Play size={icon} />}
               onClick={act(menu.onPlay)}
             />
           )}
@@ -246,14 +242,14 @@ export function MusicRowContextMenu({ menu, onClose }: Props) {
           <MusicMenuRow
             tone={MUSIC_MENU_TONES.navigate}
             label="Album"
-            icon={<Disc3 size={icon} strokeWidth={2.25} />}
+            icon={<Disc3 size={icon} />}
             onClick={act(() => openMusicAlbum(context.artistKey, context.albumKey))}
           />
           {context.artistKey && (
             <MusicMenuRow
               tone={MUSIC_MENU_TONES.navigate}
               label="Artist"
-              icon={<User size={icon} strokeWidth={2.25} />}
+              icon={<User size={icon} />}
               onClick={act(() => openMusicArtist(context.artistKey))}
             />
           )}

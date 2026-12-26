@@ -94,7 +94,8 @@ async function flyIntoCover(cover: HTMLElement, thumbnail: string | null): Promi
  */
 export function useLibraryArrivalFlight(path: string, coverRef: RefObject<HTMLElement | null>): boolean {
   const pending = useLibraryArrivals((s) => arrivalKey(path) in s.arrivals);
-  const covered = useRuforgeStore((s) => s.downloaderOpen || s.settingsOpen);
+  // Gated on pending so opening Settings or the downloader does not re-render every card in the grid.
+  const covered = useRuforgeStore((s) => pending && (s.downloaderOpen || s.settingsOpen));
   const [flying, setFlying] = useState(false);
 
   useLayoutEffect(() => {

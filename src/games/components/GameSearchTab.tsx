@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowUpRight, CloudOff, Loader2, RotateCcw, Search, SearchX } from "lucide-react";
+import { ArrowUpRight, CloudOff, Loader2, RotateCcw, Search, SearchX } from "@/components/icons/blade/icons";
 import type { MediaFile } from "@/types";
 import type { FeedVideo } from "@/components/library/youtubeFeed";
 import { FeedVideoCard } from "@/components/library/FeedVideoCard";
@@ -114,7 +114,6 @@ export function GameSearchTab({
         <form onSubmit={onSubmit} className={FIELD_ROW} role="search">
           <Search
             size={18}
-            strokeWidth={2.25}
             className="shrink-0 text-stone-500 transition-colors duration-150 group-focus-within:text-[color:var(--accent)]"
           />
           <input
@@ -132,7 +131,7 @@ export function GameSearchTab({
             disabled={loading}
             className="flex h-9 shrink-0 items-center gap-2 rounded-[10px] bg-[color:var(--accent)] px-4 text-[13px] font-bold text-[color:var(--rf-on-accent)] transition-[filter,transform] duration-150 hover:brightness-110 active:scale-[0.97] disabled:opacity-70"
           >
-            {loading ? <Loader2 size={14} strokeWidth={2.75} className="animate-spin" /> : null}
+            {loading ? <Loader2 size={14} className="animate-spin" /> : null}
             Search
           </button>
         </form>
@@ -143,7 +142,7 @@ export function GameSearchTab({
           className="flex h-12 shrink-0 items-center gap-2 rounded-[14px] bg-[color:var(--rf-field)] px-4 text-[13px] font-bold text-stone-200 transition-colors hover:bg-[color:var(--rf-field-hover)] hover:text-stone-50 active:scale-[0.97]"
         >
           Continue in YouTube
-          <ArrowUpRight size={15} strokeWidth={2.5} />
+          <ArrowUpRight size={15} />
         </button>
       </div>
 
@@ -358,7 +357,7 @@ function SearchFailed({ onRetry }: { onRetry: () => void }) {
         onClick={onRetry}
         className="mt-6 flex h-10 items-center gap-2 rounded-[12px] bg-[color:var(--rf-field)] px-4 text-[13px] font-bold text-stone-100 transition-colors hover:bg-[color:var(--rf-field-hover)] active:scale-[0.97]"
       >
-        <RotateCcw size={14} strokeWidth={2.5} />
+        <RotateCcw size={14} />
         Try again
       </button>
     </CenterNote>

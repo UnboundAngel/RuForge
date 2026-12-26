@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Check, Loader2, Play, Plus } from "lucide-react";
+import { Check, Loader2, Play, Plus } from "@/components/icons/blade/icons";
 import type { MediaFile } from "@/types";
 import { cn } from "@/lib/utils";
 import { localImageSrc } from "@/lib/localImageSrc";
@@ -14,11 +14,11 @@ import { fleeingCards, type AddFly } from "./addFlyRegistry";
 import { CARD_W } from "./shelfCardSize";
 
 const HOVER_IN =
-  "opacity-0 translate-y-2 group-hover/card:opacity-100 group-hover/card:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0";
+  "opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100";
 const PILL =
-  "absolute bottom-2 left-2 z-20 flex h-10 items-center gap-1.5 rounded-full bg-black/70 pl-3 pr-3.5 text-[12px] font-bold text-white transition-[opacity,translate,scale,background-color] duration-200 hover:scale-105 hover:bg-black/85";
+  "absolute bottom-2 left-2 z-20 flex h-10 items-center gap-1.5 rounded-full bg-black/70 pl-3 pr-3.5 text-[12px] font-bold text-white transition-[opacity,background-color] duration-200 hover:bg-black/85";
 const ADD =
-  "absolute bottom-2 right-2 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-[color:var(--accent)] text-[color:var(--rf-on-accent)] shadow-[0_8px_20px_rgba(0,0,0,0.5)] transition-[opacity,translate,scale] duration-200 hover:scale-105 active:scale-95";
+  "absolute bottom-2 right-2 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-[color:var(--accent)] text-[color:var(--rf-on-accent)] shadow-[0_8px_20px_rgba(0,0,0,0.5)] transition-[opacity,scale,filter] duration-200 hover:brightness-110 active:scale-95";
 const DURATION =
   "absolute right-2 top-2 rounded-md bg-black/75 px-2 py-0.5 text-[11px] font-bold tabular-nums tracking-wider text-white";
 
@@ -72,7 +72,7 @@ export function LocalSuggestionCard({
       ) : null}
       <div className={DURATION}>{formatDuration(file.duration)}</div>
       <button type="button" onClick={() => void handlePlayFile(file, undefined, null)} aria-label={`Play ${title}`} className={cn(PILL, HOVER_IN)}>
-        <Play size={16} fill="currentColor" strokeWidth={0} className="translate-x-px" />
+        <Play size={16} className="translate-x-px" />
         Play
       </button>
       <button type="button" onClick={(e) => {
@@ -83,7 +83,7 @@ export function LocalSuggestionCard({
           e.currentTarget.closest<HTMLElement>("[data-card-body]")?.style.setProperty("visibility", "hidden");
           onAdd(file, thumb && from ? { src: thumb, from, file, index } : undefined);
         }} aria-label={`Add ${title} to this playlist`} data-tooltip="Add to playlist" className={cn(ADD, HOVER_IN)}>
-        <Plus size={20} strokeWidth={2.75} />
+        <Plus size={20} />
       </button>
     </CardShell>
   );
@@ -116,9 +116,9 @@ export function OutsideSuggestionCard({ video, onAdd }: { video: FeedVideo; onAd
         className={cn(ADD, busy ? "opacity-100" : HOVER_IN)}
       >
         {busy ? (
-          percent >= 100 ? <Check size={20} strokeWidth={3} /> : <Loader2 size={20} strokeWidth={2.75} className="animate-spin" />
+          percent >= 100 ? <Check size={20} /> : <Loader2 size={20} className="animate-spin" />
         ) : (
-          <Plus size={20} strokeWidth={2.75} />
+          <Plus size={20} />
         )}
       </button>
     </CardShell>

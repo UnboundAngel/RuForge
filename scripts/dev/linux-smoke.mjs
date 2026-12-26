@@ -1,6 +1,6 @@
 // Linux end-to-end smoke: launches the real debug app (isolated profile, own session bus, own Xvfb
 // display), drives it over the WebKitGTK remote inspector plus real X11 input, and prints pass/fail per
-// scenario. Run with --help. When to run it: AGENTS.md > Linux support.
+// scenario. Run with --help. When to run it: AGENTS.md > Platforms and private data.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

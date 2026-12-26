@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Music, Search, X } from "lucide-react";
+import { Check, Music, Search, X } from "@/components/icons/blade/icons";
 import { localThumbSrc } from "@/lib/localImageSrc";
 import { bestCoverPath } from "@/mediaKind";
 import { cn } from "@/lib/utils";
@@ -189,7 +189,7 @@ function FinderRow({ file, index, added, onAdd }: { file: MediaFile; index: numb
               animate={{ opacity: 1, scale: 1 }}
               className="flex items-center justify-center gap-1 w-[76px] h-8 text-sm font-bold text-[color:var(--music-accent)]"
             >
-              <Check size={15} strokeWidth={3} /> Added
+              <Check size={15} /> Added
             </motion.span>
           ) : (
             <motion.button

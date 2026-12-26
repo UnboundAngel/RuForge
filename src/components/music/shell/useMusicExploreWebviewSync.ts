@@ -25,11 +25,19 @@ import {
   type ExplorerBounds,
 } from "@/explorerBoundsSync";
 import { explorerUserAgentOption } from "@/lib/explorerUserAgent";
+import { keepSurface, releaseSurfaceWhenIdle, takeReleasedUrl, wasSurfaceReleased } from "@/lib/idleSurfaceRelease";
 import { ensureNativeSurfaceOverlays } from "@/lib/tooltipOverlayHost";
 import { debugLog } from "@/debug/debugLog";
 import { logMusicExploreNavigation } from "./musicExploreNav";
 
 const MUSIC_EXPLORE_URL = "https://music.youtube.com";
+
+let liveSchedule: (() => void) | null = null;
+
+/** An idle release cannot be cancelled once in flight, so a user who came back needs the page remade. */
+export function resyncMusicExplore(): void {
+  liveSchedule?.();
+}
 
 export type ExploreWebviewRefs = {
   webviewHostRef: RefObject<HTMLDivElement | null>;
@@ -151,10 +159,11 @@ export function useMusicExploreWebviewSync(
           );
           const appWindow = getCurrentWindow();
           const pendingStartUrl = musicExploreNavigatePendingRef.current;
+          const releasedUrl = takeReleasedUrl(MUSIC_EXPLORE_WEBVIEW_LABEL);
           const webview = await ensureEmbeddedExplorerWebview({
             window: appWindow,
             label: MUSIC_EXPLORE_WEBVIEW_LABEL,
-            url: pendingStartUrl ?? MUSIC_EXPLORE_URL,
+            url: pendingStartUrl ?? releasedUrl ?? MUSIC_EXPLORE_URL,
             x: bounds.x,
             y: bounds.y,
             width: bounds.width,
@@ -199,6 +208,9 @@ export function useMusicExploreWebviewSync(
         return;
       }
       await musicExploreWebviewRef.current?.hide().catch(() => {});
+      if (wasActive && !nativeSurfacesCoveredRef.current && !wasSurfaceReleased(MUSIC_EXPLORE_WEBVIEW_LABEL)) {
+        releaseSurfaceWhenIdle(MUSIC_EXPLORE_WEBVIEW_LABEL, resyncMusicExplore);
+      }
     };
 
     const syncWebview = async () => {
@@ -209,6 +221,7 @@ export function useMusicExploreWebviewSync(
         return;
       }
 
+      keepSurface(MUSIC_EXPLORE_WEBVIEW_LABEL);
       const host = webviewHostRef.current;
       if (!host) return;
 
@@ -220,6 +233,10 @@ export function useMusicExploreWebviewSync(
         !isMainMaximized,
       );
       const pendingNavigate = musicExploreNavigatePendingRef.current;
+      if (wasSurfaceReleased(MUSIC_EXPLORE_WEBVIEW_LABEL)) {
+        musicExploreWebviewRef.current = null;
+        musicExploreLastBoundsRef.current = null;
+      }
       if (
         !pendingNavigate
         && explorerBoundsEqual(bounds, musicExploreLastBoundsRef.current)
@@ -243,6 +260,7 @@ export function useMusicExploreWebviewSync(
       void syncWebview();
     });
     musicExploreScheduleRef.current = schedule;
+    liveSchedule = schedule;
     schedule();
 
     window.addEventListener("resize", schedule);
@@ -272,6 +290,7 @@ export function useMusicExploreWebviewSync(
       injectMusicExploreBridgeRef.current = null;
       musicExploreCreatingRef.current = false;
       musicExploreScheduleRef.current = null;
+      liveSchedule = null;
       cancel();
       window.removeEventListener("resize", schedule);
       cancelAnimationFrame(resizeObserverRaf);

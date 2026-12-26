@@ -18,8 +18,8 @@ import {
   SlidersHorizontal,
   ToggleRight,
   UserPlus,
-  type LucideIcon,
-} from "lucide-react";
+  type IconType,
+} from "@/components/icons/blade/icons";
 
 import type { OnboardingCondition } from "./onboardingConditions";
 import type { OnboardingActionId } from "./onboardingActions";
@@ -46,7 +46,7 @@ export type OnboardingGuidePhase = {
   /** Auto-advance when this becomes true while the phase is active. */
   completeWhen?: OnboardingGuideCompleteWhen;
   /** Shown in the pill, the expanded card and the checklist row for this beat. */
-  icon?: LucideIcon;
+  icon?: IconType;
   /** Shorter line the pill shows while the user is mid-action (drag started, tab open). */
   progressHint?: string;
   /** While true and the beat is not complete yet, the pill shows `progressHint`. */

@@ -16,13 +16,17 @@ pub mod explorer;
 mod mpris;
 #[cfg(windows)]
 mod smtc;
+mod turns;
 
 use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex, OnceLock};
 
 use serde::{Deserialize, Serialize};
 use tauri::path::SafePathBuf;
-use tauri::{AppHandle, Emitter, EventTarget, Manager, WebviewWindow};
+use tauri::{AppHandle, Emitter, EventTarget, Manager, Webview};
+
+use crate::cover_bars::Wanted;
+use crate::cover_thumbs::{self, Lookup};
 
 #[cfg(target_os = "linux")]
 use mpris::spawn;
@@ -46,10 +50,19 @@ pub struct NowPlaying {
     #[serde(skip)]
     pub cover_url: Option<String>,
     pub playing: bool,
+    /// Muted or at zero volume.
+    #[serde(default)]
+    pub muted: bool,
     pub position: f64,
     pub duration: f64,
     pub can_prev: bool,
     pub can_next: bool,
+}
+
+impl NowPlaying {
+    fn audible(&self) -> bool {
+        self.playing && !self.muted
+    }
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -75,10 +88,11 @@ static WORKER: OnceLock<Mutex<Sender<Update>>> = OnceLock::new();
 #[tauri::command]
 pub fn media_controls_sync(
     app: AppHandle,
-    window: WebviewWindow,
+    // Not `WebviewWindow`: main stops being one as soon as it has a child webview.
+    webview: Webview,
     state: Option<NowPlaying>,
 ) -> Result<(), String> {
-    let label = window.label().to_string();
+    let label = webview.label().to_string();
     if !PLAYER_LABELS.contains(&label.as_str()) {
         return Err("not a player window".into());
     }
@@ -86,10 +100,71 @@ pub fn media_controls_sync(
         s.cover_path = s.cover_path.filter(|p| is_allowed_cover(&app, p));
         s
     });
-    submit(&app, label, state)
+    let mut last = LAST.lock().unwrap_or_else(|e| e.into_inner());
+    *last = state.clone().map(|s| (label.clone(), s));
+    let state = state.map(|mut s| {
+        s.cover_path = s.cover_path.take().and_then(|p| unbarred_cover(&app, &label, p));
+        s
+    });
+    let audible = state.as_ref().is_some_and(NowPlaying::audible);
+    submit(&app, label, state, audible)
 }
 
-fn submit(app: &AppHandle, label: String, state: Option<NowPlaying>) -> Result<(), String> {
+/// The latest report, with its original cover path, so a finished crop only lands on the same track.
+static LAST: Mutex<Option<(String, NowPlaying)>> = Mutex::new(None);
+
+/// The cover file the shell may show now. An unchecked cover is left out, so bars never flash, and
+/// the report is sent again once the check is done off the main thread.
+fn unbarred_cover(app: &AppHandle, label: &str, path: String) -> Option<String> {
+    let Some(dir) = cover_thumbs::thumb_dir(app).filter(|_| cover_thumbs::is_thumbable_ext(&path)) else {
+        return Some(path);
+    };
+    // Canonical like the asset protocol, so both share one cached copy.
+    let Ok(src) = std::fs::canonicalize(&path).map(|p| p.to_string_lossy().into_owned()) else {
+        return Some(path);
+    };
+    match cover_thumbs::lookup(&dir, &src, Wanted::Full) {
+        Lookup::Ready(copy) => Some(copy.to_string_lossy().into_owned()),
+        Lookup::Skip => Some(path),
+        Lookup::Missing(stem) => {
+            let (app, label) = (app.clone(), label.to_string());
+            tauri::async_runtime::spawn(async move {
+                let copy = cover_thumbs::ensure(dir, src, stem).await;
+                let last = LAST.lock().unwrap_or_else(|e| e.into_inner());
+                let Some((owner, state)) = last.as_ref() else { return };
+                if *owner != label || state.cover_path.as_ref() != Some(&path) {
+                    return;
+                }
+                let mut state = state.clone();
+                state.cover_path = Some(copy.map_or(path, |c| c.to_string_lossy().into_owned()));
+                let audible = state.audible();
+                if let Err(e) = submit(&app, label, Some(state), audible) {
+                    log::warn!("[media-controls] {e}");
+                }
+            });
+            None
+        }
+    }
+}
+
+static AUDIBLE: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+/// Whether any player or Explorer page can be heard. Unreadable counts as audible.
+pub(crate) fn any_audible() -> bool {
+    AUDIBLE.lock().map(|a| !a.is_empty()).unwrap_or(true)
+}
+
+fn take_turn(label: &str, audible: bool) -> Vec<String> {
+    AUDIBLE
+        .lock()
+        .map(|mut a| turns::start_turn(&mut a, label, audible, explorer::is_explorer_label))
+        .unwrap_or_default()
+}
+
+fn submit(app: &AppHandle, label: String, state: Option<NowPlaying>, audible: bool) -> Result<(), String> {
+    for other in take_turn(&label, audible) {
+        send_to(app, other, MediaControlAction::Pause);
+    }
     let sender = WORKER
         .get_or_init(|| Mutex::new(spawn(app.clone())))
         .lock()
@@ -106,9 +181,13 @@ type Owner = Arc<Mutex<Option<String>>>;
 fn send_action(app: &AppHandle, owner: &Owner, action: MediaControlAction) {
     let label = owner.lock().ok().and_then(|o| o.clone());
     if let Some(label) = label {
-        if !explorer::dispatch(app, &label, &action) {
-            let _ = app.emit_to(EventTarget::webview_window(label), MEDIA_CONTROL_EVENT, action);
-        }
+        send_to(app, label, action);
+    }
+}
+
+fn send_to(app: &AppHandle, label: String, action: MediaControlAction) {
+    if !explorer::dispatch(app, &label, &action) {
+        let _ = app.emit_to(EventTarget::webview_window(label), MEDIA_CONTROL_EVENT, action);
     }
 }
 
@@ -122,6 +201,10 @@ fn takes_over(owner: Option<&str>, label: &str, playing: bool, owner_playing: bo
 pub fn window_destroyed(label: &str) {
     if !PLAYER_LABELS.contains(&label) && !explorer::is_explorer_label(label) {
         return;
+    }
+    take_turn(label, false);
+    if let Ok(mut last) = LAST.lock() {
+        last.take_if(|(owner, _)| owner == label);
     }
     if let Some(sender) = WORKER.get().and_then(|w| w.lock().ok()) {
         let _ = sender.send(Update { label: label.to_string(), state: None });

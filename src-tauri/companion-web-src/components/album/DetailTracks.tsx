@@ -3,7 +3,7 @@ import { m } from "motion/react";
 import { DetailRow } from "./DetailRow";
 import { SwipeRow } from "../SwipeRow";
 import { trackLabel, type TrackLabel } from "./trackLabel";
-import { ArrowDownUp } from "../icons";
+import { ArrowUpDown } from "../icons";
 import { contentFade, enterUp, staggerDelay } from "../../motion";
 import type { Group } from "../../library";
 import type { ArtistSort, CompanionItem } from "../../types";
@@ -37,7 +37,7 @@ export function DetailTracks({ group, rows, sort, activeId, playsHere, onSort, o
         <div className="ph-section-head">
           <h2 className="ph-section-label">Songs</h2>
           <button type="button" className="ph-sort" onClick={() => onSort(SORT_NEXT[sort])}>
-            <ArrowDownUp size={14} strokeWidth={2.25} />
+            <ArrowUpDown size={14} />
             {SORT_LABEL[sort]}
           </button>
         </div>

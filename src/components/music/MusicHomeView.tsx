@@ -34,6 +34,7 @@ import { musicQueueSource, type MusicQueueSource } from "./musicQueueSource";
 import { cn } from "@/lib/utils";
 import { useContainerVars, type ContainerSize } from "@/hooks/useContainerQuery";
 import type { PlayHistoryEntry } from "./musicPlayHistory";
+import { Music } from "@/components/icons/blade/icons";
 
 /** The old `px-5 @2xl/home:px-8 @5xl/home:px-12`, as a variable so a breakpoint never re-renders the shelves. */
 const homePadVars = (cq: (size: ContainerSize) => boolean) => ({
@@ -160,9 +161,7 @@ export function MusicHomeView({
         </div>
       ) : (
       <div className="flex flex-col items-center justify-center h-full gap-4" style={{ color: "var(--music-text-muted)" }}>
-        <svg width="64" height="64" viewBox="0 0 24 24" fill="currentColor" style={{ opacity: 0.3 }}>
-          <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
-        </svg>
+        <Music size={64} style={{ opacity: 0.3 }} />
         <div className="text-center">
           <p className="text-base font-medium mb-1" style={{ color: "var(--music-text-secondary)" }}>No music in your library</p>
           <p className="text-sm">Use the Explore tab to download music, or add a folder in Settings.</p>

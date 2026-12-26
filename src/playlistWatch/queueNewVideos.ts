@@ -4,6 +4,7 @@ import { STORAGE_FULL_NOTIFY, storageBlocksNewDownloads } from "@/lib/storageBlo
 import { prepareVideoPlaylistFolderDetailed } from "@/lib/videoPlaylistSidecar";
 import { playlistIndexWidth } from "@/playlistDownloadPlan";
 import { useRuforgeStore } from "@/store/ruforgeStore";
+import { youtubeThumbnailUrl } from "@/youtubeUrl";
 import type { NotificationItem } from "@/notifications/types";
 import { playlistVideoUrl } from "./recordToItem";
 
@@ -56,7 +57,7 @@ async function enqueueIntoPlaylistFolder(
         title: v.title,
         snapshot: {
           title: v.title,
-          thumbnail: `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`,
+          thumbnail: youtubeThumbnailUrl(v.id),
           duration: 0,
           isPlaylist: false,
         },

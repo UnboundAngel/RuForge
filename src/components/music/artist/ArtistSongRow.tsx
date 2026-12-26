@@ -9,6 +9,7 @@ import { resolveDisplayAlbum } from "../musicShelfDedup";
 import { MusicLikeButton } from "../MusicLikeButton";
 import { MusicTrackIndexPlay } from "../MusicTrackIndexPlay";
 import { musicTrackDragProps } from "../musicDragImage";
+import { Ellipsis } from "@/components/icons/blade/icons";
 
 // ---- Song row --------------------------------------------------------------
 
@@ -101,9 +102,7 @@ export function SongRow({ file, index, isPlaying, onClick, onContextMenu, menuOp
           onClick={(e) => { e.stopPropagation(); onContextMenu(e); }}
           aria-label="More options"
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-            <circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/>
-          </svg>
+          <Ellipsis size={14} />
         </button>
       )}
     </motion.div>

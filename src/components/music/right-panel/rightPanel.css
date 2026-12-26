@@ -19,19 +19,9 @@
   transition: opacity 220ms var(--rf-panel-ease);
 }
 
-.rf-panel-row-cue > svg {
-  transform: scale(0.8);
-  transition: transform var(--rf-panel-travel) var(--rf-panel-ease);
-}
-
 .rf-panel-row:hover .rf-panel-row-cue,
 .rf-panel-row[data-active="true"] .rf-panel-row-cue {
   opacity: 1;
-}
-
-.rf-panel-row:hover .rf-panel-row-cue > svg,
-.rf-panel-row[data-active="true"] .rf-panel-row-cue > svg {
-  transform: scale(1);
 }
 
 .rf-panel-row[data-active="true"] .rf-panel-row-cue {
@@ -39,32 +29,28 @@
   background-color: rgba(0, 0, 0, 0.55);
 }
 
-/* The menu button and the rest label trade places: one fades and drifts out as the other arrives. */
+/* The menu button and the rest label trade places: one fades out as the other fades in. */
 .rf-panel-row-menu,
 .rf-panel-row-rest {
   transition:
     opacity 220ms var(--rf-panel-ease),
-    transform var(--rf-panel-travel) var(--rf-panel-ease),
     background-color 150ms ease,
     color 150ms ease;
 }
 
 .rf-panel-row-menu {
   opacity: 0;
-  transform: translateX(6px);
 }
 
 .rf-panel-row:hover .rf-panel-row-menu,
 .rf-panel-row[data-menu-open] .rf-panel-row-menu,
 .rf-panel-row-menu:focus-visible {
   opacity: 1;
-  transform: translateX(0);
 }
 
 .rf-panel-row:hover .rf-panel-row-rest,
 .rf-panel-row[data-menu-open] .rf-panel-row-rest {
   opacity: 0;
-  transform: translateX(-6px);
 }
 
 /* While a row is held, the others stop reacting so the list reads still under the pointer. */
@@ -333,7 +319,6 @@
   .rf-panel-labels > *,
   .rf-np-rule-fill,
   .rf-panel-row-cue,
-  .rf-panel-row-cue > svg,
   .rf-panel-row-menu,
   .rf-panel-row-rest {
     transition: none;

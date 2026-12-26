@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { localImageSrc } from "@/lib/localImageSrc";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, CloudDownload, Music, Plus } from "lucide-react";
+import { Check, CloudDownload, Music, Plus } from "@/components/icons/blade/icons";
 import { bestCoverPath } from "@/mediaKind";
+import { youtubeThumbnailUrl } from "@/youtubeUrl";
 import { cn } from "@/lib/utils";
 import { EdgeSquishScroll } from "@/components/ui/EdgeSquishScroll";
 import type { MediaFile } from "@/types";
@@ -247,10 +248,10 @@ function FinderCard({
             }}
             className={cn(
               "rf-music-press rf-music-tooltip-anchor absolute bottom-2 right-2 w-10 h-10 flex items-center justify-center rounded-full bg-[var(--music-accent)] text-white shadow-[0_8px_20px_rgba(0,0,0,0.5)]",
-              "transition-[opacity,translate,scale] duration-200 hover:scale-105",
+              "transition-[opacity,scale,filter] duration-200 hover:brightness-110",
               added
-                ? "opacity-100 translate-y-0"
-                : "opacity-0 translate-y-2 group-hover/card:opacity-100 group-hover/card:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0",
+                ? "opacity-100"
+                : "opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100",
             )}
             aria-label={`Add ${file.name} to this playlist`}
             data-tooltip={added ? "Added" : "Add to playlist"}
@@ -264,7 +265,7 @@ function FinderCard({
                 transition={{ type: "spring", stiffness: 520, damping: 30 }}
                 className="flex"
               >
-                {added ? <Check size={20} strokeWidth={3} /> : <Plus size={22} strokeWidth={2.75} />}
+                {added ? <Check size={20} /> : <Plus size={22} />}
               </motion.span>
             </AnimatePresence>
           </button>
@@ -309,7 +310,7 @@ function OutsideCard({
   const busy = queued && !failed;
   const source = { kind: "outside", track } as const;
   const preview = useSongPreview(source);
-  const thumb = track.thumbnail || `https://i.ytimg.com/vi/${track.videoId}/hqdefault.jpg`;
+  const thumb = track.thumbnail || youtubeThumbnailUrl(track.videoId);
   return (
     <motion.div
       initial={cardInitial(grow)}
@@ -334,7 +335,7 @@ function OutsideCard({
             data-tooltip="Not downloaded"
             aria-label="Not downloaded"
           >
-            <CloudDownload size={13} strokeWidth={2.5} aria-hidden />
+            <CloudDownload size={13} aria-hidden />
           </span>
           {preview.status && <MusicPreviewProgress progress={preview.progress} />}
           <MusicPreviewButton source={source} status={preview.status} />
@@ -347,11 +348,11 @@ function OutsideCard({
             }}
             className={cn(
               "rf-music-press rf-music-tooltip-anchor absolute bottom-2 right-2 w-10 h-10 flex items-center justify-center rounded-full text-white shadow-[0_8px_20px_rgba(0,0,0,0.5)]",
-              "transition-[opacity,translate,scale,background-color] duration-200",
-              busy ? "bg-black/80" : "bg-[var(--music-accent)] hover:scale-105",
+              "transition-[opacity,scale,filter,background-color] duration-200",
+              busy ? "bg-black/80" : "bg-[var(--music-accent)] hover:brightness-110",
               busy
-                ? "opacity-100 translate-y-0"
-                : "opacity-0 translate-y-2 group-hover/card:opacity-100 group-hover/card:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0",
+                ? "opacity-100"
+                : "opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100",
             )}
             aria-label={busy ? `Downloading ${track.title}` : `Download ${track.title} and add it to this playlist`}
             data-tooltip={busy ? `Downloading ${Math.round(percent)}%` : failed ? (error ? `Download failed: ${error}` : "Download failed. Try again") : "Download and add"}
@@ -392,7 +393,7 @@ function OutsideCard({
                   transition={{ type: "spring", stiffness: 520, damping: 30 }}
                   className="flex"
                 >
-                  <Plus size={22} strokeWidth={2.75} />
+                  <Plus size={22} />
                 </motion.span>
               )}
             </AnimatePresence>

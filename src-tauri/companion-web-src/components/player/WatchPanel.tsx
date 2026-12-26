@@ -4,7 +4,7 @@ import { Art } from "../Cards";
 import { FADE_OUT, PRESS_SPRING, pageTransition, staggerDelay } from "../../motion";
 import { SpeedMenu } from "../SpeedMenu";
 import { SaveButton } from "../SaveButton";
-import { Repeat1, RfIcon } from "../icons";
+import { Repeat, Repeat1 } from "../icons";
 import { addedAgo } from "../../library";
 import { initialUnlessSeen } from "../useSeenOnce";
 import { fmtDuration, type CompanionItem, type SponsorSegment } from "../../types";
@@ -72,7 +72,7 @@ export function WatchPanel({ item, infoSeen, context, error, speed, speeds, loop
           onClick={() => onLoop(!loop)}
           aria-pressed={loop}
         >
-          {loop ? <Repeat1 size={16} /> : <RfIcon name="loop" size={16} />}
+          {loop ? <Repeat1 size={16} /> : <Repeat size={16} />}
           <span className="ph-cap">Loop</span>
         </button>
         {item ? <SaveButton item={item} size={20} /> : null}

@@ -1,20 +1,22 @@
 import { cn } from "@/lib/utils";
+import { Play, Download, Bell, PictureInPicture2, Gamepad2, PinLine, Pin, Replay10, Forward10, Pause, SkipForward, type IconType } from "@/components/icons/blade/icons";
 
-/** Same rounded Material Symbols / titlebar bell set the rest of the app uses. */
 export const PANEL_ICONS = {
-  nowPlaying: "material-symbols:play-circle-rounded",
-  downloads: "material-symbols:download-rounded",
-  notifications: "tabler:bell",
-  glance: "material-symbols:picture-in-picture-alt-rounded",
-  noGame: "material-symbols:sports-esports-rounded",
-  pin: "material-symbols:keep",
-  pinFilled: "material-symbols:keep",
-  seekBack: "material-symbols:replay-10-rounded",
-  seekForward: "material-symbols:forward-10-rounded",
-  play: "material-symbols:play-arrow-rounded",
-  pause: "material-symbols:pause-rounded",
-  next: "material-symbols:skip-next-rounded",
-} as const;
+  nowPlaying: Play,
+  downloads: Download,
+  notifications: Bell,
+  glance: PictureInPicture2,
+  noGame: Gamepad2,
+  pin: PinLine,
+  pinFilled: Pin,
+  seekBack: Replay10,
+  seekForward: Forward10,
+  play: Play,
+  pause: Pause,
+  next: SkipForward,
+} satisfies Record<string, IconType>;
+
+export const pinIcon = (pinned: boolean) => PANEL_ICONS[pinned ? "pinFilled" : "pin"];
 
 export function iconBtn(className = "") {
   return cn(

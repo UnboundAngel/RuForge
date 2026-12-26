@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { X } from "lucide-react";
+import { X } from "@/components/icons/blade/icons";
 import type { MediaFile } from "@/types";
 import { getArtistAbout, type ArtistAbout } from "@/lib/musicMeta";
 import { OVERLAY_Z_CLASS } from "@/lib/overlayZIndex";

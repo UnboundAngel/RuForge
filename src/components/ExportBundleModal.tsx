@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { FolderOutput, Loader2 } from "lucide-react";
+import { FolderOutput, Loader2 } from "@/components/icons/blade/icons";
 import { useExportBundle } from "../hooks/useExportBundle";
 import {
   exportProgressHeadline,

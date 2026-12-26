@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Download, Link2, ListVideo, Loader2, Pause, Play } from "lucide-react";
+import { Download, Link2, ListVideo, Loader2, Pause, Play } from "@/components/icons/blade/icons";
 import { cn } from "@/lib/utils";
 import { RippleBtn } from "@/components/music/MusicRippleButton";
 import { ExploreBarFrame, ExploreBarPasteForm } from "@/components/ui/ExploreBar";

@@ -22,7 +22,7 @@ const store = baselineStore('file-size-baseline.json');
 // First match wins. Limits come from the repo's own spread (p90 to p97 per kind), not one number for everything.
 export const SCOPES = [
   { id: 'exempt', limit: Infinity, test: (p) => /^(imports|infra|website)\//.test(p) || p.endsWith('.d.ts') || p.includes('/gen/') },
-  { id: 'test', limit: 800, test: (p) => /\.test\.[cm]?[jt]sx?$/.test(p) || p.includes('/test-harness/') || p.includes('/tests/') },
+  { id: 'test', limit: 800, test: (p) => /\.test\.[cm]?[jt]sx?$/.test(p) || p.includes('/test-harness/') || /(^|\/)tests\//.test(p) },
   { id: 'rust', limit: 800, test: (p) => p.endsWith('.rs') },
   { id: 'store', limit: 700, test: (p) => /^src\/store\//.test(p) || /(Slice|Store)\.ts$/.test(p) },
   { id: 'hook', limit: 400, test: (p) => /(^|\/)use[A-Z][^/]*\.tsx?$/.test(p) },

@@ -1,4 +1,4 @@
-import { Clapperboard, Download, type LucideIcon } from "lucide-react";
+import { Clapperboard, Download, type IconType } from "@/components/icons/blade/icons";
 
 import { toolsPercent, useToolsInstallStore, type ToolsStatus } from "@/store/toolsInstallStore";
 import type { SketchKind } from "./StepSketch";
@@ -12,7 +12,7 @@ type Work = { text: string; sketch: SketchKind };
 type DownloadTool = "ffmpeg" | "yt-dlp";
 
 /** What each tool is for, in words that need no knowing what ffmpeg is. */
-const PLAIN: Record<DownloadTool, { name: string; label: string; Icon: LucideIcon }> = {
+const PLAIN: Record<DownloadTool, { name: string; label: string; Icon: IconType }> = {
   ffmpeg: { name: "the video converter", label: "Get the video converter", Icon: Clapperboard },
   "yt-dlp": { name: "the downloader", label: "Get the downloader", Icon: Download },
 };

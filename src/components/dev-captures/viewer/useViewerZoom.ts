@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { actualZoom, clampPan, NO_ZOOM, zoomAt, type Rect, type Size, type Zoom } from "./viewerLayout";
 
 const MAX_PHYSICAL = 4;
@@ -31,7 +31,8 @@ export function useViewerZoom(fit: Rect, nat: Size | null, resetKey: string | nu
 
   const api = useMemo(() => {
     const actual = () => actualZoom(liveRef.current.nat, liveRef.current.fit, window.devicePixelRatio || 1);
-    const maxZ = () => Math.max(1, actual() * MAX_PHYSICAL);
+    // An upscaled shot (actual < 1) still zooms 4x past fit.
+    const maxZ = () => Math.max(1, actual()) * MAX_PHYSICAL;
     const at = (clientX: number, clientY: number) => {
       const f = liveRef.current.fit;
       return { x: clientX - (f.x + f.w / 2), y: clientY - (f.y + f.h / 2) };
@@ -39,7 +40,10 @@ export function useViewerZoom(fit: Rect, nat: Size | null, resetKey: string | nu
     return {
       isZoomed: () => zoomRef.current.z > 1,
       reset: () => write(NO_ZOOM),
-      wheel: (e: WheelEvent) => {
+      level: () => zoomRef.current.z,
+      /** Multiplies the zoom about the center, for zoom keys. */
+      step: (f: number) => write(zoomAt(zoomRef.current, zoomRef.current.z * f, { x: 0, y: 0 }, liveRef.current.fit, maxZ())),
+      wheel: (e: Pick<WheelEvent, "deltaY" | "clientX" | "clientY">) => {
         const z = zoomRef.current.z * 2 ** (-e.deltaY / 200);
         write(zoomAt(zoomRef.current, z, at(e.clientX, e.clientY), liveRef.current.fit, maxZ()));
       },
@@ -47,7 +51,7 @@ export function useViewerZoom(fit: Rect, nat: Size | null, resetKey: string | nu
         const v = zoomRef.current;
         write(clampPan({ z: v.z, x: v.x + dx, y: v.y + dy }, liveRef.current.fit));
       },
-      /** Double-click: fit when zoomed, else actual size (2x for shots already at 1:1) about the point. */
+      /** Double-click: fit when zoomed, else actual size (2x for shots shown at or past 1:1) about the point. */
       toggleAt: (clientX: number, clientY: number) => {
         if (zoomRef.current.z > 1) return write(NO_ZOOM);
         const target = actual() > 1.01 ? actual() : 2;
@@ -57,7 +61,8 @@ export function useViewerZoom(fit: Rect, nat: Size | null, resetKey: string | nu
     };
   }, [write]);
 
-  useEffect(() => {
+  // Layout phase, so a caller measuring the layer in its own layout effect never sees the old zoom.
+  useLayoutEffect(() => {
     zoomRef.current = NO_ZOOM;
     setZoomed(false);
     if (layerRef.current) layerRef.current.style.transform = "";

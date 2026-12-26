@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft } from "@/components/icons/blade/icons";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { BuildIrisFill } from "@/components/navigation/BuildIrisFill";
 import { closeLibraryPage } from "@/components/library/creatorPageStore";
@@ -82,7 +82,7 @@ export function GalleryTabStrip({
                   aria-label={gamesStrip ? "Back to Games" : "Back to Library"}
                   className="relative z-10 flex h-[var(--rf-tab-strip-h)] items-end gap-1 pb-[7px] pl-1 pr-3 text-[13px] font-semibold text-stone-500 hover:text-stone-200 transition-colors pointer-events-auto"
                 >
-                  <ChevronLeft size={16} strokeWidth={2.75} className="mb-px" />
+                  <ChevronLeft size={16} className="mb-px" />
                   {gamesStrip ? "Games" : "Library"}
                 </button>
               ) : null}

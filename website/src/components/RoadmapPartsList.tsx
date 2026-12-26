@@ -2,12 +2,13 @@
 
 import { PriorityGauge } from './RoadmapGlyphs';
 import { AREA_ICON } from './RoadmapReadySection';
-import PartsGroup, { partsPanelId, type Part } from './PartsTray';
+import { type Part } from './PartsTray';
 import { priorityLabel, type RoadmapItem } from '../lib/roadmapFieldNotes';
 import './roadmapChildren.css';
 
 /** A planned item's parts as tray rows: the parent's area is implied, only a part that strays from it says so. */
-export function roadmapParts(parent: RoadmapItem): Part[] {
+/** `compact` (phones) says the priority in words under the title instead of a gauge in a column. */
+export function roadmapParts(parent: RoadmapItem, compact = false): Part[] {
   return (parent.children ?? []).map((part) => {
     const Icon = AREA_ICON[part.area];
     return {
@@ -20,7 +21,9 @@ export function roadmapParts(parent: RoadmapItem): Part[] {
             {part.area}
           </span>
         ) : undefined,
-      marker: (
+      marker: compact ? (
+        <span className="rf-parts-priority">{priorityLabel(part.priority).toLowerCase()} priority</span>
+      ) : (
         <>
           <PriorityGauge priority={part.priority} size={12} quiet />
           <span className="sr-only">{priorityLabel(part.priority)} priority</span>
@@ -32,18 +35,4 @@ export function roadmapParts(parent: RoadmapItem): Part[] {
 
 export function roadmapTrayClass(parent: RoadmapItem): string {
   return `rf-roadmap-ready--${parent.area.toLowerCase()}`;
-}
-
-/** Mobile: the parts of a planned item, folded under it until tapped. */
-export default function RoadmapPartsList({ item }: { item: RoadmapItem }) {
-  return (
-    <div className="rf-roadmap-m-parts">
-      <PartsGroup
-        parts={roadmapParts(item)}
-        id={partsPanelId('roadmap-m-parts', item.title)}
-        trayClassName={roadmapTrayClass(item)}
-        compact
-      />
-    </div>
-  );
 }

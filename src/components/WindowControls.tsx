@@ -2,10 +2,10 @@ import { useRef, type Ref } from "react";
 import { createPortal } from "react-dom";
 import { mainWindowPortalRoot } from "@/lib/mainWindowFrame";
 import { OVERLAY_Z_CLASS } from "@/lib/overlayZIndex";
-import { Icon } from "@iconify/react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { UpdaterStatusIndicator, type UpdaterPhase } from "./UpdaterLayers";
 import { ExplorerWatchQueueButton } from "./ExplorerWatchQueueButton";
+import { ExplorerAutoSaveButton } from "./ExplorerAutoSaveButton";
 import { ExplorerFollowButton } from "./watchlist/ExplorerFollowButton";
 import { NotificationBellButton } from "./notifications/NotificationBellButton";
 import { TitlebarHoverButton } from "./TitlebarHoverButton";
@@ -13,6 +13,7 @@ import { YouTubeProfileChip } from "./music/YouTubeProfileChip";
 import { useSnapLayoutButton } from "../lib/snapLayout";
 import { useWelcomeStore } from "./welcome/welcomeStore";
 import { useDevCaptureViewer } from "@/lib/devCaptureViewerStore";
+import { Settings, Usb, UsbLine, Minus, Minimize2, Expand, X, type IconType } from "@/components/icons/blade/icons";
 
 // The button keeps the full title bar height so the top edge stays clickable; only the inner box lights up.
 const windowControlClass =
@@ -25,14 +26,14 @@ const CLOSE_HOVER = "hover:text-red-400 [&:hover>span]:bg-red-500/15";
 
 const WindowControlButton = ({
   label,
-  icon,
+  icon: Glyph,
   size,
   hover,
   onClick,
   buttonRef,
 }: {
   label: string;
-  icon: string;
+  icon: IconType;
   size: number;
   hover: string;
   onClick: () => void;
@@ -46,7 +47,7 @@ const WindowControlButton = ({
     className={`${windowControlClass} ${hover}`}
   >
     <span className={windowControlBoxClass}>
-      <Icon icon={icon} fontSize={size} />
+      <Glyph size={size} />
     </span>
   </button>
 );
@@ -100,6 +101,8 @@ export const WindowControls = ({
 
           {showExplorerQueueToolbar && <ExplorerFollowButton />}
 
+          {showExplorerQueueToolbar && <ExplorerAutoSaveButton />}
+
           {showExplorerQueueToolbar && (
             <ExplorerWatchQueueButton
               storageBlocksNewDownloads={storageBlocksNewDownloads}
@@ -116,7 +119,7 @@ export const WindowControls = ({
               onClick={onToggleSettings}
               className={settingsOpen ? "text-[color:var(--music-accent)]" : ""}
             >
-              <Icon icon="tabler:settings" width={18} height={18} />
+              <Settings size={18} />
             </TitlebarHoverButton>
           )}
 
@@ -129,13 +132,7 @@ export const WindowControls = ({
               }
               onClick={onExportUsbClick}
             >
-              <Icon
-                icon={
-                  hasRemovableDrive ? "tabler:device-usb-filled" : "tabler:device-usb"
-                }
-                width={18}
-                height={18}
-              />
+              {hasRemovableDrive ? <Usb size={18} /> : <UsbLine size={18} />}
             </TitlebarHoverButton>
           )}
 
@@ -151,7 +148,7 @@ export const WindowControls = ({
 
       <WindowControlButton
         label="Minimize"
-        icon="tabler:minus"
+        icon={Minus}
         size={16}
         hover={NEUTRAL_HOVER}
         onClick={() => void appWindow.minimize()}
@@ -160,7 +157,7 @@ export const WindowControls = ({
       <WindowControlButton
         buttonRef={maximizeRef}
         label={isMaximized ? "Restore" : "Maximize"}
-        icon={isMaximized ? "tabler:minimize" : "tabler:maximize"}
+        icon={isMaximized ? Minimize2 : Expand}
         size={14}
         hover={NEUTRAL_HOVER}
         onClick={() => void appWindow.toggleMaximize()}
@@ -168,7 +165,7 @@ export const WindowControls = ({
 
       <WindowControlButton
         label="Close"
-        icon="tabler:x"
+        icon={X}
         size={16}
         hover={CLOSE_HOVER}
         onClick={() => void appWindow.close()}

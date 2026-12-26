@@ -14,7 +14,7 @@ import type { MusicDragMods, MusicDropZone, MusicSpring } from "../add-songs/mus
 import type { MusicPathsDrop } from "../add-songs/useMusicDropTarget";
 
 /** Covers fill whatever box the view gives them; the view rounds and clips. */
-const COVER_FILL = "block w-full h-full";
+const COVER_FILL = "w-full h-full";
 
 type RowDrops = {
   view: LibraryView;

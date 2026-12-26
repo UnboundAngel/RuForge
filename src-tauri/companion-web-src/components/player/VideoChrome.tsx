@@ -1,5 +1,5 @@
 import { ClockText, ScrubBar } from "../ScrubBar";
-import { ChevronDown, Maximize, Minimize, Play, RfIcon, Settings } from "../icons";
+import { ChevronDown, Expand, ListVideo, Minimize2, Pause, Play, Settings, SkipBack, SkipForward } from "../icons";
 import { PlayFace, playLabel } from "../BufferRing";
 import { fmtDuration, type CompanionItem, type SponsorSegment } from "../../types";
 import { stop } from "./stop";
@@ -49,7 +49,7 @@ export function VideoChrome({
           </div>
         ) : (
           <button type="button" className="ph-vchrome-btn" onClick={(e) => { stop(e); onClose(); }} aria-label="Close player">
-            <ChevronDown size={26} strokeWidth={2.25} />
+            <ChevronDown size={26} />
           </button>
         )}
         <div className="ph-vchrome-tools">
@@ -63,15 +63,15 @@ export function VideoChrome({
           >
             <span className={`ph-autoplay${autoplay ? " ph-autoplay--on" : ""}`}>
               <span className="ph-autoplay-knob">
-                {autoplay ? <Play size={11} fill="currentColor" strokeWidth={0} /> : <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden><rect x="2.5" y="1.5" width="2.5" height="9" rx="0.6" fill="currentColor" /><rect x="7" y="1.5" width="2.5" height="9" rx="0.6" fill="currentColor" /></svg>}
+                {autoplay ? <Play size={12} /> : <Pause size={12} />}
               </span>
             </span>
           </button>
           <button type="button" className="ph-vchrome-btn" onClick={(e) => { stop(e); onOpenQueue(); }} aria-label="Queue">
-            <RfIcon name="queue" size={22} />
+            <ListVideo size={22} />
           </button>
           <button type="button" className="ph-vchrome-btn" onClick={(e) => { stop(e); onMenu("main"); }} aria-label="Settings" aria-haspopup="dialog">
-            <Settings size={21} strokeWidth={2} />
+            <Settings size={21} />
           </button>
         </div>
       </div>
@@ -80,13 +80,13 @@ export function VideoChrome({
       </span>
       <div className="ph-vchrome-mid">
         <button type="button" className="ph-vchrome-btn ph-vchrome-skip" onClick={(e) => { stop(e); if (steady()) onPrev(); }} disabled={!hasPrev} aria-label="Previous">
-          <RfIcon name="prev" size={26} />
+          <SkipBack size={26} />
         </button>
         <button type="button" className="ph-vchrome-btn ph-vchrome-play" onClick={(e) => { stop(e); onTogglePlay(); }} aria-label={playLabel({ paused, buffering })}>
           <PlayFace paused={paused} buffering={buffering} icon={30} ring={64} />
         </button>
         <button type="button" className="ph-vchrome-btn ph-vchrome-skip" onClick={(e) => { stop(e); if (steady()) onNext(); }} disabled={!hasNext} aria-label="Next">
-          <RfIcon name="next" size={26} />
+          <SkipForward size={26} />
         </button>
       </div>
       <div className="ph-vchrome-bottom">
@@ -96,7 +96,7 @@ export function VideoChrome({
             <span className="ph-vchrome-total"> / {duration > 0 ? fmtDuration(duration) : "--:--"}</span>
           </span>
           <button type="button" className="ph-vchrome-btn" onClick={(e) => { stop(e); onToggleFullscreen(); }} aria-label={fullscreen ? "Exit full screen" : "Full screen"}>
-            {fullscreen ? <Minimize size={18} strokeWidth={2.25} /> : <Maximize size={18} strokeWidth={2.25} />}
+            {fullscreen ? <Minimize2 size={18} /> : <Expand size={18} />}
           </button>
         </div>
         <div className="ph-vscrub" onClick={stop}>

@@ -90,14 +90,14 @@ try {
     fileAgentCapture('shot', opts.name, out);
     const rel = relative(repoRoot, out).replaceAll('\\', '/');
     console.log(rel);
-    setHint(`Saved ${rel}; open it to check your work, and link it as [${opts.name}.png](${rel}) when you mention it. Close anything the steps opened.`);
+    setHint(`Saved ${rel}; open it to check your work, and link it as [${opts.name}.png](${rel}) when you mention it. Close anything the steps opened; the island, miniplayer, game overlay and fullscreen show on Angel's real screen.`);
   } else if (!opts.flags.has('--state') && !opts.steps.length) {
     fail(
       'usage: node scripts/dev/shot.mjs <name> [--selector css] [--eval js]... [--hover css] [--click css] [--key k] [--wait ms] [--wait-for css] [--script steps.json] [--settle ms] [--scale 0.5] [--page substr] | --list | --state\n(drives the hidden agent app, started if down; your dev window: node scripts/dev/dev-logs.mjs)',
       'Nothing ran because no screenshot name, step or --state was given; rerun as `node scripts/dev/shot.mjs <name>` plus any steps.',
     );
   } else if (!opts.flags.has('--state')) {
-    setHint(`Ran ${opts.steps.length} step(s) without a screenshot; add a <name> to capture the result, and close anything the steps opened.`);
+    setHint(`Ran ${opts.steps.length} step(s) without a screenshot; add a <name> to capture the result, and close anything the steps opened (island, miniplayer, game overlay and fullscreen show on Angel's real screen).`);
   }
 } catch (e) {
   fail(`shot failed: ${e.message.split('\n')[0]}`, `A step failed, so no screenshot was saved (${e.message.split('\n')[0].slice(0, 120)}); check the selector is visible in the current view and rerun.`);

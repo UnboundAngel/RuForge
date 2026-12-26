@@ -1,4 +1,4 @@
-import { Check, Flag } from "lucide-react";
+import { Check, Flag } from "@/components/icons/blade/icons";
 import type { MediaFile } from "@/types";
 import { ChannelAvatar } from "@/components/library/VideoByline";
 import { openCreatorPage } from "@/components/library/creatorPageStore";
@@ -39,13 +39,13 @@ export function PlaylistRowMeta({ file, watched, isStart }: Props) {
       )}
       {watched ? (
         <span className="inline-flex shrink-0 items-center gap-1 text-stone-300">
-          <Check size={12} strokeWidth={3} />
+          <Check size={12} />
           Watched
         </span>
       ) : null}
       {isStart ? (
         <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-[color:var(--accent)]" data-tooltip="Start over begins here">
-          <Flag size={12} strokeWidth={2.5} />
+          <Flag size={12} />
           Starts here
         </span>
       ) : null}

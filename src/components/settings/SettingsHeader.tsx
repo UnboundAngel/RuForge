@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { motion, type MotionValue } from "motion/react";
-import { Search, X, type LucideIcon } from "lucide-react";
+import { Search, X, type IconType } from "@/components/icons/blade/icons";
+import { SearchMorph } from "@/components/icons/blade/SearchMorph";
 import type { SettingsTab } from "../../store/types";
 import { cn } from "../../lib/utils";
 import { MORPH_SPRING } from "../ui/Morph";
@@ -10,7 +11,7 @@ import { SettingsCloseButton } from "./SettingsButton";
 type SettingsNavItem = {
   id: SettingsTab;
   label: string;
-  icon: LucideIcon;
+  icon: IconType;
 };
 
 export type SettingsNavGroup = {
@@ -19,28 +20,30 @@ export type SettingsNavGroup = {
 };
 
 const ICON_BOX_PX = 32;
-const EXPAND_EASE = [0.22, 1, 0.36, 1] as const;
-const EXPAND_MS = 0.22;
 
 type SearchFieldProps = {
   inputRef?: RefObject<HTMLInputElement | null>;
   query: string;
   clearable: boolean;
   focusable: boolean;
+  /** The compact field, drawn by the search button growing into it. */
+  morph?: boolean;
   onQueryChange: (query: string) => void;
   onBlur?: () => void;
 };
 
 /** Icon, input and clear button; sits inside a relatively positioned label. */
-function SearchField({ inputRef, query, clearable, focusable, onQueryChange, onBlur }: SearchFieldProps) {
+function SearchField({ inputRef, query, clearable, focusable, morph, onQueryChange, onBlur }: SearchFieldProps) {
   const tabIndex = focusable ? 0 : -1;
   return (
     <>
-      <Search
-        size={14}
-        className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-500"
-        aria-hidden
-      />
+      {!morph && (
+        <Search
+          size={14}
+          className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-500"
+          aria-hidden
+        />
+      )}
       <input
         ref={inputRef}
         type="text"
@@ -52,7 +55,10 @@ function SearchField({ inputRef, query, clearable, focusable, onQueryChange, onB
         autoComplete="off"
         spellCheck={false}
         tabIndex={tabIndex}
-        className="rf-settings-search-input h-8 w-full rounded-lg bg-[color:var(--rf-set-field)] py-1.5 pl-8 pr-8 text-[13px] text-stone-200 outline-none placeholder:text-stone-600 focus:ring-1 focus:ring-[color-mix(in_srgb,var(--accent),transparent_55%)]"
+        className={cn(
+          "rf-settings-search-input h-8 w-full rounded-lg py-1.5 pr-8 text-[13px] text-stone-200 outline-none placeholder:text-stone-600 focus:ring-1 focus:ring-[color-mix(in_srgb,var(--accent),transparent_55%)]",
+          morph ? "bg-transparent pl-3" : "bg-[color:var(--rf-set-field)] pl-8",
+        )}
       />
       {clearable ? (
         <button
@@ -119,10 +125,6 @@ export function SettingsHeader({
     const free = groups.getBoundingClientRect().left - row.getBoundingClientRect().left - 8;
     setFreePx(Math.max(ICON_BOX_PX + 40, Math.min(free, 288)));
   }, [compact, rowWidth, fieldOpen]);
-  const expandTransition = reduceMotion
-    ? { duration: 0 }
-    : { duration: EXPAND_MS, ease: EXPAND_EASE };
-
   return (
     <div className="relative shrink-0 px-5 pb-2.5 pt-2.5 sm:px-7">
       <SettingsCloseButton onClick={onClose} className="absolute right-5 top-2.5 z-30 sm:right-7" />
@@ -163,14 +165,10 @@ export function SettingsHeader({
           )}
           aria-hidden
         />
-        <motion.div
-          className={cn(
-            "absolute left-0 top-1/2 z-20 h-8 -translate-y-1/2 overflow-hidden rounded-lg",
-            !compact && "pointer-events-none",
-          )}
-          initial={false}
-          animate={{ width: fieldOpen ? freePx : ICON_BOX_PX }}
-          transition={expandTransition}
+        <div
+          data-search-field
+          className={cn("absolute left-0 top-1/2 z-20 h-8 -translate-y-1/2 rounded-lg", !compact && "pointer-events-none")}
+          style={{ width: fieldOpen ? freePx : ICON_BOX_PX }}
           aria-hidden={!compact}
         >
           <button
@@ -179,34 +177,39 @@ export function SettingsHeader({
             data-tooltip="Search settings"
             className={cn(
               "absolute left-0 top-0 flex h-8 w-8 items-center justify-center rounded-lg transition-[color,opacity] duration-150",
-              fieldOpen || !compact
-                ? "pointer-events-none opacity-0"
-                : cn("opacity-100", isSearching ? "text-[color:var(--accent)]" : "text-stone-500 hover:text-stone-200"),
+              fieldOpen
+                ? "pointer-events-none text-stone-500"
+                : isSearching ? "text-[color:var(--accent)]" : "text-stone-500 hover:text-stone-200",
+              !compact && "pointer-events-none opacity-0",
             )}
             aria-label="Search settings"
             aria-pressed={fieldOpen}
             tabIndex={fieldOpen || !compact ? -1 : 0}
           >
-            <Search size={16} />
+            <SearchMorph
+              open={fieldOpen}
+              size={16}
+              radius={8}
+              fillClass="fill-[color:var(--rf-set-field)]"
+              caretClass="fill-stone-200"
+            />
           </button>
 
-          <motion.label
-            className={cn("absolute inset-y-0 left-0 block", !fieldOpen && "pointer-events-none")}
+          <label
+            className={cn("absolute inset-y-0 left-0 block", !fieldOpen && "pointer-events-none opacity-0")}
             style={{ width: freePx }}
-            initial={false}
-            animate={{ opacity: fieldOpen ? 1 : 0 }}
-            transition={reduceMotion ? { duration: 0 } : { duration: 0.16, delay: fieldOpen ? 0.06 : 0 }}
           >
             <SearchField
               inputRef={compact ? searchInputRef : undefined}
               query={searchQuery}
               clearable={isSearching}
               focusable={fieldOpen}
+              morph
               onQueryChange={onQueryChange}
               onBlur={onSearchBlur}
             />
-          </motion.label>
-        </motion.div>
+          </label>
+        </div>
 
         <nav
           className={cn(

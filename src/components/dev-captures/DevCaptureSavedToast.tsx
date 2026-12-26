@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
-import { X } from "lucide-react";
+import { X } from "@/components/icons/blade/icons";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { humanizeDevCaptureLabel } from "@/lib/devCaptureScreenLabel";
 import type { DevCaptureEntry } from "@/lib/devCapturesTypes";

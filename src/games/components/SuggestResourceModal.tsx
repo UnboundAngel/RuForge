@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { invoke } from "@tauri-apps/api/core";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Link2, Loader2 } from "lucide-react";
+import { Link2, Loader2 } from "@/components/icons/blade/icons";
 import {
   GUIDE_LIMITS,
   draftFromPreview,
@@ -215,7 +215,7 @@ function SuggestPanel({ onClose, game, entry, sections, initialSection }: Omit<P
             <SiteTile url={url} name={draft.name} className="h-9 w-9 rounded-[11px]" />
           ) : (
             <span className="flex h-9 w-9 shrink-0 items-center justify-center text-stone-500 transition-colors duration-150 group-focus-within:text-[color:var(--accent)]">
-              <Link2 size={20} strokeWidth={2.25} />
+              <Link2 size={20} />
             </span>
           )}
           <input

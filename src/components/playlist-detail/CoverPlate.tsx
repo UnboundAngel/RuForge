@@ -1,6 +1,6 @@
 import { forwardRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Flag } from "lucide-react";
+import { Flag } from "@/components/icons/blade/icons";
 import { localImageSrc } from "@/lib/localImageSrc";
 import { PlaylistEmptyThumb } from "@/components/PlaylistEmptyThumb";
 import { motionDuration, overlayFadeTransition, overlayPanelTransition } from "@/lib/overlayMotion";
@@ -80,7 +80,7 @@ export const CoverPlate = forwardRef<HTMLDivElement, Props>(function CoverPlate(
         {dragging ? (
           <>
             <p className="flex items-center justify-end gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[color:var(--accent)]">
-              <Flag size={12} strokeWidth={2.5} />
+              <Flag size={12} />
               {armed ? "Release to set" : "Drop to set"}
             </p>
             <p className="mt-1 line-clamp-2 text-[15px] font-bold leading-snug text-white">Start video</p>

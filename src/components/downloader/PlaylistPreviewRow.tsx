@@ -1,6 +1,6 @@
 import { useState, type MouseEvent } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { Music, Undo2, Video, X } from "lucide-react";
+import { Music, Undo2, Video, X } from "@/components/icons/blade/icons";
 
 import type { DownloadJob } from "../../downloadQueue";
 import type { PlaylistItem } from "../../types";
@@ -119,7 +119,7 @@ export function PlaylistPreviewRow({
               data-tooltip={audioOnly ? "Switch to video" : "Switch to audio only"}
               className="flex h-5 items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--rf-well-raised),white_7%)] pl-1.5 pr-2 text-[9px] font-black uppercase tracking-[0.18em] text-[color:var(--accent)] transition-[transform,background-color] hover:bg-[color-mix(in_srgb,var(--rf-well-raised),white_12%)] active:scale-[0.94]"
             >
-              <FormatIcon size={10} strokeWidth={2.75} />
+              <FormatIcon size={10} />
               <RollText id={audioOnly ? "a" : "v"}>
                 {audioOnly ? "Audio" : "Video"}
               </RollText>
@@ -168,7 +168,7 @@ function RowEndButton({
         excluded ? "opacity-100" : "opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
       }`}
     >
-      {excluded ? <Undo2 size={13} strokeWidth={2.75} /> : <X size={13} strokeWidth={2.75} />}
+      {excluded ? <Undo2 size={13} /> : <X size={13} />}
     </button>
   );
 }

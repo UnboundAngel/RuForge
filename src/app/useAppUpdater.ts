@@ -37,6 +37,7 @@ export function useAppUpdater() {
   const [postInstall, setPostInstall] = useState<PostInstallPayload | null>(null);
   useDebugUpdaterPreview({
     setPostInstall,
+    updaterPhase,
     setUpdaterPhase,
     setUpdaterVersion,
     setUpdaterNotes,

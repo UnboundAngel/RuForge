@@ -1,6 +1,6 @@
 /**
  * Every source file that creates a media element, and how its sound gets volume, leveling and the
- * equalizer. `equalizer/audioSurfaces.test.ts` fails when a file that makes an element is missing
+ * equalizer. `tests/playback/equalizer/audioSurfaces.test.ts` fails when a file that makes an element is missing
  * here, so a new surface has to be decided on purpose. Keep docs/agents/audio-surfaces.md in step.
  */
 
@@ -46,6 +46,12 @@ export const AUDIO_SURFACES: readonly AudioSurface[] = [
     eq: "local previews: crossOrigin anonymous before src, ensureStyledOutput per frame, graph disposed on drop. YouTube Music stream previews are cross-origin without CORS and play unstyled",
   },
   {
+    file: "src/scheduled/recap-finale/useSoundtrack.ts",
+    volume: "own fade ramp through mediaOutputGain with the player volume and mute",
+    leveling: "attachVolumeLeveler",
+    eq: "local file, crossOrigin anonymous before src; styled through the leveler tick, graph disposed on release",
+  },
+  {
     file: "src/components/library/LibraryVideoCard.tsx",
     volume: "usePreviewOutput",
     leveling: "usePreviewOutput (attachVolumeLeveler)",
@@ -85,13 +91,6 @@ export const AUDIO_SURFACES: readonly AudioSurface[] = [
     leveling: "n/a",
     eq: "n/a",
     exempt: "muted decorative clip",
-  },
-  {
-    file: "src/components/dev-captures/DevCaptureThumb.tsx",
-    volume: "n/a",
-    leveling: "n/a",
-    eq: "n/a",
-    exempt: "dev-only agent clip thumbnail, encoded with no audio track (record.mjs -an)",
   },
   {
     file: "src/components/dev-captures/viewer/ViewerSlide.tsx",

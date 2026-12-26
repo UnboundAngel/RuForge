@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/components/icons/blade/icons";
 import { HoverMarqueeText } from "../../components/music/HoverMarqueeText";
 import { SettingsDescription } from "../../components/settings/settingsDescription";
 import { TagGlyph } from "../../components/library/tags/TagChips";

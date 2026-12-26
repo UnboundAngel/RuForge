@@ -40,6 +40,52 @@
   color: var(--rf-chip);
 }
 
-.rf-roadmap-m-parts {
-  margin-top: 0.5rem;
+/* Phones: each part is its own bubble the thread line loops into, like replies in a message thread; no marker column. */
+/* No left pad: the line's 0 is the list's 0, so its curls land on the bubbles' left edge. */
+.rf-parts-tray--bubbles {
+  --rf-tray-pad-top: 0.25rem;
+  --rf-tray-pad-left: 0;
+  margin: 0 1rem 1rem;
+  padding: var(--rf-tray-pad-top) 0 0.25rem;
+  background: none;
+}
+
+.rf-parts-tray--bubbles .rf-parts-line path {
+  stroke: color-mix(in srgb, var(--color-rf-text-muted) 30%, var(--color-rf-surface));
+}
+
+/* The bubble is drawn behind the row, not by a margin: PartsTreeLine reads any row offset as nesting. */
+.rf-parts-tray--bubbles .rf-parts-row {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+  /* 2.25rem: the line's curls end at 35px, so each one runs into its bubble's edge. */
+  padding: 0.625rem 0.875rem 0.625rem calc(2.25rem + 0.875rem);
+}
+
+.rf-parts-tray--bubbles .rf-parts-row::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 2.25rem;
+  z-index: -1;
+  border-radius: 16px;
+  background: var(--rf-tray);
+}
+
+.rf-parts-tray--bubbles .rf-parts-row:last-child {
+  margin-bottom: 0;
+}
+
+.rf-parts-tray--bubbles .rf-parts-marker {
+  margin-left: 0;
+}
+
+.rf-parts-priority {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-rf-text-muted);
 }

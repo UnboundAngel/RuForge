@@ -192,11 +192,6 @@ button:focus-visible,
   }
 }
 
-.ph-morph {
-  flex-shrink: 0;
-  overflow: visible;
-}
-
 /* Shell */
 
 /* In flow, not fixed: an iOS 26 home screen app lays fixed layers out short of the screen's bottom edge and leaves a black

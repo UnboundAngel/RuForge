@@ -1,6 +1,6 @@
-import { Icon } from "@iconify/react";
 import type { MouseEvent, ReactNode } from "react";
 
+import { BladeIcon } from "@/components/icons/blade/BladeIcon";
 import { islandBtnClass } from "./islandButtonClass";
 
 export function IslandIconButton({
@@ -54,7 +54,7 @@ export function CoverArtButton({
         <div className="pointer-events-none h-full w-full bg-white/10" />
       )}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition-opacity duration-150 group-hover:opacity-100">
-        <Icon icon="tabler:arrows-maximize" width={20} className="pointer-events-none text-white" />
+        <BladeIcon name="expand" size={20} className="pointer-events-none text-white" />
       </div>
     </button>
   );

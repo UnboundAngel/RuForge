@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { Lock } from "lucide-react";
+import { Lock } from "@/components/icons/blade/icons";
 import { formatAge } from "@/components/library/youtubeFeed";
 import { isPollPick, type NotificationActionId, type NotificationItem } from "@/notifications/types";
 import { PollOptionRow } from "./PollOptionRow";
@@ -33,7 +33,7 @@ export function DevPollCard({ item, onAction, onMarkRead, onContextMenu }: Props
         <p className={`min-w-0 flex-1 text-[13px] font-semibold leading-snug ${primary}`}>{item.title}</p>
         {closed ? (
           <span className="flex shrink-0 items-center gap-1 self-start pt-0.5 text-[12px] font-semibold leading-none text-amber-300">
-            <Lock size={11} strokeWidth={2.5} aria-hidden />
+            <Lock size={11} aria-hidden />
             Closed
           </span>
         ) : (

@@ -4,7 +4,7 @@ import { GLIDE } from "../motion";
 import { useRowSwipe } from "../motion/rowSwipe";
 import { addToQueue, saveFromSwipe } from "../queueAdd";
 import { useOfflineState } from "../offlineStore";
-import { CircleArrowDown, RfIcon } from "./icons";
+import { CircleArrowDownLine, CircleCheck, ListPlus } from "./icons";
 import type { CompanionItem } from "../types";
 import "./swiperow.css";
 
@@ -70,11 +70,11 @@ export function SwipeRow({ item, enabled, reorder, onMoving, children }: Props) 
     >
       <m.div className="ph-swipe-track" style={{ x: swipe.x }}>
         <Reveal side="queue" armed={swipe.armed > 0} x={swipe.x}>
-          <RfIcon name="queueAdd" size={26} />
+          <ListPlus size={26} />
         </Reveal>
         {children}
         <Reveal side="save" armed={swipe.armed < 0} x={swipe.x}>
-          {keep ? <RfIcon name="savedFilled" size={26} /> : <CircleArrowDown size={26} strokeWidth={2} />}
+          {keep ? <CircleCheck size={26} /> : <CircleArrowDownLine size={26} />}
         </Reveal>
       </m.div>
     </m.div>

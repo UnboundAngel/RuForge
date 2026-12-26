@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { CreateIcon } from "@/components/icons/blade/BladeNextIcons";
 import { cn } from "@/lib/utils";
 import { useNewPlaylistDrop } from "./library-sidebar/LibraryNewPlaylistDrop";
 import { LibraryCreateMenu } from "./library-sidebar/LibraryCreateMenu";
@@ -27,7 +27,7 @@ export function MusicNavCreateButton({ className, iconSize }: Props) {
         {...drop.attrs}
         className={cn(
           className,
-          at && "text-white rotate-45",
+          at && "text-white",
           "transition-[transform,background-color,color] duration-200",
           drop.dragging && !drop.over && "text-white bg-white/[0.14] scale-105",
           drop.over &&
@@ -37,7 +37,7 @@ export function MusicNavCreateButton({ className, iconSize }: Props) {
         aria-haspopup="menu"
         data-tooltip={at || drop.dragging ? undefined : "Create playlist or import"}
       >
-        <Plus size={iconSize} />
+        <CreateIcon open={at != null} size={iconSize} />
       </button>
       <LibraryCreateMenu at={at} onClose={() => setAt(null)} />
     </>

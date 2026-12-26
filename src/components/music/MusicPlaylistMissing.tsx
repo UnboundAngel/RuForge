@@ -1,4 +1,4 @@
-import { FileQuestion } from "lucide-react";
+import { FileQuestion } from "@/components/icons/blade/icons";
 import { pathSegments, pathSeparator } from "@/lib/pathKey";
 
 type Props = {

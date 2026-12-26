@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useRef, type HTMLAttributes, type PointerEvent, type RefObject } from "react";
 import { startDevCaptureFileDrag } from "@/lib/devCaptureIpc";
-import { closeDevCaptureViewer, useDevCaptureViewer } from "@/lib/devCaptureViewerStore";
+import {
+  closeDevCaptureViewer,
+  guardDevCaptureEdit,
+  leaveDevCaptureEditor,
+  useDevCaptureViewer,
+} from "@/lib/devCaptureViewerStore";
 import { isDevCaptureClip } from "@/lib/devCapturesTypes";
 import { isLinuxPlatform } from "@/platformPaths";
 import { wheelStep } from "./viewerLayout";
@@ -27,8 +32,8 @@ export function useViewerInput(
   zoom: Zoom,
   nav: (delta: -1 | 1) => void,
 ) {
-  const live = useRef({ zoom, nav });
-  live.current = { zoom, nav };
+  const live = useRef({ active, zoom, nav });
+  live.current = { active, zoom, nav };
 
   useEffect(() => {
     const root = rootRef.current;
@@ -62,7 +67,8 @@ export function useViewerInput(
   const pointer = useMemo<HTMLAttributes<HTMLDivElement>>(
     () => ({
       onPointerDown: (e: PointerEvent<HTMLDivElement>) => {
-        if (e.button !== 0) return;
+        // In edit mode a drag here would start a native file drag-out instead of a mark.
+        if (e.button !== 0 || !live.current.active) return;
         const pan = live.current.zoom.isZoomed();
         drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId, pan, done: false };
         if (pan) e.currentTarget.setPointerCapture(e.pointerId);
@@ -90,6 +96,7 @@ export function useViewerInput(
         drag.current = null;
       },
       onDoubleClick: (e) => {
+        if (!live.current.active) return;
         const name = currentName();
         if (name && !isDevCaptureClip(name)) live.current.zoom.toggleAt(e.clientX, e.clientY);
       },
@@ -107,7 +114,10 @@ export function useViewerInput(
       onPointerUp: (e) => {
         const hit = downOnStage.current && e.target === stageRef.current;
         downOnStage.current = false;
-        if (hit && useDevCaptureViewer.getState().phase === "open") closeDevCaptureViewer();
+        const s = useDevCaptureViewer.getState();
+        if (!hit || s.phase !== "open") return;
+        if (s.mode === "edit") guardDevCaptureEdit(leaveDevCaptureEditor);
+        else closeDevCaptureViewer();
       },
     }),
     [stageRef],

@@ -2,7 +2,7 @@
 export const NETWORK_TABLE = {
   headers: ['Service', 'When', 'What it gets'],
   rows: [
-    ['<strong>YouTube</strong>', 'Downloads, video details, thumbnails, channel pages', 'The videos and channels you ask for'],
+    ['<strong>YouTube</strong>', 'Downloads, video details, thumbnails, channel pages', 'The videos and channels you ask for, plus the videos you watch if Auto-save videos is on'],
     ['<strong>SponsorBlock</strong>', 'Playing a video, if SponsorBlock is on in Settings &gt; Playback', 'A short piece of a hash of the video ID, never the ID itself'],
     ['<strong>MusicBrainz</strong>, <strong>Cover Art Archive</strong>', 'After an audio download', 'The artist and song title'],
     ['<strong>LRCLIB</strong>', 'Loading lyrics', 'The artist, title, album, and length'],

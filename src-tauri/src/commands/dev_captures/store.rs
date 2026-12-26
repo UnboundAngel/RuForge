@@ -8,6 +8,36 @@ use super::names::{self, BOTH};
 pub const TRASH_DIR: &str = ".trash";
 pub const ORIGINALS_DIR: &str = ".originals";
 pub const THUMBS_DIR: &str = ".thumbs";
+pub const MARKS_DIR: &str = ".marks";
+
+pub fn stem(name: &str) -> &str {
+    name.rsplit_once('.').map_or(name, |(s, _)| s)
+}
+
+pub fn original_path(dir: &Path, name: &str) -> PathBuf {
+    dir.join(ORIGINALS_DIR).join(name)
+}
+
+pub fn marks_path(dir: &Path, name: &str) -> PathBuf {
+    dir.join(MARKS_DIR).join(format!("{name}.json"))
+}
+
+/// Drops thumbs of `stem` except `keep`. The part after `<stem>.` must be digits so `a.b` never eats `a`'s.
+pub fn prune_thumbs(dir: &Path, stem: &str, keep: &str) {
+    let thumbs = dir.join(THUMBS_DIR);
+    let Ok(read) = fs::read_dir(&thumbs) else { return };
+    let prefix = format!("{stem}.");
+    for entry in read.flatten() {
+        let file = entry.file_name();
+        let Some(file) = file.to_str() else { continue };
+        let Some(mid) = file.strip_prefix(&prefix).and_then(|r| r.strip_suffix(".jpg")) else {
+            continue;
+        };
+        if file != keep && !mid.is_empty() && mid.bytes().all(|b| b.is_ascii_digit()) {
+            let _ = fs::remove_file(entry.path());
+        }
+    }
+}
 
 pub fn modified_ms(path: &Path) -> u64 {
     fs::metadata(path)
@@ -23,7 +53,18 @@ fn move_file(from: &Path, to_dir: &Path, name: &str) -> Result<(), String> {
     fs::rename(from, to_dir.join(name)).map_err(|e| e.to_string())
 }
 
-/// Moves each capture (plus its saved original) into `.trash/<batch>/`. Missing names are skipped.
+/// Moves the saved original and marks sidecar of `name` from one capture root to another.
+fn move_companions(from: &Path, to: &Path, name: &str) -> Result<(), String> {
+    for (sub, file) in [(ORIGINALS_DIR, name.to_owned()), (MARKS_DIR, format!("{name}.json"))] {
+        let src = from.join(sub).join(&file);
+        if src.is_file() {
+            move_file(&src, &to.join(sub), &file)?;
+        }
+    }
+    Ok(())
+}
+
+/// Moves each capture (plus its original and marks) into `.trash/<batch>/`. Missing names are skipped.
 pub fn trash(dir: &Path, wanted: &[String], batch: &str) -> Result<usize, String> {
     let batch = names::batch_id(batch)?;
     let mut files: Vec<(&str, PathBuf)> = Vec::new();
@@ -37,10 +78,8 @@ pub fn trash(dir: &Path, wanted: &[String], batch: &str) -> Result<usize, String
             continue;
         }
         move_file(&file, &dest, name)?;
-        let original = dir.join(ORIGINALS_DIR).join(name);
-        if original.is_file() {
-            move_file(&original, &dest.join(ORIGINALS_DIR), name)?;
-        }
+        move_companions(dir, &dest, name)?;
+        prune_thumbs(dir, stem(name), "");
         moved += 1;
     }
     Ok(moved)
@@ -66,12 +105,10 @@ pub fn restore(dir: &Path, batch: &str) -> Result<Vec<String>, String> {
             continue;
         }
         fs::rename(entry.path(), &target).map_err(|e| e.to_string())?;
-        let original = src.join(ORIGINALS_DIR).join(&name);
-        if original.is_file() {
-            move_file(&original, &dir.join(ORIGINALS_DIR), &name)?;
-        }
+        move_companions(&src, dir, &name)?;
     }
     let _ = fs::remove_dir(src.join(ORIGINALS_DIR));
+    let _ = fs::remove_dir(src.join(MARKS_DIR));
     let _ = fs::remove_dir(&src);
     Ok(taken)
 }
@@ -93,9 +130,24 @@ pub fn old_batches(dir: &Path, now_ms: u64, max_age_ms: u64) -> Vec<PathBuf> {
         .collect()
 }
 
+const AGENT_PREFIX: &str = "agent_";
+
+/// Names of agent captures to trash: past the newest `keep`, or older than `max_age_ms`.
+/// Anything without the `agent_` prefix is never listed, so user shots are never auto-trashed.
+pub fn agent_prune(items: &[(&str, u64)], now_ms: u64, keep: usize, max_age_ms: u64) -> Vec<String> {
+    let mut agent: Vec<&(&str, u64)> = items.iter().filter(|(n, _)| n.starts_with(AGENT_PREFIX)).collect();
+    agent.sort_by(|a, b| b.1.cmp(&a.1));
+    agent
+        .iter()
+        .enumerate()
+        .filter(|(i, (_, made))| *i >= keep || now_ms.saturating_sub(*made) > max_age_ms)
+        .map(|(_, (n, _))| (*n).to_owned())
+        .collect()
+}
+
 /// Copies the current file to `.originals/<name>` the first time it is overwritten.
 pub fn keep_original(dir: &Path, name: &str, file: &Path) -> Result<(), String> {
-    let kept = dir.join(ORIGINALS_DIR).join(name);
+    let kept = original_path(dir, name);
     if kept.exists() {
         return Ok(());
     }
@@ -128,6 +180,25 @@ mod tests {
         assert!(restore(&dir, "1000").unwrap().is_empty());
         assert_eq!(fs::read(dir.join("a.png")).unwrap(), b"edited");
         assert_eq!(fs::read(dir.join(ORIGINALS_DIR).join("a.png")).unwrap(), b"orig");
+        assert!(!dir.join(TRASH_DIR).join("1000").exists());
+    }
+
+    #[test]
+    fn trash_and_restore_carry_marks_and_drop_thumbs() {
+        let dir = scratch("marks");
+        fs::write(dir.join("a.png"), b"x").unwrap();
+        fs::create_dir_all(dir.join(MARKS_DIR)).unwrap();
+        fs::write(marks_path(&dir, "a.png"), b"{\"v\":1}").unwrap();
+        fs::create_dir_all(dir.join(THUMBS_DIR)).unwrap();
+        fs::write(dir.join(THUMBS_DIR).join("a.5.jpg"), b"t").unwrap();
+
+        trash(&dir, &["a.png".into()], "1000").unwrap();
+        assert!(!marks_path(&dir, "a.png").exists());
+        assert!(!dir.join(THUMBS_DIR).join("a.5.jpg").exists());
+        assert!(dir.join(TRASH_DIR).join("1000").join(MARKS_DIR).join("a.png.json").exists());
+
+        restore(&dir, "1000").unwrap();
+        assert_eq!(fs::read(marks_path(&dir, "a.png")).unwrap(), b"{\"v\":1}");
         assert!(!dir.join(TRASH_DIR).join("1000").exists());
     }
 
@@ -168,6 +239,23 @@ mod tests {
         }
         let got = old_batches(&dir, 10_000, 5_000);
         assert_eq!(got, vec![dir.join(TRASH_DIR).join("1000")]);
+    }
+
+    #[test]
+    fn agent_prune_keeps_newest_and_recent_and_spares_user_shots() {
+        let h = 3_600_000;
+        let now = 1000 * h;
+        let items = [
+            ("agent_a.png", now - h),
+            ("agent_b.png", now - 2 * h),
+            ("agent_c.png", now - 3 * h),
+            ("agent_old.mp4", now - 60 * h),
+            ("shot_ancient.png", 1),
+            ("capture_x.png", now - 500 * h),
+        ];
+        assert_eq!(agent_prune(&items, now, 24, 48 * h), vec!["agent_old.mp4".to_string()]);
+        assert_eq!(agent_prune(&items, now, 2, 48 * h), vec!["agent_c.png", "agent_old.mp4"]);
+        assert!(agent_prune(&[], now, 2, 48 * h).is_empty());
     }
 
     #[test]

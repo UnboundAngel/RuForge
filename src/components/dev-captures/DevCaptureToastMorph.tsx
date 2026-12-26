@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "motion/react";
-import { X } from "lucide-react";
+import { X } from "@/components/icons/blade/icons";
 import { cn } from "@/lib/utils";
 import { humanizeDevCaptureLabel } from "@/lib/devCaptureScreenLabel";
 import type { DevCaptureToastItem } from "./DevCaptureSavedToast";

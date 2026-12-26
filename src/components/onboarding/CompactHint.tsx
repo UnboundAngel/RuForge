@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import type { LucideIcon } from "lucide-react";
+import type { IconType } from "@/components/icons/blade/icons";
 import type { ReactNode } from "react";
 
 import type { OnboardingGuidePhase } from "@/lib/onboardingSteps";
@@ -52,7 +52,7 @@ function RuForgeIconChip() {
 export type CompactGuideInfo = {
   /** Text the pill shows right now: phase title, progress hint or "Nice". */
   label: string;
-  Icon?: LucideIcon;
+  Icon?: IconType;
   phases: readonly OnboardingGuidePhase[];
   index: number;
 };
@@ -70,7 +70,7 @@ export function CompactHint({
   holdComplete: boolean;
   variant?: "alt-hold" | "tap-settings";
   guide?: CompactGuideInfo | null;
-  demoIcon?: LucideIcon;
+  demoIcon?: IconType;
 }) {
   const reducedMotion = useReducedMotion();
   const slideClass =
@@ -103,7 +103,7 @@ export function CompactHint({
                 className={slideClass}
               >
                 {DemoIcon ? (
-                  <DemoIcon size={14} strokeWidth={2.25} className="shrink-0 text-[color:var(--accent)]" aria-hidden />
+                  <DemoIcon size={14} className="shrink-0 text-[color:var(--accent)]" aria-hidden />
                 ) : null}
                 <span className="whitespace-nowrap text-[12px] font-semibold tracking-tight text-stone-100">
                   {purpose}

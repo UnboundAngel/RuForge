@@ -1,11 +1,17 @@
-import { GalleryVerticalEnd, LayoutGrid, List, Rows3, type LucideIcon } from "lucide-react";
+import { createElement, type ComponentType } from "react";
+import { BladeIcon } from "@/components/icons/blade/BladeIcon";
+import type { BladeName } from "@/components/icons/blade/bladeShapes";
 import type { LibraryView } from "../musicLibrarySidebar";
 
-export const LIBRARY_VIEW_ICONS: Record<LibraryView, LucideIcon> = {
-  list: List,
-  compact: Rows3,
-  wall: LayoutGrid,
-  banners: GalleryVerticalEnd,
+type ViewIconProps = { size?: number; className?: string };
+
+const blade = (name: BladeName) => (props: ViewIconProps) => createElement(BladeIcon, { name, ...props });
+
+export const LIBRARY_VIEW_ICONS: Record<LibraryView, ComponentType<ViewIconProps>> = {
+  list: blade("view-list"),
+  compact: blade("view-compact"),
+  wall: blade("view-grid"),
+  banners: blade("view-banners"),
 };
 
 export const LIBRARY_SORT_MENU_WIDTH = 236;

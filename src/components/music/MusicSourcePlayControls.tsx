@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Pause, Play, Shuffle } from "lucide-react";
+import { Pause, Play, Shuffle } from "@/components/icons/blade/icons";
 import { cn } from "@/lib/utils";
 import { MUSIC_SOURCE_ICON_BTN } from "./musicSourceIconBtn";
 
@@ -46,14 +46,14 @@ export function MusicSourcePlayControls({
             style={{ width }}
             className={cn(
               "relative h-14 shrink-0 overflow-hidden rounded-full bg-[var(--music-accent)] text-white shadow-[0_8px_24px_rgba(0,0,0,0.35)]",
-              "transition-[width,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.03] active:scale-95",
+              "transition-[width,scale,filter] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:brightness-110 active:scale-95",
               "motion-reduce:transition-none",
             )}
             aria-label={playing ? `Pause ${title}` : `Play ${title}`}
           >
             {/* Pinned to the circle so the icon never drifts while the pill grows. */}
             <span className="absolute inset-y-0 left-0 flex w-14 items-center justify-center">
-              {playing ? <Pause size={24} fill="currentColor" /> : <Play size={24} fill="currentColor" className="ml-0.5" />}
+              {playing ? <Pause size={24} /> : <Play size={24} className="ml-0.5" />}
             </span>
             <span
               ref={labelRef}

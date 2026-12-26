@@ -1,5 +1,5 @@
 import { AnimatePresence } from "motion/react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "@/components/icons/blade/icons";
 import type { HTMLAttributes } from "react";
 import type { DevCaptureEntry } from "@/lib/devCapturesTypes";
 import { sideZones, slotFor, type Rect, type Size } from "./viewerLayout";
@@ -41,7 +41,7 @@ function Zone({ side, rect, onClick }: { side: "prev" | "next"; rect: Rect; onCl
     >
       <span className="rf-capture-viewer-zone-arrow" style={side === "prev" ? { right: 16 } : { left: 16 }}>
         <span aria-hidden className="rf-shelf-arrow-shade absolute inset-0" />
-        <Icon size={26} strokeWidth={2.5} className="relative" />
+        <Icon size={26} className="relative" />
       </span>
     </div>
   );

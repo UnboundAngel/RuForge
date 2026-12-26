@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { open as openFileDialog } from "@tauri-apps/plugin-dialog";
-import { FolderOpen, RefreshCw } from "lucide-react";
+import { FolderOpen, RefreshCw } from "@/components/icons/blade/icons";
 import { exeFileName, gameExeTaken, squashName, type GameRecord } from "../lib/games";
 import { cn } from "@/lib/utils";
 import { mediaPathsMatch } from "@/lib/mediaPathMatch";

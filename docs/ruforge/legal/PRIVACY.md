@@ -1,7 +1,7 @@
 # Privacy
 
 
-Last updated: October 11, 2026
+Last updated: December 20, 2026
 
 
 RuForge runs on your computer. The project runs no servers of its own (Cloudflare hosts the ruforge.app website) and has no accounts, and nothing you download, watch or search is sent to the maintainer. This page lists what RuForge keeps on your PC, every place it connects to, and what the website collects.
@@ -23,7 +23,7 @@ RuForge runs on your computer. The project runs no servers of its own (Cloudflar
 ## What leaves your computer
 
 
-RuForge has no server of its own. Each connection below goes straight from your PC to the service named. The only one that reaches the project's website is the update check.
+RuForge has no server of its own. Each connection below goes straight from your PC to the service named. Three kinds of request reach the project's website: the update check, the From the dev feed, and poll votes and reactions.
 
 
 **YouTube and other sites you download from.** When you queue a download or open a video's details, yt-dlp connects directly to the site to fetch it. RuForge does not proxy these requests. Downloads use no cookies unless you pick a cookie source in the downloader: Internal (RuForge's built-in YouTube tab), Firefox, Edge, Safari, Brave, or a cookies file. When yt-dlp uses cookies, it sends those cookies to the source site, not to RuForge. That is how signing in works. With Internal, RuForge copies your YouTube session from the built-in browser into a temporary file for that one job and deletes the file when the job ends.
@@ -47,7 +47,10 @@ RuForge has no server of its own. Each connection below goes straight from your 
 **About the artist.** When you open the About the artist sheet in Music, RuForge looks the artist name up on MusicBrainz, reads the biography from Wikipedia (through Wikidata when needed) and loads the artist photo from Wikimedia. The result is cached, so this happens once per artist.
 
 
-**App updates.** On launch, and when you press Check now in Settings, RuForge requests a small `updater.json` file from `ruforge.app/updater.json` to see whether a newer version exists. The website redirects that request to the file on GitHub, and if ruforge.app does not answer, RuForge fetches it from GitHub directly. Versions before 0.6.0 go to GitHub directly. Cloudflare, which hosts ruforge.app, sees your IP address and the User-Agent `tauri-plugin-updater/{version}`, as it does for any request to the website, and its dashboard shows the maintainer how many update checks arrive each day. That count is how the project estimates how many people use RuForge. When a newer version is available, it also reads the list of recent releases from GitHub's API to show the release notes. No account or identifier is sent. The signed installer downloads from GitHub only after you choose to install.
+**App updates.** On launch, and when you press Check now in Settings, RuForge requests a small `updater.json` file from `ruforge.app/updater.json` to see whether a newer version exists. The website redirects that request to the file on GitHub, and if ruforge.app does not answer, RuForge fetches it from GitHub directly. Versions before 0.6.0 go to GitHub directly. Cloudflare, which hosts ruforge.app, sees your IP address and the User-Agent `tauri-plugin-updater/{version}`, as it does for any request to the website. That is how the project estimates how many people use RuForge: a small stats service run by the maintainer on Cloudflare reads the update checks from Cloudflare's logs and keeps, for each hour, a keyed hash of the network address (the IPv4 address, or the first half of an IPv6 address), the country and the number of checks. The raw IP address is not stored. The hash lets the project tell new networks from returning ones, so it can count daily users and how many come back. The hash is made with a secret key, so it cannot be matched to an address without that key. These records have no set deletion date yet. Since 0.11.1 RuForge also checks again every hour while it runs, so the count reflects use, not only launches. When a newer version is available, it also reads the list of recent releases from GitHub's API to show the release notes. No account or identifier is sent. The signed installer downloads from GitHub only after you choose to install.
+
+
+**From the dev notices and polls.** On launch and every 15 minutes, RuForge downloads a signed notices file from `ruforge.app/announcements.json` for the From the dev rows in the bell. The request carries no identifier; Cloudflare sees your IP address as it does for any request to the website. When you vote in a poll in the bell, or react to a sneak peek in What's new, RuForge sends your choice to `ruforge.app/api/poll` or `ruforge.app/api/react` with a random install ID. That ID is created once on your PC, is not tied to your hardware or any account, and is also sent when RuForge loads the current counts for a poll you voted in or that has closed, or for a sneak peek on screen, so it can show your own pick. The website stores only a hash of that ID salted per poll, so your votes cannot be linked across polls, plus your choice and when you made it. To limit vote stuffing it also keeps a salted hash of your IP address with a daily vote count. Nothing is sent until you vote or open a sneak peek, and you never have to vote.
 
 
 **yt-dlp updates.** At startup RuForge checks GitHub's API for a newer yt-dlp release, at most once every 12 hours (the result is cached). The User-Agent names RuForge and its version. A new yt-dlp binary downloads from GitHub only when you choose to update it.
@@ -68,7 +71,7 @@ RuForge has no server of its own. Each connection below goes straight from your 
 - `youtube.com`, `music.youtube.com` and YouTube's media and image servers (`googlevideo.com`, `i.ytimg.com`, `yt3.googleusercontent.com`): downloads, the YouTube tab, thumbnails, previews and followed channels.
 - Other video sites: only when you paste a link from them.
 - `sponsor.ajay.app`: SponsorBlock segments when a video plays, if SponsorBlock is on.
-- `ruforge.app`: app update check on launch, redirected to GitHub.
+- `ruforge.app`: app update check (redirected to GitHub), From the dev notices, and poll votes and reactions.
 - `raw.githubusercontent.com`: the `updater.json` file the update check reads.
 - `api.github.com`: release notes when an update is available, the yt-dlp release check at most every 12 hours, and the Deno release check when you install it.
 - `github.com` and its download servers: RuForge, yt-dlp and Deno downloads when you choose to install them.
@@ -81,7 +84,7 @@ RuForge has no server of its own. Each connection below goes straight from your 
 
 
 - We do not collect or report any data about your downloads, browsing or playback to the maintainer or any analytics service. An activity log for stats stays on your PC only (see above). yt-dlp and the built-in browser still connect to the sites you use, the same way any browser or downloader does.
-- RuForge has no analytics or telemetry. It sends no usage stats and no crash reports. The update check described above is the only request the project counts. Versions up to 0.6.0 had optional usage and crash toggles hidden behind the Debugging settings switch, off by default; 0.6.1 removes them.
+- RuForge has no analytics or telemetry. It sends no usage stats and no crash reports. The only things the project counts are the update checks and the poll votes and reactions you choose to send, both described above. Versions up to 0.6.0 had optional usage and crash toggles hidden behind the Debugging settings switch, off by default; 0.6.1 removes them.
 - No RuForge account, no login to RuForge and no cloud sync.
 - No ads, no referral links and no affiliate rewrites of URLs.
 - No background uploading of files, library data or watch history.
@@ -96,7 +99,7 @@ RuForge does not collect crash data. When something breaks, the error screen let
 ## The ruforge.app website
 
 
-The website is hosted on Cloudflare Pages. It has no accounts or forms, and the site itself sets no cookies. Cloudflare's bot protection may set its own security cookie.
+The website is hosted on Cloudflare Pages. It has no accounts, and the site itself sets no cookies. Cloudflare's bot protection may set its own security cookie. The poll page (`ruforge.app/poll`) keeps a random voter ID in your browser's local storage and sends it with your vote, stored the same way as votes from the app.
 
 
 **Cloudflare Web Analytics.** Every page loads a small script from `static.cloudflareinsights.com` that reports the page address, the page you came from, how long the page took to load, and your browser, operating system and device type. Cloudflare works out your country from the request. According to Cloudflare, Web Analytics uses no cookies or local storage and does not fingerprint visitors. The maintainer sees only totals in Cloudflare's dashboard, such as visits per page and per country. Blocking `static.cloudflareinsights.com` turns it off without breaking the site.

@@ -1,4 +1,4 @@
-import { ArrowUpRight, Play } from "lucide-react";
+import { ArrowUpRight, Play } from "@/components/icons/blade/icons";
 import { useReducedMotion } from "motion/react";
 import type { WhatsNewTile } from "@/lib/whatsNew";
 import { AREAS, FALLBACK_AREA } from "./areas";
@@ -111,8 +111,8 @@ function LeadFeature({ tile, onPreview }: { tile: WhatsNewTile; onPreview: (key:
             {tile.text}
           </span>
         </span>
-        <span className="mb-0.5 grid size-10 shrink-0 place-items-center rounded-full bg-white text-black transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
-          <Play size={15} strokeWidth={2.5} fill="currentColor" className="translate-x-px" aria-hidden />
+        <span className="mb-0.5 grid size-10 shrink-0 place-items-center rounded-full bg-white text-black transition-transform duration-200 group-active:scale-95">
+          <Play size={15} className="translate-x-px" aria-hidden />
         </span>
       </span>
     </button>
@@ -132,7 +132,7 @@ function Feature({ tile, onGo, onPreview, inline, center, big }: { tile: WhatsNe
   const { Icon, go, cta, clip } = AREAS[tile.key] ?? FALLBACK_AREA;
   const action = !!(go || clip);
   const Hint = clip ? Play : ArrowUpRight;
-  const icon = <Icon size={big ? 19 : 16} strokeWidth={2.25} className="shrink-0 text-[color:var(--accent)]" aria-hidden />;
+  const icon = <Icon size={big ? 19 : 16} className="shrink-0 text-[color:var(--accent)]" aria-hidden />;
   const label = (
     <span
       className={
@@ -148,8 +148,6 @@ function Feature({ tile, onGo, onPreview, inline, center, big }: { tile: WhatsNe
   const hint = action ? (
     <Hint
       size={clip ? 12 : 15}
-      strokeWidth={2.5}
-      fill={clip ? "currentColor" : "none"}
       className="shrink-0 text-stone-600 transition-colors duration-150 group-hover:text-stone-200"
       aria-hidden
     />

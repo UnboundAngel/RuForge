@@ -7,7 +7,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "@/components/icons/blade/icons";
 import { cn } from "@/lib/utils";
 
 type ScrollEdges = { left: boolean; right: boolean };
@@ -69,7 +69,7 @@ function EdgeArrow({
       )}
     >
       <span aria-hidden className="rf-shelf-arrow-shade absolute inset-0" />
-      <Icon size={26} strokeWidth={2.5} className="relative" />
+      <Icon size={26} className="relative" />
     </button>
   );
 }

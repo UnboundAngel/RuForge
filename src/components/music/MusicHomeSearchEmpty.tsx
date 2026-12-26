@@ -1,5 +1,5 @@
-import { Icon } from "@iconify/react";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "@/components/icons/blade/icons";
+import { BrandIcon } from "@/components/icons/BrandIcon";
 import { AnimatedEmptyStage } from "@/components/ui/page-not-found";
 
 type Props = {
@@ -27,7 +27,7 @@ function EmptyActions({
         className="rf-music-search-empty-btn rf-music-search-empty-btn--outline"
         onClick={onClear}
       >
-        <ArrowLeft size={15} strokeWidth={2} aria-hidden />
+        <ArrowLeft size={15} aria-hidden />
         <span>{clearLabel}</span>
       </button>
       {searchQuery !== undefined && (
@@ -37,15 +37,9 @@ function EmptyActions({
           disabled={!onSearchYoutubeMusic}
           onClick={() => onSearchYoutubeMusic?.(searchQuery)}
         >
-          <Icon
-            icon="material-symbols:youtube-music"
-            width={16}
-            height={16}
-            aria-hidden
-            className="rf-music-search-empty-ytm-icon"
-          />
+          <BrandIcon name="youtubemusicring" size={16} className="rf-music-search-empty-ytm-icon" />
           <span>YouTube Music</span>
-          <ArrowUpRight size={14} strokeWidth={2} aria-hidden />
+          <ArrowUpRight size={14} aria-hidden />
         </button>
       )}
     </div>

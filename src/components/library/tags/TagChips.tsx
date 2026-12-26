@@ -1,4 +1,4 @@
-import { Gamepad2 } from "lucide-react";
+import { Gamepad2 } from "@/components/icons/blade/icons";
 import { FadePresence } from "@/components/motion/PageSwap";
 import { tagGlyphColor, tagIconComponent } from "./style/tagIcons";
 import { FallbackImg } from "@/components/ui/FallbackImg";
@@ -24,13 +24,12 @@ export function TagGlyph({ tag, size = 12, className, bare }: GlyphProps) {
     return (
       <Icon
         size={size}
-        strokeWidth={tag.icon ? 2.25 : 2.5}
         className={cn("shrink-0", !color && "text-stone-500", className)}
         style={color ? { color } : undefined}
       />
     );
   }
-  const fallback = <Gamepad2 size={size} strokeWidth={2.25} className={cn("shrink-0 text-stone-400", className)} />;
+  const fallback = <Gamepad2 size={size} className={cn("shrink-0 text-stone-400", className)} />;
   return (
     <FallbackImg
       src={icon}

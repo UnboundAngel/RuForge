@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useIntervalTick } from "@/hooks/useIntervalTick";
 import { localImageSrc } from "@/lib/localImageSrc";
-import { Play } from "lucide-react";
+import { Play } from "@/components/icons/blade/icons";
 import { BackButton } from "../ui/BackButton";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import type { MediaFile } from "@/types";
@@ -345,7 +345,7 @@ export function MusicStatsView({ onBack }: Props) {
                   borderRadius: "var(--r-cta, 12px)",
                 }}
               >
-                <Play size={14} fill="currentColor" />
+                <Play size={14} />
                 Play top {topThree.length}
               </button>
             )}

@@ -12,6 +12,7 @@ const MEDIA_EVENTS = [
   "seeked",
   "ended",
   "timeupdate",
+  "volumechange",
 ] as const;
 
 export type NativeMediaSkips = {
@@ -63,6 +64,7 @@ export function useNativeMediaSession(
       sync.push({
         ...nowPlayingMeta(file),
         playing: !el.paused,
+        muted: el.muted || el.volume === 0,
         position: el.currentTime || 0,
         duration,
         canPrev: skipsRef.current.canPrev,

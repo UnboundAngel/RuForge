@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/components/icons/blade/icons";
 import { menuAccentOf } from "@/components/music/musicMenuUi";
 import { cn } from "@/lib/utils";
 import { SettingsButton } from "./SettingsButton";

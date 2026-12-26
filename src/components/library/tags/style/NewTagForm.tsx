@@ -31,7 +31,6 @@ export function NewTagForm({
       <div className="flex h-5 items-center gap-2">
         <Icon
           size={14}
-          strokeWidth={2.25}
           className="shrink-0 text-white/50 transition-colors duration-150"
           style={tint ? { color: tint } : undefined}
           aria-hidden

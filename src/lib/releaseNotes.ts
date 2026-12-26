@@ -102,6 +102,11 @@ export function compareVersions(a: string, b: string): number {
   return 0;
 }
 
+/** A build never holds its own release page, so its date comes from the manifest it shipped with. */
+export function bundledReleaseDate(version: string): string {
+  return updaterManifest.version === version ? updaterManifest.pub_date.slice(0, 10) : "";
+}
+
 let pastCache: PastRelease[] | null = null;
 
 /** Every archived release, newest first. */
@@ -137,6 +142,8 @@ function bundledWhatsNew(): PostInstallPayload | null {
 /** What the What's new button opens: the last post-install notes when they are this version's, else the bundled ones. */
 export function whatsNewToShow(): PostInstallPayload | null {
   const last = readLastWhatsNew();
-  if (last?.version === BUILT_VERSION) return last;
-  return bundledWhatsNew() ?? last;
+  const bundled = bundledWhatsNew();
+  if (last?.version !== BUILT_VERSION) return bundled ?? last;
+  // The old version's updater saved these notes, and one from before cards existed drops them; this build's own copy still has them.
+  return last.groups || !bundled?.groups ? last : { ...last, groups: bundled.groups };
 }

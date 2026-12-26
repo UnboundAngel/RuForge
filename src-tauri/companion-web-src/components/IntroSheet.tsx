@@ -173,7 +173,7 @@ function useContent(intro: Intro): Content {
       cta: "Got it",
       rows: (
         <>
-          <Step n={1} title={<>Tap <Share className="in-step-glyph" aria-label="Share" /> in Safari</>} />
+          <Step n={1} title={<>Tap <Share className="in-step-glyph" role="img" aria-label="Share" /> in Safari</>} />
           <Step n={2} title="Choose Add to Home Screen">
             <span className="in-sheetrow" aria-hidden>
               <span>Add to Home Screen</span>

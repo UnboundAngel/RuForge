@@ -7,6 +7,7 @@ import type { NotificationActionId, NotificationItem } from "@/notifications/typ
 import { NotificationDevCard } from "./NotificationDevCard";
 import { NotificationLeading } from "./NotificationLeading";
 import { NotificationMilestoneRow } from "./NotificationMilestoneRow";
+import { NotificationPosterCard } from "./NotificationPosterCard";
 import { NotificationPrimaryAction, NotificationSideActions } from "./NotificationRowActions";
 import { NotificationThumb } from "./NotificationThumb";
 
@@ -34,9 +35,13 @@ const TONE: Record<NotificationKicker["tone"], string> = {
   muted: "text-stone-300",
 };
 
+const hasPoster = (item: NotificationItem) => item.kind === "app-note" && Boolean(item.thumbnail);
+const showsPoster = (item: NotificationItem, compact: boolean) => hasPoster(item) && (Boolean(item.keepUnread) || (!item.read && !compact));
+
 /** Uploads already name the channel and finished downloads say so in the kicker; only exceptions earn a corner badge. */
-function quietBadge(item: NotificationItem): boolean {
-  return item.source === "watchlist" || (item.kind === "download-finished" && !item.ref.failedAttempts);
+function quietBadge(item: NotificationItem, compact: boolean): boolean {
+  if (!compact) return hasPoster(item);
+  return hasPoster(item) || item.source === "watchlist" || (item.kind === "download-finished" && !item.ref.failedAttempts);
 }
 
 export function NotificationRow({ item, channelName, onAction, onMarkRead, onContextMenu, compact = false, flat = false }: Props) {
@@ -46,6 +51,9 @@ export function NotificationRow({ item, channelName, onAction, onMarkRead, onCon
   }
   if (item.source === "dev") {
     return <NotificationDevCard item={item} onAction={onAction} onMarkRead={onMarkRead} onContextMenu={onContextMenu} compact={compact} />;
+  }
+  if (showsPoster(item, compact)) {
+    return <NotificationPosterCard item={item} onAction={onAction} onMarkRead={onMarkRead} onContextMenu={onContextMenu} />;
   }
   const channel = notificationHeadline(item, channelName).channel ?? channelName;
   const kicker = notificationKicker(item, channelName);
@@ -58,9 +66,12 @@ export function NotificationRow({ item, channelName, onAction, onMarkRead, onCon
       layout="position"
       variants={ROW_ENTER}
       onContextMenu={(e) => onContextMenu(item, e)}
+      onClick={(e) => {
+        if (item.kind === "app-note" && !(e.target as Element).closest("button")) onAction(item, "open-note");
+      }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className={`group relative flex items-center rounded-2xl transition-colors duration-150 focus-within:bg-white/[0.06] hover:bg-white/[0.06] ${
+      className={`group relative flex items-center rounded-2xl transition-colors duration-150 focus-within:bg-white/[0.06] hover:bg-white/[0.06] ${item.kind === "app-note" ? "cursor-pointer " : ""}${
         compact
           ? `gap-2.5 py-1.5 pl-1.5 pr-1.5 ${flat ? "" : "bg-white/[0.03]"}`
           : read
@@ -72,7 +83,7 @@ export function NotificationRow({ item, channelName, onAction, onMarkRead, onCon
         item={item}
         compact={read}
         dense={compact}
-        badge={compact && quietBadge(item) ? null : <NotificationLeading item={item} channelName={channel} />}
+        badge={quietBadge(item, compact) ? null : <NotificationLeading item={item} channelName={channel} />}
       >
         <NotificationPrimaryAction item={item} onAction={onAction} />
       </NotificationThumb>

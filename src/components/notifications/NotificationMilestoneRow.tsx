@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "motion/react";
-import { Check, Trophy } from "lucide-react";
+import { Check, Trophy, Flame } from "@/components/icons/blade/icons";
 import { formatAge } from "@/components/library/youtubeFeed";
 import type { NotificationActionId, NotificationItem } from "@/notifications/types";
 import { achievementTier } from "@/components/achievements/achievementCatalog";
@@ -39,10 +39,7 @@ function weekDays(reachedAt: number, streak: number): { letter: string; lit: boo
   });
 }
 
-const FLAME_PATH =
-  "M19.48 12.35c-1.57-4.08-7.16-4.3-5.81-10.23.1-.44-.37-.78-.75-.55C9.29 3.71 6.68 8 8.87 13.62c.18.46-.36.89-.75.59-1.81-1.37-2-3.34-1.84-4.75.06-.52-.62-.77-.91-.34C4.69 10.16 4 11.84 4 14.37c.38 5.6 5.11 7.32 6.81 7.54 2.43.31 5.06-.14 6.95-1.87 2.08-1.93 2.84-5.01 1.72-7.69zM10.2 17.38c1.44-.35 2.18-1.39 2.38-2.31.33-1.43-.96-2.83-.09-5.09.33 1.87 3.27 3.04 3.27 5.08.08 1.53-2.66 3.7-5.56 2.32z";
-
-/** The flame alone: the count lives in the headline so it is not said twice. Unread flames flicker slowly; the entrance is a spring pop. */
+/** The flame alone: the count lives in the headline so it is not said twice. The entrance is a spring pop. */
 function StreakFlame({ read, reduceMotion }: { read: boolean; reduceMotion: boolean | null }) {
   return (
     <motion.div
@@ -51,15 +48,7 @@ function StreakFlame({ read, reduceMotion }: { read: boolean; reduceMotion: bool
       transition={{ type: "spring", stiffness: 380, damping: 15, delay: 0.1 }}
       className="flex shrink-0 items-center"
     >
-      <motion.svg
-        viewBox="0 0 24 24"
-        aria-hidden
-        className={`h-11 w-11 origin-bottom ${read ? "fill-stone-600" : "fill-[color:var(--accent)]"}`}
-        animate={reduceMotion || read ? undefined : { scaleY: [1, 1.06, 0.97, 1], rotate: [0, -2, 2, 0] }}
-        transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut", delay: 0.8 }}
-      >
-        <path d={FLAME_PATH} />
-      </motion.svg>
+      <Flame size={44} aria-hidden className={read ? "text-stone-600" : "text-[color:var(--accent)]"} />
     </motion.div>
   );
 }
@@ -129,7 +118,7 @@ export function NotificationMilestoneRow({ item, onAction, onMarkRead, onContext
                       : "bg-white/[0.05] text-stone-600"
                   }`}
                 >
-                  {d.lit ? <Check size={11} strokeWidth={3.5} /> : d.letter}
+                  {d.lit ? <Check size={11} /> : d.letter}
                 </motion.span>
               ))}
             </div>
@@ -138,7 +127,7 @@ export function NotificationMilestoneRow({ item, onAction, onMarkRead, onContext
       ) : (
         <>
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[color:var(--rf-popover-raised)]">
-            <Trophy size={20} strokeWidth={2} aria-hidden className={read ? "text-stone-600" : "text-[color:var(--accent)]"} />
+            <Trophy size={20} aria-hidden className={read ? "text-stone-600" : "text-[color:var(--accent)]"} />
           </span>
           <div className="min-w-0 flex-1">
             <p className={`truncate text-[13px] font-semibold ${read ? "text-stone-400" : "text-stone-50"}`}>{item.title}</p>
@@ -148,7 +137,7 @@ export function NotificationMilestoneRow({ item, onAction, onMarkRead, onContext
       )}
       {!read ? (
         <button type="button" aria-label="Mark read" data-tooltip="Mark read" onClick={() => onMarkRead(item)} className={checkClass}>
-          <Check size={15} strokeWidth={2.5} />
+          <Check size={15} />
         </button>
       ) : null}
     </motion.li>

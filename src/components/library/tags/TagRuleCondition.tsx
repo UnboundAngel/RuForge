@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { AlignLeft, ChevronDown, CircleUserRound, Equal, Globe, HardDrive, TextSearch, Type } from "lucide-react";
+import {
+  AlignLeft,
+  ChevronDown,
+  CircleUserRound,
+  Equal,
+  Globe,
+  HardDrive,
+  TextSearch,
+  Type,
+} from "@/components/icons/blade/icons";
 import { MusicFloatingMenu, MusicMenuRow, MusicMenuSection, menuAnchorPoint, type MenuAt } from "@/components/music/musicMenuUi";
 import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
 import { TAG_RULE_FIELDS, TAG_RULE_OPS, type TagRule, type TagRuleField, type TagRuleOp } from "@/lib/libraryTags";
@@ -144,7 +153,7 @@ function RuleMenu({
             tone={MUSIC_MENU_TONES.navigate}
             label={row.label}
             active={row.active}
-            icon={<row.icon size={MUSIC_MENU_ICON_SIZE} strokeWidth={2.25} />}
+            icon={<row.icon size={MUSIC_MENU_ICON_SIZE} />}
             onClick={() => {
               onClose();
               if (!row.active) row.pick();

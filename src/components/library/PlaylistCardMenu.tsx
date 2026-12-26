@@ -1,4 +1,4 @@
-import { FolderOpen, FolderOutput, Layers, Play, RotateCcw, Shuffle, Trash2 } from "lucide-react";
+import { FolderOpen, FolderOutput, Layers, Play, RotateCcw, Shuffle, Trash2 } from "@/components/icons/blade/icons";
 import type { PlaylistCollection } from "@/types";
 import { openInFileManager } from "@/openInFileManager";
 import { usePlaylistSession, playlistResume, playlistShuffle, playlistStartOver } from "@/lib/playlistSession";
@@ -50,14 +50,14 @@ export function PlaylistCardMenu({
               tone={MUSIC_MENU_TONES.playback}
               label="Resume where you left off"
               disabled={empty}
-              icon={<Play size={icon} strokeWidth={2.25} />}
+              icon={<Play size={icon} />}
               onClick={act(() => playlistResume(playlist.path))}
             />
             <MusicMenuRow
               tone={MUSIC_MENU_TONES.playback}
               label="Start over"
               disabled={empty}
-              icon={<RotateCcw size={icon} strokeWidth={2.25} />}
+              icon={<RotateCcw size={icon} />}
               onClick={act(() => playlistStartOver(playlist.path))}
             />
           </>
@@ -66,7 +66,7 @@ export function PlaylistCardMenu({
             tone={MUSIC_MENU_TONES.playback}
             label="Play all"
             disabled={empty}
-            icon={<Play size={icon} strokeWidth={2.25} />}
+            icon={<Play size={icon} />}
             onClick={act(() => playlistStartOver(playlist.path))}
           />
         )}
@@ -74,7 +74,7 @@ export function PlaylistCardMenu({
           tone={MUSIC_MENU_TONES.playback}
           label="Shuffle"
           disabled={empty}
-          icon={<Shuffle size={icon} strokeWidth={2.25} />}
+          icon={<Shuffle size={icon} />}
           onClick={act(() => playlistShuffle(playlist.path))}
         />
       </MusicMenuSection>
@@ -82,7 +82,7 @@ export function PlaylistCardMenu({
         <MusicMenuRow
           tone={MUSIC_MENU_TONES.navigate}
           label="Open playlist"
-          icon={<Layers size={icon} strokeWidth={2.25} />}
+          icon={<Layers size={icon} />}
           onClick={act(() => onOpen(playlist))}
         />
       </MusicMenuSection>
@@ -90,14 +90,14 @@ export function PlaylistCardMenu({
         <MusicMenuRow
           tone={MUSIC_MENU_TONES.file}
           label="Export"
-          icon={<FolderOutput size={icon} strokeWidth={2.25} />}
+          icon={<FolderOutput size={icon} />}
           onClick={act(() => openExportPanel({ paths: playlist.items.map((i) => i.path), label: playlist.title }))}
         />
         {!virtual && (
           <MusicMenuRow
             tone={MUSIC_MENU_TONES.file}
             label="Open folder"
-            icon={<FolderOpen size={icon} strokeWidth={2.25} />}
+            icon={<FolderOpen size={icon} />}
             onClick={act(() => void openInFileManager(playlist.path))}
           />
         )}
@@ -106,7 +106,7 @@ export function PlaylistCardMenu({
             tone={MUSIC_MENU_TONES.file}
             label="Delete playlist"
             variant="danger"
-            icon={<Trash2 size={icon} strokeWidth={2.25} />}
+            icon={<Trash2 size={icon} />}
             onClick={act(() => void deletePlaylistWithConfirm(playlist))}
           />
         )}

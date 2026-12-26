@@ -1,12 +1,13 @@
 import { motion, AnimatePresence } from "motion/react";
-import { Icon } from "@iconify/react";
-import { ScrollText } from "lucide-react";
+import { ScrollText } from "@/components/icons/blade/icons";
+import { BladeIcon } from "@/components/icons/blade/BladeIcon";
+import { VolumeIcon } from "@/components/icons/blade/BladeControlIcons";
 import { PlayPauseMorphIcon } from "@/components/ui/PlayPauseMorphIcon";
 import { LoopModeSwapIcon } from "@/components/ui/LoopModeSwapIcon";
 import { DescriptionText } from "@/components/player/DescriptionText";
 import { formatDuration } from "@/components/downloader/downloaderFormat";
 import { loopModeAriaLabel } from "@/playbackLoopStorage";
-import { MiniVolumeIcon, Tooltip } from "./MiniPrimitives";
+import { Tooltip } from "./MiniPrimitives";
 import { MiniScrubStrip } from "./MiniScrubStrip";
 import { MiniSubtitleButton } from "./MiniSubtitleButton";
 import type { MiniPlaybackCore } from "./useMiniPlaybackCore";
@@ -126,7 +127,7 @@ export function MiniLargePanel({
         <div className="flex items-center justify-between">
           <div className={`flex items-center ${isMini ? 'space-x-3' : 'space-x-4'}`}>
             <Tooltip text="Rewind 15s" disabled={isSmallMode}>
-              <button onClick={() => seek(-15)} className="text-stone-400 transition" onMouseEnter={(e) => e.currentTarget.style.color = 'var(--accent)'} onMouseLeave={(e) => e.currentTarget.style.color = ''}><Icon icon="tabler:rewind-backward-15" width={isMini ? 16 : 22} /></button>
+              <button onClick={() => seek(-15)} className="text-stone-400 transition" onMouseEnter={(e) => e.currentTarget.style.color = 'var(--accent)'} onMouseLeave={(e) => e.currentTarget.style.color = ''}><BladeIcon name="rewind" size={isMini ? 16 : 22} /></button>
             </Tooltip>
 
             <Tooltip text={isPaused ? "Play" : "Pause"} disabled={isSmallMode}>
@@ -134,7 +135,7 @@ export function MiniLargePanel({
             </Tooltip>
 
             <Tooltip text="Forward 15s" disabled={isSmallMode}>
-              <button onClick={() => seek(15)} className="text-stone-400 transition" onMouseEnter={(e) => e.currentTarget.style.color = 'var(--accent)'} onMouseLeave={(e) => e.currentTarget.style.color = ''}><Icon icon="tabler:rewind-forward-15" width={isMini ? 16 : 22} /></button>
+              <button onClick={() => seek(15)} className="text-stone-400 transition" onMouseEnter={(e) => e.currentTarget.style.color = 'var(--accent)'} onMouseLeave={(e) => e.currentTarget.style.color = ''}><BladeIcon name="forward" size={isMini ? 16 : 22} /></button>
             </Tooltip>
 
             <Tooltip text={loopModeAriaLabel(loopMode)} disabled={isSmallMode}>
@@ -159,7 +160,7 @@ export function MiniLargePanel({
                   className={`transition-all p-1 rounded-lg active:scale-90 ${descriptionOpen ? 'text-[color:var(--accent)] bg-[color:var(--accent)]/10' : 'text-stone-400 hover:text-white'}`}
                   aria-label="Description"
                 >
-                  <ScrollText size={isMini ? 16 : 20} strokeWidth={2} />
+                  <ScrollText size={isMini ? 16 : 20} />
                 </button>
               </Tooltip>
             )}
@@ -171,10 +172,10 @@ export function MiniLargePanel({
           </div>
           <div className={`flex items-center ${isMini ? 'space-x-1.5' : 'space-x-2'} text-stone-500`}>
             <div className={`flex items-center ${isMini ? 'space-x-1' : 'space-x-2'}`}>
-              <MiniVolumeIcon
+              <VolumeIcon
                 size={isMini ? 12 : 16}
                 muted={isMuted}
-                volumePercent={isMuted ? 0 : volumeLabel}
+                level={volumeLabel / 100}
                 className={isMuted ? "text-[color:var(--accent)] opacity-50" : undefined}
               />
               <span className={`${isMini ? 'text-[8px]' : 'text-[10px]'} font-bold`}>{isMuted ? "MUTED" : `${volumeLabel}%`}</span>

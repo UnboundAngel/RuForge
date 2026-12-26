@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { Ghost, X } from "lucide-react";
+import { Ghost, X } from "@/components/icons/blade/icons";
 import { syncRuforgeAccentCss } from "@/accentCss";
 import {
   clampPreviewRect,
@@ -334,7 +334,7 @@ export default function LayoutEditorApp() {
                 ))}
               </div>
               <div className="absolute right-2.5 top-2.5 flex items-center gap-1 rounded-full bg-black/55 py-1 pl-2 pr-2.5">
-                <Ghost size={12} strokeWidth={2.5} aria-hidden />
+                <Ghost size={12} aria-hidden />
                 <span className="text-[10px] font-black uppercase tracking-widest text-white/90">Ghost</span>
               </div>
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-3 pb-2.5 pt-8">
@@ -380,7 +380,7 @@ export default function LayoutEditorApp() {
           aria-label="Close"
         >
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10">
-            <X size={14} strokeWidth={2.5} aria-hidden />
+            <X size={14} aria-hidden />
           </span>
           Close
           <span className="text-white/40">(Esc)</span>

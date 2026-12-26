@@ -48,6 +48,56 @@ pub fn vdf_library_paths(text: &str) -> Vec<String> {
         .collect()
 }
 
+/// Steam's own record of one app in a user's `localconfig.vdf`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct SteamAppPlay {
+    pub minutes: u64,
+    /// Unix seconds, 0 when Steam has none.
+    pub last_played: i64,
+}
+
+/// App id of a `Software/Valve/Steam/apps/<id>` block; other `apps` blocks hold cloud and launch state.
+fn steam_app_block(path: &[String]) -> Option<u32> {
+    let [.., steam, apps, id] = path else {
+        return None;
+    };
+    (steam.eq_ignore_ascii_case("steam") && apps.eq_ignore_ascii_case("apps")).then(|| id.parse().ok())?
+}
+
+/// Playtime per app id from `localconfig.vdf`.
+pub fn vdf_app_playtimes(text: &str) -> std::collections::BTreeMap<u32, SteamAppPlay> {
+    let mut out = std::collections::BTreeMap::new();
+    let mut path: Vec<String> = Vec::new();
+    let mut pending = String::new();
+    for line in text.lines() {
+        let t = line.trim_start();
+        if t.starts_with('{') {
+            path.push(std::mem::take(&mut pending));
+            continue;
+        }
+        if t.starts_with('}') {
+            path.pop();
+            continue;
+        }
+        let mut q = quoted(t);
+        if q.len() == 1 {
+            pending = q.remove(0);
+            continue;
+        }
+        let Some(id) = (q.len() == 2).then(|| steam_app_block(&path)).flatten() else {
+            continue;
+        };
+        let app: &mut SteamAppPlay = out.entry(id).or_default();
+        if q[0].eq_ignore_ascii_case("Playtime") {
+            app.minutes = q[1].trim().parse().unwrap_or(0);
+        } else if q[0].eq_ignore_ascii_case("LastPlayed") {
+            app.last_played = q[1].trim().parse().unwrap_or(0);
+        }
+    }
+    out.retain(|_, a| a.minutes > 0);
+    out
+}
+
 pub(crate) const UNSAFE_ROOT_NAMES: [&str; 18] = [
     "program files",
     "program files (x86)",
@@ -147,6 +197,15 @@ fn game_root_for_exe_windows(exe_path: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reads_steam_playtime_only_from_the_steam_apps_block() {
+        let vdf = "\"UserLocalConfigStore\"\n{\n\t\"Software\"\n\t{\n\t\t\"Valve\"\n\t\t{\n\t\t\t\"Steam\"\n\t\t\t{\n\t\t\t\t\"apps\"\n\t\t\t\t{\n\t\t\t\t\t\"620\"\n\t\t\t\t\t{\n\t\t\t\t\t\t\"LastPlayed\"\t\t\"1765766182\"\n\t\t\t\t\t\t\"Playtime\"\t\t\"543\"\n\t\t\t\t\t\t\"Playtime2wks\"\t\t\"9\"\n\t\t\t\t\t}\n\t\t\t\t\t\"440\"\n\t\t\t\t\t{\n\t\t\t\t\t\t\"LastPlayed\"\t\t\"1\"\n\t\t\t\t\t}\n\t\t\t\t\t\"570\"\n\t\t\t\t\t{\n\t\t\t\t\t\t\"Playtime\"\t\t\"x\"\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\t\"apps\"\n\t{\n\t\t\"730\"\n\t\t{\n\t\t\t\"Playtime\"\t\t\"99\"\n\t\t}\n\t}\n}";
+        let got = vdf_app_playtimes(vdf);
+        assert_eq!(got.len(), 1, "{got:?}");
+        assert_eq!(got[&620], SteamAppPlay { minutes: 543, last_played: 1765766182 });
+        assert!(vdf_app_playtimes("}\n}\n\"Playtime\" \"5\"").is_empty());
+    }
 
     #[test]
     fn reads_vdf_values_and_escaped_paths() {

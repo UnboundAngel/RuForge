@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ChevronDown, ChevronUp, Search, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Search, X } from "@/components/icons/blade/icons";
 import { closeFindBar, openFindBar, runFind, useFindBar, type FindResult } from "@/lib/findInPage";
 import { cn } from "@/lib/utils";
 
@@ -83,7 +83,6 @@ function FindBar() {
     >
       <Search
         size={14}
-        strokeWidth={2.5}
         className="shrink-0 text-stone-500 transition-colors duration-150 group-focus-within:text-[color:var(--accent)]"
       />
       <input
@@ -129,7 +128,7 @@ function FindBar() {
           aria-label={tip}
           className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] text-stone-400 transition-colors duration-150 hover:bg-white/[0.07] hover:text-stone-100 disabled:pointer-events-none disabled:opacity-35"
         >
-          <Icon size={15} strokeWidth={2.25} />
+          <Icon size={15} />
         </button>
       ))}
       <button
@@ -141,7 +140,7 @@ function FindBar() {
         aria-label="Close find"
         className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] text-stone-400 transition-colors duration-150 hover:bg-white/[0.07] hover:text-stone-100"
       >
-        <X size={15} strokeWidth={2.25} />
+        <X size={15} />
       </button>
     </motion.div>
   );

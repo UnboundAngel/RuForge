@@ -1,6 +1,6 @@
-import { Icon } from "@iconify/react";
 import { motion, AnimatePresence } from "motion/react";
 import type { MouseEvent } from "react";
+import { Camera } from "@/components/icons/blade/icons";
 
 type IslandIdleDevCaptureContentProps = {
   hover: boolean;
@@ -38,7 +38,7 @@ export function IslandIdleDevCaptureContent({
               className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-stone-100 transition-opacity disabled:opacity-50 active:scale-[0.97]"
               aria-label="Capture screen"
             >
-              <Icon icon="tabler:capture" width={15} height={15} aria-hidden />
+              <Camera size={15} aria-hidden />
             </motion.button>
           ) : null}
         </AnimatePresence>

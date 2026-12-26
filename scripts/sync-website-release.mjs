@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { exitWith, setHint, useHints } from './agent-hint.mjs';
 import { ARCHIVE, changeGroups, readChanges } from './changes-lib.mjs';
 import { siteCalendarDate } from './calendar-date.mjs';
@@ -140,7 +141,24 @@ const groups = changeGroups(releaseChanges(shippedVersion), additions, fixes);
 const outPath = writeReleaseMarkdown(shippedVersion, date, additions, fixes, groups);
 console.log(`Wrote ${outPath}`);
 
+// The download page links the VirusTotal report for this hash; the updater plugin ignores the field.
+function recordWindowsSha256(version) {
+  const installer = join(repoRoot, 'src-tauri', 'target', 'release', 'bundle', 'nsis', `RuForge_${version}_x64-setup.exe`);
+  if (!existsSync(installer)) {
+    console.warn(`No ${installer}; updater.json windows.sha256 left as is, so the VirusTotal link may point at an older installer.`);
+    return;
+  }
+  const updaterPath = join(repoRoot, 'updater.json');
+  const raw = readFileSync(updaterPath, 'utf-8');
+  const data = JSON.parse(raw);
+  data.windows = { sha256: createHash('sha256').update(readFileSync(installer)).digest('hex') };
+  const eol = raw.includes('\r\n') ? '\r\n' : '\n';
+  writeFileSync(updaterPath, `${JSON.stringify(data, null, 2).replace(/\n/g, eol)}${eol}`, 'utf-8');
+  console.log(`Recorded windows.sha256 ${data.windows.sha256} in updater.json`);
+}
+
 if (!skipInstaller) {
+  recordWindowsSha256(shippedVersion);
   const copyScript = join(repoRoot, 'website', 'scripts', 'copy-installer-for-website.ps1');
   runPowerShell(copyScript);
 } else {

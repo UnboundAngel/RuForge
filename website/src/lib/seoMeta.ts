@@ -158,9 +158,9 @@ const SEO_META: Record<SeoKind, Record<string, SeoMeta>> = {
         'Framer Motion animates the RuForge website hero. The desktop player controls do not use it; this page shows where it runs and where it does not.',
     },
     lucide: {
-      title: 'Lucide icons across the RuForge app',
+      title: 'Lucide icons on the RuForge website',
       description:
-        'Lucide React icons are the default icon set in RuForge: the downloader, library, player, settings and download queue all share the same glyphs.',
+        'How the RuForge website uses Lucide React icons on its download page and changelog. The desktop app itself ships with its own set of icons.',
     },
     sharp: {
       title: 'Sharp: image processing for the RuForge website',
@@ -201,6 +201,11 @@ export const PAGE_SEO = {
     title: 'RuForge changelog: release notes and version history',
     description:
       'Release notes and version history for RuForge, the free open-source yt-dlp GUI and media library for Windows. What every update added and fixed.',
+  },
+  videos: {
+    title: 'RuForge videos: a short clip of every update',
+    description:
+      'Short videos of every RuForge update, newest first. See what changed in the free open-source media library and yt-dlp GUI for Windows.',
   },
   roadmap: {
     title: 'RuForge roadmap: what is shipped and what is next',

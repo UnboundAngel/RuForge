@@ -6,6 +6,7 @@ mod app_state;
 mod asset_protocol;
 pub mod commands;
 pub mod companion;
+mod cover_bars;
 mod cover_thumbs;
 pub mod debug_log;
 mod deno_binary;
@@ -50,6 +51,7 @@ mod snap_layout;
 mod tray;
 mod tray_host;
 mod utils;
+mod webview_memory;
 mod webview_permissions;
 mod file_drop;
 mod webview_trust;
@@ -79,7 +81,8 @@ use crate::commands::media_engine_cmd::{
 };
 use crate::commands::dev_captures::{
     capture_main_window_dev, dev_capture_thumb, dev_captures_folder_path, list_dev_captures,
-    read_dev_capture_png, restore_dev_captures, start_dev_capture_file_drag, trash_dev_captures,
+    read_dev_capture_marks, read_dev_capture_png, restore_dev_captures, revert_dev_capture,
+    reveal_dev_capture, start_dev_capture_file_drag, trash_dev_captures, write_dev_capture_marks,
     write_dev_capture_png,
 };
 use crate::commands::downloader::{
@@ -203,6 +206,10 @@ macro_rules! invoke_handler_with {
             read_dev_capture_png,
             write_dev_capture_png,
             dev_capture_thumb,
+            read_dev_capture_marks,
+            write_dev_capture_marks,
+            revert_dev_capture,
+            reveal_dev_capture,
             trash_dev_captures,
             restore_dev_captures,
             start_dev_capture_file_drag,
@@ -433,6 +440,7 @@ macro_rules! invoke_handler_with {
             taskbar_thumbbar::sync_taskbar_transport,
             #[cfg(any(windows, target_os = "linux"))]
             media_controls::media_controls_sync,
+            crate::webview_memory::webview_release_if_silent,
             $($games)*
         ]
     };
@@ -550,6 +558,20 @@ pub fn run() {
                 media_controls::window_destroyed(window.label());
             }
             if window.label() == "main" {
+                #[cfg(windows)]
+                match event {
+                    tauri::WindowEvent::Focused(true) => {
+                        webview_memory::set_main_in_background(window.app_handle(), false);
+                    }
+                    tauri::WindowEvent::Resized(_) | tauri::WindowEvent::Focused(false) => {
+                        let minimized = window.is_minimized().unwrap_or(false);
+                        // Losing focus alone says nothing about a window hidden to the tray.
+                        if minimized || matches!(event, tauri::WindowEvent::Resized(_)) {
+                            webview_memory::set_main_in_background(window.app_handle(), minimized);
+                        }
+                    }
+                    _ => {}
+                }
                 match event {
                     tauri::WindowEvent::Moved(_)
                     | tauri::WindowEvent::Resized(_)
@@ -571,6 +593,8 @@ pub fn run() {
                         if minimize_to_tray && tray_host::available() {
                             note_main_window_monitor(window.app_handle());
                             let _ = window.hide();
+                            #[cfg(windows)]
+                            webview_memory::set_main_in_background(window.app_handle(), true);
                             #[cfg(target_os = "linux")]
                             crate::commands::explorer_embed::linux_main_hidden(window.app_handle());
                             api.prevent_close();

@@ -1,4 +1,4 @@
-import { Camera, Images, Pencil } from "lucide-react";
+import { Camera, Images, Pencil } from "@/components/icons/blade/icons";
 import { MusicFloatingMenu, MusicMenuRow, MusicMenuSection } from "@/components/music/musicMenuUi";
 import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
 
@@ -45,21 +45,21 @@ export function DevCaptureTriggerContextMenu({
       <MusicMenuSection label="Captures" tone={MUSIC_MENU_TONES.playback}>
         <MusicMenuRow
           tone={MUSIC_MENU_TONES.playback}
-          icon={<Camera size={icon} strokeWidth={2.25} />}
+          icon={<Camera size={icon} />}
           label="Capture screen"
           disabled={capturing}
           onClick={act(onCapture)}
         />
         <MusicMenuRow
           tone={MUSIC_MENU_TONES.playback}
-          icon={<Pencil size={icon} strokeWidth={2.25} />}
+          icon={<Pencil size={icon} />}
           label="Edit last"
           disabled={!hasLastCapture}
           onClick={act(onEditLast)}
         />
         <MusicMenuRow
           tone={MUSIC_MENU_TONES.playback}
-          icon={<Images size={icon} strokeWidth={2.25} />}
+          icon={<Images size={icon} />}
           label="Bug screenshots"
           onClick={act(onOpenLibrary)}
         />

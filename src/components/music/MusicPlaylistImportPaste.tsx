@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, ClipboardCopy } from "lucide-react";
+import { Check, ClipboardCopy } from "@/components/icons/blade/icons";
 import { useShallow } from "zustand/react/shallow";
 import { noteOnboardingEvent } from "@/lib/onboardingConditions";
 import { cn } from "@/lib/utils";

@@ -1,4 +1,4 @@
-import { ListPlus } from "lucide-react";
+import { ListPlus } from "@/components/icons/blade/icons";
 import type { MediaFile } from "@/types";
 import type { GameRecord } from "../lib/games";
 import { storeRefFor, useGameDetails } from "../lib/gameInfo";
@@ -42,7 +42,7 @@ export function RecommendedGamePlaylistCard({ game, icon, newest, countLabel, on
       action={{
         label: "Add",
         ariaLabel: `Add ${game.name} to playlists`,
-        icon: <ListPlus size={13} strokeWidth={2.5} aria-hidden />,
+        icon: <ListPlus size={13} aria-hidden />,
         onClick: onAdd,
       }}
     />

@@ -81,6 +81,7 @@ export function MusicBottomDock({
               onToggleExpand={onToggleExpand}
               onToggleLyrics={onToggleLyrics}
               rightPanelOpen={rightPanelOpen}
+              queueShowing={rightPanelOpen && rightPanelTab === "queue"}
               onToggleRightPanel={() => {
                 if (
                   rightPanelOpen

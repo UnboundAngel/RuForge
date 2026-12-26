@@ -11,14 +11,18 @@ use crate::games::game_match::normalize_folder;
 pub(crate) const MAX_MANIFEST_BYTES: u64 = 4 * 1024 * 1024;
 
 pub(crate) fn read_capped(path: &Path) -> Option<String> {
+    read_capped_to(path, MAX_MANIFEST_BYTES)
+}
+
+pub(crate) fn read_capped_to(path: &Path, max: u64) -> Option<String> {
     use std::io::Read;
     let file = std::fs::File::open(path).ok()?;
     if !file.metadata().ok()?.is_file() {
         return None;
     }
     let mut text = String::new();
-    file.take(MAX_MANIFEST_BYTES + 1).read_to_string(&mut text).ok()?;
-    (text.len() as u64 <= MAX_MANIFEST_BYTES).then_some(text)
+    file.take(max + 1).read_to_string(&mut text).ok()?;
+    (text.len() as u64 <= max).then_some(text)
 }
 
 /// `path` when it passes `install_dir_ok` both as written and after links are resolved, so neither
@@ -60,17 +64,17 @@ fn steam_root() -> Option<PathBuf> {
 }
 
 #[cfg(windows)]
-fn steam_roots() -> Vec<PathBuf> {
+pub(crate) fn steam_roots() -> Vec<PathBuf> {
     steam_root().into_iter().collect()
 }
 
 #[cfg(target_os = "linux")]
-fn steam_roots() -> Vec<PathBuf> {
+pub(crate) fn steam_roots() -> Vec<PathBuf> {
     crate::games::game_linux_paths::steam_roots()
 }
 
 #[cfg(not(any(windows, target_os = "linux")))]
-fn steam_roots() -> Vec<PathBuf> {
+pub(crate) fn steam_roots() -> Vec<PathBuf> {
     Vec::new()
 }
 

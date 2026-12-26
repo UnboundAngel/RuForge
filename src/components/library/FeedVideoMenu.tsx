@@ -1,5 +1,13 @@
 import { writeText } from "@tauri-apps/plugin-clipboard-manager";
-import { CircleUserRound, Compass, Download, Link, MoreVertical, UserCheck, UserPlus } from "lucide-react";
+import {
+  CircleUserRound,
+  Compass,
+  Download,
+  Link2,
+  MoreVertical,
+  UserCheck,
+  UserPlus,
+} from "@/components/icons/blade/icons";
 import { MusicFloatingMenu, MusicMenuRow, MusicMenuSection, menuAnchorPoint, type MenuAt } from "@/components/music/musicMenuUi";
 import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
 import { useChannelFollow } from "@/components/watchlist/useChannelFollow";
@@ -76,7 +84,7 @@ export function FeedVideoMenu({
           else onOpen({ ...menuAnchorPoint(e.currentTarget), placement: "anchor" });
         }}
       >
-        <MoreVertical size={16} strokeWidth={2.25} />
+        <MoreVertical size={16} />
       </button>
 
       <MusicFloatingMenu
@@ -94,14 +102,14 @@ export function FeedVideoMenu({
             <MusicMenuRow
               tone={MUSIC_MENU_TONES.playback}
               label="Download"
-              icon={<Download size={icon} strokeWidth={2.25} />}
+              icon={<Download size={icon} />}
               onClick={act(() => onDownload(video))}
             />
           )}
           <MusicMenuRow
             tone={MUSIC_MENU_TONES.playback}
             label="Watch in Explorer"
-            icon={<Compass size={icon} strokeWidth={2.25} />}
+            icon={<Compass size={icon} />}
             onClick={act(() => void openUrlInExplorer(video.url))}
           />
         </MusicMenuSection>
@@ -113,8 +121,8 @@ export function FeedVideoMenu({
                 label={follow.following ? "Unfollow channel" : "Follow channel"}
                 active={follow.following}
                 icon={follow.following
-                  ? <UserCheck size={icon} strokeWidth={2.25} />
-                  : <UserPlus size={icon} strokeWidth={2.25} />}
+                  ? <UserCheck size={icon} />
+                  : <UserPlus size={icon} />}
                 onClick={act(() => void follow.toggle())}
               />
             )}
@@ -122,7 +130,7 @@ export function FeedVideoMenu({
               <MusicMenuRow
                 tone={MUSIC_MENU_TONES.navigate}
                 label="Go to channel"
-                icon={<CircleUserRound size={icon} strokeWidth={2.25} />}
+                icon={<CircleUserRound size={icon} />}
                 onClick={act(() => openCreatorPage(channelId, channel))}
               />
             )}
@@ -132,7 +140,7 @@ export function FeedVideoMenu({
           <MusicMenuRow
             tone={MUSIC_MENU_TONES.file}
             label="Copy link"
-            icon={<Link size={icon} strokeWidth={2.25} />}
+            icon={<Link2 size={icon} />}
             onClick={act(() => void copyLink(video.url))}
           />
         </MusicMenuSection>

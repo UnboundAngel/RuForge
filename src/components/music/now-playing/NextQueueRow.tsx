@@ -1,5 +1,4 @@
-import { MoreHorizontal } from "lucide-react";
-import { Icon } from "@iconify/react";
+import { Ellipsis, Music2 } from "@/components/icons/blade/icons";
 import type { MediaFile } from "@/types";
 import { bestCoverPath } from "@/mediaKind";
 import { localThumbSrc } from "@/lib/localImageSrc";
@@ -50,7 +49,7 @@ export function NextQueueRow({
             className="absolute inset-0 flex items-center justify-center"
             style={{ color: "var(--music-text-muted)" }}
           >
-            <Icon icon="solar:music-note-bold" width={18} height={18} aria-hidden />
+            <Music2 size={18} aria-hidden />
           </div>
         )}
         <div className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition-opacity duration-150 group-hover/next:opacity-100">
@@ -95,7 +94,7 @@ export function NextQueueRow({
         }}
         aria-label="More options"
       >
-        <MoreHorizontal size={16} />
+        <Ellipsis size={16} />
       </button>
     </div>
   );

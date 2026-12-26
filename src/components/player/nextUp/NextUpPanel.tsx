@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowUpDown, Check, X } from "lucide-react";
+import { ArrowUpDown, Check, X } from "@/components/icons/blade/icons";
 import { useScrollEdgeState } from "@/hooks/useScrollEdgeState";
 import { MusicFloatingMenu, MusicMenuRow, MusicMenuSection, menuAnchorPoint } from "@/components/music/musicMenuUi";
 import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
@@ -81,7 +81,7 @@ export function NextUpPanel({ open, onOpenChange, onAnimatedXChange, items, curr
               aria-haspopup="menu"
               aria-expanded={menuAt !== null}
             >
-              <ArrowUpDown size={20} strokeWidth={2} />
+              <ArrowUpDown size={20} />
             </button>
             <button
               type="button"
@@ -89,7 +89,7 @@ export function NextUpPanel({ open, onOpenChange, onAnimatedXChange, items, curr
               onClick={() => onOpenChange(false)}
               aria-label="Close panel"
             >
-              <X size={22} strokeWidth={2} />
+              <X size={22} />
             </button>
           </div>
         </div>
@@ -138,7 +138,7 @@ export function NextUpPanel({ open, onOpenChange, onAnimatedXChange, items, curr
               tone={MUSIC_MENU_TONES.queue}
               label={o.label}
               active={sort === o.id}
-              icon={sort === o.id ? <Check size={MUSIC_MENU_ICON_SIZE} strokeWidth={2.5} /> : <span className="block w-[13px]" />}
+              icon={sort === o.id ? <Check size={MUSIC_MENU_ICON_SIZE} /> : <span className="block w-[13px]" />}
               onClick={() => pick(o.id)}
             />
           ))}

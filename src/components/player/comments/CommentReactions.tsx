@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { FallbackImg } from "@/components/ui/FallbackImg";
-import type { LucideIcon } from "lucide-react";
 import { formatCommentLikes } from "./commentThreadUtils";
+import { ThumbsDown, ThumbsDownLine, ThumbsUp, ThumbsUpLine } from "@/components/icons/blade/icons";
 
 export function CommentAvatar({ user, avatar }: { user: string; avatar: string }) {
   const initial = user.replace(/^@/, "").charAt(0).toUpperCase() || "?";
@@ -58,17 +58,18 @@ function Sparkles({ trigger, color }: { trigger: number; color: string }) {
   );
 }
 
+const THUMBS = { up: [ThumbsUpLine, ThumbsUp], down: [ThumbsDownLine, ThumbsDown] };
+
 export function ReactionButton({
-  icon: Icon,
   type,
   count,
 }: {
-  icon: LucideIcon;
   type: "up" | "down";
   count?: number;
 }) {
   const [active, setActive] = useState(false);
   const [trigger, setTrigger] = useState(0);
+  const Icon = THUMBS[type][active ? 1 : 0];
   const activeColor = type === "up" ? "var(--accent)" : "#f87171";
 
   const handleTap = () => {
@@ -88,20 +89,8 @@ export function ReactionButton({
     >
       <motion.div
         whileTap={{ scale: 0.85 }}
-        animate={
-          active
-            ? { scale: [1, 1.15, 1], rotate: [0, -8, 8, -4, 0] }
-            : { scale: 1, rotate: 0 }
-        }
-        transition={{ duration: 0.3, ease: "easeOut" }}
-        key={active ? "active" : "inactive"}
       >
-        <Icon
-          size={15}
-          strokeWidth={active ? 2 : 1.5}
-          color={active ? activeColor : "currentColor"}
-          fill={active ? activeColor : "none"}
-        />
+        <Icon size={15} color={active ? activeColor : "currentColor"} />
       </motion.div>
       <Sparkles trigger={trigger} color={activeColor} />
       {displayCount !== undefined && displayCount > 0 && (

@@ -1,16 +1,16 @@
-import { Icon } from "@iconify/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { followTooltip } from "@/watchlist/explorerFollow";
 import { titlebarIconButtonClass } from "../titlebarButtonClasses";
 import { type FollowHint, useExplorerFollow } from "./useExplorerFollow";
+import { UserPlus, UserCheck, UserX, type IconType } from "@/components/icons/blade/icons";
 
 const LEFT_HINT_MS = 1700;
 const ICON_SLOT = "relative flex h-[18px] w-[18px] shrink-0 items-center justify-center";
 const T_ICON = { duration: 0.22, ease: [0.22, 1, 0.36, 1] as const };
 const T_INSTANT = { duration: 0 };
 
-function FollowIconLayer({ icon, shown }: { icon: string; shown: boolean }) {
+function FollowIconLayer({ icon: Glyph, shown }: { icon: IconType; shown: boolean }) {
   const reduceMotion = useReducedMotion();
   return (
     <motion.span
@@ -18,7 +18,7 @@ function FollowIconLayer({ icon, shown }: { icon: string; shown: boolean }) {
       animate={{ opacity: shown ? 1 : 0, scale: shown || reduceMotion ? 1 : 0.88 }}
       transition={reduceMotion ? T_INSTANT : T_ICON}
     >
-      <Icon icon={icon} width={18} height={18} />
+      <Glyph size={18} />
     </motion.span>
   );
 }
@@ -85,9 +85,9 @@ export function ExplorerFollowButton() {
           data-tooltip={tooltip}
         >
           <span className={ICON_SLOT}>
-            <FollowIconLayer icon="ic:round-person-add-alt" shown={!following} />
-            <FollowIconLayer icon="ic:round-how-to-reg" shown={following && !hovering} />
-            <FollowIconLayer icon="ic:round-person-remove" shown={following && hovering} />
+            <FollowIconLayer icon={UserPlus} shown={!following} />
+            <FollowIconLayer icon={UserCheck} shown={following && !hovering} />
+            <FollowIconLayer icon={UserX} shown={following && hovering} />
           </span>
         </button>
       </div>

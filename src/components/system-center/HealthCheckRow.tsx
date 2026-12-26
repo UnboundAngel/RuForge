@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertTriangle, CircleCheck, Loader2 } from "@/components/icons/blade/icons";
 import { cn } from "@/lib/utils";
 import { overlaySettleTransition } from "@/lib/overlayMotion";
 import { WARN_TEXT } from "./warnText";
@@ -9,7 +9,7 @@ import { isInFlight, type RowProgress } from "./toolRowsStore";
 export type CheckState = "ok" | "warn" | "pending";
 
 const CHECK_ICON = {
-  ok: <CheckCircle2 size={15} className="text-stone-500" aria-hidden />,
+  ok: <CircleCheck size={15} className="text-stone-500" aria-hidden />,
   warn: <AlertTriangle size={15} className={WARN_TEXT} aria-hidden />,
   pending: <Loader2 size={15} className="animate-spin text-stone-600" aria-hidden />,
 } as const;
@@ -24,30 +24,18 @@ function progressText({ step, fraction, bytes }: RowProgress): string {
   return `Downloading ${Math.round((fraction * bytes) / MB)} / ${Math.round(bytes / MB)} MB`;
 }
 
-/** Same shapes as lucide's CheckCircle2, so the drawn check settles into the static one without a jump. */
-function DrawnCheck() {
+/** The check a finished install lands on: fades in, then stays as the plain one. */
+function LandedCheck() {
   const reduce = useReducedMotion();
-  const draw = (delay: number) => ({
-    initial: { pathLength: reduce ? 1 : 0 },
-    animate: { pathLength: 1 },
-    transition: reduce ? { duration: 0 } : { ...overlaySettleTransition, delay },
-  });
   return (
-    <svg
-      width={15}
-      height={15}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="shrink-0 text-stone-500"
-      aria-hidden
+    <motion.span
+      className="shrink-0"
+      initial={{ opacity: reduce ? 1 : 0 }}
+      animate={{ opacity: 1 }}
+      transition={overlaySettleTransition}
     >
-      <motion.circle cx="12" cy="12" r="10" {...draw(0)} />
-      <motion.path d="m9 12 2 2 4-4" {...draw(0.22)} />
-    </svg>
+      {CHECK_ICON.ok}
+    </motion.span>
   );
 }
 
@@ -79,7 +67,7 @@ export function CheckRow({
   progress?: RowProgress;
 }) {
   const installing = isInFlight(progress);
-  // Only a row seen installing draws its check in; one that was already fine just shows it.
+  // Only a row seen installing fades its check in; one that was already fine just shows it.
   const [landing, setLanding] = useState(false);
   if (installing && !landing) setLanding(true);
 
@@ -97,7 +85,7 @@ export function CheckRow({
       {installing ? (
         <span className="size-[15px] shrink-0" aria-hidden />
       ) : landing && state === "ok" ? (
-        <DrawnCheck />
+        <LandedCheck />
       ) : (
         CHECK_ICON[state]
       )}

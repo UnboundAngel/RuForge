@@ -62,7 +62,7 @@ function PcCard({ offline, counts, open, go }: { offline: boolean; counts: Drawe
             {statusLine(offline, ping)}
           </span>
         </span>
-        <ChevronRight size={18} strokeWidth={2} className="ph-side-chev" />
+        <ChevronRight size={18} className="ph-side-chev" />
       </button>
       <div className="ph-side-stats">
         {stats.map((s) => (
@@ -96,7 +96,7 @@ function Tile({ on, icon, label, value, onClick, help }: TileProps) {
 function HelpButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <button type="button" className="ph-side-help" aria-label={label} onClick={onClick}>
-      <CircleHelp size={18} strokeWidth={1.75} />
+      <CircleHelp size={18} />
     </button>
   );
 }
@@ -124,7 +124,7 @@ function Recents({ recent, onOpen }: { recent: CompanionItem[]; onOpen: () => vo
     <section className="ph-side-card ph-side-snap">
       <button type="button" className="ph-side-card-head ph-side-press" onClick={onOpen}>
         <span className="ph-side-card-title">Recently played</span>
-        <ChevronRight size={18} strokeWidth={2} className="ph-side-chev" />
+        <ChevronRight size={18} className="ph-side-chev" />
       </button>
       {recent.length > 0 ? (
         <ul className="ph-side-recents">
@@ -187,19 +187,19 @@ export function Sidebar({ menu, offline, onOffline, counts, recent, sleep, onOpe
         <div className="ph-side-tiles">
           <Tile
             on={offline}
-            icon={<WifiOff size={22} strokeWidth={1.75} />}
+            icon={<WifiOff size={22} />}
             label="Offline mode"
             value={offline ? "On" : "Off"}
             onClick={() => onOffline(!offline)}
             help={help("offline")}
           />
-          <Tile on={sleep.on} icon={<Moon size={22} strokeWidth={1.75} />} label="Sleep timer" value={sleep.label} onClick={() => go("sleep")} />
+          <Tile on={sleep.on} icon={<Moon size={22} />} label="Sleep timer" value={sleep.label} onClick={() => go("sleep")} />
         </div>
         <StorageBar storage={storage} onOpen={() => go("storage")} onHelp={help("storage")} />
         <Recents recent={recent} onOpen={() => setRecentsOpen(true)} />
         {STANDALONE ? null : (
           <button type="button" className="ph-side-install ph-side-press" onClick={help("install")}>
-            <SquarePlus size={20} strokeWidth={1.75} />
+            <SquarePlus size={20} />
             Add to Home Screen
           </button>
         )}

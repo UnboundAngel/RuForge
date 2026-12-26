@@ -1,6 +1,8 @@
-import { Icon } from "@iconify/react";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+
+import { BladeIcon } from "@/components/icons/blade/BladeIcon";
+import { SkipIcon } from "@/components/icons/blade/BladeControlIcons";
 
 import type { DynamicIslandContent } from "./DynamicIsland";
 import { loopModeAriaLabel } from "@/playbackLoopStorage";
@@ -300,11 +302,11 @@ export function IslandExpandedContent({
           <div className="relative h-9 w-full">
             <div className="pointer-events-none absolute inset-y-0 left-1/2 z-30 flex -translate-x-1/2 items-center gap-0.5">
               <IslandIconButton label="Rewind 15 seconds" onClick={onSkipBySeconds?.(-15)}>
-                <Icon icon="tabler:rewind-backward-15" width={17} />
+                <BladeIcon name="rewind" size={17} />
               </IslandIconButton>
               <button
                 type="button"
-                className="pointer-events-auto relative z-10 flex h-9 w-9 shrink-0 items-center justify-center text-white transition-transform hover:scale-105 active:scale-[0.97]"
+                className="pointer-events-auto relative z-10 flex h-9 w-9 shrink-0 items-center justify-center text-white transition-transform active:scale-[0.97]"
                 onClick={onPlayPause}
                 aria-label={content.paused ? "Play" : "Pause"}
               >
@@ -313,7 +315,7 @@ export function IslandExpandedContent({
                 </span>
               </button>
               <IslandIconButton label="Forward 15 seconds" onClick={onSkipBySeconds?.(15)}>
-                <Icon icon="tabler:rewind-forward-15" width={17} />
+                <BladeIcon name="forward" size={17} />
               </IslandIconButton>
             </div>
 
@@ -336,7 +338,7 @@ export function IslandExpandedContent({
                     disabled={!content.hasPrev}
                     onClick={onSkipPrev}
                   >
-                    <Icon icon="tabler:player-track-prev-filled" width={16} />
+                    <SkipIcon back />
                   </IslandIconButton>
                 ) : null}
               </div>
@@ -353,7 +355,7 @@ export function IslandExpandedContent({
                     disabled={!content.hasNext}
                     onClick={onSkipNext}
                   >
-                    <Icon icon="tabler:player-track-next-filled" width={16} />
+                    <SkipIcon />
                   </IslandIconButton>
                 ) : (
                   <span className="shrink-0" aria-hidden />

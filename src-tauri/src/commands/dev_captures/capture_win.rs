@@ -140,7 +140,7 @@ fn write_png_rgba(path: &Path, width: u32, height: u32, rgba: &[u8]) -> Result<(
 }
 
 pub fn capture_main_window_dev(
-    window: &tauri::WebviewWindow,
+    window: &tauri::Window,
     app: AppHandle,
     context_label: String,
 ) -> Result<DevCaptureScreenshotResult, String> {

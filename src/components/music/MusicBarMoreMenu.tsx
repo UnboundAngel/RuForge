@@ -1,8 +1,8 @@
 import { useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Icon } from "@iconify/react";
-import { Ellipsis, SlidersVertical } from "lucide-react";
+import { SlidersVertical, Gauge, Crossfade, SkipBack, SkipForward } from "@/components/icons/blade/icons";
 import { cn } from "@/lib/utils";
+import { BladeIcon } from "@/components/icons/blade/BladeIcon";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import { eqSettingsLabel } from "@/playback/equalizer/eqPresets";
 import { EqQuickPopover } from "@/components/settings/equalizer/EqQuickPopover";
@@ -14,9 +14,9 @@ import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "./musicMenuTokens";
 type QuickId = "speed" | "crossfade" | "eq";
 
 const QUICK_ROWS: { id: QuickId; label: string; icon: ReactNode }[] = [
-  { id: "speed", label: "Playback speed", icon: <Icon icon="tabler:gauge" width={MUSIC_MENU_ICON_SIZE} /> },
-  { id: "crossfade", label: "Crossfade", icon: <Icon icon="tabler:arrows-exchange" width={MUSIC_MENU_ICON_SIZE} /> },
-  { id: "eq", label: "Equalizer", icon: <SlidersVertical size={MUSIC_MENU_ICON_SIZE} strokeWidth={2.25} /> },
+  { id: "speed", label: "Playback speed", icon: <Gauge size={MUSIC_MENU_ICON_SIZE} /> },
+  { id: "crossfade", label: "Crossfade", icon: <Crossfade size={MUSIC_MENU_ICON_SIZE} /> },
+  { id: "eq", label: "Equalizer", icon: <SlidersVertical size={MUSIC_MENU_ICON_SIZE} /> },
 ];
 
 type Props = {
@@ -75,7 +75,7 @@ export function MusicBarMoreMenu({
         style={{ color: "var(--music-text-primary)" }}
         aria-label="More controls"
       >
-        <Ellipsis size={16} />
+        <BladeIcon name="more" />
       </button>
       <EqQuickPopover open={quick === "eq"} onClose={closeQuick} anchorRef={triggerRef} />
       <SpeedQuickPopover
@@ -118,13 +118,13 @@ export function MusicBarMoreMenu({
                     <MusicMenuRow
                       tone={MUSIC_MENU_TONES.transport}
                       label="Previous chapter"
-                      icon={<Icon icon="tabler:chevron-left-pipe" width={MUSIC_MENU_ICON_SIZE} />}
+                      icon={<SkipBack size={MUSIC_MENU_ICON_SIZE} />}
                       onClick={() => { onJumpPrevChapter(); close(); }}
                     />
                     <MusicMenuRow
                       tone={MUSIC_MENU_TONES.transport}
                       label="Next chapter"
-                      icon={<Icon icon="tabler:chevron-right-pipe" width={MUSIC_MENU_ICON_SIZE} />}
+                      icon={<SkipForward size={MUSIC_MENU_ICON_SIZE} />}
                       onClick={() => { onJumpNextChapter(); close(); }}
                     />
                   </MusicMenuSection>

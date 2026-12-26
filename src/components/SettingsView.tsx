@@ -7,7 +7,7 @@ import {
   useTransform,
   useReducedMotion,
 } from "motion/react";
-import { Bug, Download, Keyboard, Paintbrush, Play, Settings2, Wrench } from "lucide-react";
+import { Bug, Download, Keyboard, Paintbrush, Play, SlidersHorizontal, Wrench } from "@/components/icons/blade/icons";
 import type { SettingsTab } from "../store/types";
 import { useRuforgeStore } from "../store/ruforgeStore";
 import { SettingsSearchRootContext } from "./settings/settingsChrome";
@@ -29,7 +29,7 @@ const SETTINGS_NAV_GROUPS: readonly SettingsNavGroup[] = [
   {
     label: "Preferences",
     items: [
-      { id: "general", label: "General", icon: Settings2 },
+      { id: "general", label: "General", icon: SlidersHorizontal },
       { id: "appearance", label: "Appearance", icon: Paintbrush },
       { id: "shortcuts", label: "Shortcuts", icon: Keyboard },
     ],

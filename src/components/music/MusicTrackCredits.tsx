@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useReducedMotion } from "framer-motion";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/components/icons/blade/icons";
 
 export type MusicCreditGroup = {
   label: string;
@@ -58,7 +58,6 @@ export function MusicTrackCredits({ groups, trackTitle, path }: Props) {
         <span className="text-sm font-medium tracking-tight">Credits</span>
         <ChevronDown
           size={15}
-          strokeWidth={2}
           className="shrink-0 opacity-50"
           style={{
             transform: open ? "rotate(180deg)" : "rotate(0deg)",

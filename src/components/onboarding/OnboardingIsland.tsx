@@ -11,7 +11,7 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import { Check } from "lucide-react";
+import { Check } from "@/components/icons/blade/icons";
 import { createPortal } from "react-dom";
 
 import { mainWindowPortalRoot } from "@/lib/mainWindowFrame";

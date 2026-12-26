@@ -1,6 +1,6 @@
 import { useState, type RefObject } from "react";
 import { motion, type MotionValue } from "motion/react";
-import { convertFileSrc } from "@tauri-apps/api/core";
+import { localImageSrc } from "@/lib/localImageSrc";
 import { mediaSrc } from "@/lib/mediaSrc";
 import type { LoopMode } from "@/playbackLoopStorage";
 import { AudioHeroStage } from "../player/AudioHeroStage";
@@ -117,7 +117,7 @@ export function PlayerMedia({
             }}
           >
             <AudioHeroStage
-              coverSrc={coverArtSrc ? convertFileSrc(coverArtSrc) : null}
+              coverSrc={coverArtSrc ? localImageSrc(coverArtSrc) : null}
               audioEl={audioDelegated && hostAudio ? hostAudio.audioEl : audioEl}
               connectKey={file.path}
               isPaused={isPaused}
@@ -151,7 +151,7 @@ export function PlayerMedia({
               autoPlay
               playsInline
               preload="auto"
-              poster={coverArtSrc ? convertFileSrc(coverArtSrc) : undefined}
+              poster={coverArtSrc ? localImageSrc(coverArtSrc) : undefined}
               onCanPlay={(e) => {
                 handleMediaCanPlay(e.currentTarget);
                 registerVideoMediaIfActive(e.currentTarget);

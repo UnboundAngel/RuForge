@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Check, ChevronDown, Loader2, Music, Pause, Play } from "lucide-react";
+import { Check, ChevronDown, Loader2, Music } from "@/components/icons/blade/icons";
+import { PreviewGlyph } from "@/components/music/PreviewGlyph";
 import type { MediaFile } from "@/types";
 import { coverPathChain } from "@/albumCoverPath";
 import { FallbackImg } from "@/components/ui/FallbackImg";
@@ -202,7 +203,7 @@ export function IncludeToggle({
       {glyph ? (
         <span className="text-[12px] font-black leading-none">{glyph}</span>
       ) : (
-        <Check size={12} strokeWidth={3.25} />
+        <Check size={12} />
       )}
     </button>
   );
@@ -238,13 +239,7 @@ function CandidateThumb({
           status ? "opacity-100" : "opacity-0 group-hover/thumb:opacity-100 focus-visible:opacity-100",
         )}
       >
-        {status === "loading" ? (
-          <Loader2 size={15} className="animate-spin" />
-        ) : status === "playing" ? (
-          <Pause size={15} fill="currentColor" strokeWidth={0} />
-        ) : (
-          <Play size={15} fill="currentColor" strokeWidth={0} className="translate-x-px" />
-        )}
+        <PreviewGlyph state={status === "loading" ? "loading" : status === "playing" ? "pause" : "play"} size={15} />
       </span>
       {status ? <MusicPreviewProgress progress={progress} /> : null}
     </button>

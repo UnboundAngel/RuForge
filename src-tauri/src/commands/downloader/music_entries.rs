@@ -2,6 +2,7 @@ use std::collections::HashSet;
 
 use serde::{Deserialize, Serialize};
 
+use crate::cover_bars::unbarred_thumbnail_url;
 use crate::ytdlp_rate_limit::ytdlp_stderr_is_rate_limited;
 
 use super::{
@@ -51,7 +52,7 @@ fn normalize_thumbnail_url(raw: &str) -> Option<String> {
         s.to_string()
     };
     if is_probable_image_url(&normalized) {
-        Some(normalized)
+        Some(unbarred_thumbnail_url(normalized))
     } else {
         None
     }
@@ -517,7 +518,7 @@ mod music_browse_tests {
     fn normalize_thumbnail_url_protocol_relative() {
         assert_eq!(
             normalize_thumbnail_url("//i.ytimg.com/vi/abc/hqdefault.jpg").as_deref(),
-            Some("https://i.ytimg.com/vi/abc/hqdefault.jpg")
+            Some("https://i.ytimg.com/vi/abc/mqdefault.jpg")
         );
     }
 
@@ -528,7 +529,7 @@ mod music_browse_tests {
         });
         assert_eq!(
             best_thumbnail_url(&entry).as_deref(),
-            Some("https://i.ytimg.com/vi/abc/hqdefault.jpg")
+            Some("https://i.ytimg.com/vi/abc/mqdefault.jpg")
         );
     }
 

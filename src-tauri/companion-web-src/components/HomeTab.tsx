@@ -130,7 +130,7 @@ export const HomeTab = memo(function HomeTab({ items, recentIds, chip, refreshin
         onAvatar={onMenu}
         trailing={
           <TopBarButton label="Search" onClick={onSearch}>
-            <Search size={20} strokeWidth={2.25} />
+            <Search size={20} />
           </TopBarButton>
         }
         tabs={{ value: chip, sub, options: tabs, onChange: pickChip, onSub: setPicked }}

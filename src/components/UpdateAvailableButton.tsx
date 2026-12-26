@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { UpdateReadyIcon } from "@/components/icons/UpdateReadyIcon";
 import { overlayFadeTransition, overlayPanelTransition } from "@/lib/overlayMotion";
 import { cn } from "@/lib/utils";
 import { useUpdateAvailableStore } from "@/store/updateAvailableStore";
+import { UpdateReady } from "@/components/icons/blade/icons";
 
 /** `rail` is the default-mode rail; `music-rail` the collapsed Music library; `music-panel` the expanded one. */
 type Surface = "rail" | "music-rail" | "music-panel";
@@ -59,7 +59,7 @@ export function UpdateAvailableButton({ surface, className }: Props) {
               data-tooltip={label}
               className="rf-music-tooltip-anchor rf-music-press-soft group/update flex h-10 w-full min-w-0 items-center gap-3 rounded-md px-2 text-left transition-colors hover:bg-white/[0.07]"
             >
-              <UpdateReadyIcon size={20} className="shrink-0 text-[color:var(--music-accent)]" />
+              <UpdateReady size={20} className="shrink-0 text-[color:var(--music-accent)]" />
               <span className="truncate text-sm font-semibold text-white/80 group-hover/update:text-white">
                 Update available
               </span>
@@ -127,7 +127,7 @@ function CompactUpdateButton({
         aria-label={label}
         className={cn("flex items-center justify-center transition-colors", s.box, s.rest)}
       >
-        <UpdateReadyIcon size={s.icon} className="shrink-0" />
+        <UpdateReady size={s.icon} className="shrink-0" />
       </button>
       {/* Rail ancestors clip overflow, so the expanded pill is portaled over the icon and grows rightward from it. */}
       {createPortal(
@@ -147,7 +147,7 @@ function CompactUpdateButton({
               style={{ left: anchor.left, top: anchor.top }}
               className={cn("fixed z-[60] flex items-center", s.box, s.pill)}
             >
-              <UpdateReadyIcon size={s.icon} className="shrink-0" style={{ color: anchor.color }} />
+              <UpdateReady size={s.icon} className="shrink-0" style={{ color: anchor.color }} />
               <motion.span
                 initial={{ maxWidth: 0 }}
                 animate={{ maxWidth: 160 }}

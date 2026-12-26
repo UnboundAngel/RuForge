@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
-import { AlertTriangle, CircleCheck, CircleX, Loader2, X } from "lucide-react";
+import { AlertTriangle, CircleCheck, CircleX, Loader2, X } from "@/components/icons/blade/icons";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import type { RuforgeNotification } from "@/store/ruforgeStoreTypes";
 import { TipBox } from "@/components/tips/TipBox";
@@ -68,7 +68,7 @@ export function AppToastHost({ clearPlayerDock, tips = false }: { clearPlayerDoc
                   aria-label="Dismiss"
                   className="-my-1 ml-1 flex h-6 w-6 shrink-0 items-center justify-center text-stone-500 transition-colors hover:text-stone-200"
                 >
-                  <X size={14} strokeWidth={2.5} />
+                  <X size={14} />
                 </button>
               )}
             </motion.div>

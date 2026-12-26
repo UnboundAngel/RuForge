@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Ban, Download, Loader, Loader2, X } from "lucide-react";
+import { Ban, Download, Loader2, X } from "@/components/icons/blade/icons";
 import { useRuforgeStore } from "@/store/ruforgeStore";
 import {
   countActivePlaylistDownloads,
@@ -158,7 +158,7 @@ export function MusicExploreDownloadPanel({
         <div className="flex-1 min-w-0">
           {isLoading ? (
             <div className="flex items-center gap-2">
-              <Loader size={13} className="animate-spin shrink-0" style={{ color: "var(--music-accent)" }} />
+              <Loader2 size={13} className="animate-spin shrink-0" style={{ color: "var(--music-accent)" }} />
               <span className="text-[11px] truncate" style={{ color: "var(--music-text-muted)" }}>
                 Fetching...
               </span>
@@ -274,7 +274,7 @@ export function MusicExploreDownloadPanel({
 
         {phase.kind === "loading" && (
           <div className="flex items-center justify-center h-full">
-            <Loader size={20} className="animate-spin" style={{ color: "var(--music-accent)" }} />
+            <Loader2 size={20} className="animate-spin" style={{ color: "var(--music-accent)" }} />
           </div>
         )}
 
@@ -340,7 +340,7 @@ export function MusicExploreDownloadPanel({
 
             {phase.loadingMore && (
               <div className="flex items-center justify-center py-3">
-                <Loader size={16} className="animate-spin" style={{ color: "var(--music-accent)" }} />
+                <Loader2 size={16} className="animate-spin" style={{ color: "var(--music-accent)" }} />
               </div>
             )}
 

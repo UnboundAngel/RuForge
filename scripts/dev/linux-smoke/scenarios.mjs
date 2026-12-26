@@ -1,4 +1,4 @@
-// The smoke scenarios. Each hit a real Linux bug that compile and unit tests missed; see AGENTS.md > Linux support.
+// The smoke scenarios. Each hit a real Linux bug that compile and unit tests missed; see AGENTS.md > Platforms and private data.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

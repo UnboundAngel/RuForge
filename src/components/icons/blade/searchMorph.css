@@ -1,0 +1,28 @@
+.rf-search-morph {
+  position: absolute;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* The drawn caret stands in for the real one until the field has settled or someone types. */
+[data-search-field]:not([data-set]) input:placeholder-shown {
+  caret-color: transparent;
+}
+
+[data-search-field][data-set] [data-p="caret"],
+[data-search-field]:has(input:not(:placeholder-shown)) [data-p="caret"] {
+  display: none;
+}
+
+/* Declared only when set, so the outline comes back at once on close. */
+[data-search-field][data-set] .rf-search-morph [data-p="rim"] {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-search-field][data-set] .rf-search-morph [data-p="rim"] {
+    transition: none;
+  }
+}

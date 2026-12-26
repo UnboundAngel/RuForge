@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { listDevCaptures } from "@/lib/devCaptureIpc";
 import { trashDevCapturesWithUndo } from "@/lib/devCaptureTrash";
 import {
@@ -15,14 +15,18 @@ import {
 import { DEV_CAPTURES_CHANGED_EVENT } from "@/lib/devCapturesEvents";
 import { isDevCaptureClip, type DevCaptureEntry } from "@/lib/devCapturesTypes";
 import { exitTransition, overlayFadeTransition, overlayPanelTransition, motionDuration } from "@/lib/overlayMotion";
+import type { HotkeyChord } from "@/lib/hotkeys";
 import { OVERLAY_Z_CLASS } from "@/lib/overlayZIndex";
+import { CaptureEditor } from "../editor/CaptureEditor";
+import { setTool } from "../editor/doc/editorDocStore";
+import { toolForChord } from "../editor/keymap";
 import { useViewerInput } from "./useViewerInput";
 import { useViewerKeys } from "./useViewerKeys";
 import { measureTarget, useViewerMorph } from "./useViewerMorph";
 import { useViewerZoom } from "./useViewerZoom";
 import { ViewerCounter } from "./ViewerCounter";
 import { fitRect, WINDOW_CONTROLS_RESERVE_PX, type Rect, type Size } from "./viewerLayout";
-import type { ViewerAction } from "./viewerKeymap";
+import { viewerActionFor, type ViewerAction } from "./viewerKeymap";
 import { ViewerStage } from "./ViewerStage";
 import { copyCapture, ViewerTopBar } from "./ViewerTopBar";
 import "../../../styles/capture-viewer.css";
@@ -114,8 +118,10 @@ export function DevCaptureViewerHost() {
     if (current) void trashDevCapturesWithUndo([current.name]);
   }, [current]);
   const edit = useCallback(() => {
-    if (current && !isDevCaptureClip(current.name)) setDevCaptureViewerMode("edit");
-  }, [current]);
+    if (!current || isDevCaptureClip(current.name)) return;
+    resetZoom();
+    setDevCaptureViewerMode("edit");
+  }, [current, resetZoom]);
 
   const run = (a: ViewerAction) => {
     const clip = current != null && isDevCaptureClip(current.name);
@@ -136,8 +142,18 @@ export function DevCaptureViewerHost() {
     actions[a]();
   };
 
+  const onKey = (chord: HotkeyChord, repeat: boolean) => {
+    const a = viewerActionFor(chord, repeat);
+    const tool = a === "edit" ? toolForChord(chord) : null;
+    if (tool) setTool(tool);
+    if (a) run(a);
+    return a != null;
+  };
+
   const viewing = open && mode === "view" && !closing;
-  useViewerKeys(viewing, rootRef, run);
+  const editing = open && mode === "edit" && !closing && current != null && !isDevCaptureClip(current.name);
+  const natural = current ? dims.get(current.name) : undefined;
+  useViewerKeys(viewing, rootRef, onKey);
   const input = useViewerInput(viewing, rootRef, stageRef, zoom, step);
 
   // Open: frame 0 of the morph lands before the first paint, so nothing flashes at the fit rect.
@@ -147,8 +163,14 @@ export function DevCaptureViewerHost() {
     rootRef.current?.focus({ preventScroll: true });
     setDims(new Map());
     const from = originSnap ? { rect: toRect(originSnap.rect), radius: originSnap.radius } : null;
-    void morph.open(from, (origin?.el as HTMLElement | undefined) ?? null, reduce).then(markDevCaptureViewerOpen);
+    void morph.open(from, (origin?.el as HTMLElement | undefined) ?? null, reduce).then(markDevCaptureViewerOpen, finishCloseDevCaptureViewer);
   }, [open, phase, origin, originSnap, morph, reduce]);
+
+  // An open store with nothing to show would leave the title bar stripped behind an invisible viewer.
+  const stranded = open && !current;
+  useEffect(() => {
+    if (stranded) finishCloseDevCaptureViewer();
+  }, [stranded]);
 
   useEffect(() => {
     if (!closing) return;
@@ -156,11 +178,12 @@ export function DevCaptureViewerHost() {
     resetZoom();
     const s = useDevCaptureViewer.getState();
     const target = closeTarget(s.list[s.index]?.name ?? "", originName, origin?.el);
-    void morph.close(target.from, target.el, reduce).then(() => {
+    const done = () => {
       finishCloseDevCaptureViewer();
       const back = returnFocusRef.current;
       if (back instanceof HTMLElement && back.isConnected) back.focus({ preventScroll: true });
-    });
+    };
+    void morph.close(target.from, target.el, reduce).then(done, done);
   }, [closing, morph, resetZoom, originName, origin, reduce]);
 
   useEffect(() => {
@@ -172,10 +195,12 @@ export function DevCaptureViewerHost() {
 
   if (!open || !current) return null;
 
-  const fade = closing ? exitTransition(reduce, overlayFadeTransition) : motionDuration(reduce, overlayFadeTransition);
+  // Opacity only, so it keeps its timing under reduced motion and matches the slide's fade there.
+  const fade = closing ? exitTransition(null, overlayFadeTransition) : overlayFadeTransition;
   const chrome = (y: number) => ({
     initial: { opacity: 0, y },
     animate: { opacity: closing ? 0 : 1, y: 0 },
+    exit: { opacity: 0, transition: exitTransition(reduce, overlayFadeTransition) },
     transition: closing ? fade : { ...motionDuration(reduce, overlayPanelTransition), delay: reduce ? 0 : 0.08 },
   });
 
@@ -191,10 +216,11 @@ export function DevCaptureViewerHost() {
       {...input.backdrop}
     >
       <motion.div className="rf-capture-viewer-backdrop absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: closing ? 0 : 1 }} transition={fade} />
-      <div ref={stageRef} className="absolute inset-0" data-rf-viewer-stage>
+      {/* Isolated so slide z-indexes stay inside it; leaked out, they cover the editor stage and chrome. */}
+      <div ref={stageRef} className="absolute inset-0 isolate" data-rf-viewer-stage>
         <ViewerStage
-          list={list}
-          index={index}
+          list={editing ? [current] : list}
+          index={editing ? 0 : index}
           fitFor={fitFor}
           view={view}
           originName={originName}
@@ -209,12 +235,19 @@ export function DevCaptureViewerHost() {
         />
       </div>
       <div data-tauri-drag-region className="absolute left-0 top-0 h-10" style={{ right: WINDOW_CONTROLS_RESERVE_PX }} />
-      <motion.div className="rf-capture-viewer-chrome absolute inset-x-0 top-0" {...chrome(-6)}>
-        <ViewerTopBar entry={current} copied={copied} setCopied={setCopied} onTrash={trash} onEdit={edit} onClose={closeDevCaptureViewer} />
-      </motion.div>
-      <motion.div className="rf-capture-viewer-chrome absolute inset-x-0 bottom-0" {...chrome(6)}>
-        <ViewerCounter index={index} total={list.length} onNav={nav} />
-      </motion.div>
+      <AnimatePresence>
+        {editing ? null : (
+          <motion.div key="top" className="rf-capture-viewer-chrome absolute inset-x-0 top-0" {...chrome(-6)}>
+            <ViewerTopBar entry={current} copied={copied} setCopied={setCopied} onTrash={trash} onEdit={edit} onClose={closeDevCaptureViewer} />
+          </motion.div>
+        )}
+        {editing ? null : (
+          <motion.div key="counter" className="rf-capture-viewer-chrome absolute inset-x-0 bottom-0" {...chrome(6)}>
+            <ViewerCounter index={index} total={list.length} onNav={nav} />
+          </motion.div>
+        )}
+        {editing && natural ? <CaptureEditor key={current.name} entry={current} fit={fit} rootRef={rootRef} /> : null}
+      </AnimatePresence>
     </div>,
     // Inside the isolated window shell, with Settings and the toast host, so the Undo toast stacks above it.
     document.querySelector<HTMLElement>(".rf-main-window-shell") ?? document.body,

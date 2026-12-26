@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { AlertTriangle, CircleCheck, CircleX, Loader2 } from "lucide-react";
+import { AlertTriangle, CircleCheck, CircleX, Loader2 } from "@/components/icons/blade/icons";
 import type { RuforgeNotification } from "@/store/ruforgeStoreTypes";
 
 export type IslandNotice = {

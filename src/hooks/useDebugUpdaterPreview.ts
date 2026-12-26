@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import type { UpdaterPhase } from "@/components/UpdaterLayers";
 import {
@@ -17,7 +17,8 @@ import {
 
 type Setters = {
   setPostInstall: (p: PostInstallPayload) => void;
-  setUpdaterPhase: Dispatch<SetStateAction<UpdaterPhase>>;
+  updaterPhase: UpdaterPhase;
+  setUpdaterPhase: (p: UpdaterPhase) => void;
   setUpdaterVersion: (v: string) => void;
   setUpdaterNotes: (v: string) => void;
   setUpdaterContentLength: (v: number) => void;
@@ -44,7 +45,8 @@ export function useDebugUpdaterPreview(s: Setters): string | null {
     const cycleUpdater = (draft: DraftRelease | null) => {
       if (!debugOn()) return;
       const x = setters.current;
-      x.setUpdaterPhase((current) => {
+      // Not a state updater function: these branches set other state, which React forbids inside one.
+      const step = (current: UpdaterPhase): UpdaterPhase => {
         if (current === "idle") {
           draftRef.current = draft;
           const v = draft?.version ?? "9.9.9";
@@ -66,7 +68,8 @@ export function useDebugUpdaterPreview(s: Setters): string | null {
         }
         useUpdateAvailableStore.setState({ previewVersion: null });
         return "idle";
-      });
+      };
+      x.setUpdaterPhase(step(x.updaterPhase));
     };
     // Both rows prefer the newest notes draft (DEV only) and fall back to the sample notes.
     const unlisteners = [

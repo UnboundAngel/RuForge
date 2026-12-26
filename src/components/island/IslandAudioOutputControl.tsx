@@ -6,8 +6,8 @@ import {
   Monitor,
   Speaker,
   Volume2,
-  type LucideIcon,
-} from "lucide-react";
+  type IconType,
+} from "@/components/icons/blade/icons";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -34,7 +34,7 @@ type Props = {
   devices?: AudioOutputDevice[];
 };
 
-const KIND_ICON: Record<AudioOutputDeviceKind, LucideIcon> = {
+const KIND_ICON: Record<AudioOutputDeviceKind, IconType> = {
   default: Volume2,
   headphones: Headphones,
   display: Monitor,
@@ -45,7 +45,7 @@ const KIND_ICON: Record<AudioOutputDeviceKind, LucideIcon> = {
 
 function OutputIcon({ label }: { label: string }) {
   const Icon = KIND_ICON[classifyAudioOutputDeviceKind(label)];
-  return <Icon size={MUSIC_MENU_ICON_SIZE} strokeWidth={2.25} aria-hidden />;
+  return <Icon size={MUSIC_MENU_ICON_SIZE} aria-hidden />;
 }
 
 const MENU_INSET_PX = 8;
@@ -118,7 +118,7 @@ export function IslandAudioOutputControl({ selectedDeviceId, onSelect, devices: 
           setOpen((v) => !v);
         }}
       >
-        <Headphones className="pointer-events-none h-3.5 w-3.5" strokeWidth={2.25} />
+        <Headphones className="pointer-events-none h-3.5 w-3.5" />
       </button>
       <AnimatePresence>
         {open && placement ? (
@@ -144,7 +144,7 @@ export function IslandAudioOutputControl({ selectedDeviceId, onSelect, devices: 
                       label={o.label}
                       active={selected}
                       icon={<OutputIcon label={o.label} />}
-                      trailing={selected ? <Check size={12} strokeWidth={2.5} className="shrink-0 text-[color:var(--accent)]" aria-hidden /> : null}
+                      trailing={selected ? <Check size={12} className="shrink-0 text-[color:var(--accent)]" aria-hidden /> : null}
                       onClick={() => {
                         onSelect(o.id);
                         close();

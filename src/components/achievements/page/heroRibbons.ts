@@ -1,3 +1,5 @@
+import { mulberry32 } from "@/lib/mulberry32";
+
 /** The silver light ribbons behind the Achievements hero, the same motif as the Christmas promo. */
 
 type Pt = [number, number];
@@ -10,16 +12,6 @@ const RIBBONS: Ribbon[] = [
   { p: [[-0.1, 1.02], [0.3, 0.74], [0.68, 1.06], [1.12, 0.8]], width: 0.05, alpha: 0.16, fibres: 22, spread: 0.05, twist: 1.1 },
   { p: [[0.82, -0.1], [0.92, 0.3], [1.02, 0.42], [1.1, 0.7]], width: 0.03, alpha: 0.1, fibres: 12, spread: 0.03, twist: -0.8 },
 ];
-
-function seeded(start: number) {
-  let seed = start;
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 function curve(x: CanvasRenderingContext2D, [a, b, c, d]: Pt[]) {
   x.beginPath();
@@ -38,7 +30,7 @@ export function paintHeroRibbons(c: HTMLCanvasElement, w: number, h: number) {
   x.setTransform(dpr, 0, 0, dpr, 0, 0);
   x.clearRect(0, 0, w, h);
   x.lineCap = "round";
-  const rand = seeded(23);
+  const rand = mulberry32(23);
 
   for (const r of RIBBONS) {
     const pts = r.p.map(([u, v]) => [u * w, v * h] as Pt);

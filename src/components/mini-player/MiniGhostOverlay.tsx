@@ -1,4 +1,4 @@
-import { Ghost } from "lucide-react";
+import { Ghost } from "@/components/icons/blade/icons";
 import { LoopModeSwapIcon } from "@/components/ui/LoopModeSwapIcon";
 import { GhostChapterEdge, GhostChapterReadout } from "@/components/player/GhostChapterHud";
 import { ghostChapterDoneReadout, ghostChapterReadout, ghostEdgeLayout } from "@/lib/ghostHud";
@@ -36,7 +36,7 @@ export function MiniGhostOverlay({
           style={{ top: ghostFrameInset.top + 8, right: ghostFrameInset.right + 8 }}
           aria-live="polite"
         >
-          <Ghost size={13} strokeWidth={2.5} aria-hidden />
+          <Ghost size={13} aria-hidden />
           <span className="text-[10px] font-black uppercase tracking-widest">Ghost</span>
           {loopMode !== "off" ? (
             <LoopModeSwapIcon mode={loopMode} size={12} className="text-[color:var(--accent)]" />

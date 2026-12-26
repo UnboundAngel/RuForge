@@ -5,6 +5,7 @@ import ReleaseArchiveItem from './ReleaseArchiveItem.astro';
 import ReleaseChanges from './ReleaseChanges.astro';
 import { releaseAnchor } from '../lib/releaseNotes';
 import { SITE } from '../lib/site';
+import { VIDEOS, videosHref } from '../lib/videos';
 import type { UpcomingRelease } from '../lib/upcomingRelease';
 
 interface Props {
@@ -47,6 +48,7 @@ const tally = (additions: string[], fixes: string[]) =>
     latest && (() => {
       const { version, date, additions, fixes, groups } = latest.data;
       const anchor = releaseAnchor(version);
+      const hasClip = VIDEOS.some((video) => video.version === version);
       return (
         <article id={anchor} class="release">
           <ReleaseChanges groups={groups} compact={compact} idPrefix={`v${version}`}>
@@ -70,12 +72,26 @@ const tally = (additions: string[], fixes: string[]) =>
                 all installers
                 <Icon name="external" size={12} class="opacity-60" />
               </a>
+              {hasClip && (
+                <a href={videosHref(false)} class="release__link no-underline">
+                  <Icon name="video" size={14} />
+                  watch the clip
+                </a>
+              )}
             </div>
           ) : (
-            <a href={`${SITE.releases}/tag/v${version}`} target="_blank" rel="noopener noreferrer" class="rf-pill-link release__foot">
-              <Icon name="github" size={14} />
-              v{version} on GitHub
-            </a>
+            <div class="release__foot flex flex-wrap gap-2">
+              <a href={`${SITE.releases}/tag/v${version}`} target="_blank" rel="noopener noreferrer" class="rf-pill-link">
+                <Icon name="github" size={14} />
+                v{version} on GitHub
+              </a>
+              {hasClip && (
+                <a href={videosHref(true)} class="rf-pill-link rf-m-link">
+                  <Icon name="video" size={14} />
+                  watch the clip
+                </a>
+              )}
+            </div>
           )}
         </article>
       );

@@ -63,7 +63,7 @@ export function SaveAllButton({ items, label, className }: Props) {
       onClick={s.act}
       aria-label={s.ariaLabel}
     >
-      <Icon size={16} strokeWidth={2.25} />
+      <Icon size={16} />
       {text}
     </button>
   );

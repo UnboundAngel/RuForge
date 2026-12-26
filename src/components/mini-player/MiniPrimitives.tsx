@@ -1,30 +1,9 @@
 import { useState, useEffect, useRef } from "react";
-import { Volume2, VolumeX, Volume1 } from "lucide-react";
-
-export function MiniVolumeIcon({
-  size,
-  muted,
-  volumePercent,
-  className,
-}: {
-  size: number;
-  muted: boolean;
-  volumePercent: number;
-  className?: string;
-}) {
-  if (muted || volumePercent <= 0) {
-    return <VolumeX size={size} className={className} />;
-  }
-  if (volumePercent < 50) {
-    return <Volume1 size={size} className={className} />;
-  }
-  return <Volume2 size={size} className={className} />;
-}
 
 export const Tooltip = ({ text, children, disabled = false }: { text: string; children: React.ReactNode; disabled?: boolean }) => {
   if (disabled) return <>{children}</>;
   return (
-    <div className="relative flex flex-col items-center" data-tooltip={text}>
+    <div className="relative flex flex-col items-center" data-tooltip={text || undefined}>
       {children}
     </div>
   );

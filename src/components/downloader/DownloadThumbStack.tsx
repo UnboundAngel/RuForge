@@ -2,7 +2,8 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import { OVERLAY_EASE } from "../../lib/overlayMotion";
 
-const MAX_LAYERS = 3;
+// How far each older picture sits up and left: enough to peek out past the progress ring.
+const STEPS = [0, 5.4, 8];
 
 /**
  * Round thumbnails piled on the sidebar download button, newest on top. Each older one sits a step
@@ -10,7 +11,7 @@ const MAX_LAYERS = 3;
  */
 export function DownloadThumbStack({ srcs, size }: { srcs: string[]; size: number }) {
   const reduce = useReducedMotion() ?? false;
-  const layers = srcs.slice(0, MAX_LAYERS);
+  const layers = srcs.slice(0, STEPS.length);
   const transition = { duration: reduce ? 0 : 0.22, ease: OVERLAY_EASE };
   return (
     <span className="relative block" style={{ width: size, height: size }}>
@@ -25,13 +26,14 @@ export function DownloadThumbStack({ srcs, size }: { srcs: string[]; size: numbe
               animate={{
                 opacity: 1 - depth * 0.28,
                 scale: 1 - depth * 0.1,
-                x: -depth * 3.5,
-                y: -depth * 3.5,
+                x: -STEPS[depth],
+                y: -STEPS[depth],
               }}
               exit={{ opacity: 0, scale: 0.7, transition }}
               transition={transition}
-              style={{ zIndex: MAX_LAYERS - depth }}
-              className="absolute inset-0 overflow-hidden rounded-full bg-[color:var(--rf-surface-deep)] shadow-[0_0_0_1.5px_var(--rf-surface-deep)]"
+              // The front picture's rim is as wide as the ring, so nothing behind shows through it.
+              style={{ zIndex: STEPS.length - depth, boxShadow: `0 0 0 ${depth ? 1.5 : 3.5}px var(--rf-surface-deep)` }}
+              className="absolute inset-0 overflow-hidden rounded-full bg-[color:var(--rf-surface-deep)]"
             >
               <img src={src} alt="" draggable={false} className="h-full w-full object-cover" />
             </motion.span>

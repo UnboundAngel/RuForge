@@ -1,6 +1,6 @@
 import { memo, useState } from "react";
 import { localThumbSrc } from "@/lib/localImageSrc";
-import { Check, ChevronDown, ChevronUp, Minus, Video } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Minus, Video } from "@/components/icons/blade/icons";
 import { HoverMarqueeText } from "./music/HoverMarqueeText";
 import { cn } from "../lib/utils";
 import { useStuckHeader } from "../hooks/useStuckHeader";
@@ -114,7 +114,7 @@ export function CleanupListHeader({
               selectAll === "none" ? "bg-[color:var(--rf-field-raised)] text-transparent hover:bg-[color:var(--rf-field-hover)]" : "bg-red-500/90 text-stone-100",
             )}
           >
-            {selectAll === "some" ? <Minus size={12} strokeWidth={3} /> : <Check size={12} strokeWidth={3} />}
+            {selectAll === "some" ? <Minus size={12} /> : <Check size={12} />}
           </button>
           <span className="flex min-w-0">
             {current && currentStyle && CurrentIcon ? (
@@ -122,7 +122,7 @@ export function CleanupListHeader({
                 data-tooltip={current.meta}
                 className={cn("flex min-w-0 items-center gap-1.5 font-semibold", currentStyle.fg)}
               >
-                <CurrentIcon size={14} strokeWidth={2.5} className="shrink-0" aria-hidden />
+                <CurrentIcon size={14} className="shrink-0" aria-hidden />
                 <span className="truncate">{CLEANUP_CATEGORY_LABEL[current.category]}</span>
               </span>
             ) : null}
@@ -166,7 +166,7 @@ export const CleanupListRow = memo(function CleanupListRow({ candidate: c, check
         )}
         aria-hidden
       >
-        <Check size={12} strokeWidth={3} />
+        <Check size={12} />
       </span>
       <span className="relative aspect-video w-14 overflow-hidden rounded bg-[color:var(--rf-field)] xl:w-[88px] xl:rounded-md 2xl:w-28 2xl:rounded-lg">
         {thumb ? (

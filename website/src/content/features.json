@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-12",
-  "version": "0.12.0",
+  "updated": "2026-12-26",
+  "version": "0.14.0",
   "areas": [
     {
       "id": "downloading",
@@ -24,7 +24,8 @@
         { "name": "Tools on first launch", "what": "ffmpeg and yt-dlp download on first launch after you confirm, so the installer stays small.", "since": "0.10.0" },
         { "name": "Queue survives a restart", "what": "Unfinished downloads come back after you close and reopen RuForge.", "since": "0.10.0" },
         { "name": "Resume from the bell", "what": "Resume paused downloads straight from the notification bell.", "since": "0.10.0" },
-        { "name": "Faster playlist screen", "what": "Per-row cancel, search and a live size total on the playlist download screen.", "since": "0.10.0" }
+        { "name": "Faster playlist screen", "what": "Per-row cancel, search and a live size total on the playlist download screen.", "since": "0.10.0" },
+        { "name": "Auto-save videos", "what": "Videos you watch save themselves after 15 seconds, turn it on from the cloud button in the title bar while you're in Explorer, or in Settings > Downloads.", "since": "0.14.0" }
       ]
     },
     {
@@ -67,7 +68,17 @@
         { "name": "Storage overview", "what": "Groups downloads into Music, Videos, and Livestreams, with each type's size.", "since": "0.5.0" },
         { "name": "Storage cleanup", "what": "Frees space by removing chosen downloads in one batch.", "since": "0.2.0" },
         { "name": "Live library updates", "what": "Finished and deleted videos update in your library without a reload.", "since": "0.2.2" },
-        { "name": "Faster library", "what": "The library opens faster, and a first scan shows half-watched, most played and newest files first.", "since": "0.11.0" }
+        { "name": "Faster library", "what": "The library opens faster, and a first scan shows half-watched, most played and newest files first.", "since": "0.11.0" },
+        { "name": "Delete a tag", "what": "Right-click a tag under Tags or use the trash button on its page. Its videos stay in your library.", "since": "0.14.0" }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "Recap",
+      "features": [
+        { "name": "Recap", "what": "See what you watched and listened to the most in 2026, open it from the bell or My RuForge.", "since": "0.14.0" },
+        { "name": "Save the poster", "what": "Save, copy or share the last poster as a picture with the buttons next to it.", "since": "0.14.0" },
+        { "name": "Recap music", "what": "A song from your top artist plays along at your player volume, and you can mute it beside the close button.", "since": "0.14.0" }
       ]
     },
     {
@@ -145,7 +156,8 @@
         { "name": "Download from the bar", "what": "The bar under YouTube downloads the video you are watching, shows its progress or that it is in your library, and grabs playlists.", "since": "0.12.0" },
         { "name": "Follow from Explorer", "what": "Follow a channel straight from the page you are viewing.", "since": "0.5.0" },
         { "name": "YouTube profile", "what": "Your avatar and handle show in the title bar, or a Log in button.", "since": "0.1.10" },
-        { "name": "Full-window Explorer", "what": "Explorer fills the window under the title bar.", "since": "0.2.0" }
+        { "name": "Full-window Explorer", "what": "Explorer fills the window under the title bar.", "since": "0.2.0" },
+        { "name": "Quiet pages close", "what": "YouTube and YouTube Music close themselves after a few quiet minutes out of sight and reopen on the same page.", "since": "0.14.0" }
       ]
     },
     {
@@ -178,7 +190,9 @@
         { "name": "Settings window", "what": "Settings open in a centered window with tabs and a search box.", "since": "0.4.0" },
         { "name": "Playback settings", "what": "A Playback tab for auto-advance, preloading, and SponsorBlock.", "since": "0.1.7" },
         { "name": "Onboarding tips", "what": "Short tips in the library and Music, each one dismissed for good.", "since": "0.5.0" },
-        { "name": "Export button toggle", "what": "The title bar export button is off by default and can be turned on.", "since": "0.5.0" }
+        { "name": "Export button toggle", "what": "The title bar export button is off by default and can be turned on.", "since": "0.5.0" },
+        { "name": "Icons", "what": "RuForge ships with its own icons.", "since": "0.14.0" },
+        { "name": "Less memory in the tray", "what": "Minimized or in the tray, RuForge hands most of its memory back to Windows.", "since": "0.14.0" }
       ]
     },
     {

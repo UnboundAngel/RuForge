@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Check, Minus, SlidersVertical } from "lucide-react";
+import { Check, Minus, SlidersVertical } from "@/components/icons/blade/icons";
 import { MusicMenuRow, MusicMenuSection } from "@/components/music/musicMenuUi";
 import { eqPresetLabel, type EqPresetKey } from "@/playback/equalizer/eqPresets";
 import { EQ_MENU_TONE, GENRES, ICON, SHAPES, SITUATIONS } from "./eqPresetData";
@@ -14,7 +14,7 @@ function EqPresetRow({ presetKey, icon, value, onPick }: PickProps & { presetKey
       icon={icon}
       label={eqPresetLabel(presetKey)}
       active={on}
-      trailing={on ? <Check size={12} strokeWidth={2.5} className="shrink-0 text-[color:var(--rf-menu-accent,var(--music-accent))]" /> : null}
+      trailing={on ? <Check size={12} className="shrink-0 text-[color:var(--rf-menu-accent,var(--music-accent))]" /> : null}
       onClick={() => onPick(presetKey)}
     />
   );

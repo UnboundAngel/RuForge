@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/icons/blade/icons";
 import { achievementTier, RANK_NAME, type AchievementTier } from "../achievements/achievementCatalog";
 import { useAchievements, type FamilyProgress } from "../achievements/useAchievements";
 import { AchievementCard, AchievementEmblem } from "../achievements/AchievementFace";
@@ -82,10 +82,10 @@ export function AchievementsBanner({ onOpen, onUnwrap }: Props) {
           <button
             type="button"
             onClick={onOpen}
-            className="rf-wn-banner-cta group inline-flex items-center gap-1.5 rounded-[var(--radius-input)] px-3.5 py-1.5 text-[11.5px] font-bold text-[#4a0716] transition-[filter,transform] hover:brightness-105 active:scale-[0.98]"
+            className="rf-wn-banner-cta inline-flex items-center gap-1.5 rounded-[var(--radius-input)] px-3.5 py-1.5 text-[11.5px] font-bold text-[#4a0716] transition-[filter,transform] hover:brightness-105 active:scale-[0.98]"
           >
             Take a look
-            <ArrowRight size={13} strokeWidth={2.5} className="transition-transform group-hover:translate-x-0.5" />
+            <ArrowRight size={13} />
           </button>
           <PeekReactions peek="achievements" inline />
         </div>

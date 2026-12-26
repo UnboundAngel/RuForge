@@ -9,6 +9,8 @@ import {
   getEmbeddedExplorerWebview,
   hideLinuxExplorerSurface,
 } from "@/explorerWebviewLifecycle";
+import { releaseSurfaceWhenIdle } from "@/lib/idleSurfaceRelease";
+import { resyncMusicExplore } from "@/components/music/shell/useMusicExploreWebviewSync";
 import { isLinuxPlatform } from "@/platformPaths";
 import {
   EXPLORER_YOUTUBE_PROFILE_EVENT,
@@ -94,6 +96,8 @@ export function useExplorerProfileEvents(navMode: NavMode, shellBlocked: boolean
         } catch {
           /* ok */
         }
+        // Leaving Music hides MusicShell's effects, so its own idle release never runs.
+        releaseSurfaceWhenIdle(MUSIC_EXPLORE_WEBVIEW_LABEL, resyncMusicExplore);
       }
     })();
   }, [navMode, shellBlocked]);

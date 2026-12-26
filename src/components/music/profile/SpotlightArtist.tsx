@@ -1,4 +1,4 @@
-import { Disc3 } from "lucide-react";
+import { Disc3 } from "@/components/icons/blade/icons";
 import { cn } from "@/lib/utils";
 import { TrackMosaicCover } from "../LikedSongsCover";
 import { formatListenDuration, type TopArtistStat } from "../musicListenStats";

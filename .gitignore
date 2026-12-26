@@ -77,3 +77,4 @@ src-tauri/binaries/ffprobe*.exe
 
 # Linux beta build output (scripts/build-linux.sh)
 dist-linux/
+/dist-choco/

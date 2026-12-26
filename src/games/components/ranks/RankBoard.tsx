@@ -22,13 +22,12 @@ export function RankBoard({ ranks, className }: { ranks: readonly ResolvedRank[]
               setSelectedId(rank.category.id);
               setOpen(true);
             }}
-            className="group flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-150 hover:bg-[color:var(--rf-well-raised)] focus-visible:bg-[color:var(--rf-well-raised)] focus-visible:outline-none"
+            className="flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-150 hover:bg-[color:var(--rf-well-raised)] focus-visible:bg-[color:var(--rf-well-raised)] focus-visible:outline-none"
           >
             <RankEmblem
               glyph={rank.category.glyph}
               tier={rank.tier}
               size={22}
-              className="transition-transform duration-150 ease-out group-hover:scale-110 group-focus-visible:scale-110"
             />
           </button>
         ))}

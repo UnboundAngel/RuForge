@@ -1,6 +1,6 @@
 import type { MusicTrackInfo } from "@/lib/musicExploreTracks";
 import type { MediaFile } from "@/types";
-import { extractYouTubeVideoId } from "@/youtubeUrl";
+import { extractYouTubeVideoId, reviveThumbnails } from "@/youtubeUrl";
 import { artistKeyFromFile, primaryArtist } from "./musicArtist";
 
 /** A YouTube Music song suggested under a playlist that is not in the library yet. */
@@ -218,7 +218,7 @@ type RadioCache = Record<string, { at: number; items: MusicTrackInfo[] }>;
 function readCache(): RadioCache {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
-    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    const parsed: unknown = raw ? JSON.parse(raw, reviveThumbnails) : null;
     return parsed && typeof parsed === "object" ? (parsed as RadioCache) : {};
   } catch {
     return {};

@@ -106,6 +106,13 @@ export const NAV_SECTIONS: NavSection[] = [
         externalHref: '/roadmap/',
       },
       {
+        slug: 'videos',
+        title: 'Videos',
+        description: 'A short clip of every update.',
+        outline: [],
+        externalHref: '/videos/',
+      },
+      {
         slug: 'releases',
         title: 'Releases and download',
         description: 'Signed installers and release assets on GitHub.',

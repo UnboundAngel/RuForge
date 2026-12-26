@@ -5,7 +5,8 @@ import { useHaptic } from './mobile/useHaptic';
 import RoadmapReadySection from './RoadmapReadySection';
 import RoadmapSectionHead from './RoadmapSectionHead';
 import RoadmapPlannedTable from './RoadmapPlannedTable';
-import RoadmapPartsList from './RoadmapPartsList';
+import RoadmapAreaPager from './RoadmapAreaPager';
+import RoadmapHaveASay from './RoadmapHaveASay';
 import { ShippedGroups, ShippedIcon } from './RoadmapShippedGroups';
 import { Chevron, PriorityGauge } from './RoadmapGlyphs';
 import {
@@ -13,7 +14,6 @@ import {
   type RoadmapItem,
   type RoadmapPriority,
 } from '../lib/roadmapFieldNotes';
-import { GITHUB_MARK_PATH } from '../lib/githubStars';
 
 const SHIPPED_BATCH = 10;
 const MOBILE_PRIORITY_MS = 2000;
@@ -24,26 +24,9 @@ type RoadmapFieldNotesProps = {
   touchTooltips?: boolean;
   /** Desktop shows in-progress work in the page hero instead. */
   hideProgress?: boolean;
-  /** Desktop closing row under the planned list. */
+  /** Discussions link for the suggest card in "have a say". */
   suggestHref?: string;
 };
-
-function SuggestRow({ href }: { href: string }) {
-  return (
-    <div className="rf-roadmap-suggest">
-      <div className="rf-roadmap-suggest-copy">
-        <p className="rf-roadmap-suggest-title">something missing from the list?</p>
-        <p className="rf-roadmap-suggest-note">post an idea or a request on GitHub Discussions</p>
-      </div>
-      <a href={href} className="rf-roadmap-cta no-underline" target="_blank" rel="noopener noreferrer">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d={GITHUB_MARK_PATH} />
-        </svg>
-        suggest a feature
-      </a>
-    </div>
-  );
-}
 
 function useMobilePriorityFlash(mobile: boolean, onReveal?: () => void) {
   const [active, setActive] = useState(false);
@@ -98,25 +81,6 @@ function MetaSwap({
   );
 }
 
-function PlannedIcon() {
-  return (
-    <span className="rf-roadmap-planned-icon" aria-hidden="true">
-      <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
-        <circle
-          cx="10"
-          cy="10"
-          r="8.5"
-          stroke="#a3a3a3"
-          strokeWidth="1.5"
-          strokeDasharray="3.5 4.5"
-          strokeLinecap="round"
-          opacity="0.4"
-        />
-      </svg>
-    </span>
-  );
-}
-
 function ProgressRow({
   item,
   mobile,
@@ -158,55 +122,6 @@ function ProgressRow({
             areaClassName="rf-roadmap-area rf-roadmap-area--progress"
           />
         </div>
-      </div>
-    </li>
-  );
-}
-
-function PlannedRow({
-  item,
-  mobile,
-  onPriorityReveal,
-}: {
-  item: RoadmapItem;
-  mobile: boolean;
-  onPriorityReveal: () => void;
-}) {
-  const { active, reveal, show } = useMobilePriorityFlash(mobile, onPriorityReveal);
-
-  return (
-    <li className="rf-roadmap-item rf-roadmap-item--planned">
-      <PlannedIcon />
-      <div className="rf-roadmap-item-body">
-        {mobile ? (
-          <button
-            type="button"
-            className="rf-roadmap-item-title rf-roadmap-item-title--planned rf-roadmap-item-title--tappable rf-m-link"
-            onClick={show}
-          >
-            {item.title}
-          </button>
-        ) : (
-          <div className="rf-roadmap-item-title rf-roadmap-item-title--planned">{item.title}</div>
-        )}
-        <div className="rf-roadmap-item-meta">
-          <MetaSwap
-            area={item.area}
-            priority={item.priority}
-            mobile={mobile}
-            showPriority={active}
-            areaClassName="rf-roadmap-area rf-roadmap-area--planned"
-          />
-          {mobile && (
-            <PriorityGauge
-              priority={item.priority}
-              size={13}
-              mobile={mobile}
-              onMobileTap={reveal}
-            />
-          )}
-        </div>
-        {item.children?.length ? <RoadmapPartsList item={item} /> : null}
       </div>
     </li>
   );
@@ -358,39 +273,21 @@ export default function RoadmapFieldNotes({
 
       {planned.length > 0 && (
         <section className="rf-roadmap-horizon" aria-labelledby="status-planned">
+          <RoadmapSectionHead
+            id="status-planned"
+            title="planned after that"
+            count={planned.length}
+            tone="planned"
+          />
           {mobile ? (
-            <div className="rf-roadmap-section-head rf-roadmap-section-head--horizon">
-              <div className="rf-roadmap-eyebrow rf-roadmap-eyebrow--horizon">on the horizon</div>
-              <h2 id="status-planned" className="rf-roadmap-heading rf-roadmap-heading--planned">
-                {planned.length} planned
-              </h2>
-            </div>
-          ) : (
-            <RoadmapSectionHead
-              id="status-planned"
-              title="planned after that"
-              count={planned.length}
-              tone="planned"
-            />
-          )}
-          {mobile ? (
-            <ul className="rf-roadmap-grid rf-roadmap-grid--planned">
-              {planned.map((item) => (
-                <PlannedRow
-                  key={item.title}
-                  item={item}
-                  mobile={mobile}
-                  onPriorityReveal={hapticPriority}
-                />
-              ))}
-            </ul>
+            <RoadmapAreaPager items={planned} />
           ) : (
             <RoadmapPlannedTable items={planned} />
           )}
         </section>
       )}
 
-      {suggestHref && !mobile && <SuggestRow href={suggestHref} />}
+      <RoadmapHaveASay suggestHref={suggestHref} />
 
       {shipped.length > 0 &&
         (mobile ? <MobileShippedSection items={shipped} /> : <ShippedGroups items={shipped} />)}

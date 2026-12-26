@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pause, Plus, WandSparkles, X } from "lucide-react";
+import { Pause, Plus, WandSparkles, X } from "@/components/icons/blade/icons";
 import { newTagEntityId, type LibraryTag, type TagRule } from "@/lib/libraryTags";
 import { updateLibraryTags, useLibraryTags } from "@/lib/libraryTagsStore";
 import { siteForTagName } from "@/lib/tagRuleMatch";
@@ -46,7 +46,7 @@ export function TagRuleChips({ tag }: { tag: LibraryTag }) {
         <RuleChip key={rule.id} rule={rule} autoFocus={fresh === rule.id} openMenu={setMenu} />
       ))}
       <button type="button" onClick={addRule} data-tooltip={addTooltip} className={ACTION_PILL}>
-        {rules.length ? <Plus size={14} strokeWidth={2.5} /> : <WandSparkles size={14} strokeWidth={2.25} />}
+        {rules.length ? <Plus size={14} /> : <WandSparkles size={14} />}
         {rules.length ? "Rule" : "Auto-tag"}
       </button>
       <RuleMenus rule={menuRule} menu={menu} onClose={() => setMenu(null)} />
@@ -92,7 +92,7 @@ function RuleChip({
           rule.enabled ? "text-[color:var(--accent)]" : "text-stone-500",
         )}
       >
-        {rule.enabled ? <WandSparkles size={14} strokeWidth={2.25} /> : <Pause size={14} strokeWidth={2.25} />}
+        {rule.enabled ? <WandSparkles size={14} /> : <Pause size={14} />}
       </button>
       <div className={cn("flex items-center gap-0.5 transition-opacity duration-150", !rule.enabled && "opacity-50")}>
         <ConditionTokens rule={rule} slot="main" autoFocus={autoFocus} openMenu={openMenu} />
@@ -119,7 +119,7 @@ function RuleChip({
             }}
             className={cn(ICON_BUTTON, "text-stone-500 opacity-0 hover:bg-white/[0.08] hover:text-stone-200 focus-visible:opacity-100 group-hover/rule:opacity-100")}
           >
-            <Plus size={14} strokeWidth={2.5} />
+            <Plus size={14} />
           </button>
         )}
       </div>
@@ -133,7 +133,7 @@ function RuleChip({
         }}
         className={cn(ICON_BUTTON, "text-stone-500 hover:bg-red-500/10 hover:text-red-400")}
       >
-        <X size={14} strokeWidth={2.5} />
+        <X size={14} />
       </button>
     </div>
   );

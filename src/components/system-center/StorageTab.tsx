@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { FolderOpen, RotateCw, Trash2 } from "lucide-react";
+import { FolderOpen, RotateCw, Trash2 } from "@/components/icons/blade/icons";
 import { askConfirm } from "@/components/confirmApi";
 import { useIntervalTick } from "@/hooks/useIntervalTick";
 import { formatRelativePlayed } from "@/lib/musicRelativeTime";

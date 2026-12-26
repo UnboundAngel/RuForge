@@ -259,7 +259,7 @@ fn linux_ensure_surface_window(
     linux_close_legacy_in_window_children(app);
 
     let main = app
-        .get_webview_window("main")
+        .get_window("main")
         .ok_or_else(|| "main window not found".to_string())?;
 
     let data_dir = app
@@ -274,8 +274,7 @@ fn linux_ensure_surface_window(
         WebviewUrl::External(linux_start_url(surface, url)?),
     )
     .title(surface.title)
-    .parent(&main)
-    .map_err(|e| e.to_string())?
+    .transient_for_raw(&main.gtk_window().map_err(|e| e.to_string())?)
     .decorations(false)
     .shadow(false)
     .skip_taskbar(true)
@@ -332,7 +331,7 @@ fn linux_watch_main(app: &AppHandle) {
     if WATCHING.load(Ordering::Relaxed) {
         return;
     }
-    let Some(main) = app.get_webview_window("main") else {
+    let Some(main) = app.get_window("main") else {
         return;
     };
     let Ok(gtk_main) = main.gtk_window() else {

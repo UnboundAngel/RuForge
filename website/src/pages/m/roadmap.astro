@@ -53,27 +53,6 @@ const readyCount = items.filter((item) => item.status === 'unreleased').length;
       <p class="mt-2 text-sm text-rf-text-muted/80 leading-relaxed max-w-md">
         {ROADMAP_LEDE}
       </p>
-      <a
-        href={SITE.discussions}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="rf-roadmap-cta rf-m-btn no-underline mt-4"
-      >
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"></path>
-        </svg>
-        suggest a feature
-      </a>
 
       {building.length > 0 && (
         <aside class="rf-roadmap-now rf-roadmap-now--mobile" aria-labelledby="m-roadmap-now-label">
@@ -124,7 +103,7 @@ const readyCount = items.filter((item) => item.status === 'unreleased').length;
       )}
     </div>
 
-    <RoadmapFieldNotes client:load items={items} nextVersion={nextVersion} touchTooltips hideProgress={building.length > 0} />
+    <RoadmapFieldNotes client:load items={items} nextVersion={nextVersion} touchTooltips hideProgress={building.length > 0} suggestHref={SITE.discussions} />
   </main>
 
   <MobileFooter />

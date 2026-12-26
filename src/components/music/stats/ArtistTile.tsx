@@ -1,4 +1,4 @@
-import { Disc3, Play } from "lucide-react";
+import { Disc3, Play } from "@/components/icons/blade/icons";
 import { cn } from "@/lib/utils";
 import { TrackMosaicCover } from "../LikedSongsCover";
 import type { TopArtistStat } from "../musicListenStats";
@@ -46,7 +46,7 @@ export function ArtistTile({ rank, row, lookup, onOpen, onContextMenu, menuOpen 
         )}
         {onOpen && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity duration-150 group-hover/artist:opacity-100">
-            <Play size={14} fill="white" className="text-white" aria-hidden />
+            <Play size={14} className="text-white" aria-hidden />
           </div>
         )}
       </div>

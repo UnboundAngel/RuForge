@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { Gamepad2 } from "lucide-react";
+import { Gamepad2 } from "@/components/icons/blade/icons";
 import { cn } from "../../lib/utils";
 
 /** Exe icon in a well, or a gamepad until RuForge has seen the game run. */

@@ -1,4 +1,4 @@
-import { ClipboardCopy, Expand, Trash2, X } from "lucide-react";
+import { ClipboardCopy, Expand, Trash2, X } from "@/components/icons/blade/icons";
 import { MusicFloatingMenu, MusicMenuRow, MusicMenuSection } from "@/components/music/musicMenuUi";
 import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
 
@@ -51,7 +51,7 @@ export function DevCaptureGridContextMenu({
         <MusicMenuSection label="Selection" tone={MUSIC_MENU_TONES.navigate}>
           <MusicMenuRow
             tone={MUSIC_MENU_TONES.navigate}
-            icon={<X size={icon} strokeWidth={2.25} />}
+            icon={<X size={icon} />}
             label="Clear selection"
             onClick={act(onClearSelection)}
           />
@@ -60,14 +60,14 @@ export function DevCaptureGridContextMenu({
         <MusicMenuSection label="Capture" tone={MUSIC_MENU_TONES.playback}>
           <MusicMenuRow
             tone={MUSIC_MENU_TONES.playback}
-            icon={<Expand size={icon} strokeWidth={2.25} />}
+            icon={<Expand size={icon} />}
             label="Open"
             onClick={act(onOpen)}
           />
           {clip ? null : (
             <MusicMenuRow
               tone={MUSIC_MENU_TONES.playback}
-              icon={<ClipboardCopy size={icon} strokeWidth={2.25} />}
+              icon={<ClipboardCopy size={icon} />}
               label="Copy image"
               onClick={act(onCopy)}
             />
@@ -78,7 +78,7 @@ export function DevCaptureGridContextMenu({
         <MusicMenuRow
           tone={MUSIC_MENU_TONES.file}
           variant="danger"
-          icon={<Trash2 size={icon} strokeWidth={2.25} />}
+          icon={<Trash2 size={icon} />}
           label={multi ? `Move ${selectedCount} captures to trash` : "Move to trash"}
           onClick={act(onDelete)}
         />

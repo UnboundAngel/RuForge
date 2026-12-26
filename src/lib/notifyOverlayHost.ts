@@ -44,6 +44,7 @@ const host = overlayWebview({
   setReady: (ready) => {
     overlayReady = ready;
   },
+  busy: () => visible,
 });
 let lastState: NotifyOverlayState | null = null;
 let visible = false;

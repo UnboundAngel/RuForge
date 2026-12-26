@@ -142,6 +142,8 @@ function launch() {
   // The occlusion flags repeat the app's own so the off-screen window keeps painting either way.
   env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = [
     `--remote-debugging-port=${AGENT_CDP_PORT}`,
+    // It runs off-screen, so anything it plays is sound the maintainer cannot find.
+    '--mute-audio',
     '--disable-features=CalculateNativeWinOcclusion',
     '--disable-backgrounding-occluded-windows',
     '--disable-renderer-backgrounding',

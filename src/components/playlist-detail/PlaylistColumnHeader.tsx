@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, Clock3 } from "lucide-react";
+import { ChevronDown, ChevronUp, Clock } from "@/components/icons/blade/icons";
 import { useStuckHeader } from "@/hooks/useStuckHeader";
 import { cn } from "@/lib/utils";
 import { COL_ADDED, COL_UPLOADED, COL_VIEWS, PLAYLIST_GRID } from "./playlistGrid";
@@ -79,7 +79,7 @@ export function PlaylistColumnHeader({ mode, onChange }: Props) {
             )}
           >
             {mode === "duration" ? <ChevronDown size={14} /> : null}
-            <Clock3 size={16} />
+            <Clock size={16} />
           </button>
           <span aria-hidden />
         </div>

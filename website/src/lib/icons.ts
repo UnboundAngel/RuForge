@@ -16,4 +16,5 @@ export type IconName =
   | 'chevron-left'
   | 'chevron-right'
   | 'pause'
-  | 'play';
+  | 'play'
+  | 'video';

@@ -11,10 +11,7 @@
  */
 .rf-music-nav-head-icon {
   opacity: 0;
-  transform: translateX(-10px) scale(0.86);
-  transition:
-    opacity var(--rf-lib-travel) var(--rf-lib-ease),
-    transform var(--rf-lib-travel) var(--rf-lib-ease);
+  transition: opacity var(--rf-lib-travel) var(--rf-lib-ease);
 }
 
 .rf-music-nav-head-label {
@@ -36,26 +33,18 @@
   flex-shrink: 0;
 }
 
-/* Collapsed rail: the library icon drifts out to the left as the open icon arrives from the right. */
+/* Collapsed rail: the library icon fades out as the open icon fades in. */
 .rf-music-rail-icon {
-  transition:
-    opacity 220ms var(--rf-lib-ease, cubic-bezier(0.16, 1, 0.3, 1)),
-    transform 440ms var(--rf-lib-ease, cubic-bezier(0.16, 1, 0.3, 1));
+  transition: opacity 220ms var(--rf-lib-ease, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .rf-music-rail-icon[data-swap="in"],
 .group\/toggle:hover .rf-music-rail-icon:not([data-swap]) {
   opacity: 0;
-  transform: translateX(-6px) scale(0.9);
-}
-
-.rf-music-rail-icon[data-swap="in"] {
-  transform: translateX(6px) scale(0.9);
 }
 
 .group\/toggle:hover .rf-music-rail-icon[data-swap="in"] {
   opacity: 1;
-  transform: none;
 }
 
 /* View layouts (View as in the sort menu). */

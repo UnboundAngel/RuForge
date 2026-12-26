@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlignJustify,
+  ArrowDown,
   ArrowUp,
   CalendarPlus,
   Check,
@@ -11,16 +12,16 @@ import {
   List,
   ListOrdered,
   MicVocal,
-  MoreHorizontal,
+  Ellipsis,
   Pencil,
   ScanText,
-  Search,
   Timer,
   Trash2,
   Type,
   X,
-  type LucideIcon,
-} from "lucide-react";
+  type IconType,
+} from "@/components/icons/blade/icons";
+import { SearchMorph } from "@/components/icons/blade/SearchMorph";
 import { cn } from "@/lib/utils";
 import { MusicFloatingMenu, MusicMenuRow, MusicMenuSection, menuAnchorPoint } from "./musicMenuUi";
 import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "./musicMenuTokens";
@@ -54,7 +55,7 @@ type Anchor = { x: number; y: number };
 
 const SORT_KEYS: PlaylistSortKey[] = ["custom", "title", "artist", "album", "added", "duration"];
 
-const SORT_ICONS: Record<PlaylistSortKey, LucideIcon> = {
+const SORT_ICONS: Record<PlaylistSortKey, IconType> = {
   custom: ListOrdered,
   title: Type,
   artist: MicVocal,
@@ -123,7 +124,7 @@ export function MusicPlaylistActionBar({
             aria-label={`More options for ${title}`}
             data-tooltip={moreAt ? undefined : `More options for ${title}`}
           >
-            <MoreHorizontal size={28} />
+            <Ellipsis size={28} />
           </button>
         )}
       />
@@ -132,29 +133,34 @@ export function MusicPlaylistActionBar({
         <div className="ml-auto flex items-center gap-2">
           {/* Grows out of the icon, like Spotify's "Search in playlist". */}
           <div
+            data-search-field
             className={cn(
-              "group/psearch flex items-center h-8 rounded-md overflow-hidden transition-[width,background-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+              "group/psearch relative flex items-center h-8 rounded-md",
               searchOpen
-                ? "w-56 bg-white/[0.1] focus-within:ring-2 focus-within:ring-[color:var(--music-accent)]"
+                ? "w-56 transition-shadow duration-300 data-[set]:focus-within:ring-2 data-[set]:focus-within:ring-[color:var(--music-accent)]"
                 : "w-8",
             )}
           >
             <button
               type="button"
-              onMouseDown={(e) => {
-                if (searchOpen) e.preventDefault();
-              }}
-              onClick={() => (searchOpen ? searchRef.current?.focus() : setSearchOpen(true))}
+              onClick={() => setSearchOpen(true)}
               tabIndex={searchOpen ? -1 : 0}
               className={cn(
-                "rf-music-press rf-music-tooltip-anchor w-8 h-8 shrink-0 flex items-center justify-center rounded-full text-white/60 hover:text-white",
+                "rf-music-press rf-music-tooltip-anchor absolute right-0 top-0 w-8 h-8 rounded-full text-white/60 hover:text-white",
                 "group-focus-within/psearch:text-[color:var(--music-accent)]",
-                !searchOpen && "hover:bg-[color-mix(in_srgb,var(--music-accent)_22%,#1f1f1f)]",
+                searchOpen ? "pointer-events-none" : "hover:bg-[color-mix(in_srgb,var(--music-accent)_22%,#1f1f1f)]",
               )}
               aria-label="Search in playlist"
               data-tooltip={searchOpen ? undefined : "Search in playlist"}
             >
-              <Search size={searchOpen ? 16 : 18} className="transition-[width,height] duration-300" />
+              <SearchMorph
+                open={searchOpen}
+                size={18}
+                radius={6}
+                anchor="right"
+                fillClass="fill-white/[0.1]"
+                caretClass="fill-[color:var(--music-accent)]"
+              />
             </button>
             <input
               ref={searchRef}
@@ -171,8 +177,8 @@ export function MusicPlaylistActionBar({
               aria-label="Search in playlist"
               aria-hidden={!searchOpen}
               className={cn(
-                "min-w-0 flex-1 bg-transparent text-sm text-white placeholder:text-white/50 outline-none caret-[color:var(--music-accent)] transition-opacity duration-200",
-                searchOpen ? "opacity-100 delay-100" : "opacity-0 pointer-events-none",
+                "relative z-[1] min-w-0 flex-1 pl-3 bg-transparent text-sm text-white placeholder:text-white/50 outline-none caret-[color:var(--music-accent)]",
+                !searchOpen && "opacity-0 pointer-events-none",
               )}
             />
             <AnimatePresence>
@@ -185,7 +191,7 @@ export function MusicPlaylistActionBar({
                   transition={{ duration: 0.15 }}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => onQueryChange("")}
-                  className="w-7 h-7 shrink-0 flex items-center justify-center text-white/60 hover:text-white"
+                  className="relative z-[1] w-7 h-7 shrink-0 flex items-center justify-center text-white/60 hover:text-white"
                   aria-label="Clear search"
                 >
                   <X size={15} />
@@ -307,17 +313,8 @@ function MenuMark({ desc }: { desc: boolean | null }) {
       transition={MARK_FADE}
       className="flex items-center gap-1 shrink-0 text-[color:var(--music-accent)]"
     >
-      {desc != null && (
-        <motion.span
-          initial={false}
-          animate={{ rotate: desc ? 180 : 0 }}
-          transition={{ duration: 0.18, ease: "easeOut" }}
-          className="flex"
-        >
-          <ArrowUp size={12} strokeWidth={2.5} />
-        </motion.span>
-      )}
-      <Check size={14} strokeWidth={3} />
+      {desc != null && (desc ? <ArrowDown size={12} /> : <ArrowUp size={12} />)}
+      <Check size={14} />
     </motion.span>
   );
 }

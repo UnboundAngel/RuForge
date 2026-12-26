@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { localThumbSrc } from "@/lib/localImageSrc";
-import { Clock, MoreHorizontal } from "lucide-react";
+import { Clock, Ellipsis, Music } from "@/components/icons/blade/icons";
 import type { MediaFile } from "@/types";
 import { bestCoverPath } from "@/mediaKind";
 import { useRuforgeStore } from "@/store/ruforgeStore";
@@ -80,9 +80,7 @@ export function MusicQuickPickRow({
           <img src={coverSrc} alt="" className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-white/50">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
-            </svg>
+            <Music size={22} />
           </div>
         )}
         <div
@@ -143,7 +141,7 @@ export function MusicQuickPickRow({
           }}
           aria-label="More options"
         >
-          <MoreHorizontal size={variant === "glass" ? 18 : 15} />
+          <Ellipsis size={variant === "glass" ? 18 : 15} />
         </button>
       )}
     </div>

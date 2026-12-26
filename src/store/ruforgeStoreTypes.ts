@@ -73,6 +73,8 @@ export interface PlaybackSlice {
    * Paths only — resolved to MediaFile on playback by useMusicPlayback.
    */
   manualQueue: string[];
+  /** Rises when the user adds songs to the queue, so the queue icon can play it. Not persisted. */
+  queueAdds: number;
   /** True when the currently-playing track came from manualQueue (not effectivePlaylist). */
   playingFromManualQueue: boolean;
   /**
@@ -118,7 +120,7 @@ export interface PlaybackSlice {
   /** Remove a single path from the manual queue. */
   removeManualQueue: (path: string) => void;
   /** Replace manual queue order (e.g. drag-reorder); dedupes while preserving order. */
-  setManualQueueOrder: (paths: string[]) => void;
+  setManualQueueOrder: (paths: string[], added?: boolean) => void;
   /** Empty the manual queue entirely. */
   clearManualQueue: () => void;
   /**
@@ -201,6 +203,8 @@ export interface GallerySlice {
   /** Bumps when `entries` is replaced from a successful on-disk gallery scan (`fetchEntries`). */
   libraryScanRevision: number;
   galleryLoading: boolean;
+  /** True once a `fetchEntries` scan has finished, failed or not; single-entry edits never set it. */
+  libraryScanned: boolean;
   /** True after Rust has published a desktop library snapshot (`LibrarySnapshot.ready`). */
   galleryDesktopReady: boolean;
   extractingByPath: Record<string, boolean>;

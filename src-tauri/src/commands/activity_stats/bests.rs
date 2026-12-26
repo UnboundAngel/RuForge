@@ -47,7 +47,8 @@ pub struct StatsBests {
     pub largest_file: StatValue<Option<u64>>,
 }
 
-pub(crate) fn longest_binge(dir: &Path) -> Option<LongestBinge> {
+/// `window` is an inclusive `(from, to)` in ms over session start times.
+pub(crate) fn longest_binge(dir: &Path, window: Option<(i64, i64)>) -> Option<LongestBinge> {
     let mut sessions: Vec<(i64, i64, f64, Option<String>)> = Vec::new();
     for path in list_month_files(dir) {
         for ev in parse_month_file(&path) {
@@ -59,7 +60,10 @@ pub(crate) fn longest_binge(dir: &Path) -> Option<LongestBinge> {
             else {
                 continue;
             };
-            let Some((wall, _)) = crate::commands::activity_log::watch_wall_and_media(&ev) else {
+            if window.is_some_and(|(from, to)| *started_at < from || *started_at > to) {
+                continue;
+            }
+            let Some((wall, _)) =crate::commands::activity_log::watch_wall_and_media(&ev) else {
                 continue;
             };
             let end = started_at + (wall * 1000.0) as i64;
@@ -162,7 +166,7 @@ pub(crate) fn compute_bests(dir: &Path, app_data: &Path) -> Result<StatsBests, S
     Ok(StatsBests {
         fastest_download: StatValue::live(fastest, live_n),
         biggest_download_day: StatValue::all(biggest, rollups.days.len() as u64),
-        longest_binge: StatValue::all(longest_binge(dir), 1),
+        longest_binge: StatValue::all(longest_binge(dir, None), 1),
         longest_game_session: StatValue::all(
             if longest_game > 0.0 {
                 Some(longest_game)
@@ -230,7 +234,7 @@ mod tests {
         write_event(path, &ev(start + 60_000, 0, false, body("a", "A", start)));
         let start2 = start + 300_000 + 60_000;
         write_event(path, &ev(start2 + 60_000, 0, false, body("b", "B", start2)));
-        let binge = longest_binge(path).unwrap();
+        let binge = longest_binge(path, None).unwrap();
         assert!(binge.seconds >= 600.0);
         assert_eq!(binge.titles.len(), 2);
     }

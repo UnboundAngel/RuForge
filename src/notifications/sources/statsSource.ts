@@ -1,7 +1,7 @@
 import { achievementTier } from "@/components/achievements/achievementCatalog";
 import { openAchievementCard } from "@/components/achievements/openAchievements";
 import { markAllLocalRead, markLocalRead, useNotificationCenterStore } from "../notificationCenterStore";
-import type { NotificationItem, NotificationSource } from "../types";
+import { OPEN_NOTE_EVENT, type NotificationItem, type NotificationSource } from "../types";
 
 let memo: { local: NotificationItem[]; items: NotificationItem[] } | null = null;
 
@@ -22,13 +22,14 @@ function items(): NotificationItem[] {
   return next;
 }
 
-/** Milestone notes. Achievement tiers open their card on the Achievements page; other milestones have no actions. */
+/** Milestone and app notes. Achievement tiers open their card on the Achievements page; other milestones have no actions. */
 export const statsSource: NotificationSource = {
   id: "stats",
   items,
   markRead: (ids) => markLocalRead(ids),
   markAllRead: () => markAllLocalRead(),
   runAction: (item, action) => {
+    if (action === "open-note") window.dispatchEvent(new CustomEvent(OPEN_NOTE_EVENT, { detail: item.id }));
     const tier = action === "open-achievements" ? achievementTier(item.id) : null;
     if (tier) openAchievementCard(tier.family, tier.id);
     return undefined;

@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { keepAcrossHmr } from "@/store/keepAcrossHmr";
 
 /** App UI drawn in the page that a YouTube surface would paint over. */
-type NativeSurfaceCover = "popover" | "radial";
+type NativeSurfaceCover = "popover" | "radial" | "overlay";
 
 type NativeSurfaceCoverState = {
   /** While non-empty the active YouTube surface hides without the leave pause. */

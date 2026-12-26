@@ -12,6 +12,7 @@ use image::imageops::FilterType;
 use tauri::{AppHandle, Manager};
 
 use super::card_window;
+use crate::cover_bars;
 use crate::asset_protocol::resolve_in_scope;
 use crate::cover_thumbs::is_thumbable_ext;
 
@@ -123,6 +124,7 @@ fn decode_cover(app: &AppHandle, raw: String) -> Option<Vec<u8>> {
     limits.max_image_height = Some(MAX_COVER_SIDE);
     reader.limits(limits);
     let cover = reader.decode().ok()?;
+    let cover = cover_bars::crop_bars(&cover).unwrap_or(cover);
     Some(cover.resize_to_fill(COVER_DECODE_PX, COVER_DECODE_PX, FilterType::Triangle).to_rgba8().into_raw())
 }
 

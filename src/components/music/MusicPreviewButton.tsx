@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Loader2, Pause, Play } from "lucide-react";
+import { PreviewGlyph } from "@/components/music/PreviewGlyph";
 import { cn } from "@/lib/utils";
 import {
   type PreviewSource,
@@ -32,10 +32,10 @@ export function MusicPreviewButton({ source, status }: { source: PreviewSource; 
       onClick={() => void toggleMusicPreview(source)}
       className={cn(
         "rf-music-press rf-music-tooltip-anchor absolute bottom-2 left-2 w-10 h-10 flex items-center justify-center rounded-full bg-black/70 text-white shadow-[0_8px_20px_rgba(0,0,0,0.5)]",
-        "transition-[opacity,translate,scale,background-color] duration-200 hover:scale-105 hover:bg-black/85",
+        "transition-[opacity,scale,background-color] duration-200 hover:bg-black/85",
         status
-          ? "opacity-100 translate-y-0"
-          : "opacity-0 translate-y-2 group-hover/card:opacity-100 group-hover/card:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0",
+          ? "opacity-100"
+          : "opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100",
       )}
       aria-label={status === "playing" ? `Pause preview of ${title}` : `Preview ${title}`}
       data-tooltip={status === "playing" ? "Pause preview" : status === "paused" ? "Resume preview" : "Preview"}
@@ -49,13 +49,7 @@ export function MusicPreviewButton({ source, status }: { source: PreviewSource; 
           transition={SPRING}
           className="flex"
         >
-          {icon === "loading" ? (
-            <Loader2 size={18} strokeWidth={2.75} className="animate-spin" />
-          ) : icon === "pause" ? (
-            <Pause size={18} fill="currentColor" strokeWidth={0} />
-          ) : (
-            <Play size={18} fill="currentColor" strokeWidth={0} className="translate-x-px" />
-          )}
+          <PreviewGlyph state={icon} size={18} />
         </motion.span>
       </AnimatePresence>
     </button>

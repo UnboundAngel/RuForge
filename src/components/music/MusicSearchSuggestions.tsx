@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
-import { Icon } from "@iconify/react";
+import { BrandIcon } from "@/components/icons/BrandIcon";
 import { FallbackImg } from "@/components/ui/FallbackImg";
-import { Disc3, History, ListMusic, Music2, User, X } from "lucide-react";
+import { Disc3, ListMusic, Music2, User, X } from "@/components/icons/blade/icons";
+import { RecentIcon } from "@/components/icons/blade/BladeNextIcons";
 import { cn } from "@/lib/utils";
 import type { MediaFile } from "@/types";
 import type { LibraryHit } from "./musicLibrarySearch";
@@ -22,19 +23,24 @@ type Props = {
 };
 
 const ICON = "shrink-0 text-white/85";
+const RECENT = (
+  <span className={cn("flex", ICON)}>
+    <RecentIcon size={20} />
+  </span>
+);
 
 function describe(item: MusicSearchSuggestion): { icon: ReactNode; title: string; meta: string | null } {
   switch (item.kind) {
     case "youtube":
       return {
-        icon: <Icon icon="material-symbols:youtube-music" width={20} height={20} className="shrink-0 text-[color:var(--music-accent)]" aria-hidden />,
+        icon: <BrandIcon name="youtubemusicring" size={20} className="text-[color:var(--music-accent)]" />,
         title: `Search YouTube Music for "${item.query}"`,
         meta: null,
       };
     case "search":
-      return { icon: <History size={20} className={ICON} aria-hidden />, title: item.query, meta: null };
+      return { icon: RECENT, title: item.query, meta: null };
     case "play":
-      return { icon: <History size={20} className={ICON} aria-hidden />, title: item.title, meta: item.artist || null };
+      return { icon: RECENT, title: item.title, meta: item.artist || null };
     case "song":
       return { icon: <Music2 size={20} className={ICON} aria-hidden />, title: item.title, meta: item.artist ? `Song · ${item.artist}` : "Song" };
     case "playlist":

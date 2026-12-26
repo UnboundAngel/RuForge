@@ -225,6 +225,7 @@
     "/m/resources/keyboard-shortcuts/",
     "/m/resources/library-paths/",
     "/m/roadmap/",
+    "/m/videos/",
     "/official/",
     "/poll/",
     "/resources/",
@@ -235,6 +236,7 @@
     "/resources/install/",
     "/resources/keyboard-shortcuts/",
     "/resources/library-paths/",
-    "/roadmap/"
+    "/roadmap/",
+    "/videos/"
   ]
 }

@@ -1,4 +1,5 @@
 import { normalizeBrowserContext, type RuforgeSettings, type YoutubeSessionStatus } from "@/store/types";
+import { reviveThumbnails } from "@/youtubeUrl";
 
 /** One not-yet-downloaded video from the user's YouTube home feed. */
 export type FeedVideo = {
@@ -160,7 +161,7 @@ export function readCachedFeed(nowMs = Date.now()): CachedFeed | null {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as CachedFeed;
+    const parsed = JSON.parse(raw, reviveThumbnails) as CachedFeed;
     // An empty page means the fetch ran signed out; showing it would read as "all caught up".
     if (!Array.isArray(parsed.items) || parsed.items.length === 0 || typeof parsed.at !== "number") return null;
     if (nowMs - parsed.at > FEED_CACHE_TTL_MS) return null;

@@ -84,7 +84,7 @@ export function ResourceCardFace({
         >
           {action}
         </span>
-        <Icon size={16} strokeWidth={2.25} />
+        <Icon size={16} />
       </span>
       <span className="relative -mt-7 block px-4">
         <SiteTile

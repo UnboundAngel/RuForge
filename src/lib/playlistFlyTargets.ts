@@ -3,7 +3,7 @@ import { keepAcrossHmr } from "@/store/keepAcrossHmr";
 
 import type { DownloadJob } from "../downloadQueue";
 import { isAudioOnlyPath } from "../mediaKind";
-import { extractYouTubeVideoId } from "../youtubeUrl";
+import { extractYouTubeVideoId, youtubeThumbnailUrl } from "../youtubeUrl";
 import { playlistCardKey } from "./playlistCardKey";
 import { dirKey, pathBaseName } from "./pathKey";
 
@@ -56,7 +56,7 @@ export function jobThumbnailUrl(job: Pick<DownloadJob, "metadata" | "url">): str
   const fromMeta = job.metadata?.thumbnail?.trim();
   if (fromMeta) return fromMeta;
   const id = extractYouTubeVideoId(job.url);
-  return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null;
+  return id ? youtubeThumbnailUrl(id) : null;
 }
 
 export function jobDisplayTitle(job: Pick<DownloadJob, "metadata" | "title">): string | null {

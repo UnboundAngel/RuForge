@@ -62,7 +62,8 @@ export type LocalImageOptions = {
 export function localImageSrc(path: string, opts: LocalImageOptions = {}): string {
   const base = convertFileSrc(path);
   const v = `v=${LOAD_ID}.${generation}`;
-  if (!opts.thumb) return `${base}?${v}`;
+  // `cover` asks for a copy without baked black bars; see `cover_thumbs.rs`.
+  if (!opts.thumb) return `${base}?${v}&cover=1`;
   const url = `${base}?${v}&thumb=128`;
   retainThumb(url);
   return url;

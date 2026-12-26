@@ -1,6 +1,6 @@
 import type { DownloadJob } from "@/downloadQueue";
 import { isLikelyImageUrl } from "@/lib/musicExploreTracks";
-import { extractYouTubeVideoId, youtubeUrlsMatch } from "@/youtubeUrl";
+import { extractYouTubeVideoId, youtubeThumbnailUrl, youtubeUrlsMatch } from "@/youtubeUrl";
 
 export const STROKE = 2;
 export const ORB_RING_OUTSET = 4;
@@ -21,7 +21,7 @@ export function resolveTrackThumb(thumbnail: string | null | undefined, url: str
   const trimmed = thumbnail?.trim();
   if (trimmed && isLikelyImageUrl(trimmed)) return trimmed;
   const videoId = extractYouTubeVideoId(url);
-  if (videoId) return `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+  if (videoId) return youtubeThumbnailUrl(videoId);
   return null;
 }
 

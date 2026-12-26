@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/icons/blade/icons";
 import { useShallow } from "zustand/react/shallow";
 import { noteOnboardingEvent } from "@/lib/onboardingConditions";
 import { OVERLAY_Z_CLASS } from "@/lib/overlayZIndex";

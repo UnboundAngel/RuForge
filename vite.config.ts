@@ -35,8 +35,8 @@ export default defineConfig(async () => ({
       "@": path.resolve(__dirname, "./src"),
       "@games": gamesEntry,
     },
-    // System Center renders the website's changelog components, which would otherwise pull website/node_modules/react and lucide as second copies.
-    dedupe: ["react", "react-dom", "lucide-react"],
+    // System Center renders the website's changelog components, which would otherwise pull website/node_modules/react as a second copy.
+    dedupe: ["react", "react-dom"],
   },
   clearScreen: false,
   build: {

@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
 import { fetchPoll, sendVote, type PollData, type PollLoad } from "../../lib/pollApi";
 import { mockLoad, mockVote } from "../../lib/pollMock";
+import PollBars from "./PollBars";
 
 interface Props {
   mobile?: boolean;
 }
-
-const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 
 function mockKind(): string | null {
   if (!import.meta.env.DEV) return null;
@@ -30,12 +29,6 @@ function Message({ children, home }: { children: string; home: string }) {
 }
 
 function Results({ poll }: { poll: PollData }) {
-  const [shown, setShown] = useState(false);
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setShown(true));
-    return () => cancelAnimationFrame(frame);
-  }, []);
-
   const meta = [
     `${poll.total} ${poll.total === 1 ? "vote" : "votes"}`,
     poll.closed ? "Closed" : poll.ends ? `Ends ${formatEnds(poll.ends)}` : null,
@@ -45,27 +38,11 @@ function Results({ poll }: { poll: PollData }) {
 
   return (
     <>
-      <ul className="mt-8 flex flex-col gap-2">
-        {poll.options.map((o) => {
-          const share = poll.total ? o.count / poll.total : 0;
-          const picked = poll.voted === o.id;
-          return (
-            <li key={o.id} className={`relative overflow-hidden rounded-xl bg-rf-surface`}>
-              <div
-                className={`absolute inset-0 origin-left motion-reduce:transition-none ${picked ? "bg-[color-mix(in_srgb,var(--color-rf-accent)_30%,var(--color-rf-surface))]" : "bg-rf-raised"}`}
-                style={{
-                  transform: `scaleX(${shown ? share : 0})`,
-                  transition: `transform 700ms ${EASE}`,
-                }}
-              />
-              <div className="relative flex items-center justify-between gap-4 px-4 py-3.5">
-                <span className={`text-[15px] ${picked ? "font-semibold text-rf-accent" : "text-rf-text"}`}>{o.label}</span>
-                <span className="text-sm tabular-nums text-rf-text-muted">{Math.round(share * 100)}%</span>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+      <PollBars
+        className="mt-8"
+        picked={poll.voted}
+        bars={poll.options.map((o) => ({ id: o.id, label: o.label, share: poll.total ? o.count / poll.total : 0 }))}
+      />
       <p className="mt-4 text-xs text-rf-text-muted">{meta}</p>
     </>
   );

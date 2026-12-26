@@ -1,4 +1,4 @@
-import { Link2 } from "lucide-react";
+import { Link2 } from "@/components/icons/blade/icons";
 
 import { installTools } from "@/lib/toolsInstallFlow";
 import { useToolsInstallStore } from "@/store/toolsInstallStore";

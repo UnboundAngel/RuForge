@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Check } from "lucide-react";
+import { Check } from "@/components/icons/blade/icons";
 import { MusicFloatingMenu, MusicMenuRow } from "@/components/music/musicMenuUi";
 import { MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
 import { SettingsMenuButton, type SettingsMenuAt } from "./SettingsMenuButton";
@@ -32,7 +32,7 @@ export function SettingsSelect<T extends string | number>({
   const close = () => setAt(null);
   const current = options.find((o) => o.value === value);
   const shown = current?.label ?? fallbackLabel ?? "";
-  const check = <Check size={13} strokeWidth={2.5} className="shrink-0 text-[color:var(--rf-menu-accent)]" />;
+  const check = <Check size={13} className="shrink-0 text-[color:var(--rf-menu-accent)]" />;
 
   return (
     <>

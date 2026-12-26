@@ -1,6 +1,15 @@
 import { memo, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, Download, Loader2, Pause, Play, RotateCcw, Video, Volume2, VolumeX } from "lucide-react";
+import {
+  Check,
+  Download,
+  Play,
+  RotateCcw,
+  Video,
+  Volume2,
+  VolumeX,
+} from "@/components/icons/blade/icons";
+import { PreviewGlyph } from "@/components/music/PreviewGlyph";
 import { cn } from "@/lib/utils";
 import { FallbackImg } from "@/components/ui/FallbackImg";
 import { formatDuration } from "@/components/downloader/downloaderFormat";
@@ -128,10 +137,10 @@ export function PreviewButton({ video, status }: { video: FeedVideo; status: Fee
       }}
       className={cn(
         "absolute bottom-2.5 left-2.5 z-20 flex h-10 items-center gap-1.5 rounded-full bg-black/70 pl-3 pr-3.5 text-white",
-        "transition-[opacity,translate,scale,background-color] duration-200 hover:scale-105 hover:bg-black/85",
+        "transition-[opacity,background-color] duration-200 hover:bg-black/85",
         status
-          ? "opacity-100 translate-y-0"
-          : "opacity-0 translate-y-2 group-hover/card:opacity-100 group-hover/card:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0",
+          ? "opacity-100"
+          : "opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100",
       )}
       aria-label={status === "playing" ? `Pause preview of ${video.title}` : `Preview ${video.title}`}
     >
@@ -144,13 +153,7 @@ export function PreviewButton({ video, status }: { video: FeedVideo; status: Fee
           transition={SPRING}
           className="flex"
         >
-          {icon === "loading" ? (
-            <Loader2 size={16} strokeWidth={2.75} className="animate-spin" />
-          ) : icon === "pause" ? (
-            <Pause size={16} fill="currentColor" strokeWidth={0} />
-          ) : (
-            <Play size={16} fill="currentColor" strokeWidth={0} className="translate-x-px" />
-          )}
+          <PreviewGlyph state={icon} size={16} />
         </motion.span>
       </AnimatePresence>
       <span className="text-[12px] font-bold">{status === "playing" ? "Pause" : status === "paused" ? "Resume" : "Preview"}</span>
@@ -168,12 +171,12 @@ function WatchButton({ video }: { video: FeedVideo }) {
       }}
       className={cn(
         "absolute bottom-2.5 left-2.5 z-20 flex h-10 items-center gap-1.5 rounded-full bg-black/70 pl-3 pr-3.5 text-white",
-        "transition-[opacity,translate,scale,background-color] duration-200 hover:scale-105 hover:bg-black/85",
-        "opacity-0 translate-y-2 group-hover/card:opacity-100 group-hover/card:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0",
+        "transition-[opacity,background-color] duration-200 hover:bg-black/85",
+        "opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100",
       )}
       aria-label={`Watch ${video.title} on YouTube`}
     >
-      <Play size={16} fill="currentColor" strokeWidth={0} className="translate-x-px" />
+      <Play size={16} className="translate-x-px" />
       <span className="text-[12px] font-bold">Watch on YouTube</span>
     </button>
   );
@@ -215,11 +218,11 @@ function DownloadButton({
       )}
     >
       {done ? (
-        <Check size={16} strokeWidth={3} />
+        <Check size={16} />
       ) : failed ? (
-        <RotateCcw size={15} strokeWidth={2.5} />
+        <RotateCcw size={15} />
       ) : (
-        <Download size={16} strokeWidth={2.5} />
+        <Download size={16} />
       )}
     </button>
   );
@@ -310,7 +313,7 @@ export const FeedVideoCard = memo(function FeedVideoCard({
           className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 ease-out group-hover/card:scale-[1.03]"
           fallback={
             <div className="absolute inset-0 flex items-center justify-center">
-              <Video className="w-12 h-12 text-stone-700" strokeWidth={1.25} aria-hidden />
+              <Video className="w-12 h-12 text-stone-700" aria-hidden />
             </div>
           }
         />

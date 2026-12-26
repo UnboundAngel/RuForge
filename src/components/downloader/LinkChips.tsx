@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { AlertTriangle, Check, Clipboard, Paperclip, X } from "lucide-react";
+import { AlertTriangle, Check, Clipboard, Paperclip, X } from "@/components/icons/blade/icons";
 
 const ICON_SWAP = { duration: 0.2, ease: [0.16, 1, 0.3, 1] as const };
 
@@ -41,7 +41,7 @@ function SwapIcon({ done, idle }: { done: boolean; idle: ReactNode }) {
           transition={ICON_SWAP}
           className="absolute inset-0 flex items-center justify-center"
         >
-          {done ? <Check size={14} strokeWidth={2.5} /> : idle}
+          {done ? <Check size={14} /> : idle}
         </motion.span>
       </AnimatePresence>
     </span>
@@ -79,7 +79,7 @@ export function DownloaderUrlChip({
       <div className="pointer-events-auto w-full">
         <RevealChip open warning>
           <span className="flex h-9 w-9 shrink-0 items-center justify-center">
-            <AlertTriangle size={13} strokeWidth={2.5} />
+            <AlertTriangle size={13} />
           </span>
           <span className="whitespace-nowrap pr-4 text-[9px] font-black uppercase tracking-[0.2em]">
             Slower download · smaller file
@@ -103,7 +103,7 @@ export function DownloaderUrlChip({
           data-tooltip="Paste link"
           className="shrink-0 rounded-full transition-transform active:scale-[0.94]"
         >
-          <SwapIcon done={pasted} idle={<Paperclip size={14} strokeWidth={2} />} />
+          <SwapIcon done={pasted} idle={<Paperclip size={14} />} />
         </button>
         <button type="button" onClick={() => void onCopy()} aria-label="Copy link" data-tooltip="Copy link" className={URL_TEXT}>
           {copied ? "Copied" : shortUrl(url)}
@@ -118,7 +118,7 @@ export function DownloaderUrlChip({
           data-tooltip={clearLabel}
           className={CLEAR_BUTTON}
         >
-          <X size={12} strokeWidth={2.5} />
+          <X size={12} />
         </button>
       </RevealChip>
     </div>
@@ -169,7 +169,7 @@ export function QuickEnqueuePinnedChip({
           data-tooltip="Click to copy"
           className="flex min-w-0 items-center"
         >
-          <SwapIcon done={copied} idle={<Paperclip size={14} strokeWidth={2} />} />
+          <SwapIcon done={copied} idle={<Paperclip size={14} />} />
           <span className={URL_TEXT}>{shortUrl(url)}</span>
         </button>
         <button
@@ -182,7 +182,7 @@ export function QuickEnqueuePinnedChip({
           data-tooltip="Remove"
           className={CLEAR_BUTTON}
         >
-          <X size={12} strokeWidth={2.5} />
+          <X size={12} />
         </button>
       </RevealChip>
     </div>
@@ -216,7 +216,7 @@ export function QuickEnqueueButton({
     >
       <RevealChip open={!disabled && (alwaysOpen || hovered)}>
         <span className="flex h-9 w-9 shrink-0 items-center justify-center text-[color:var(--accent)]">
-          <Clipboard size={14} strokeWidth={2} />
+          <Clipboard size={14} />
         </span>
         <span className="whitespace-nowrap pr-4 text-[9px] font-black uppercase tracking-[0.25em] text-stone-300">
           Queue another

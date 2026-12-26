@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { animate, motion, useReducedMotion } from "motion/react";
-import { ArrowUpRight, Check, Link2, RotateCw, X } from "lucide-react";
+import { ArrowUpRight, Check, Link2, RotateCw, X } from "@/components/icons/blade/icons";
 import { closeFindBar, openFindBar, useFindBar } from "@/lib/findInPage";
 import { guideHost } from "../lib/guides";
 import { cn } from "@/lib/utils";
@@ -415,7 +415,7 @@ function GlanceRail({
             key === "copy" && Icon === Check && "text-[color:var(--accent)]",
           )}
         >
-          <Icon size={16} strokeWidth={2.25} />
+          <Icon size={16} />
         </button>
       ))}
     </div>

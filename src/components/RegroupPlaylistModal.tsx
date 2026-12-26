@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { Layers } from "lucide-react";
+import { Layers } from "@/components/icons/blade/icons";
 import { fetchVideoInfoWithTimeout } from "../downloadVideoInfoFetch";
 import { cookieContextFromSettings } from "../downloadQueue";
 import { formatApproxFileSize } from "./downloader/downloaderFormat";

@@ -1,7 +1,7 @@
 # Terms of Use
 
 
-Last updated: September 29, 2026
+Last updated: December 26, 2026
 
 
 By installing or using RuForge, you agree to what is on this page. If you do not agree, do not install it.
@@ -19,7 +19,7 @@ RuForge is provided as-is under the Apache-2.0 license. There is no warranty, no
 ## Your responsibility
 
 
-You are responsible for what you download and what you do with it. That includes downloads RuForge starts for you because of a setting you control, such as automatic downloads for channels you follow or Auto-save Playing Songs in YouTube Music, which is on by default.
+You are responsible for what you download and what you do with it. That includes downloads RuForge starts for you because of a setting you control, such as automatic downloads for channels you follow, Auto-save Playing Songs in YouTube Music, which is on by default, or Auto-save videos, which is off by default and queues videos you watch for 15 seconds in the YouTube tab.
 
 
 That includes:

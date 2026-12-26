@@ -1,4 +1,4 @@
-import { ArrowUpRight, PictureInPicture2 } from "lucide-react";
+import { ArrowUpRight, PictureInPicture2 } from "@/components/icons/blade/icons";
 import { cn } from "@/lib/utils";
 
 export const OPEN_MODE = {

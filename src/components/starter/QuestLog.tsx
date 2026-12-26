@@ -1,4 +1,4 @@
-import { Download, ListMusic, Music, Wrench, type LucideIcon } from "lucide-react";
+import { Download, ListMusic, Music, Wrench, type IconType } from "@/components/icons/blade/icons";
 import { useShallow } from "zustand/react/shallow";
 import { dismissQuestLog, STARTER_QUESTS, type StarterQuestId, type StarterProgress } from "@/lib/starterProgress";
 import { useToolsInstallStore } from "@/store/toolsInstallStore";
@@ -8,7 +8,7 @@ import { toolsWork } from "../steps/toolsSteps";
 import { QUEST_ACTIONS } from "./questActions";
 import { QuestProgressLine } from "./QuestInk";
 
-const QUESTS: Record<StarterQuestId, { label: string; Icon: LucideIcon }> = {
+const QUESTS: Record<StarterQuestId, { label: string; Icon: IconType }> = {
   tools: { label: "Tools", Icon: Wrench },
   "first-download": { label: "First download", Icon: Download },
   "music-listen": { label: "Play it in Music", Icon: Music },

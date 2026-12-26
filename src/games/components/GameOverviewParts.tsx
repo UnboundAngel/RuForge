@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { RotateCcw, Trash2 } from "lucide-react";
+import { RotateCcw, Trash2 } from "@/components/icons/blade/icons";
 import { gameExeTaken, isBuiltinGame, type GameCorner, type GameRecord } from "../lib/games";
 import { invalidateGameIcons, setupGameProgram } from "../lib/gameSetup";
 import type { GameDetails, StoreRef } from "../lib/gameInfo";

@@ -291,17 +291,13 @@ const BUILT_WITH_PAGE_DEFS: BuiltWithPage[] = [
     slug: 'lucide',
     icon: 'lucide',
     title: 'Lucide Icons',
-    lead: 'Lucide React icons are the default glyph set for downloader, library, player, settings, and queue UI.',
+    lead: 'Lucide React icons are used on the RuForge website. The desktop app ships with its own icons.',
     paragraphs: [
-      'Each file imports named icons from `lucide-react` (`Music`, `Video`, `Trash2`, `Play`, etc.). Vite tree-shakes unused exports, so importing fifteen icons in `DownloadJobQueuePanel.tsx` does not bundle the whole library.',
-      'Queue rows use Music/Video toggles for per-job audio mode. Library cards show a Music pill badge on audio-only files. Player dock uses Play/Pause, skip, volume tiers, and Ellipsis for the More menu. Settings trees use chevrons for collapse. Updater overlay uses `Loader2` while downloading.',
-      'Sizing is consistent: `h-4 w-4` or `size={16}` on dense rows, slightly larger on primary player actions. Icon color inherits from Tailwind text utilities or explicit accent classes.',
-      'The marketing site also depends on `lucide-react` for newer nav pieces. Older site chrome still uses Iconify or inline SVG where it predates Lucide.',
+      'Each file imports named icons from `lucide-react` (`Download`, `ShieldCheck`, `Eye`, etc.), so the build only bundles the icons a page actually uses.',
+      'Older site chrome still uses Iconify or inline SVG where it predates Lucide.',
     ],
     touchpoints: [
-      '`DownloadJobQueuePanel.tsx`, `DownloaderView.tsx`, `MediaView.tsx`',
-      '`PlayerView.tsx`, `SponsorBlockSettingsTree.tsx`, `UpdaterLayers.tsx`',
-      'Website `lucide-react` in header/nav where added',
+      '`DownloadLanding.tsx`, `DownloadOwlHero.tsx`, `ReleaseLanes.astro`',
     ],
   },
   {

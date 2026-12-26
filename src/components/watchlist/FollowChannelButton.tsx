@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, X } from "lucide-react";
+import { Check, X } from "@/components/icons/blade/icons";
 import { useChannelFollow } from "./useChannelFollow";
 
 const PILL = {
@@ -48,9 +48,9 @@ export function FollowChannelButton({
     >
       {variant === "cta" && following ? (
         hovering ? (
-          <X size={14} strokeWidth={2.75} className="text-stone-400" />
+          <X size={14} className="text-stone-400" />
         ) : (
-          <Check size={14} strokeWidth={3} className="text-[color:var(--accent)]" />
+          <Check size={14} className="text-[color:var(--accent)]" />
         )
       ) : null}
       {label}

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>ruforge</id>
+    <version>0.13.0</version>
+    <title>RuForge</title>
+    <authors>UnboundAngel</authors>
+    <owners>UnboundAngel</owners>
+    <projectUrl>https://ruforge.app</projectUrl>
+    <iconUrl>https://ruforge.app/apple-touch-icon.png</iconUrl>
+    <licenseUrl>https://github.com/UnboundAngel/RuForge/blob/main/LICENSE</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <projectSourceUrl>https://github.com/UnboundAngel/RuForge</projectSourceUrl>
+    <packageSourceUrl>https://github.com/UnboundAngel/RuForge/tree/main/packaging/chocolatey</packageSourceUrl>
+    <docsUrl>https://ruforge.app/docs/</docsUrl>
+    <bugTrackerUrl>https://github.com/UnboundAngel/RuForge/issues</bugTrackerUrl>
+    <releaseNotes>https://ruforge.app/changelog/</releaseNotes>
+    <tags>ruforge yt-dlp youtube downloader media-player music-player library foss</tags>
+    <summary>Open-source media library and yt-dlp frontend for Windows.</summary>
+    <description><![CDATA[RuForge saves videos and music from YouTube to your PC and keeps them in one library you can use offline.
+
+- Paste a link or a whole playlist, pick the quality, or grab audio only
+- A video player made for downloads: chapters, seek bar previews, subtitles, sponsor skipping, resume where you left off
+- A separate music mode: artist and album pages, liked songs, your own playlists, synced lyrics, crossfade, an equalizer
+- No account, no ads, no usage stats
+
+Downloads run on yt-dlp and FFmpeg, which are not in the installer because they update often. On first launch RuForge asks before downloading them (about 190 MB) from their GitHub releases and keeps them up to date. The installer is signed and installs for the current user.
+]]></description>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>

@@ -5,6 +5,7 @@ import type { MediaFile } from "@/types";
 import { cn } from "@/lib/utils";
 import { collectLikedCoverPaths } from "./likedCoverPaths";
 import { musicCollectionDragProps } from "./add-songs/musicCollectionDrag";
+import { Play } from "@/components/icons/blade/icons";
 
 
 type CoverProps = {
@@ -113,9 +114,7 @@ export function LikedSongsCard({ files, onClick }: CardProps) {
             className="w-11 h-11 rounded-full flex items-center justify-center"
             style={{ background: "var(--music-accent)" }}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="white">
-              <path d="M8 5v14l11-7z" />
-            </svg>
+            <Play size={18} className="text-white" />
           </div>
         </div>
       </div>

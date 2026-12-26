@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Check, Clock, ListVideo, Minus, Plus, Search } from "lucide-react";
+import { Check, Clock, ListVideo, Minus, Plus, Search } from "@/components/icons/blade/icons";
 import { HoverMarqueeText } from "@/components/music/HoverMarqueeText";
 import { MusicMenuRow, MusicMenuSection } from "@/components/music/musicMenuUi";
 import { MUSIC_MENU_ICON_SIZE, MUSIC_MENU_TONES } from "@/components/music/musicMenuTokens";
@@ -178,7 +178,7 @@ export function VideoPlaylistPicker({
               create(naming);
             }}
           >
-            <Plus size={MUSIC_MENU_ICON_SIZE} strokeWidth={2.25} className="shrink-0" style={{ color: ACCENT }} aria-hidden />
+            <Plus size={MUSIC_MENU_ICON_SIZE} className="shrink-0" style={{ color: ACCENT }} aria-hidden />
             <input
               autoFocus
               value={naming}
@@ -196,7 +196,7 @@ export function VideoPlaylistPicker({
           <MusicMenuRow
             tone={tone}
             label="New playlist"
-            icon={<Plus size={MUSIC_MENU_ICON_SIZE} strokeWidth={2.25} />}
+            icon={<Plus size={MUSIC_MENU_ICON_SIZE} />}
             onClick={() => setNaming(nextVideoPlaylistTitle(records))}
           />
         )}
@@ -265,7 +265,7 @@ function PlaylistRow({
         {cover ? (
           <img src={localThumbSrc(cover)} alt="" className="h-full w-full object-cover" />
         ) : (
-          <Fallback size={12} strokeWidth={1.75} className="text-stone-500" aria-hidden />
+          <Fallback size={12} className="text-stone-500" aria-hidden />
         )}
       </span>
       <span className="min-w-0 flex-1">
@@ -279,8 +279,8 @@ function PlaylistRow({
         style={checked ? { background: ACCENT } : undefined}
         aria-hidden
       >
-        {membership === "all" && <Check size={10} strokeWidth={3} className="text-stone-900" />}
-        {membership === "some" && <Minus size={10} strokeWidth={3} className="text-stone-900" />}
+        {membership === "all" && <Check size={10} className="text-stone-900" />}
+        {membership === "some" && <Minus size={10} className="text-stone-900" />}
       </span>
     </button>
   );

@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowDown } from "lucide-react";
+import { ArrowDown } from "@/components/icons/blade/icons";
 import type { CSSProperties, MouseEvent } from "react";
 
 import { HoverMarqueeText } from "@/components/music/HoverMarqueeText";
@@ -23,7 +23,7 @@ function DownloadRow({ job }: { job: IslandDownloadJob }) {
         {job.thumbnail ? (
           <img src={job.thumbnail} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
         ) : (
-          <ArrowDown size={14} strokeWidth={2.5} />
+          <ArrowDown size={14} />
         )}
       </span>
       <div className="min-w-0 flex-1">

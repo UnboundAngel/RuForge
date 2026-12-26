@@ -28,7 +28,8 @@ function Stop-Tree {
     if ($ProcessId -le 0) { return }
     if (-not (Get-Process -Id $ProcessId -ErrorAction SilentlyContinue)) { return }
     Write-Host "[dev:app] stopping $Label (pid $ProcessId)" -ForegroundColor DarkGray
-    & taskkill.exe /PID $ProcessId /T /F *> $null
+    # A child can exit with its parent's tree first; PowerShell 5.1 turns taskkill's stderr into a fatal error.
+    try { & taskkill.exe /PID $ProcessId /T /F *> $null } catch {}
 }
 
 function Stop-CompanionStragglers {
@@ -36,8 +37,7 @@ function Stop-CompanionStragglers {
         Where-Object { $_.CommandLine -and $_.CommandLine -like "*$companionMarker*" }
 
     foreach ($proc in $stray) {
-        Write-Host "[dev:app] stopping stray companion watcher (pid $($proc.ProcessId))" -ForegroundColor DarkGray
-        & taskkill.exe /PID $proc.ProcessId /T /F *> $null
+        Stop-Tree -ProcessId $proc.ProcessId -Label 'stray companion watcher'
     }
 }
 
