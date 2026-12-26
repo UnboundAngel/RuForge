@@ -5,7 +5,7 @@
     "Library: delete a tag by right-clicking it under Tags or with the trash button on its page. Its videos stay in your library",
     "Memory: YouTube and YouTube Music close themselves after a few quiet minutes out of sight and reopen on the same page",
     "Memory: minimized or in the tray, RuForge hands most of its memory back to Windows",
-    "Icons: the sidebar, music and player icons are now drawn just for RuForge, cut like the logo, and they move when you hover or press them",
+    "Icons: every icon in the app and on the phone page is now drawn just for RuForge, cut like the logo, and they only move when something changes, like play, volume, a download or a like",
     "Recap: see your 2026 in RuForge as a set of gig posters, open it from the bell or the card on My RuForge",
     "Recap: save, copy or share the last poster as a picture, the buttons are next to it",
     "Recap: a song from your top artist plays along at your player volume, mute it beside the close button"
@@ -22,7 +22,9 @@
     "Playback: keyboard media keys, knobs and the Windows media flyout control RuForge's player again after you've opened the Explorer",
     "Music: songs you play save automatically again, with Auto-save on in the bottom bar",
     "Music: Explore reads the open page again, so Download playlist and track picking are back in the bottom bar",
+    "Covers: black bars are trimmed off song covers and YouTube thumbnails",
     "Playback: starting something from your library pauses YouTube in the Explorer, and starting a YouTube video pauses your library",
+    "Liked Songs: the title no longer loses the bottom of its g",
     "Settings: opening it no longer stutters on the first frame, even with a big library on screen behind it",
     "My RuForge > Version: after updating, the notes show one card per change instead of a single long What's new list",
     "Window: the tray icon, taskbar preview buttons and reopening RuForge keep working after you've opened the Explorer",
@@ -79,6 +81,16 @@
       ]
     },
     {
+      "headline": "RuForge has its own icons now",
+      "tag": "look",
+      "additions": [
+        "Icons: every icon in the app and on the phone page is now drawn just for RuForge, cut like the logo, and they only move when something changes, like play, volume, a download or a like"
+      ],
+      "fixes": [
+        "Liked Songs: the title no longer loses the bottom of its g"
+      ]
+    },
+    {
       "headline": "Tray and taskbar buttons keep responding",
       "tag": "under-the-hood",
       "additions": [],
@@ -128,20 +140,20 @@
       ]
     },
     {
+      "headline": "No more black bars on covers",
+      "tag": "look",
+      "additions": [],
+      "fixes": [
+        "Covers: black bars are trimmed off song covers and YouTube thumbnails"
+      ]
+    },
+    {
       "headline": "YouTube and your library take turns",
       "tag": "under-the-hood",
       "additions": [],
       "fixes": [
         "Playback: starting something from your library pauses YouTube in the Explorer, and starting a YouTube video pauses your library"
       ]
-    },
-    {
-      "headline": "RuForge has its own icons now",
-      "tag": "look",
-      "additions": [
-        "Icons: the sidebar, music and player icons are now drawn just for RuForge, cut like the logo, and they move when you hover or press them"
-      ],
-      "fixes": []
     },
     {
       "headline": "Settings opens without a hitch",
@@ -160,5 +172,5 @@
       ]
     }
   ],
-  "updated": "2026-12-25"
+  "updated": "2026-12-26"
 }
