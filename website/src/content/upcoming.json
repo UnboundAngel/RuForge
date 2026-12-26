@@ -5,6 +5,7 @@
     "Library: delete a tag by right-clicking it under Tags or with the trash button on its page. Its videos stay in your library",
     "Memory: YouTube and YouTube Music close themselves after a few quiet minutes out of sight and reopen on the same page",
     "Memory: minimized or in the tray, RuForge hands most of its memory back to Windows",
+    "Icons: the sidebar, music and player icons are now drawn just for RuForge, cut like the logo, and they move when you hover or press them",
     "Recap: see your 2026 in RuForge as a set of gig posters, open it from the bell or the card on My RuForge",
     "Recap: save, copy or share the last poster as a picture, the buttons are next to it",
     "Recap: a song from your top artist plays along at your player volume, mute it beside the close button"
@@ -133,6 +134,14 @@
       "fixes": [
         "Playback: starting something from your library pauses YouTube in the Explorer, and starting a YouTube video pauses your library"
       ]
+    },
+    {
+      "headline": "RuForge has its own icons now",
+      "tag": "look",
+      "additions": [
+        "Icons: the sidebar, music and player icons are now drawn just for RuForge, cut like the logo, and they move when you hover or press them"
+      ],
+      "fixes": []
     },
     {
       "headline": "Settings opens without a hitch",
