@@ -7,7 +7,7 @@
     "Memory: minimized or in the tray, RuForge hands most of its memory back to Windows",
     "Recap: see your 2026 in RuForge as a set of gig posters, open it from the bell or the card on My RuForge",
     "Recap: save, copy or share the last poster as a picture, the buttons are next to it",
-    "Recap: your own top songs play along and your number one lands on its poster, mute it beside the close button"
+    "Recap: a song from your top artist plays along at your player volume, mute it beside the close button"
   ],
   "fixes": [
     "Notifications: the tip pointing at the bell no longer hangs over the screen after you've already opened it",
@@ -45,7 +45,7 @@
       "additions": [
         "Recap: see your 2026 in RuForge as a set of gig posters, open it from the bell or the card on My RuForge",
         "Recap: save, copy or share the last poster as a picture, the buttons are next to it",
-        "Recap: your own top songs play along and your number one lands on its poster, mute it beside the close button"
+        "Recap: a song from your top artist plays along at your player volume, mute it beside the close button"
       ],
       "fixes": []
     },
