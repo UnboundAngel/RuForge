@@ -24,6 +24,7 @@
     "Music: Explore reads the open page again, so Download playlist and track picking are back in the bottom bar",
     "Covers: black bars are trimmed off song covers and YouTube thumbnails",
     "Playback: starting something from your library pauses YouTube in the Explorer, and starting a YouTube video pauses your library",
+    "Explorer: your video keeps playing when you open Settings or the downloader",
     "Liked Songs: the title no longer loses the bottom of its g",
     "Settings: opening it no longer stutters on the first frame, even with a big library on screen behind it",
     "My RuForge > Version: after updating, the notes show one card per change instead of a single long What's new list",
@@ -153,6 +154,14 @@
       "additions": [],
       "fixes": [
         "Playback: starting something from your library pauses YouTube in the Explorer, and starting a YouTube video pauses your library"
+      ]
+    },
+    {
+      "headline": "Your video keeps playing behind Settings",
+      "tag": "under-the-hood",
+      "additions": [],
+      "fixes": [
+        "Explorer: your video keeps playing when you open Settings or the downloader"
       ]
     },
     {
