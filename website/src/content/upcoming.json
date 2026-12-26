@@ -1,7 +1,7 @@
 {
   "version": "0.14.0",
   "additions": [
-    "YouTube: auto-save videos after 15 seconds of watching, turn it on from the cloud button in the title bar or Settings > Downloads",
+    "YouTube: auto-save videos after 15 seconds of watching, turn it on from the cloud button in the title bar while on YouTube, or in Settings > Downloads",
     "Library: delete a tag by right-clicking it under Tags or with the trash button on its page. Its videos stay in your library",
     "Memory: YouTube and YouTube Music close themselves after a few quiet minutes out of sight and reopen on the same page",
     "Memory: minimized or in the tray, RuForge hands most of its memory back to Windows",
@@ -104,7 +104,7 @@
       "headline": "Videos you watch can save themselves",
       "tag": "look",
       "additions": [
-        "YouTube: auto-save videos after 15 seconds of watching, turn it on from the cloud button in the title bar or Settings > Downloads"
+        "YouTube: auto-save videos after 15 seconds of watching, turn it on from the cloud button in the title bar while on YouTube, or in Settings > Downloads"
       ],
       "fixes": []
     },
