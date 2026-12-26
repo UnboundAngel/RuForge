@@ -6,7 +6,7 @@
     "Memory: YouTube and YouTube Music close themselves after a few quiet minutes out of sight and reopen on the same page",
     "Memory: minimized or in the tray, RuForge hands most of its memory back to Windows",
     "Icons: RuForge now ships with its own icons",
-    "Recap: see your 2026 in RuForge as a set of gig posters, open it from the bell or the card on My RuForge",
+    "Recap: you can now see what you watched and listened to the most in 2026, open it from the bell or My RuForge",
     "Recap: save, copy or share the last poster as a picture, the buttons are next to it",
     "Recap: a song from your top artist plays along at your player volume, mute it beside the close button"
   ],
@@ -47,7 +47,7 @@
       "headline": "Your 2026 recap",
       "tag": "look",
       "additions": [
-        "Recap: see your 2026 in RuForge as a set of gig posters, open it from the bell or the card on My RuForge",
+        "Recap: you can now see what you watched and listened to the most in 2026, open it from the bell or My RuForge",
         "Recap: save, copy or share the last poster as a picture, the buttons are next to it",
         "Recap: a song from your top artist plays along at your player volume, mute it beside the close button"
       ],
