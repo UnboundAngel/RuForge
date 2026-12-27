@@ -1,7 +1,18 @@
 {
   "version": "0.14.1",
   "additions": [],
-  "fixes": [],
-  "groups": [],
+  "fixes": [
+    "Library: right-clicking a video that shows on two shelves no longer opens a second menu in the top-left corner"
+  ],
+  "groups": [
+    {
+      "headline": "One menu per right-click",
+      "tag": "look",
+      "additions": [],
+      "fixes": [
+        "Library: right-clicking a video that shows on two shelves no longer opens a second menu in the top-left corner"
+      ]
+    }
+  ],
   "updated": "2026-12-26"
 }
