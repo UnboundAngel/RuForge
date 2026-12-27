@@ -1,7 +1,7 @@
 {
   "version": "0.15.0",
   "additions": [
-    "Music miniplayer: drag its bottom-right corner to make it bigger, or smaller into a square cover card or a slim bar, double-click the corner for the normal size",
+    "Music miniplayer: drag its bottom-right corner to any size, down to a cover card, a slim bar or a tiny strip, double-click the corner for the normal size",
     "Music miniplayer: change the volume from the speaker button, or scroll over it"
   ],
   "fixes": [
@@ -31,7 +31,7 @@
       "headline": "A music miniplayer in your size",
       "tag": "look",
       "additions": [
-        "Music miniplayer: drag its bottom-right corner to make it bigger, or smaller into a square cover card or a slim bar, double-click the corner for the normal size"
+        "Music miniplayer: drag its bottom-right corner to any size, down to a cover card, a slim bar or a tiny strip, double-click the corner for the normal size"
       ],
       "fixes": []
     },
@@ -44,5 +44,5 @@
       "fixes": []
     }
   ],
-  "updated": "2026-12-26"
+  "updated": "2026-12-27"
 }
