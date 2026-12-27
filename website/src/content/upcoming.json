@@ -2,9 +2,20 @@
   "version": "0.14.1",
   "additions": [],
   "fixes": [
-    "Library: right-clicking a video that shows on two shelves no longer opens a second menu in the top-left corner"
+    "Library: right-clicking a video that shows on two shelves no longer opens a second menu in the top-left corner",
+    "Music miniplayer: far less CPU use, the equalizer under the cover that caused it is gone",
+    "Music miniplayer: clicking the cover to expand or shrink it is much smoother"
   ],
   "groups": [
+    {
+      "headline": "A lighter music miniplayer",
+      "tag": "look",
+      "additions": [],
+      "fixes": [
+        "Music miniplayer: far less CPU use, the equalizer under the cover that caused it is gone",
+        "Music miniplayer: clicking the cover to expand or shrink it is much smoother"
+      ]
+    },
     {
       "headline": "One menu per right-click",
       "tag": "look",
