@@ -1,7 +1,8 @@
 {
   "version": "0.15.0",
   "additions": [
-    "Music miniplayer: drag its bottom-right corner to make it bigger or smaller, double-click the corner for the normal size"
+    "Music miniplayer: drag its bottom-right corner to make it bigger, or smaller into a square cover card or a slim bar, double-click the corner for the normal size",
+    "Music miniplayer: change the volume from the speaker button, or scroll over it"
   ],
   "fixes": [
     "Library: right-clicking a video that shows on two shelves no longer opens a second menu in the top-left corner",
@@ -30,7 +31,15 @@
       "headline": "A music miniplayer in your size",
       "tag": "look",
       "additions": [
-        "Music miniplayer: drag its bottom-right corner to make it bigger or smaller, double-click the corner for the normal size"
+        "Music miniplayer: drag its bottom-right corner to make it bigger, or smaller into a square cover card or a slim bar, double-click the corner for the normal size"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "Volume on the music miniplayer",
+      "tag": "look",
+      "additions": [
+        "Music miniplayer: change the volume from the speaker button, or scroll over it"
       ],
       "fixes": []
     }
