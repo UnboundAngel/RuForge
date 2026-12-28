@@ -3,6 +3,7 @@
   "additions": [
     "Music miniplayer: drag its bottom-right corner to any size, down to a cover card, a slim bar or a tiny strip, double-click the corner for the normal size",
     "Music miniplayer: change the volume from the speaker button, or scroll over it",
+    "Library: search for words you remember hearing and jump to the exact second they're said, no more scrubbing through a whole video to find one bit (works on any video saved with subtitles)",
     "Downloads: when downloads start failing right after a yt-dlp update, one button goes back to the version that worked and retries them",
     "Downloads: the version you went back from isn't offered again until a newer one is out, and Settings > Downloads can go back or update anyway"
   ],
@@ -52,6 +53,14 @@
       "tag": "look",
       "additions": [
         "Music miniplayer: change the volume from the speaker button, or scroll over it"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "Search what was said in your videos",
+      "tag": "look",
+      "additions": [
+        "Library: search for words you remember hearing and jump to the exact second they're said, no more scrubbing through a whole video to find one bit (works on any video saved with subtitles)"
       ],
       "fixes": []
     },
