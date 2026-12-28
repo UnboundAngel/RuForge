@@ -2,7 +2,9 @@
   "version": "0.15.0",
   "additions": [
     "Music miniplayer: drag its bottom-right corner to any size, down to a cover card, a slim bar or a tiny strip, double-click the corner for the normal size",
-    "Music miniplayer: change the volume from the speaker button, or scroll over it"
+    "Music miniplayer: change the volume from the speaker button, or scroll over it",
+    "Downloads: when downloads start failing right after a yt-dlp update, one button goes back to the version that worked and retries them",
+    "Downloads: the version you went back from isn't offered again until a newer one is out, and Settings > Downloads can go back or update anyway"
   ],
   "fixes": [
     "Library: right-clicking a video that shows on two shelves no longer opens a second menu in the top-left corner",
@@ -19,6 +21,15 @@
         "Music miniplayer: far less CPU use, the equalizer under the cover that caused it is gone",
         "Music miniplayer: clicking the cover to expand or shrink it is much smoother"
       ]
+    },
+    {
+      "headline": "Undo a yt-dlp update that broke downloads",
+      "tag": "look",
+      "additions": [
+        "Downloads: when downloads start failing right after a yt-dlp update, one button goes back to the version that worked and retries them",
+        "Downloads: the version you went back from isn't offered again until a newer one is out, and Settings > Downloads can go back or update anyway"
+      ],
+      "fixes": []
     },
     {
       "headline": "One menu per right-click",
