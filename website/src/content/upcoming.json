@@ -11,12 +11,23 @@
     "Downloads: the version you went back from isn't offered again until a newer one is out, and Settings > Downloads can go back or update anyway"
   ],
   "fixes": [
+    "Downloads: sign-in cookies are removed from the details files saved beside your videos, old ones included",
+    "Downloads: a cancelled or crashed download no longer leaves a copy of your browser cookies in the temp folder",
     "Library: right-clicking a video that shows on two shelves no longer opens a second menu in the top-left corner",
     "Music miniplayer: far less CPU use, the equalizer under the cover that caused it is gone",
     "Music miniplayer: clicking the cover to expand or shrink it is much smoother",
     "Downloads: pasting a YouTube Mix link now lists and downloads its songs instead of failing as unviewable"
   ],
   "groups": [
+    {
+      "headline": "Cookies no longer linger on your PC",
+      "tag": "under-the-hood",
+      "additions": [],
+      "fixes": [
+        "Downloads: sign-in cookies are removed from the details files saved beside your videos, old ones included",
+        "Downloads: a cancelled or crashed download no longer leaves a copy of your browser cookies in the temp folder"
+      ]
+    },
     {
       "headline": "A lighter music miniplayer",
       "tag": "look",
