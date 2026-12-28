@@ -3,8 +3,10 @@
   "additions": [
     "Music miniplayer: drag its bottom-right corner to any size, down to a cover card, a slim bar or a tiny strip, double-click the corner for the normal size",
     "Music miniplayer: change the volume from the speaker button, or scroll over it",
+    "Privacy: a new Settings tab gathers what RuForge shares with YouTube, Discord and SponsorBlock, find it in Settings > Privacy",
     "Library: search for words you remember hearing and jump to the exact second they're said, no more scrubbing through a whole video to find one bit (works on any video saved with subtitles)",
-    "Playback: add the videos you finish to your YouTube history so recommendations keep up, off until you turn it on in Settings > Playback",
+    "Playback: videos you finish here now count in your YouTube history so recommendations keep up, turn it off in Settings > Playback",
+    "Player: like a saved YouTube video without leaving RuForge, the button sits next to comments when you are logged in",
     "Downloads: when downloads start failing right after a yt-dlp update, one button goes back to the version that worked and retries them",
     "Downloads: the version you went back from isn't offered again until a newer one is out, and Settings > Downloads can go back or update anyway"
   ],
@@ -58,6 +60,14 @@
       "fixes": []
     },
     {
+      "headline": "Privacy settings in one place",
+      "tag": "look",
+      "additions": [
+        "Privacy: a new Settings tab gathers what RuForge shares with YouTube, Discord and SponsorBlock, find it in Settings > Privacy"
+      ],
+      "fixes": []
+    },
+    {
       "headline": "Search what was said in your videos",
       "tag": "look",
       "additions": [
@@ -69,7 +79,15 @@
       "headline": "Videos you finish here can count on YouTube",
       "tag": "look",
       "additions": [
-        "Playback: add the videos you finish to your YouTube history so recommendations keep up, off until you turn it on in Settings > Playback"
+        "Playback: videos you finish here now count in your YouTube history so recommendations keep up, turn it off in Settings > Playback"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "Like videos from the player",
+      "tag": "look",
+      "additions": [
+        "Player: like a saved YouTube video without leaving RuForge, the button sits next to comments when you are logged in"
       ],
       "fixes": []
     },
