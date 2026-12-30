@@ -1,6 +1,8 @@
 {
   "version": "0.15.0",
   "additions": [
+    "Player: the comments button now shrinks the video into the corner, with the description beside it and comments underneath",
+    "Player: sort comments by Top or Newest, and use the arrow by the Comments heading to give them more room",
     "Music miniplayer: drag its bottom-right corner to any size, down to a cover card, a slim bar or a tiny strip, double-click the corner for the normal size",
     "Music miniplayer: change the volume from the speaker button, or scroll over it",
     "Privacy: a new Settings tab gathers what RuForge shares with YouTube, Discord and SponsorBlock, find it in Settings > Privacy",
@@ -24,6 +26,15 @@
     "Downloads: pasting a YouTube Mix link now lists and downloads its songs instead of failing as unviewable"
   ],
   "groups": [
+    {
+      "headline": "Description and comments sit around the video",
+      "tag": "look",
+      "additions": [
+        "Player: the comments button now shrinks the video into the corner, with the description beside it and comments underneath",
+        "Player: sort comments by Top or Newest, and use the arrow by the Comments heading to give them more room"
+      ],
+      "fixes": []
+    },
     {
       "headline": "Cookies no longer linger on your PC",
       "tag": "under-the-hood",
