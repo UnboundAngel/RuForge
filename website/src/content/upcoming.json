@@ -4,6 +4,8 @@
     "Music miniplayer: drag its bottom-right corner to any size, down to a cover card, a slim bar or a tiny strip, double-click the corner for the normal size",
     "Music miniplayer: change the volume from the speaker button, or scroll over it",
     "Privacy: a new Settings tab gathers what RuForge shares with YouTube, Discord and SponsorBlock, find it in Settings > Privacy",
+    "Music: a song you played a lot and then keep skipping early now stays out of shuffle and mixes for two weeks, and playing it yourself still works",
+    "Music: see which songs are resting and bring any of them back at the bottom of the Queue panel",
     "Library: search for words you remember hearing and jump to the exact second they're said, no more scrubbing through a whole video to find one bit (works on any video saved with subtitles)",
     "Playback: videos you finish here now count in your YouTube history so recommendations keep up, turn it off in Settings > Playback",
     "Player: like a saved YouTube video without leaving RuForge, the button sits next to comments when you are logged in",
@@ -36,6 +38,15 @@
         "Music miniplayer: far less CPU use, the equalizer under the cover that caused it is gone",
         "Music miniplayer: clicking the cover to expand or shrink it is much smoother"
       ]
+    },
+    {
+      "headline": "Songs you are tired of take a break",
+      "tag": "look",
+      "additions": [
+        "Music: a song you played a lot and then keep skipping early now stays out of shuffle and mixes for two weeks, and playing it yourself still works",
+        "Music: see which songs are resting and bring any of them back at the bottom of the Queue panel"
+      ],
+      "fixes": []
     },
     {
       "headline": "Undo a yt-dlp update that broke downloads",
@@ -111,5 +122,5 @@
       ]
     }
   ],
-  "updated": "2026-12-28"
+  "updated": "2026-12-29"
 }
