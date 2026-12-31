@@ -7,8 +7,8 @@
     "Player: descriptions are tidied up, with links in a grid, and sponsors, gear and credits folded away until you open them",
     "Player: sort comments by Top or Newest, and use the arrow by the Comments heading to give them more room",
     "Music: Home now opens with what you were just playing, so you can jump straight back into a playlist, album or artist",
-    "Music: Home counts down the songs you have on repeat, and fills a wall of covers with picks from what you play at that time of day",
-    "Music: Made for you on Home has mixes of forgotten favorites, songs to rediscover and new arrivals, and they change as you listen",
+    "Music: Home fills a wall of covers with picks from what you play at that time of day",
+    "Music: Made for you on Home has mixes of what you have on repeat, forgotten favorites, songs to rediscover and new arrivals, and they change as you listen",
     "Music: the All, Relax and Focus buttons are gone from Home, and Liked Songs no longer takes up a whole row",
     "Music miniplayer: drag its bottom-right corner to any size, down to a cover card, a slim bar or a tiny strip, double-click the corner for the normal size",
     "Music miniplayer: change the volume from the speaker button, or scroll over it",
@@ -16,6 +16,7 @@
     "Music: pick the color and the lyric lines yourself, then copy the picture, save it or copy the YouTube Music link",
     "Tips: the corner popups have a clear headline and one solid button, and in Music they sit lower when nothing is playing",
     "Star ask: Star on GitHub can star RuForge right there, no browser needed",
+    "Music: your queue comes back after a restart, and a quick restart carries on playing",
     "Privacy: a new Settings tab gathers what RuForge shares with YouTube, Discord and SponsorBlock, find it in Settings > Privacy",
     "Music: a song you played a lot and then keep skipping early now stays out of shuffle and mixes for two weeks, and playing it yourself still works",
     "Music: see which songs are resting and bring any of them back at the bottom of the Queue panel",
@@ -38,6 +39,7 @@
     "Music miniplayer: clicking the cover to expand or shrink it is much smoother",
     "Volume mixer: RuForge no longer shows up with the WebView2 icon when the mixer is open as sound starts",
     "Everywhere: every close X is now the same plain X that lights up when you point at it",
+    "Player: volume, mute, loop, shuffle and speed are remembered after a restart",
     "Title bar: your profile picture now sits inside its ring as a clean circle instead of spilling over the top and bottom",
     "Scrolling: the scrollbar no longer flickers or jumps while you scroll",
     "Music: names that already fit no longer slide to the left when you hover them",
@@ -62,8 +64,8 @@
       "tag": "look",
       "additions": [
         "Music: Home now opens with what you were just playing, so you can jump straight back into a playlist, album or artist",
-        "Music: Home counts down the songs you have on repeat, and fills a wall of covers with picks from what you play at that time of day",
-        "Music: Made for you on Home has mixes of forgotten favorites, songs to rediscover and new arrivals, and they change as you listen",
+        "Music: Home fills a wall of covers with picks from what you play at that time of day",
+        "Music: Made for you on Home has mixes of what you have on repeat, forgotten favorites, songs to rediscover and new arrivals, and they change as you listen",
         "Music: the All, Relax and Focus buttons are gone from Home, and Liked Songs no longer takes up a whole row"
       ],
       "fixes": []
@@ -94,6 +96,16 @@
         "Music: pick the color and the lyric lines yourself, then copy the picture, save it or copy the YouTube Music link"
       ],
       "fixes": []
+    },
+    {
+      "headline": "Playback picks up where you left it",
+      "tag": "look",
+      "additions": [
+        "Music: your queue comes back after a restart, and a quick restart carries on playing"
+      ],
+      "fixes": [
+        "Player: volume, mute, loop, shuffle and speed are remembered after a restart"
+      ]
     },
     {
       "headline": "Songs you are tired of take a break",
