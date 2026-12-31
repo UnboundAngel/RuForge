@@ -8,6 +8,8 @@
     "Player: sort comments by Top or Newest, and use the arrow by the Comments heading to give them more room",
     "Music: Home opens with what you were just playing, so you can jump straight back into a playlist, album or artist",
     "Music: if you haven't listened in a while, Home opens with a wall of covers picked from what you play at that time of day, and the name at the top right switches between the two",
+    "Music: scroll down on Home and the top shrinks into a small strip, you can press play on it or click it to go back up",
+    "Music: Artists and Albums sit side by side on Home, two rows each, so you see more of both at once",
     "Music: Made for you on Home has mixes of what you have on repeat, forgotten favorites, songs to rediscover and new arrivals, and they change as you listen",
     "Music: the first mix in Made for you shows its songs, so you can start from any of them",
     "Music: the All, Relax and Focus buttons are gone from Home, and Liked Songs no longer takes up a whole row",
@@ -49,6 +51,20 @@
   ],
   "groups": [
     {
+      "headline": "A new Music Home",
+      "tag": "look",
+      "additions": [
+        "Music: Home opens with what you were just playing, so you can jump straight back into a playlist, album or artist",
+        "Music: if you haven't listened in a while, Home opens with a wall of covers picked from what you play at that time of day, and the name at the top right switches between the two",
+        "Music: scroll down on Home and the top shrinks into a small strip, you can press play on it or click it to go back up",
+        "Music: Artists and Albums sit side by side on Home, two rows each, so you see more of both at once",
+        "Music: Made for you on Home has mixes of what you have on repeat, forgotten favorites, songs to rediscover and new arrivals, and they change as you listen",
+        "Music: the first mix in Made for you shows its songs, so you can start from any of them",
+        "Music: the All, Relax and Focus buttons are gone from Home, and Liked Songs no longer takes up a whole row"
+      ],
+      "fixes": []
+    },
+    {
       "headline": "Description and comments sit around the video",
       "tag": "look",
       "additions": [
@@ -57,18 +73,6 @@
         "Player: chapters sit under the description as a list with a picture, title and start time each, and a click jumps there",
         "Player: descriptions are tidied up, with links in a grid, and sponsors, gear and credits folded away until you open them",
         "Player: sort comments by Top or Newest, and use the arrow by the Comments heading to give them more room"
-      ],
-      "fixes": []
-    },
-    {
-      "headline": "A new Music Home",
-      "tag": "look",
-      "additions": [
-        "Music: Home opens with what you were just playing, so you can jump straight back into a playlist, album or artist",
-        "Music: if you haven't listened in a while, Home opens with a wall of covers picked from what you play at that time of day, and the name at the top right switches between the two",
-        "Music: Made for you on Home has mixes of what you have on repeat, forgotten favorites, songs to rediscover and new arrivals, and they change as you listen",
-        "Music: the first mix in Made for you shows its songs, so you can start from any of them",
-        "Music: the All, Relax and Focus buttons are gone from Home, and Liked Songs no longer takes up a whole row"
       ],
       "fixes": []
     },
