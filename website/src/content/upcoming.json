@@ -11,7 +11,7 @@
     "Music: turn any song into a picture you can post, with the cover, a few lines of the lyrics or a record rising out of its sleeve. Right click a song and pick Share",
     "Music: pick the color and the lyric lines yourself, then copy the picture, save it or copy the YouTube Music link",
     "Tips: the corner popups have a clear headline and one solid button, and in Music they sit lower when nothing is playing",
-    "Star ask: signed in to the GitHub CLI? Star on GitHub now stars RuForge right there, no browser needed",
+    "Star ask: Star on GitHub can star RuForge right there, no browser needed",
     "Privacy: a new Settings tab gathers what RuForge shares with YouTube, Discord and SponsorBlock, find it in Settings > Privacy",
     "Music: a song you played a lot and then keep skipping early now stays out of shuffle and mixes for two weeks, and playing it yourself still works",
     "Music: see which songs are resting and bring any of them back at the bottom of the Queue panel",
@@ -137,7 +137,7 @@
       "headline": "Star RuForge from inside the app",
       "tag": "look",
       "additions": [
-        "Star ask: signed in to the GitHub CLI? Star on GitHub now stars RuForge right there, no browser needed"
+        "Star ask: Star on GitHub can star RuForge right there, no browser needed"
       ],
       "fixes": []
     },
