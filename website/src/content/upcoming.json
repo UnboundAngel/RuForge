@@ -17,6 +17,7 @@
     "Music: see which songs are resting and bring any of them back at the bottom of the Queue panel",
     "Library: search for words you remember hearing and jump to the exact second they're said, no more scrubbing through a whole video to find one bit (works on any video saved with subtitles)",
     "Music: play any saved song slowed with reverb or sped up, from the player bar's ⋯ menu > Version",
+    "Look: buttons, chips and cards across the app now have squircle corners",
     "Privacy: you can now share your achievements and which features you use, off until you say yes, in Settings > Privacy",
     "Achievements: when you share, each card shows how many people have it",
     "Library: watched marks and resume points are saved to their own file, so they survive the built-in browser storage being wiped",
@@ -170,6 +171,14 @@
       "tag": "look",
       "additions": [
         "Music: play any saved song slowed with reverb or sped up, from the player bar's ⋯ menu > Version"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "Squircle corners",
+      "tag": "look",
+      "additions": [
+        "Look: buttons, chips and cards across the app now have squircle corners"
       ],
       "fixes": []
     },
