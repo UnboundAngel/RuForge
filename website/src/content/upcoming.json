@@ -6,6 +6,9 @@
     "Player: chapters sit under the description as a list with a picture, title and start time each, and a click jumps there",
     "Player: descriptions are tidied up, with links in a grid, and sponsors, gear and credits folded away until you open them",
     "Player: sort comments by Top or Newest, and use the arrow by the Comments heading to give them more room",
+    "Music: Home now opens with what you were just playing, so you can jump straight back into a playlist, album or artist",
+    "Music: Home has a Made for you row and a short list of songs picked from what you play at that time of day, and they change as you listen",
+    "Music: the All, Relax and Focus buttons are gone from Home, and Liked Songs no longer takes up a whole row",
     "Music miniplayer: drag its bottom-right corner to any size, down to a cover card, a slim bar or a tiny strip, double-click the corner for the normal size",
     "Music miniplayer: change the volume from the speaker button, or scroll over it",
     "Music: turn any song into a picture you can post, with the cover, a few lines of the lyrics or a record rising out of its sleeve. Right click a song and pick Share",
@@ -34,6 +37,8 @@
     "Music miniplayer: clicking the cover to expand or shrink it is much smoother",
     "Everywhere: every close X is now the same plain X that lights up when you point at it",
     "Title bar: your profile picture now sits inside its ring as a clean circle instead of spilling over the top and bottom",
+    "Scrolling: the scrollbar no longer flickers or jumps while you scroll",
+    "Music: names that already fit no longer slide to the left when you hover them",
     "Window: RuForge now reopens on the monitor, spot and size you left it at",
     "Downloads: pasting a YouTube Mix link now lists and downloads its songs instead of failing as unviewable"
   ],
@@ -47,6 +52,16 @@
         "Player: chapters sit under the description as a list with a picture, title and start time each, and a click jumps there",
         "Player: descriptions are tidied up, with links in a grid, and sponsors, gear and credits folded away until you open them",
         "Player: sort comments by Top or Newest, and use the arrow by the Comments heading to give them more room"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "A new Music Home",
+      "tag": "look",
+      "additions": [
+        "Music: Home now opens with what you were just playing, so you can jump straight back into a playlist, album or artist",
+        "Music: Home has a Made for you row and a short list of songs picked from what you play at that time of day, and they change as you listen",
+        "Music: the All, Relax and Focus buttons are gone from Home, and Liked Songs no longer takes up a whole row"
       ],
       "fixes": []
     },
@@ -85,6 +100,15 @@
         "Music: see which songs are resting and bring any of them back at the bottom of the Queue panel"
       ],
       "fixes": []
+    },
+    {
+      "headline": "Steady scrollbars",
+      "tag": "look",
+      "additions": [],
+      "fixes": [
+        "Scrolling: the scrollbar no longer flickers or jumps while you scroll",
+        "Music: names that already fit no longer slide to the left when you hover them"
+      ]
     },
     {
       "headline": "Share how you use RuForge, only if you want to",
