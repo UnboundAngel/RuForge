@@ -3,12 +3,14 @@
   "additions": [
     "Player: the comments button now shrinks the video into the corner, with the description beside it and comments underneath",
     "Player: drag the right edge of the video in to pull the description and comments out, and drag it back to put them away",
-    "Player: descriptions are tidied up, with one chapter list, links in a grid, and sponsors, gear and credits folded away until you open them",
+    "Player: chapters next to the description are strips of the video's own frames, longer chapters get longer strips, and you can click any spot to jump there",
+    "Player: descriptions are tidied up, with links in a grid, and sponsors, gear and credits folded away until you open them",
     "Player: sort comments by Top or Newest, and use the arrow by the Comments heading to give them more room",
     "Music miniplayer: drag its bottom-right corner to any size, down to a cover card, a slim bar or a tiny strip, double-click the corner for the normal size",
     "Music miniplayer: change the volume from the speaker button, or scroll over it",
     "Music: turn any song into a picture you can post, with the cover, a few lines of the lyrics or a record sliding out of its sleeve. Right click a song and pick Share",
     "Music: pick the color and the lyric lines yourself, then copy the picture, save it or copy the YouTube Music link",
+    "Star ask: signed in to the GitHub CLI? Star on GitHub now stars RuForge right there, no browser needed",
     "Privacy: a new Settings tab gathers what RuForge shares with YouTube, Discord and SponsorBlock, find it in Settings > Privacy",
     "Music: a song you played a lot and then keep skipping early now stays out of shuffle and mixes for two weeks, and playing it yourself still works",
     "Music: see which songs are resting and bring any of them back at the bottom of the Queue panel",
@@ -28,6 +30,7 @@
     "Library: right-clicking a video that shows on two shelves no longer opens a second menu in the top-left corner",
     "Music miniplayer: far less CPU use, the equalizer under the cover that caused it is gone",
     "Music miniplayer: clicking the cover to expand or shrink it is much smoother",
+    "Everywhere: every close X is now the same plain X that lights up when you point at it",
     "Downloads: pasting a YouTube Mix link now lists and downloads its songs instead of failing as unviewable"
   ],
   "groups": [
@@ -37,7 +40,8 @@
       "additions": [
         "Player: the comments button now shrinks the video into the corner, with the description beside it and comments underneath",
         "Player: drag the right edge of the video in to pull the description and comments out, and drag it back to put them away",
-        "Player: descriptions are tidied up, with one chapter list, links in a grid, and sponsors, gear and credits folded away until you open them",
+        "Player: chapters next to the description are strips of the video's own frames, longer chapters get longer strips, and you can click any spot to jump there",
+        "Player: descriptions are tidied up, with links in a grid, and sponsors, gear and credits folded away until you open them",
         "Player: sort comments by Top or Newest, and use the arrow by the Comments heading to give them more room"
       ],
       "fixes": []
@@ -119,6 +123,22 @@
         "Music miniplayer: change the volume from the speaker button, or scroll over it"
       ],
       "fixes": []
+    },
+    {
+      "headline": "Star RuForge from inside the app",
+      "tag": "look",
+      "additions": [
+        "Star ask: signed in to the GitHub CLI? Star on GitHub now stars RuForge right there, no browser needed"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "One close button everywhere",
+      "tag": "look",
+      "additions": [],
+      "fixes": [
+        "Everywhere: every close X is now the same plain X that lights up when you point at it"
+      ]
     },
     {
       "headline": "Privacy settings in one place",
