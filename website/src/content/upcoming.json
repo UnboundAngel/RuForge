@@ -36,6 +36,7 @@
     "Library: right-clicking a video that shows on two shelves no longer opens a second menu in the top-left corner",
     "Music miniplayer: far less CPU use, the equalizer under the cover that caused it is gone",
     "Music miniplayer: clicking the cover to expand or shrink it is much smoother",
+    "Volume mixer: RuForge no longer shows up with the WebView2 icon when the mixer is open as sound starts",
     "Everywhere: every close X is now the same plain X that lights up when you point at it",
     "Title bar: your profile picture now sits inside its ring as a clean circle instead of spilling over the top and bottom",
     "Scrolling: the scrollbar no longer flickers or jumps while you scroll",
@@ -136,6 +137,14 @@
       "additions": [],
       "fixes": [
         "Library: right-clicking a video that shows on two shelves no longer opens a second menu in the top-left corner"
+      ]
+    },
+    {
+      "headline": "The right icon in the volume mixer",
+      "tag": "under-the-hood",
+      "additions": [],
+      "fixes": [
+        "Volume mixer: RuForge no longer shows up with the WebView2 icon when the mixer is open as sound starts"
       ]
     },
     {
