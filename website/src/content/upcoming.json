@@ -8,7 +8,7 @@
     "Player: sort comments by Top or Newest, and use the arrow by the Comments heading to give them more room",
     "Music miniplayer: drag its bottom-right corner to any size, down to a cover card, a slim bar or a tiny strip, double-click the corner for the normal size",
     "Music miniplayer: change the volume from the speaker button, or scroll over it",
-    "Music: turn any song into a picture you can post, with the cover, a few lines of the lyrics or a record sliding out of its sleeve. Right click a song and pick Share",
+    "Music: turn any song into a picture you can post, with the cover, a few lines of the lyrics or a record rising out of its sleeve. Right click a song and pick Share",
     "Music: pick the color and the lyric lines yourself, then copy the picture, save it or copy the YouTube Music link",
     "Tips: the corner popups have a clear headline and one solid button, and in Music they sit lower when nothing is playing",
     "Star ask: signed in to the GitHub CLI? Star on GitHub now stars RuForge right there, no browser needed",
@@ -69,7 +69,7 @@
       "headline": "Share a song as a picture",
       "tag": "look",
       "additions": [
-        "Music: turn any song into a picture you can post, with the cover, a few lines of the lyrics or a record sliding out of its sleeve. Right click a song and pick Share",
+        "Music: turn any song into a picture you can post, with the cover, a few lines of the lyrics or a record rising out of its sleeve. Right click a song and pick Share",
         "Music: pick the color and the lyric lines yourself, then copy the picture, save it or copy the YouTube Music link"
       ],
       "fixes": []
