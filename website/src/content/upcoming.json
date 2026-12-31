@@ -33,6 +33,7 @@
     "Music miniplayer: far less CPU use, the equalizer under the cover that caused it is gone",
     "Music miniplayer: clicking the cover to expand or shrink it is much smoother",
     "Everywhere: every close X is now the same plain X that lights up when you point at it",
+    "Title bar: your profile picture now sits inside its ring as a clean circle instead of spilling over the top and bottom",
     "Downloads: pasting a YouTube Mix link now lists and downloads its songs instead of failing as unviewable"
   ],
   "groups": [
@@ -159,6 +160,14 @@
       "fixes": []
     },
     {
+      "headline": "Profile picture fits its ring",
+      "tag": "look",
+      "additions": [],
+      "fixes": [
+        "Title bar: your profile picture now sits inside its ring as a clean circle instead of spilling over the top and bottom"
+      ]
+    },
+    {
       "headline": "Search what was said in your videos",
       "tag": "look",
       "additions": [
@@ -215,5 +224,5 @@
       ]
     }
   ],
-  "updated": "2026-12-30"
+  "updated": "2026-12-31"
 }
