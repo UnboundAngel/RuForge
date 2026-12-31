@@ -9,6 +9,7 @@
     "Music: Home now opens with what you were just playing, so you can jump straight back into a playlist, album or artist",
     "Music: Home fills a wall of covers with picks from what you play at that time of day",
     "Music: Made for you on Home has mixes of what you have on repeat, forgotten favorites, songs to rediscover and new arrivals, and they change as you listen",
+    "Music: the first mix in Made for you shows its songs, so you can start from any of them",
     "Music: the All, Relax and Focus buttons are gone from Home, and Liked Songs no longer takes up a whole row",
     "Music miniplayer: drag its bottom-right corner to any size, down to a cover card, a slim bar or a tiny strip, double-click the corner for the normal size",
     "Music miniplayer: change the volume from the speaker button, or scroll over it",
@@ -66,6 +67,7 @@
         "Music: Home now opens with what you were just playing, so you can jump straight back into a playlist, album or artist",
         "Music: Home fills a wall of covers with picks from what you play at that time of day",
         "Music: Made for you on Home has mixes of what you have on repeat, forgotten favorites, songs to rediscover and new arrivals, and they change as you listen",
+        "Music: the first mix in Made for you shows its songs, so you can start from any of them",
         "Music: the All, Relax and Focus buttons are gone from Home, and Liked Songs no longer takes up a whole row"
       ],
       "fixes": []
