@@ -43,6 +43,7 @@
     "Library: right-clicking a video that shows on two shelves no longer opens a second menu in the top-left corner",
     "Equalizer: when it takes effect on something already playing, the sound now fades into it over about a second instead of snapping",
     "Downloads: a saved YouTube login is refreshed before use, so downloads are less likely to be treated as logged out",
+    "Video Library: the search icon at the top right now stretches into its box like the other search fields, with a button to clear it",
     "Title bar: RuForge no longer logs you out just because YouTube sent an empty feed or loaded slowly, it checks with YouTube first",
     "Music miniplayer: far less CPU use, the equalizer under the cover that caused it is gone",
     "Music miniplayer: clicking the cover to expand or shrink it is much smoother",
@@ -188,6 +189,14 @@
       "additions": [],
       "fixes": [
         "Downloads: a saved YouTube login is refreshed before use, so downloads are less likely to be treated as logged out"
+      ]
+    },
+    {
+      "headline": "Library search opens out of its icon",
+      "tag": "look",
+      "additions": [],
+      "fixes": [
+        "Video Library: the search icon at the top right now stretches into its box like the other search fields, with a button to clear it"
       ]
     },
     {
