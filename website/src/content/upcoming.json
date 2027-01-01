@@ -37,7 +37,8 @@
     "Privacy: you can now share your achievements and which features you use, off until you say yes, in Settings > Privacy",
     "Achievements: when you share, each card shows how many people have it",
     "Library: watched marks and resume points are saved to their own file, so they survive the built-in browser storage being wiped",
-    "What's New: the window after an update now opens covered in pixels in your accent color, which clear away to show what changed",
+    "What's New: the window after an update now opens covered in pixels in your accent color, which clear away to show what changed and pour back when you close it",
+    "What's New: the pixels along the top keep drifting, follow your mouse and ripple when you click",
     "Playback: videos you finish here now count in your YouTube history so recommendations keep up, turn it off in Settings > Playback",
     "Player: like a saved YouTube video without leaving RuForge, the button sits next to comments when you are logged in",
     "Downloads: when downloads start failing right after a yt-dlp update, one button goes back to the version that worked and retries them",
@@ -59,6 +60,7 @@
     "Title bar: your profile picture now sits inside its ring as a clean circle instead of spilling over the top and bottom",
     "Downloads: a finished video that a hidden tag keeps out of the library, or that you deleted or moved, no longer stays stuck on the sidebar download button",
     "Recap: the sound button now shows while your own music is playing, and clicking it pauses yours and starts the recap's song",
+    "App: reloading, from F5, the tray or a settings import, now fades to a still RuForge splash and back instead of cutting to black",
     "Scrolling: the scrollbar no longer flickers or jumps while you scroll",
     "Music: names that already fit no longer slide to the left when you hover them",
     "Window: RuForge now reopens on the monitor, spot and size you left it at",
@@ -174,6 +176,15 @@
       "additions": [
         "Privacy: you can now share your achievements and which features you use, off until you say yes, in Settings > Privacy",
         "Achievements: when you share, each card shows how many people have it"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "What's New opens out of pixels",
+      "tag": "look",
+      "additions": [
+        "What's New: the window after an update now opens covered in pixels in your accent color, which clear away to show what changed and pour back when you close it",
+        "What's New: the pixels along the top keep drifting, follow your mouse and ripple when you click"
       ],
       "fixes": []
     },
@@ -315,6 +326,14 @@
       ]
     },
     {
+      "headline": "Reloading no longer flashes a black window",
+      "tag": "look",
+      "additions": [],
+      "fixes": [
+        "App: reloading, from F5, the tray or a settings import, now fades to a still RuForge splash and back instead of cutting to black"
+      ]
+    },
+    {
       "headline": "Search what was said in your videos",
       "tag": "look",
       "additions": [
@@ -343,14 +362,6 @@
       "tag": "under-the-hood",
       "additions": [
         "Library: watched marks and resume points are saved to their own file, so they survive the built-in browser storage being wiped"
-      ],
-      "fixes": []
-    },
-    {
-      "headline": "What's New opens out of pixels",
-      "tag": "look",
-      "additions": [
-        "What's New: the window after an update now opens covered in pixels in your accent color, which clear away to show what changed"
       ],
       "fixes": []
     },
