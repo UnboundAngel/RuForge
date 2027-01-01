@@ -58,6 +58,7 @@
     "Player: volume, mute, loop, shuffle and speed are remembered after a restart",
     "Title bar: your profile picture now sits inside its ring as a clean circle instead of spilling over the top and bottom",
     "Downloads: a finished video that a hidden tag keeps out of the library, or that you deleted or moved, no longer stays stuck on the sidebar download button",
+    "Recap: the sound button now shows while your own music is playing, and clicking it pauses yours and starts the recap's song",
     "Scrolling: the scrollbar no longer flickers or jumps while you scroll",
     "Music: names that already fit no longer slide to the left when you hover them",
     "Window: RuForge now reopens on the monitor, spot and size you left it at",
@@ -303,6 +304,14 @@
       "additions": [],
       "fixes": [
         "Downloads: a finished video that a hidden tag keeps out of the library, or that you deleted or moved, no longer stays stuck on the sidebar download button"
+      ]
+    },
+    {
+      "headline": "Your recap's music is one click away",
+      "tag": "look",
+      "additions": [],
+      "fixes": [
+        "Recap: the sound button now shows while your own music is playing, and clicking it pauses yours and starts the recap's song"
       ]
     },
     {
