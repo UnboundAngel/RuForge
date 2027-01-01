@@ -6,6 +6,7 @@
     "Player: chapters sit under the description as a list with a picture, title and start time each, and a click jumps there",
     "Player: descriptions are tidied up, with links in a grid, and sponsors, gear and credits folded away until you open them",
     "Player: sort comments by Top or Newest, and use the arrow by the Comments heading to give them more room",
+    "Title bar: when YouTube logs you out, your profile picture stays and opens into a small Log in pill, click it to get back in",
     "Music: Home opens with what you were just playing, so you can jump straight back into a playlist, album or artist",
     "Music: if you haven't listened in a while, Home opens with a wall of covers picked from what you play at that time of day, and the name at the top right switches between the two",
     "Music: scroll down on Home and the top shrinks into a small strip with a rim that keeps it apart from the page, you can press play on it or click it to go back up",
@@ -167,6 +168,14 @@
       "fixes": [
         "Equalizer: when it takes effect on something already playing, the sound now fades into it over about a second instead of snapping"
       ]
+    },
+    {
+      "headline": "Log in keeps your picture",
+      "tag": "look",
+      "additions": [
+        "Title bar: when YouTube logs you out, your profile picture stays and opens into a small Log in pill, click it to get back in"
+      ],
+      "fixes": []
     },
     {
       "headline": "The right icon in the volume mixer",
