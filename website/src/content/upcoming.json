@@ -9,6 +9,7 @@
     "Dynamic Island: the cover now fills the whole left side and fades into the island, and the collapsed pill shows the song title",
     "Dynamic Island: the seek bar is now the live waveform, colored by the cover",
     "Dynamic Island: volume and audio output open right inside the island instead of in a menu on top of it",
+    "Video Library: press Ctrl+F or Ctrl+K to open the search at the top right and start typing",
     "Downloads: public videos download without your YouTube login, and it steps in only when a video needs it",
     "Title bar: when YouTube logs you out, your profile picture stays and opens into a small Log in pill, click it to get back in",
     "Music: Home opens with what you were just playing, so you can jump straight back into a playlist, album or artist",
@@ -207,6 +208,14 @@
       "fixes": [
         "Downloads: a saved YouTube login is refreshed before use, so downloads are less likely to be treated as logged out"
       ]
+    },
+    {
+      "headline": "Ctrl+F searches your Video Library",
+      "tag": "look",
+      "additions": [
+        "Video Library: press Ctrl+F or Ctrl+K to open the search at the top right and start typing"
+      ],
+      "fixes": []
     },
     {
       "headline": "Library search opens out of its icon",
