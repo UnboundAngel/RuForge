@@ -6,6 +6,7 @@
     "Player: chapters sit under the description as a list with a picture, title and start time each, and a click jumps there",
     "Player: descriptions are tidied up, with links in a grid, and sponsors, gear and credits folded away until you open them",
     "Player: sort comments by Top or Newest, and use the arrow by the Comments heading to give them more room",
+    "Downloads: public videos download without your YouTube login, and it steps in only when a video needs it",
     "Title bar: when YouTube logs you out, your profile picture stays and opens into a small Log in pill, click it to get back in",
     "Music: Home opens with what you were just playing, so you can jump straight back into a playlist, album or artist",
     "Music: if you haven't listened in a while, Home opens with a wall of covers picked from what you play at that time of day, and the name at the top right switches between the two",
@@ -41,6 +42,8 @@
     "Downloads: a cancelled or crashed download no longer leaves a copy of your browser cookies in the temp folder",
     "Library: right-clicking a video that shows on two shelves no longer opens a second menu in the top-left corner",
     "Equalizer: when it takes effect on something already playing, the sound now fades into it over about a second instead of snapping",
+    "Downloads: a saved YouTube login is refreshed before use, so downloads are less likely to be treated as logged out",
+    "Title bar: RuForge no longer logs you out just because YouTube sent an empty feed or loaded slowly, it checks with YouTube first",
     "Music miniplayer: far less CPU use, the equalizer under the cover that caused it is gone",
     "Music miniplayer: clicking the cover to expand or shrink it is much smoother",
     "Volume mixer: RuForge no longer shows up with the WebView2 icon when the mixer is open as sound starts",
@@ -87,6 +90,16 @@
       "fixes": [
         "Downloads: sign-in cookies are removed from the details files saved beside your videos, old ones included",
         "Downloads: a cancelled or crashed download no longer leaves a copy of your browser cookies in the temp folder"
+      ]
+    },
+    {
+      "headline": "Log in keeps your picture",
+      "tag": "look",
+      "additions": [
+        "Title bar: when YouTube logs you out, your profile picture stays and opens into a small Log in pill, click it to get back in"
+      ],
+      "fixes": [
+        "Title bar: RuForge no longer logs you out just because YouTube sent an empty feed or loaded slowly, it checks with YouTube first"
       ]
     },
     {
@@ -170,10 +183,18 @@
       ]
     },
     {
-      "headline": "Log in keeps your picture",
-      "tag": "look",
+      "headline": "Fresher YouTube login",
+      "tag": "under-the-hood",
+      "additions": [],
+      "fixes": [
+        "Downloads: a saved YouTube login is refreshed before use, so downloads are less likely to be treated as logged out"
+      ]
+    },
+    {
+      "headline": "Your YouTube login is used less",
+      "tag": "under-the-hood",
       "additions": [
-        "Title bar: when YouTube logs you out, your profile picture stays and opens into a small Log in pill, click it to get back in"
+        "Downloads: public videos download without your YouTube login, and it steps in only when a video needs it"
       ],
       "fixes": []
     },
