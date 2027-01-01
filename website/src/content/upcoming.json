@@ -6,12 +6,15 @@
     "Player: chapters sit under the description as a list with a picture, title and start time each, and a click jumps there",
     "Player: descriptions are tidied up, with links in a grid, and sponsors, gear and credits folded away until you open them",
     "Player: sort comments by Top or Newest, and use the arrow by the Comments heading to give them more room",
+    "Dynamic Island: the cover now fills the whole left side and fades into the island, and the collapsed pill shows the song title",
+    "Dynamic Island: the seek bar is now the live waveform, colored by the cover",
+    "Dynamic Island: volume and audio output open right inside the island instead of in a menu on top of it",
     "Downloads: public videos download without your YouTube login, and it steps in only when a video needs it",
     "Title bar: when YouTube logs you out, your profile picture stays and opens into a small Log in pill, click it to get back in",
     "Music: Home opens with what you were just playing, so you can jump straight back into a playlist, album or artist",
     "Music: if you haven't listened in a while, Home opens with a wall of covers picked from what you play at that time of day, and the name at the top right switches between the two",
     "Music: scroll down on Home and the top shrinks into a small strip with a gap that keeps it apart from the page, you can press play on it or click it to go back up",
-    "Music: behind the top of Home is a ring of grainy light that takes its colors from the cover in front",
+    "Music: behind the top of Home is a plucked string made of grainy light in the colors of the cover in front, and it settles into a straight line when you scroll down",
     "Music: Artists and Albums sit side by side on Home, two rows each, so you see more of both at once",
     "Music: Made for you on Home has mixes of what you have on repeat, forgotten favorites, songs to rediscover and new arrivals, and they change as you listen",
     "Music: each mix has its own look, On repeat is a record that spins while it plays, New arrivals puts the newest cover up front",
@@ -33,6 +36,7 @@
     "Privacy: you can now share your achievements and which features you use, off until you say yes, in Settings > Privacy",
     "Achievements: when you share, each card shows how many people have it",
     "Library: watched marks and resume points are saved to their own file, so they survive the built-in browser storage being wiped",
+    "What's New: the window after an update now has a pixel background in your accent color",
     "Playback: videos you finish here now count in your YouTube history so recommendations keep up, turn it off in Settings > Playback",
     "Player: like a saved YouTube video without leaving RuForge, the button sits next to comments when you are logged in",
     "Downloads: when downloads start failing right after a yt-dlp update, one button goes back to the version that worked and retries them",
@@ -66,7 +70,7 @@
         "Music: Home opens with what you were just playing, so you can jump straight back into a playlist, album or artist",
         "Music: if you haven't listened in a while, Home opens with a wall of covers picked from what you play at that time of day, and the name at the top right switches between the two",
         "Music: scroll down on Home and the top shrinks into a small strip with a gap that keeps it apart from the page, you can press play on it or click it to go back up",
-        "Music: behind the top of Home is a ring of grainy light that takes its colors from the cover in front",
+        "Music: behind the top of Home is a plucked string made of grainy light in the colors of the cover in front, and it settles into a straight line when you scroll down",
         "Music: Artists and Albums sit side by side on Home, two rows each, so you see more of both at once",
         "Music: Made for you on Home has mixes of what you have on repeat, forgotten favorites, songs to rediscover and new arrivals, and they change as you listen",
         "Music: each mix has its own look, On repeat is a record that spins while it plays, New arrivals puts the newest cover up front",
@@ -84,6 +88,16 @@
         "Player: chapters sit under the description as a list with a picture, title and start time each, and a click jumps there",
         "Player: descriptions are tidied up, with links in a grid, and sponsors, gear and credits folded away until you open them",
         "Player: sort comments by Top or Newest, and use the arrow by the Comments heading to give them more room"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "New Dynamic Island",
+      "tag": "look",
+      "additions": [
+        "Dynamic Island: the cover now fills the whole left side and fades into the island, and the collapsed pill shows the song title",
+        "Dynamic Island: the seek bar is now the live waveform, colored by the cover",
+        "Dynamic Island: volume and audio output open right inside the island instead of in a menu on top of it"
       ],
       "fixes": []
     },
@@ -311,6 +325,14 @@
       "tag": "under-the-hood",
       "additions": [
         "Library: watched marks and resume points are saved to their own file, so they survive the built-in browser storage being wiped"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "What's New got a pixel background",
+      "tag": "look",
+      "additions": [
+        "What's New: the window after an update now has a pixel background in your accent color"
       ],
       "fixes": []
     },
