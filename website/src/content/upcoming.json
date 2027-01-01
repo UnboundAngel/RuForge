@@ -37,7 +37,7 @@
     "Privacy: you can now share your achievements and which features you use, off until you say yes, in Settings > Privacy",
     "Achievements: when you share, each card shows how many people have it",
     "Library: watched marks and resume points are saved to their own file, so they survive the built-in browser storage being wiped",
-    "What's New: the window after an update now has a pixel background in your accent color",
+    "What's New: the window after an update now opens covered in pixels in your accent color, which clear away to show what changed",
     "Playback: videos you finish here now count in your YouTube history so recommendations keep up, turn it off in Settings > Playback",
     "Player: like a saved YouTube video without leaving RuForge, the button sits next to comments when you are logged in",
     "Downloads: when downloads start failing right after a yt-dlp update, one button goes back to the version that worked and retries them",
@@ -338,10 +338,10 @@
       "fixes": []
     },
     {
-      "headline": "What's New got a pixel background",
+      "headline": "What's New opens out of pixels",
       "tag": "look",
       "additions": [
-        "What's New: the window after an update now has a pixel background in your accent color"
+        "What's New: the window after an update now opens covered in pixels in your accent color, which clear away to show what changed"
       ],
       "fixes": []
     },
