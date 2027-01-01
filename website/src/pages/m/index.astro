@@ -10,7 +10,7 @@ import ruforgeLogo from '../../assets/ruforge-logo.png';
 import highlightCoffee from '../../assets/highlight-coffee-beans.webp';
 import InkStamp from '../../components/InkStamp.astro';
 import GamesPeek from '../../components/GamesPeek.astro';
-import UpdateClip from '../../components/UpdateClip.astro';
+import ReleaseFilm from '../../components/ReleaseFilm.astro';
 import OsDownloadIcon from '../../components/mobile/OsDownloadIcon.astro';
 import { landingFeatureRows, landingFeatureIntro, landingLoginTrust } from '../../lib/landingFeatures';
 import { SITE } from '../../lib/site';
@@ -79,9 +79,9 @@ const features = landingFeatureRows.map((row, i) => ({
     <MobileTechCard />
 
     {latestVideo && (
-      <section class="px-5 pt-8">
-        <UpdateClip video={latestVideo} chip="latest update" mobile preview />
-      </section>
+      <div class="pt-8">
+        <ReleaseFilm video={latestVideo} mobile />
+      </div>
     )}
 
     {/* Features accordion */}

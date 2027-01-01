@@ -5,7 +5,7 @@ import HeroCarousel from '../components/HeroCarousel.astro';
 import HeroAnimatedTitle from '../components/HeroAnimatedTitle';
 import LandingFeaturesSection from '../components/LandingFeaturesSection.astro';
 import GamesPeek from '../components/GamesPeek.astro';
-import UpdateClip from '../components/UpdateClip.astro';
+import ReleaseFilm from '../components/ReleaseFilm.astro';
 import TechTickerIcon from '../components/TechTickerIcon.astro';
 import Icon from '../components/Icon.astro';
 import { techTickerItems } from '../lib/techTickerIcons';
@@ -29,7 +29,8 @@ const [latestVideo] = VIDEOS;
   flushTop
   jsonLd={[softwareApplicationSchema(), organizationSchema()]}
 >
-  <div class="relative overflow-hidden min-h-screen flex flex-col justify-between">
+  {/* Clip, not hidden: a hidden box is a scroll container and would stop ReleaseFilm's scroll animation. */}
+  <div class="relative overflow-clip min-h-screen flex flex-col justify-between">
     {/* Hero Section */}
     <section class="rf-container pt-36 pb-28 text-center relative">
       <div class="max-w-3xl mx-auto space-y-8 animate-fade-in">
@@ -105,8 +106,8 @@ const [latestVideo] = VIDEOS;
     </section>
 
     {latestVideo && (
-      <div class="rf-container pt-16 scroll-reveal">
-        <UpdateClip video={latestVideo} chip="latest update" preview />
+      <div class="pt-16">
+        <ReleaseFilm video={latestVideo} />
       </div>
     )}
 

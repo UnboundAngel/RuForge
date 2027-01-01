@@ -19,9 +19,11 @@ export interface UpdateVideo {
   /** Plain sentence for JSON-LD. */
   description: string;
   seconds: number;
-  /** 4:5, desktop. */
+  /** 2:1, the home page film; without it the home page shows `tall`. */
+  wide?: VideoMedia;
+  /** 4:5, the videos page. */
   tall: VideoMedia;
-  /** 9:16, the /m/ videos page. */
+  /** 9:16, the /m/ pages. */
   story: VideoMedia;
   links: { label: string; href: string }[];
 }

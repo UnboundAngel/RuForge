@@ -1,12 +1,10 @@
 ---
 import Icon from './Icon.astro';
 import { releaseAnchor } from '../lib/releaseNotes';
-import { formatVideoDate, videoChangelogHref, videosHref, type UpdateVideo } from '../lib/videos';
+import { formatVideoDate, videoChangelogHref, type UpdateVideo } from '../lib/videos';
 
 interface Props {
   video: UpdateVideo;
-  /** Home page: muted loop while in view, links to the full player. */
-  preview?: boolean;
   /** /m/ links and press feedback. */
   mobile?: boolean;
   stacked?: boolean;
@@ -15,13 +13,13 @@ interface Props {
   chip?: string;
 }
 
-const { video, preview = false, mobile = false, stacked = mobile, story = false, chip } = Astro.props;
+const { video, mobile = false, stacked = mobile, story = false, chip } = Astro.props;
 const media = story ? video.story : video.tall;
-const headingId = `clip-${releaseAnchor(video.version)}${preview ? '-preview' : ''}`;
+const headingId = `clip-${releaseAnchor(video.version)}`;
 const pill = ['rf-pill-link', mobile && 'rf-m-link'];
 ---
 
-<article class:list={['clip', stacked && 'clip--stacked', preview && 'clip--preview']} aria-labelledby={headingId}>
+<article class:list={['clip', stacked && 'clip--stacked']} aria-labelledby={headingId}>
   {
     chip && (
       <span class="rf-roadmap-ready-notch clip__notch">
@@ -31,38 +29,18 @@ const pill = ['rf-pill-link', mobile && 'rf-m-link'];
   }
 
   <div class="clip__frame" style={`aspect-ratio: ${media.width} / ${media.height}`}>
-    {
-      preview ? (
-        <a href={videosHref(mobile)} class="clip__frame-link" tabindex="-1" aria-hidden="true">
-          <video
-            class="clip__video"
-            muted
-            loop
-            playsinline
-            preload="none"
-            poster={media.poster}
-            width={media.width}
-            height={media.height}
-            data-clip-preview
-          >
-            <source src={media.src} type="video/mp4" />
-          </video>
-        </a>
-      ) : (
-        <video
-          class="clip__video"
-          controls
-          playsinline
-          preload="metadata"
-          poster={media.poster}
-          width={media.width}
-          height={media.height}
-          aria-labelledby={headingId}
-        >
-          <source src={media.src} type="video/mp4" />
-        </video>
-      )
-    }
+    <video
+      class="clip__video"
+      controls
+      playsinline
+      preload="metadata"
+      poster={media.poster}
+      width={media.width}
+      height={media.height}
+      aria-labelledby={headingId}
+    >
+      <source src={media.src} type="video/mp4" />
+    </video>
   </div>
 
   <div class="clip__copy">
@@ -71,33 +49,16 @@ const pill = ['rf-pill-link', mobile && 'rf-m-link'];
     <p class="clip__caption">{video.caption}</p>
 
     <div class="clip__links">
-      {
-        preview ? (
-          <>
-            <a href={videosHref(mobile)} class:list={['rf-btn', mobile && 'rf-m-btn']}>
-              <Icon name="play" size={14} />
-              Watch with sound
-            </a>
-            <a href={videoChangelogHref(video, mobile)} class:list={['rf-btn-ghost', mobile && 'rf-m-btn']}>
-              <Icon name="list" size={14} />
-              What changed
-            </a>
-          </>
-        ) : (
-          <>
-            <a href={videoChangelogHref(video, mobile)} class:list={pill}>
-              <Icon name="list" size={14} />
-              What changed
-            </a>
-            {video.links.map((link) => (
-              <a href={link.href} target="_blank" rel="noopener noreferrer" class:list={pill}>
-                {link.label}
-                <Icon name="external" size={12} class="opacity-60" />
-              </a>
-            ))}
-          </>
-        )
-      }
+      <a href={videoChangelogHref(video, mobile)} class:list={pill}>
+        <Icon name="list" size={14} />
+        What changed
+      </a>
+      {video.links.map((link) => (
+        <a href={link.href} target="_blank" rel="noopener noreferrer" class:list={pill}>
+          {link.label}
+          <Icon name="external" size={12} class="opacity-60" />
+        </a>
+      ))}
     </div>
   </div>
 </article>
@@ -115,10 +76,6 @@ const pill = ['rf-pill-link', mobile && 'rf-m-link'];
     padding: 0.75rem;
     border-radius: 1.5rem;
     background: var(--color-rf-surface);
-  }
-
-  .clip--preview {
-    --clip-w: 16rem;
   }
 
   .clip__notch {
@@ -140,11 +97,6 @@ const pill = ['rf-pill-link', mobile && 'rf-m-link'];
     overflow: hidden;
     border-radius: 1rem;
     background: var(--color-rf-raised);
-  }
-
-  .clip__frame-link {
-    display: block;
-    height: 100%;
   }
 
   .clip__video {
@@ -224,24 +176,3 @@ const pill = ['rf-pill-link', mobile && 'rf-m-link'];
     }
   }
 </style>
-
-<script>
-  // Muted preview plays only while on screen; preload="none" keeps the file off the wire until then.
-  function initClipPreviews() {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    document.querySelectorAll<HTMLVideoElement>('video[data-clip-preview]').forEach((video) => {
-      if (video.dataset.clipReady) return;
-      video.dataset.clipReady = '1';
-      new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) video.play().catch(() => {});
-          else video.pause();
-        },
-        { threshold: 0.35 },
-      ).observe(video);
-    });
-  }
-
-  initClipPreviews();
-  document.addEventListener('astro:after-swap', initClipPreviews);
-</script>

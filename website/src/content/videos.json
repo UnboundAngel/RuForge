@@ -1,5 +1,32 @@
 [
   {
+    "version": "0.14.0",
+    "date": "2026-12-26",
+    "title": "RuForge 0.14 is out",
+    "caption": "You can now see what you watched and listened to the most in 2026, and share it as a picture. Videos can also save themselves once you've watched 15 seconds of them",
+    "description": "RuForge 0.14 adds a recap of your 2026 with your top artist, top songs and hours watched, which you can save or share as a picture.",
+    "seconds": 22,
+    "wide": {
+      "src": "/clips/ruforge-0.14-wide.mp4",
+      "poster": "/clips/ruforge-0.14-wide-poster.webp",
+      "width": 1600,
+      "height": 800
+    },
+    "tall": {
+      "src": "/clips/ruforge-0.14-tall.mp4",
+      "poster": "/clips/ruforge-0.14-tall-poster.webp",
+      "width": 720,
+      "height": 900
+    },
+    "story": {
+      "src": "/clips/ruforge-0.14-story.mp4",
+      "poster": "/clips/ruforge-0.14-story-poster.webp",
+      "width": 720,
+      "height": 1280
+    },
+    "links": []
+  },
+  {
     "version": "0.13.0",
     "date": "2026-12-19",
     "title": "RuForge 0.13 is out",

@@ -1,0 +1,402 @@
+---
+import Icon from './Icon.astro';
+import { releaseAnchor } from '../lib/releaseNotes';
+import { videoChangelogHref, videosHref, type UpdateVideo } from '../lib/videos';
+
+interface Props {
+  video: UpdateVideo;
+  /** /m/: the 9:16 cut, edge to edge. */
+  mobile?: boolean;
+}
+
+const { video, mobile = false } = Astro.props;
+const media = mobile ? video.story : (video.wide ?? video.tall);
+const headingId = `film-${releaseAnchor(video.version)}`;
+const ghost = ['rf-btn-ghost', mobile && 'rf-m-btn'];
+---
+
+<section
+  class:list={['film', mobile && 'film--mobile']}
+  style={`--film-ratio: ${media.width / media.height}`}
+  aria-labelledby={headingId}
+  data-film
+>
+  <div class="film__screen">
+    <video
+      class="film__video"
+      muted
+      loop
+      playsinline
+      preload="none"
+      poster={media.poster}
+      width={media.width}
+      height={media.height}
+      aria-labelledby={headingId}
+    >
+      <source src={media.src} type="video/mp4" />
+    </video>
+
+    <div class="film__bar">
+      <div class="film__scrub" inert>
+        <div
+          class="film__track"
+          role="slider"
+          tabindex="0"
+          aria-label="Position in the video"
+          aria-valuemin="0"
+          aria-valuemax={video.seconds}
+          aria-valuenow="0"
+        >
+          <span class="film__fill"></span>
+        </div>
+      </div>
+      <button type="button" class:list={['film__play', mobile && 'rf-m-btn']}>
+        <span class="film__label film__label--play"><Icon name="play" size={14} /><span data-film-label>Watch with sound</span></span>
+        <span class="film__label film__label--pause" aria-hidden="true"><Icon name="pause" size={14} />Pause</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="film__copy">
+    <h2 id={headingId} class="film__title">{video.title}</h2>
+    <div>
+      <p class="film__caption">{video.caption}</p>
+      <div class="film__links">
+        <a href={videoChangelogHref(video, mobile)} class:list={ghost}>
+          <Icon name="list" size={14} />
+          What changed
+        </a>
+        <a href={videosHref(mobile)} class:list={ghost}>
+          <Icon name="video" size={14} />
+          All videos
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* As wide as the nav bar, but never taller than the space below it. */
+  .film {
+    width: min(100% - 2.25rem, (100svh - 7rem) * var(--film-ratio));
+    margin-inline: auto;
+  }
+
+  .film__screen {
+    position: relative;
+    overflow: hidden;
+    container-type: inline-size;
+    aspect-ratio: var(--film-ratio);
+    border-radius: 1.75rem;
+    background: var(--color-rf-surface);
+    cursor: pointer;
+  }
+
+  .film__video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .film__bar {
+    --film-play-width: 11.75rem;
+    --film-inset: 1.25rem;
+    position: absolute;
+    right: var(--film-inset);
+    bottom: var(--film-inset);
+    border-radius: 0.875rem;
+    background: var(--color-rf-surface);
+    cursor: default;
+  }
+
+  /* Closed until the sound is on, then it opens to the left and the button stays put. */
+  .film__scrub {
+    position: absolute;
+    top: 0;
+    right: calc(100% - 1rem);
+    width: min(27rem, 100cqw - var(--film-play-width) - 2 * var(--film-inset) + 1rem);
+    padding-right: 1rem;
+    border-radius: 0.875rem 0 0 0.875rem;
+    background: inherit;
+    clip-path: inset(0 0 0 100%);
+    transition: clip-path 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .film[data-sound] .film__scrub {
+    clip-path: inset(0);
+  }
+
+  .film__track {
+    display: flex;
+    align-items: center;
+    height: 2.75rem;
+    margin-left: 1.25rem;
+    margin-right: 0.25rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    touch-action: none;
+    background: linear-gradient(var(--color-rf-raised-hover), var(--color-rf-raised-hover)) center / 100% 4px no-repeat;
+  }
+
+  .film__fill {
+    width: 100%;
+    height: 4px;
+    background: var(--color-rf-accent);
+    transform: scaleX(var(--film-at, 0));
+    transform-origin: left;
+  }
+
+  .film__play {
+    position: relative;
+    display: grid;
+    align-items: center;
+    width: var(--film-play-width);
+    height: 2.75rem;
+    border-radius: inherit;
+    background: var(--color-rf-surface);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-rf-text);
+    cursor: pointer;
+    transition: background-color 160ms ease;
+  }
+
+  .film__play:hover {
+    background: var(--color-rf-raised-hover);
+  }
+
+  .film__play:focus-visible,
+  .film__track:focus-visible {
+    outline: 2px solid var(--color-rf-accent);
+    outline-offset: 2px;
+  }
+
+  .film__label {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    white-space: nowrap;
+    transition: opacity 160ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .film:not([data-playing]) .film__label--pause {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+
+  .film[data-playing] .film__label--play {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+
+  .film__copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+    column-gap: 3rem;
+    align-items: start;
+    padding: 2rem 1.25rem 0;
+  }
+
+  .film__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 4.6vw, 4rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    color: var(--color-rf-text);
+    text-wrap: balance;
+  }
+
+  .film__caption {
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--color-rf-text-muted);
+  }
+
+  .film__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .film--mobile {
+    width: 100%;
+  }
+
+  .film--mobile .film__screen {
+    border-radius: 0;
+  }
+
+  .film--mobile .film__bar {
+    --film-inset: 1rem;
+  }
+
+  .film--mobile .film__copy {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.875rem;
+    padding-top: 1.5rem;
+  }
+
+  @media (max-width: 52rem) {
+    .film__copy {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 1rem;
+    }
+  }
+
+  /* The screen opens up as it is scrolled into view. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .film__screen {
+        animation: film-open linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 85%;
+      }
+
+      .film--mobile .film__screen {
+        animation-name: film-open-mobile;
+      }
+    }
+  }
+
+  @keyframes film-open {
+    from {
+      transform: scale(0.72);
+    }
+  }
+
+  @keyframes film-open-mobile {
+    from {
+      transform: scale(0.84);
+      border-radius: 2rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .film__scrub,
+    .film__label {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { scrollToElement } from '../lib/smoothAnchors';
+
+  // A muted loop until someone asks for sound, then the same video becomes the player.
+  function initFilm(film: HTMLElement) {
+    if (film.dataset.filmReady) return;
+    film.dataset.filmReady = '1';
+    const screen = film.querySelector<HTMLElement>('.film__screen')!;
+    const video = film.querySelector('video')!;
+    const scrub = film.querySelector<HTMLElement>('.film__scrub')!;
+    const track = film.querySelector<HTMLElement>('.film__track')!;
+    const button = film.querySelector<HTMLButtonElement>('.film__play')!;
+    const label = film.querySelector<HTMLElement>('[data-film-label]')!;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let sound = false;
+    let visible = false;
+
+    const say = (text: string) => {
+      label.textContent = text;
+      button.setAttribute('aria-label', text);
+    };
+
+    const paint = () => {
+      if (!video.duration) return;
+      film.style.setProperty('--film-at', String(video.currentTime / video.duration));
+      const now = String(Math.round(video.currentTime));
+      if (track.getAttribute('aria-valuenow') !== now) track.setAttribute('aria-valuenow', now);
+      if (sound && !video.paused) requestAnimationFrame(paint);
+    };
+
+    const setSound = (on: boolean) => {
+      sound = on;
+      video.muted = !on;
+      video.loop = !on;
+      film.toggleAttribute('data-sound', on);
+      scrub.inert = !on;
+      if (!on) film.removeAttribute('data-playing');
+    };
+
+    const backToLoop = () => {
+      setSound(false);
+      say('Watch with sound');
+      video.currentTime = 0;
+      if (visible && !calm) video.play().catch(() => {});
+    };
+
+    const showPlaying = () => {
+      if (!sound) return;
+      film.setAttribute('data-playing', '');
+      button.setAttribute('aria-label', 'Pause');
+      paint();
+    };
+
+    const toggle = () => {
+      if (!sound) {
+        setSound(true);
+        video.currentTime = 0;
+        // The muted loop may already be running, and then no play event follows.
+        if (video.paused) video.play().catch(() => {});
+        else showPlaying();
+        scrollToElement(film);
+      } else if (video.paused) video.play().catch(() => {});
+      else video.pause();
+    };
+
+    const seek = (seconds: number) => {
+      if (!video.duration) return;
+      video.currentTime = Math.min(video.duration - 0.05, Math.max(0, seconds));
+      paint();
+    };
+    const seekTo = (event: PointerEvent) => {
+      const box = track.getBoundingClientRect();
+      seek(((event.clientX - box.left) / box.width) * video.duration);
+    };
+
+    video.addEventListener('click', toggle);
+    button.addEventListener('click', toggle);
+    video.addEventListener('play', showPlaying);
+    video.addEventListener('pause', () => {
+      if (!sound || video.ended) return;
+      film.removeAttribute('data-playing');
+      say('Keep watching');
+    });
+    video.addEventListener('ended', backToLoop);
+
+    track.addEventListener('pointerdown', (event) => {
+      track.setPointerCapture(event.pointerId);
+      seekTo(event);
+    });
+    track.addEventListener('pointermove', (event) => {
+      if (track.hasPointerCapture(event.pointerId)) seekTo(event);
+    });
+    track.addEventListener('keydown', (event) => {
+      const step = { ArrowLeft: -2, ArrowDown: -2, ArrowRight: 2, ArrowUp: 2 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      seek(video.currentTime + step);
+    });
+
+    // preload="none" keeps the file off the wire until the film is on screen.
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (!visible) video.pause();
+        else if (!sound && !calm) video.play().catch(() => {});
+      },
+      { threshold: 0.25 },
+    ).observe(screen);
+  }
+
+  const initFilms = () => document.querySelectorAll<HTMLElement>('[data-film]').forEach(initFilm);
+  initFilms();
+  document.addEventListener('astro:after-swap', initFilms);
+</script>
