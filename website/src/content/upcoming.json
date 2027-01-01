@@ -9,6 +9,7 @@
     "Dynamic Island: the cover now fills the whole left side and fades into the island, and the collapsed pill shows the song title",
     "Dynamic Island: the seek bar is now the live waveform, colored by the cover",
     "Dynamic Island: volume and audio output open right inside the island instead of in a menu on top of it",
+    "Dynamic Island: opening and closing is smoother, and the cover, title and playhead slide to the next song instead of snapping",
     "Video Library: press Ctrl+F or Ctrl+K to open the search at the top right and start typing",
     "Downloads: public videos download without your YouTube login, and it steps in only when a video needs it",
     "Title bar: when YouTube logs you out, your profile picture stays and opens into a small Log in pill, click it to get back in",
@@ -48,6 +49,7 @@
     "Downloads: sign-in cookies are removed from the details files saved beside your videos, old ones included",
     "Downloads: a cancelled or crashed download no longer leaves a copy of your browser cookies in the temp folder",
     "Library: right-clicking a video that shows on two shelves no longer opens a second menu in the top-left corner",
+    "Music: the next song starts right when the last one ends instead of a moment later",
     "Equalizer: when it takes effect on something already playing, the sound now fades into it over about a second instead of snapping",
     "Downloads: a saved YouTube login is refreshed before use, so downloads are less likely to be treated as logged out",
     "Video Library: the search icon at the top right now stretches into its box like the other search fields, with a button to clear it",
@@ -101,9 +103,12 @@
       "additions": [
         "Dynamic Island: the cover now fills the whole left side and fades into the island, and the collapsed pill shows the song title",
         "Dynamic Island: the seek bar is now the live waveform, colored by the cover",
-        "Dynamic Island: volume and audio output open right inside the island instead of in a menu on top of it"
+        "Dynamic Island: volume and audio output open right inside the island instead of in a menu on top of it",
+        "Dynamic Island: opening and closing is smoother, and the cover, title and playhead slide to the next song instead of snapping"
       ],
-      "fixes": []
+      "fixes": [
+        "Music: the next song starts right when the last one ends instead of a moment later"
+      ]
     },
     {
       "headline": "Cookies no longer linger on your PC",
