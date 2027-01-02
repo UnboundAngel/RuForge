@@ -10,9 +10,13 @@
     "Dynamic Island: the seek bar is now the live waveform, colored by the cover",
     "Dynamic Island: volume and audio output open right inside the island instead of in a menu on top of it",
     "Dynamic Island: opening and closing is smoother, and the cover, title and playhead slide to the next song instead of snapping",
+    "Dynamic Island: downloads, new uploads, captures and notices now match the new player, and a paused download can be started from the open island",
     "Video Library: press Ctrl+F or Ctrl+K to open the search at the top right and start typing",
     "Downloads: public videos download without your YouTube login, and it steps in only when a video needs it",
     "Title bar: when YouTube logs you out, your profile picture stays and opens into a small Log in pill, click it to get back in",
+    "Music: Home greets you with a playlist for the time of day, quiet songs in the morning and at night, more energy in the afternoon, and never more than three songs by one artist",
+    "Music: RuForge now listens to how your songs actually sound, on your own PC, and puts the ones that belong together into mixes like Calm ambient or Loud hip hop",
+    "Music: the picks on Home and Make me a playlist stay in one mood instead of jumping from rap to quiet piano",
     "Music: Home opens with what you were just playing, so you can jump straight back into a playlist, album or artist",
     "Music: if you haven't listened in a while, Home opens with a wall of covers picked from what you play at that time of day, and the name at the top right switches between the two",
     "Music: scroll down on Home and the top shrinks into a small strip with a gap that keeps it apart from the page, you can press play on it or click it to go back up",
@@ -77,6 +81,8 @@
     "App: reloading, from F5, the tray or a settings import, now fades to a still RuForge splash and back instead of cutting to black",
     "Scrolling: the scrollbar no longer flickers or jumps while you scroll",
     "Music: names that already fit no longer slide to the left when you hover them",
+    "Music: a song that was downloading when RuForge closed carries on by itself on the next launch",
+    "Downloader: pressing Download on a paused video starts it instead of sitting on Starting soon",
     "Window: RuForge now reopens on the monitor, spot and size you left it at",
     "Downloads: pasting a YouTube Mix link now lists and downloads its songs instead of failing as unviewable"
   ],
@@ -98,6 +104,20 @@
       "fixes": []
     },
     {
+      "headline": "New Dynamic Island",
+      "tag": "look",
+      "additions": [
+        "Dynamic Island: the cover now fills the whole left side and fades into the island, and the collapsed pill shows the song title",
+        "Dynamic Island: the seek bar is now the live waveform, colored by the cover",
+        "Dynamic Island: volume and audio output open right inside the island instead of in a menu on top of it",
+        "Dynamic Island: opening and closing is smoother, and the cover, title and playhead slide to the next song instead of snapping",
+        "Dynamic Island: downloads, new uploads, captures and notices now match the new player, and a paused download can be started from the open island"
+      ],
+      "fixes": [
+        "Music: the next song starts right when the last one ends instead of a moment later"
+      ]
+    },
+    {
       "headline": "Description and comments sit around the video",
       "tag": "look",
       "additions": [
@@ -110,19 +130,6 @@
       "fixes": []
     },
     {
-      "headline": "New Dynamic Island",
-      "tag": "look",
-      "additions": [
-        "Dynamic Island: the cover now fills the whole left side and fades into the island, and the collapsed pill shows the song title",
-        "Dynamic Island: the seek bar is now the live waveform, colored by the cover",
-        "Dynamic Island: volume and audio output open right inside the island instead of in a menu on top of it",
-        "Dynamic Island: opening and closing is smoother, and the cover, title and playhead slide to the next song instead of snapping"
-      ],
-      "fixes": [
-        "Music: the next song starts right when the last one ends instead of a moment later"
-      ]
-    },
-    {
       "headline": "Your YouTube Music home, inside RuForge",
       "tag": "look",
       "additions": [
@@ -130,6 +137,16 @@
         "Music: you can preview and download songs from your YouTube Music home right on Home",
         "Music: playlists and albums from YouTube Music open inside RuForge, with one button to download the songs you're missing",
         "Music: your YouTube Music home opens instantly from a saved copy, turn it off with Suggest songs from YouTube Music in Settings > Privacy"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "Playlists that fit the time of day",
+      "tag": "look",
+      "additions": [
+        "Music: Home greets you with a playlist for the time of day, quiet songs in the morning and at night, more energy in the afternoon, and never more than three songs by one artist",
+        "Music: RuForge now listens to how your songs actually sound, on your own PC, and puts the ones that belong together into mixes like Calm ambient or Loud hip hop",
+        "Music: the picks on Home and Make me a playlist stay in one mood instead of jumping from rap to quiet piano"
       ],
       "fixes": []
     },
@@ -225,6 +242,15 @@
       "fixes": [
         "Scrolling: the scrollbar no longer flickers or jumps while you scroll",
         "Music: names that already fit no longer slide to the left when you hover them"
+      ]
+    },
+    {
+      "headline": "Downloads cut off by a restart pick back up",
+      "tag": "under-the-hood",
+      "additions": [],
+      "fixes": [
+        "Music: a song that was downloading when RuForge closed carries on by itself on the next launch",
+        "Downloader: pressing Download on a paused video starts it instead of sitting on Starting soon"
       ]
     },
     {
