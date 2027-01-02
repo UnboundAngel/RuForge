@@ -31,6 +31,8 @@
     "Tips: the corner popups have a clear headline and one solid button, and in Music they sit lower when nothing is playing",
     "Star ask: Star on GitHub can star RuForge right there, no browser needed",
     "Music: your queue comes back after a restart, and a quick restart carries on playing",
+    "Music: Create > Made from your picks builds a playlist from up to five songs or artists, mixing your library with new YouTube Music songs, no sign-in needed",
+    "Music: right-click a song or artist and choose Make a playlist from this",
     "Privacy: a new Settings tab gathers what RuForge shares with YouTube, Discord and SponsorBlock, find it in Settings > Privacy",
     "Music: a song you played a lot and then keep skipping early now stays out of shuffle and mixes for two weeks, and playing it yourself still works",
     "Music: see which songs are resting and bring any of them back at the bottom of the Queue panel",
@@ -184,6 +186,15 @@
       "fixes": [
         "Player: volume, mute, loop, shuffle and speed are remembered after a restart"
       ]
+    },
+    {
+      "headline": "A playlist made from a few songs you pick",
+      "tag": "look",
+      "additions": [
+        "Music: Create > Made from your picks builds a playlist from up to five songs or artists, mixing your library with new YouTube Music songs, no sign-in needed",
+        "Music: right-click a song or artist and choose Make a playlist from this"
+      ],
+      "fixes": []
     },
     {
       "headline": "Songs you are tired of take a break",
