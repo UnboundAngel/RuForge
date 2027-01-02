@@ -26,6 +26,8 @@
     "Music miniplayer: change the volume from the speaker button, or scroll over it",
     "Music: turn any song into a picture you can post, with the cover, a few lines of the lyrics or a record rising out of its sleeve. Right click a song and pick Share",
     "Music: pick the color and the lyric lines yourself, then copy the picture, save it or copy the YouTube Music link",
+    "Music: Home has a New for you shelf of YouTube Music songs you don't have yet, picked from what you play, skip and like, no sign-in needed",
+    "Music: right-click a song in New for you to hide it or its artist from recommendations",
     "Tips: the corner popups have a clear headline and one solid button, and in Music they sit lower when nothing is playing",
     "Star ask: Star on GitHub can star RuForge right there, no browser needed",
     "Music: your queue comes back after a restart, and a quick restart carries on playing",
@@ -161,6 +163,15 @@
       "additions": [
         "Music: turn any song into a picture you can post, with the cover, a few lines of the lyrics or a record rising out of its sleeve. Right click a song and pick Share",
         "Music: pick the color and the lyric lines yourself, then copy the picture, save it or copy the YouTube Music link"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "New songs picked from how you listen",
+      "tag": "look",
+      "additions": [
+        "Music: Home has a New for you shelf of YouTube Music songs you don't have yet, picked from what you play, skip and like, no sign-in needed",
+        "Music: right-click a song in New for you to hide it or its artist from recommendations"
       ],
       "fixes": []
     },
