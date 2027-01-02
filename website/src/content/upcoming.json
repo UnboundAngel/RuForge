@@ -34,6 +34,8 @@
     "Music: see which songs are resting and bring any of them back at the bottom of the Queue panel",
     "Library: search for words you remember hearing and jump to the exact second they're said, no more scrubbing through a whole video to find one bit (works on any video saved with subtitles)",
     "Music: play any saved song slowed with reverb or sped up, from the player bar's ⋯ menu > Version",
+    "Downloads: SoundCloud links paste and drop like YouTube ones, and a set lists its songs so you can pick which to keep",
+    "Downloads: paste a SoundCloud song that is locked and RuForge finds it on YouTube and downloads that, asking first only when it is not sure",
     "Look: buttons, chips and cards across the app now have squircle corners",
     "Privacy: you can now share your achievements and which features you use, off until you say yes, in Settings > Privacy",
     "Achievements: when you share, each card shows how many people have it",
@@ -163,6 +165,15 @@
       "additions": [
         "Music: a song you played a lot and then keep skipping early now stays out of shuffle and mixes for two weeks, and playing it yourself still works",
         "Music: see which songs are resting and bring any of them back at the bottom of the Queue panel"
+      ],
+      "fixes": []
+    },
+    {
+      "headline": "Locked SoundCloud songs come from YouTube",
+      "tag": "look",
+      "additions": [
+        "Downloads: SoundCloud links paste and drop like YouTube ones, and a set lists its songs so you can pick which to keep",
+        "Downloads: paste a SoundCloud song that is locked and RuForge finds it on YouTube and downloads that, asking first only when it is not sure"
       ],
       "fixes": []
     },
